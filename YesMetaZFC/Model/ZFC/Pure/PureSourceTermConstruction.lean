@@ -51,8 +51,7 @@ private theoremₛ intro_rule (h𝒩)
     (hGuards : ∀ guard ∈ rule.guards, mem 𝒩 (exprValue 𝒩 values guard.1) (exprValue 𝒩 values guard.2))
     (hPremises : ∀ premise ∈ rule.premises, Witness (ObjectHorn.step rules) (exprValue 𝒩 values premise)) :
     Witness (ObjectHorn.step rules) (exprValue 𝒩 values rule.head) :=
-  rule_intro h𝒩 rules rule (hRules rule hRule) values hValues
-    (ObjectTermSyntax.head_variables rule (List.mem_append_left _ hRule)) hGuards hPremises
+  fillₛ rule_intro via [hRules rule hRule, ObjectTermSyntax.head_variables rule (List.mem_append_left _ hRule)]
 
 theoremₛ variable_code (h𝒩)
     .. (hRules) (isFree : Bool) (index : Nat)

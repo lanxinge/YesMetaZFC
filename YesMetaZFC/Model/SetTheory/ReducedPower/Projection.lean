@@ -112,8 +112,7 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
       Senv_agree_d I b f g := by
     intro i x hi
     refine ⟨forward i x hi, fun hx => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := hf.2.2 i (bω i hi)
-    exact hg.1.2 i y x (forward i y hi hy) hx ▸ hy
+    chaseₛ [hf.2, hg.1]
   have left := agree hu₀ he₀ (fun i B hi hiB => by
     obtain_dep ⟨g, hg, hig⟩ := ha₀.2.2 i (bω i hi)
     obtain_dep ⟨C, _, hgC⟩ := hM₀.map.projection.2.2 g hg
@@ -169,19 +168,14 @@ theoremₛ rs_projection_embedding_l {ω c X R D₀ D₁ P₀ P₁ U₀ U₁ t o
       exact_pack ⟨g, x, hig, (rf_fun_mem_l I hZF.1 hX hm hD₀).mpr (s₀ g hg), (rf_val_mem_l I hZF.1 hX hm ((hG₀ g).mp hg).1).mpr
         ((((hk g g'').mp hgg).2.2.value_l ht.1 ((hG₀ g).mp hg).2 hvw).mp
           ((rf_val_mem_l I hZF.1 hX hm ((hG₁ g'').mp hg'').1).mp (eq ▸ hvx))), hix⟩
-  obtain_dep ⟨B, hBX, hB⟩ := sc_full_trace_l hZF hω hX hm theory hD₀ hE hcode
-    ((hE a₀).mpr a₀X) (r₀.repr_l I ha₀.1)
+  obtain_dep ⟨B, hBX, hB⟩ := fillₛ sc_full_trace_l via [(hE a₀).mpr a₀X, r₀.repr_l I ha₀.1]
   have hBP := (hP₀ B).mpr ⟨hBX, fun v hv => ((hB v).mp hv).1⟩
   obtain_dep ⟨C, hCQ, hC, measure⟩ := ht.2 B hBP
   have trace v : M.mem v C ↔ M.mem v D₁ ∧
       ∃ f, M.mem f E ∧ Pe_assign_d I ω D₁ X R a₁ f v ∧ Satisfies_d I ω c z f := by
     refine (hC v).trans ⟨?_, ?_⟩
-    · rintro ⟨hv, w, hw, hvw⟩
-      obtain_dep ⟨_, f, hf, hval, hs⟩ := (hB w).mp hw
-      exact ⟨hv, f, hf, (point v w hvw f).mp hval, hs⟩
-    · rintro ⟨hv, f, hf, hval, hs⟩
-      obtain_dep ⟨w, hw, hvw⟩ := ht.1.2.1 v hv
-      exact ⟨hv, w, (hB w).mpr ⟨hw, f, hf, (point v w hvw f).mpr hval, hs⟩, hvw⟩
+    · chaseₛ
+    · chaseₛ [ht.1.2]
   have read {D P U A : M.Domain} (hU : Rel_ultra_d D P U) (hAP : M.mem A P) (ψ : M.Domain → Prop)
       (hA : ∀ v, M.mem v A ↔ M.mem v D ∧ ψ v) : M.mem A U ↔ ∃ B, M.mem B U ∧ ∀ v, M.mem v B → ψ v := by
     refine ⟨fun h => ⟨A, h, fun v hv => ((hA v).mp hv).2⟩, ?_⟩

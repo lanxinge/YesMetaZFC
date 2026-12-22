@@ -135,9 +135,8 @@ theoremₛ td_tuple_prefix_l {ω e k X S a b A B}
         have hd := hw.transitive (ZF.modelsKP hZF) q hq d sq.predecessor_mem
         have odd : ¬ Gm_even_d I ω q := fun even =>
           ((gm_even_successor_l I hZF hw hd sq).mp even) ⟨i,hi,add⟩
-        have groups₂ := groups.append_pair_l hZF hw empty hq sq₁ sq₂ fr fr₁ odd g₁ g₂
-          (td_restrict_next_l (ZF.modelsKP hZF) fa.1 succ ra ra₁ pairA paA)
-          (td_restrict_next_l (ZF.modelsKP hZF) fb.1 succ rb rb₁ pairB pbB)
+        haveₛ groups₂ := groups.append_pair_l via [td_restrict_next_l (ZF.modelsKP hZF) fa.1 succ ra ra₁ pairA paA,
+          td_restrict_next_l (ZF.modelsKP hZF) fb.1 succ rb rb₁ pairB pbB]
         have oi := hw.members_areOrdinals (ZF.modelsKP hZF) i hi
         obtain_dep ⟨p,hp,_⟩ := ZF.ordinalAddition_existsUnique hZF I j oi
         have next := Structure.natural_add_left_successor hZF I hw hi succ hi add hp

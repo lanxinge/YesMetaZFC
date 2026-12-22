@@ -48,9 +48,7 @@ private theoremₛ ep_finite_enum_l (z : M.Models ZF) {ω κ H e A}
     obtain_dep ⟨_,δ,jδ,δy⟩ := (raw j y).mp jy
     have αδ := ((rel α δ).mp ((cl.relation_iff_mem z I order ((inv i α).mp iα) ((inv j δ).mp jδ)).mpr ij)).2.2
     balance [inc.2, en.input_mem_of_pairMember]
-  · intro i x ix
-    obtain_dep ⟨_,δ,iδ,δx⟩ := (raw i x).mp ix
-    exact ⟨δ,fb.1.1.output_mem_of_pairMember iδ,δx⟩
+  · chaseₛ
   · intro δ x hδ δx
     obtain_dep ⟨i,hi,iδ⟩ := fb.2 δ hδ
     exact ⟨i,(raw i x).mpr ⟨hi,δ,iδ,δx⟩⟩
@@ -124,9 +122,7 @@ theoremₛ Et_flat_d.ordinal_bound_l (z)
     subst n'
     have vH := seq.function_l I kp nn (fun _ => yH)
     obtain_dep ⟨k',q,_,sum,fq,head,tail⟩ := ep_join_l z hw hd hn ha ⟨fn0_of_function_l kp vH,si⟩ (by
-      intro i j v x iv jx
-      obtain ⟨_,_,rfl⟩ := (seq.entries j x).mp jx
-      balance [ay])
+      chaseₛ [seq.entries])
     have eq := (uniq k' sum).trans (uniq k add).symm
     subst k'
     have zy := (seq.entries zero y).mpr ⟨0,nz,rfl⟩
@@ -264,12 +260,9 @@ theoremₛ Et_flat_d.sh30_internal_l (z)
     obtain_dep ⟨i,iy⟩ := vcover δ₀ y hδ₀ δ₀y
     have nz := (hw.members_areOrdinals kp n hn).empty_mem_of_nonempty kp
       ⟨i,(fn0_function_l kp hv.1).input_mem_of_pairMember iy⟩ hz
-    obtain_dep ⟨q',hq',aq',vq',val⟩ := ep_shift_l z hw lim measure large en inc
-      (subH b (en.1.1.output_mem_of_pairMember cut)) hom hh hn hl wW hz nz add
-      ha hv' hv hq aq vq ab av' v'v bv below eval
+    obtain_dep ⟨q',hq',aq',vq',val⟩ := fillₛ ep_shift_l via [subH b (en.1.1.output_mem_of_pairMember cut)]
     obtain_dep ⟨s',r,rel,inst',code,val'⟩ := val
-    obtain_dep ⟨s₁,fs₁,is₁⟩ := Ep_inst_d.exists_l z alphabet Bseed fw
-      (fn0_function_l kp (hq'.1.mono_target_l Hseed)) bounds
+    obtain_dep ⟨s₁,fs₁,is₁⟩ := fillₛ Ep_inst_d.exists_l via [fn0_function_l kp (hq'.1.mono_target_l Hseed)]
     have same := rel.eq_of_pairMember_iff z.1 fs₁.1.1 (fun i y => (inst' i y).trans (is₁ i y).symm)
     subst s₁
     have rd := (terms.domain r).mpr ⟨l,hl,s',(terms.params s').mpr ⟨m,hm,fs₁⟩,code⟩
@@ -312,7 +305,6 @@ theoremₛ Et_quotient_d.sh30_internal_l (z)
   obtain_dep ⟨l,s,r,_,s',rs,rx,support⟩ := terms.sh30_internal_l z hw lim blim hβ
     measure large alphabet words hom seeds en inc cut initial below (eq ▸ ty)
   obtain_dep ⟨a',_,ra⟩ := quotient.classes.function.2.1 r (terms.graph.input_mem_of_pairMember rx)
-  have same := quotient.injective a' a x (quotient.commute r a' x ra rx) value
-  exact_pack ⟨r,l,s',rs,same ▸ ra,rx,support⟩
+  chaseₛ [quotient]
 
 end YesMetaZFC.SetTheory.Internal

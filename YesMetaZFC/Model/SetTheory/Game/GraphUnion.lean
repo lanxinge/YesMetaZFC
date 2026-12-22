@@ -45,11 +45,9 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
   obtainₛ R, rs := ⟪ranₛ(G)⟫
   obtainₛ f, fs := ⟪⋃R⟫
   have union : Cc_union_d I G f := fun p => (fs p).trans ⟨fun ⟨g, hg, hp⟩ => by
-    obtain_dep ⟨i, hi⟩ := (rs g).mp hg
-    exact ⟨i, g, hi, hp⟩, fun ⟨i, g, hi, hp⟩ => ⟨g, (rs g).mpr ⟨i, hi⟩, hp⟩⟩
+    balance via [(rs g).mp hg], fun ⟨i, g, hi, hp⟩ => ⟨g, (rs g).mpr ⟨i, hi⟩, hp⟩⟩
   have graph i g (hg : Rd_entry_d i g G) : ∃ n, M.mem n ω ∧ Tg_graph_d I n g := by
-    obtain_dep ⟨n, hn, hi⟩ := length.2.1 i (graphs.bound_l hg).1
-    exact ⟨n, hn, finite i n g hi hg⟩
+    chaseₛ
   have push {i g x y} (hg : Rd_entry_d i g G) (hxy : Rd_entry_d x y g) : Rd_entry_d x y f := by
     obtain_dep ⟨p, pair, hp⟩ := hxy
     exact ⟨p, pair, (union p).mpr ⟨i, g, hg, hp⟩⟩
@@ -69,9 +67,7 @@ theoremₛ tg_graph_union_l {ω N L G} (hw : M.IsOmega ω) (nt : M.TransitiveSet
         obtain_dep ⟨p, pair, mem⟩ := hx; exact ⟨p, pair, sub p mem⟩
       rcases ord.wellOrder.linear.compare i (graphs.bound_l hg).1 j (graphs.bound_l hh).1 with eq | lt | gt
       · have eq := hZF.1.eq_of_same_members i j eq
-        subst j
-        have eq := gf.1.2 i h g hh hg
-        exact gp.1.2 x y z hy (eq ▸ hz)
+        chaseₛ [gf.1, gp.1]
       · exact hp.1.2 x y z (keeps (inc i j g h lt hg hh) hy) hz
       · exact gp.1.2 x y z hy (keeps (inc j i h g gt hh hg) hz)
   have total i (hi : M.mem i ω) : ∃ x, M.mem x N ∧ Rd_entry_d i x f := by

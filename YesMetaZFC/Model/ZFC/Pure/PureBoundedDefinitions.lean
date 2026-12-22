@@ -73,14 +73,7 @@ theoremₛ condition_bounded (ℳ : Structure.{0,0,0,x} signature) .. (primitive
     ℳ.relInterp .membership (.cons element (.cons ((ambientTerm primitive).eval (templateEnv args)) .nil)) := by
   cases primitive
   all_goals
-    cases args with | cons first tail =>
-    first
-    | cases tail; exact h.1
-    | cases tail with | cons second tail =>
-      cases tail with | cons third tail =>
-      cases tail with | cons fourth tail =>
-      cases tail
-      exact h.1
+    balance [h.1]
 
 theoremₛ specification_correct (ℳ) .. (primitive args) (output : ℳ.Carrier s) :
     (specification primitive).satisfies (templateEnv (.cons output args)) ↔

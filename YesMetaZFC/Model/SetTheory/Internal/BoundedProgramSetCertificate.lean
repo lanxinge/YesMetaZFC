@@ -39,15 +39,15 @@ theoremₛ sb_and0_read_l {k} {U F r p q} (tr fU) :
   exact ⟨fun ⟨a, _, b, _, h⟩ => ⟨a,b,h⟩, fun ⟨a,b,ha,hb,h⟩ => ⟨a,ha.row_mem_l tr fU,b,hb.row_mem_l tr fU,ha,hb,h⟩⟩
 
 variable (k : M.Models KP) in
-private set_predicate Sb_guard0_d / sb_guard0_m (U F r i j) in M using k :=
+set_predicate Sb_guard0_d / sb_guard0_m (U F r i j) in M using k :=
   ⟪∃ p ∈ U, ∃ a ∈ U, ∃ b ∈ U, Sb_at0_d[0] (U, F, p, i, j) ∧ Sb_at0_d[2] (U, F, a, p, p) ∧
     Sb_at0_d[1] (U, F, b, i, j) ∧ Sb_at0_d[2] (U, F, r, a, b)⟫
 
-private theoremₛ sb_guard0_delta_l .. (U F r i j) : (sb_guard0_m U F r i j).IsDelta0 :=
+theoremₛ sb_guard0_delta_l .. (U F r i j) : (sb_guard0_m U F r i j).IsDelta0 :=
   .existsMem _ (.existsMem _ (.existsMem _ (.conj (sb_at0_delta_l ..) (.conj (sb_at0_delta_l ..)
     (.conj (sb_at0_delta_l ..) (sb_at0_delta_l ..))))))
 
-private theoremₛ sb_guard0_read_l {k} {U F r i j} (tr fU) :
+theoremₛ sb_guard0_read_l {k} {U F r i j} (tr fU) :
     Sb_guard0_d k U F r i j ↔ Sb_guard_d (kp_pair_l k) F r i j := by
   simp only [Sb_guard0_d, sb_at0_read_l tr fU]
   exact ⟨fun ⟨p, _, a, _, b, _, h⟩ => ⟨p,a,b,h⟩, fun ⟨p,a,b,hp,ha,hb,h⟩ =>
@@ -122,8 +122,7 @@ theoremₛ sg_trace0_read_l {k} {U D t n l m F R r} (tr fU)
     subst l'
     refine ⟨nl,fn0_of_function_l k fn,nr,⟨z,fn.input_mem_of_pairMember za,a,fn.output_mem_of_pairMember za,
       b,op.row_mem_l tr fU,ze,za,op,no⟩,fun i hi => ?_⟩
-    obtain_dep ⟨j,jl,ij,p,q,ip,jq,h⟩ := rows i hi
-    exact ⟨j,jl,ij,p,fn.output_mem_of_pairMember ip,q,fn.output_mem_of_pairMember jq,ip,jq,h⟩
+    chaseₛ
 
 variable (k : M.Models KP) in
 private set_predicate Sg_ball0_d / sg_ball0_m (U F r i j p) in M using k :=

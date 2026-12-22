@@ -152,8 +152,7 @@ theoremₛ nmap_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
   constructor
   · rintro ⟨v, hv, hvt⟩
     obtain_dep ⟨s, b, a', c', hs, ha, hc, hv'⟩ := (nmap_mem_l M hE hI h v).mp hvt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact ⟨s, b, hs, ha, hc⟩
+    chaseₛ
   · rintro ⟨s, b, hs, ha, hc⟩
     obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total a c
     exact ⟨v, hv, (nmap_mem_l M hE hI h v).mpr ⟨s, b, a, c, hs, ha, hc, hv⟩⟩
@@ -176,9 +175,7 @@ variable (M : SetTheory.Structure.{u})
 /-- 任意关系对象的左坐标集合由二重并集分离得到，允许对象包含非有序对成员。 -/
 theoremₛ entry_domain_l (hZF : M.Models ZF) (x : M.Domain) :
     ∃ D, ∀ s, M.mem s D ↔ ∃ b, Entry_d M s b x := by
-  obtainₛ U, hU := ⟪⋃x⟫
-  obtainₛ V, hV := ⟪⋃U⟫
-  obtainₛ D, hD := ⟪s ∈ V | ∃ b, entry_sat_l(s, b, x)⟫
+  letₛ D := ⟪s ∈ (⋃(⋃x as U) as V) | ∃ b, entry_sat_l(s, b, x)⟫
   refine ⟨D, fun s => (hD s).trans ?_⟩
   refine ⟨And.right, fun ⟨b, p, hp, hpx⟩ => ?_⟩
   obtain_dep ⟨a, hap, hsa⟩ := (kpair_union_l M hp s).mpr (Or.inl rfl)
@@ -189,9 +186,8 @@ private theoremₛ nmap_image_l (hZF) (K H x : M.Domain) : ∃ t, ∀ v,
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtain_dep ⟨A, hA⟩ := check_range_l M hZF H
   obtain_dep ⟨C, hC⟩ := check_range_l M hZF K
-  obtainₛ P, hP := ⟪A × C⟫ using I
-  obtainₛ t, ht := ⟪v ∈ P | ∃ s b a c,
-    entry_sat_l(s, b, x) ∧ entry_sat_l(s, a, H) ∧ entry_sat_l(b, c, K) ∧ KPair_d(v, a, c)⟫
+  letₛ t := ⟪v ∈ (A × C as P) |
+    ∃ s b a c, entry_sat_l(s, b, x) ∧ entry_sat_l(s, a, H) ∧ entry_sat_l(b, c, K) ∧ KPair_d(v, a, c)⟫ using I
   refine ⟨t, fun v => (ht v).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain_dep ⟨s, b, a, c, _, ha, hc, hv⟩ := h
   exact (hP v).mpr ⟨a, (hA a).mpr ⟨s, ha⟩, c, (hC c).mpr ⟨b, hc⟩, hv⟩
@@ -204,8 +200,7 @@ private theoremₛ nmap_collect_l (hZF K x)
   obtainₛ (via [hD, h]) C₀, hc := ⟪∀ s ∈ D, ∃ H ∈ C₀, Nmap_graph_d(K, H) ∧ ∃ t, Entry_d(s, t, H)⟫
   obtainₛ C, hC := ⟪H ∈ C₀ | Nmap_graph_d(K, H)⟫
   refine ⟨C, fun H hH => ((hC H).mp hH).2, fun s b hs => ?_⟩
-  obtain_dep ⟨H, hH, hφH⟩ := hc s ((hD s).mpr ⟨b, hs⟩)
-  obtain_dep ⟨hH', t, ht⟩ := hφH
+  obtain_dep ⟨H, hH, hH', t, ht⟩ := hc s ((hD s).mpr ⟨b, hs⟩)
   exact ⟨H, t, (hC H).mpr ⟨hH, hH'⟩, ht⟩
 
 /-- 只消费原 ZF，一次构造任意标签关系的内部递归搬运图。 -/

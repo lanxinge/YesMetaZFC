@@ -85,14 +85,7 @@ theoremₛ Di_system_d.rel_at_l {x y u v i} (hu : Rd_entry_d u i p) (hv : Rd_ent
   refine ⟨?_, fun hr => ⟨i, u, v, hu, hv, hxu, hyv, hr⟩⟩
   rintro ⟨j, a, b, ha, hb, hxa, hyb, hab⟩
   obtain_dep ⟨k, _, hik, hjk⟩ := h.order.directed i j (h.index.bound_l hu).2 (h.index.bound_l ha).2
-  obtain_dep ⟨u', hu', huu'⟩ := h.total u i k hu hik
-  obtain_dep ⟨v', hv', hvv'⟩ := h.total v i k hv hik
-  obtain_dep ⟨a', ha', haa'⟩ := h.total a j k ha hjk
-  obtain_dep ⟨b', hb', hbb'⟩ := h.total b j k hb hjk
-  have eu := h.unique x a' u' k ha' hu' (h.comp x a a' hxa haa') (h.comp x u u' hxu huu')
-  have ev := h.unique y b' v' k hb' hv' (h.comp y b b' hyb hbb') (h.comp y v v' hyv hvv')
-  exact (h.relation u v i u' v' k hu hv hu' hv' huu' hvv').mpr
-    (eu ▸ ev ▸ (h.relation a b j a' b' k ha hb ha' hb' haa' hbb').mp hab)
+  chaseₛ [h]
 
 theoremₛ Di_system_d.rel_move_l {x y u} (hxu hy) :
     Di_rel_d p T R x y ↔ Di_rel_d p T R u y := by

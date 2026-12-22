@@ -148,10 +148,7 @@ noncomputable def ng_exists_m {n} (φ : UnarySchema n) : Formula 1 (n+3) := .exi
 theoremₛ ng_data_sat_l .. (hE) {n} (φ)
     (ρ : Env M n) (B R z A D : M.Domain) :
     Formula.satisfies (((((ρ.push B).push R).push z).push A).push D) (ng_data_m φ) ↔
-      Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by
-  have he : (⟨fun i => (Term.bound ⟨i.val+5, by omega⟩ : Term (n+5)).eval
-      (((((ρ.push B).push R).push z).push A).push D), ρ.free⟩ : Env M n) = ρ := by cases ρ; rfl
-  exact (ng_witness_sat_l hE φ _ _ _ _ _ _ _).trans (he ▸ Iff.rfl)
+      Ng_witness_d (B := B) (R := R) (z := z) φ ρ A D := by balance [ng_witness_sat_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_WitnessSyntax

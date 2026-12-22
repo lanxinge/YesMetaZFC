@@ -57,8 +57,7 @@ theoremₛ bp_same_measure_eq_l (hZF)
   obtainₛ L, hl := ⟪z ∈ H | z ∈ K⟫
   have hLU := FilterZF.inter_mem_d hU.1 hHU hKU hl
   obtain_dep ⟨e, he, increasing⟩ := nm_large_enumeration_l I hZF hκ hU nonprincipal complete hLU
-  obtain_dep ⟨N, f, _, sub, _, hf, hfinc⟩ := bp_initial_exists_l I hZF
-    (hω.isOrdinal (ZF.modelsKP hZF)) hωκ he.1.1 increasing
+  obtain_dep ⟨N, f, _, sub, _, hf, hfinc⟩ := fillₛ bp_initial_exists_l via [hω.isOrdinal (ZF.modelsKP hZF), he.1.1]
   exact bp_common_sequence_eq_l hZF hω family hD hE indH indK hf.1.1 hfinc
     (fun x hx => ((hl x).mp (sub x hx)).1) (fun x hx => ((hl x).mp (sub x hx)).2)
 

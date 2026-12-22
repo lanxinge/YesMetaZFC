@@ -29,8 +29,7 @@ theoremₛ two_step_compose_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
     · intro x hx
       exact ⟨hx.1, fun he => KP.mem_irrefl_d (ZF.modelsKP hZF) C (he ▸ hx.1)⟩
     · obtain_dep ⟨a, ha⟩ := hH.inhabited
-      obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1
-      balance via []
+      balance via [(two_step_fiber_l O hZF hU h hb hA a).mp (hH.proper a ha).1]
     · rintro x y ⟨hx, p, s, a, hxp, hp, hs, ha⟩ hy hxy
       obtain_dep ⟨q, t, hyq, htW, hqb, htm⟩ := (h.conditions y).mp hy
       obtain_dep ⟨hpq, hst⟩ := (two_step_le_l h hx hy hxp hyq).mp hxy

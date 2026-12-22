@@ -63,8 +63,7 @@ theoremₛ coll_union_l (hZFC : M.Models ZFC) {ω X Y B f} (hω : M.IsOmega ω)
     (hd : ∀ i j p q, M.mem i j → M.PairMember I i p f → M.PairMember I j q f → M.MemberSubset p q) :
     ∃ q, M.mem q B ∧ ∀ i p, M.PairMember I i p f → M.MemberSubset p q := by
   let hZF := ZFC.models_zf_l hZFC
-  letₛ A := ⟪ranₛ(f)⟫
-  letₛ q := ⟪⋃A⟫
+  letₛ q := ⟪⋃(ranₛ(f) as A)⟫
   have ha {p} (hp : M.mem p A) : Coll_d I ω X Y p := by
     obtain_dep ⟨i, hi⟩ := (hA p).mp hp; exact (hB p).mp (hf.output_mem_of_pairMember hi)
   have hcA : M.CardinalLessOrEqual I A ω := ZFC.surjection_bound_l I hZFC

@@ -71,8 +71,7 @@ theoremₛ std_spill_iff_m (h)
       Coi_d lt_l Numeral.Std_d (fun a => φ.satisfies (ρ.pushFree a)) := by
   refine cut_spill_iff_m h (I := Numeral.Std_d) ?_ ⟨0, rfl⟩ ?_ proper φ ρ
   · rintro a _ hab ⟨k, rfl⟩
-    obtain ⟨j, e⟩ := (Numeral.lt_value_m h k).mp hab
-    exact ⟨j.val, e⟩
+    balance via [(Numeral.lt_value_m h k).mp hab]
   · rintro _ ⟨k, rfl⟩
     exact ⟨k+1, rfl⟩
 

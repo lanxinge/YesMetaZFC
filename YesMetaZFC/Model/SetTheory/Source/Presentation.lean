@@ -193,9 +193,7 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     obtain_dep ⟨a, ha, haE⟩ := qonto E hE
     obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
     refine ⟨x, (he.bound_l hax).2, ⟨a, ha, haE, hax⟩, ?_⟩
-    intro y hy
-    obtain_dep ⟨b, _, hbE, hby⟩ := hy
-    balance [Iff.mp, kernel, Eq.refl]
+    chaseₛ
   have gspec E x := gs E x
   let η : Env M 3 := ⟨Fin.cases Q (Fin.cases q (fun _ => A)), fun _ => A⟩
   let ψ : BinarySchema 3 := {
@@ -212,23 +210,9 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
     η (Fin.cases hQ (Fin.cases hq (fun _ => hA))) hC hC
   have iso : Wc_iso_d C S B g := by
     refine ⟨hB, by balance [fn0_of_function_l] , ?_, ?_, ?_⟩
-    · intro x hx
-      obtain_dep ⟨a, ha, hax⟩ := onto x hx
-      obtain_dep ⟨E, hE, haE⟩ := hqf.2.1 a ha
-      exact ⟨E, hE, (gs E x).mpr ⟨hE, ⟨a, ha, haE, hax⟩⟩⟩
-    · intro E _ H _ x _ he' hh'
-      obtain_dep ⟨_, a, _, haE, hax⟩ := (gspec E x).mp he'
-      balance [Iff.mpr, kernel, Eq.refl] via [(gspec H x).mp hh']
-    · intro E hE H hH x _ y _ he' hh'
-      obtain_dep ⟨_, a, ha, haE, hax⟩ := (gspec E x).mp he'
-      obtain_dep ⟨_, b, hb, hbH, hby⟩ := (gspec H y).mp hh'
-      rw [ss E H, sat' E H]
-      refine ⟨?_, fun hxy => ⟨hE, hH, a, ha, b, hb, haE, hbH, by balance [Iff.mpr, member]⟩⟩
-      rintro ⟨_, _, a', ha', b', hb', ha'E, hb'H, edge⟩
-      obtain_dep ⟨x', _, ha'x⟩ := he.2.1 a' ha'
-      obtain_dep ⟨y', _, hb'y⟩ := he.2.1 b' hb'
-      exact (kernel a' a E E x' x ha'E haE ha'x hax).mp rfl ▸
-        (kernel b' b H H y' y hb'H hbH hb'y hby).mp rfl ▸ (member a' b' x' y' ha'x hb'y).mp edge
+    · chaseₛ
+    · chaseₛ
+    · chaseₛ
   have small' := sc_small_image_l hZF hω hX hm theory hA hC hq small hqf qonto
   obtain_dep ⟨B', g', hB', hg', iso'⟩ := collapse.collapse_l I (ZF.modelsKP hZF) hX hm hC hS small' (iso.well_founded_l (ZF.modelsKP hZF)) (iso.extensional_l hZF.1)
   have eB := iso'.unique_l hZF iso
@@ -245,15 +229,9 @@ theoremₛ sc_presentation_l {ω c X R A Q B e}
       simp only [schema_read, χ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ξ
     (Fin.cases hg' (Fin.cases hq (fun _ => hC))) hA hB' (fun a ha => by
-      obtain_dep ⟨E, hE, haE⟩ := hqf.2.1 a ha
-      obtain_dep ⟨x, hx, hEx⟩ := hg.2.2 E hE
-      exact ⟨x, hx, (comp a x).mpr ⟨E, hE, haE, hEx⟩⟩)
+      chaseₛ)
   have eq := fn.ext_l hZF.1 he (fun a ha => by
-    obtain_dep ⟨x, _, hax⟩ := fn.2.1 a ha
-    obtain_dep ⟨E, _, haE, hEx⟩ := (comp a x).mp (fs a x hax)
-    obtain_dep ⟨_, b, _, hbE, hbx⟩ := (gspec E x).mp hEx
-    obtain_dep ⟨y, _, hay⟩ := he.2.1 a ha
-    exact ⟨x, hax, ((kernel b a E E x y hbE haE hbx hay).mp rfl).symm ▸ hay⟩)
+    chaseₛ)
   exact ⟨hB', eq ▸ hf⟩
 
 end YesMetaZFC.SetTheory.Internal

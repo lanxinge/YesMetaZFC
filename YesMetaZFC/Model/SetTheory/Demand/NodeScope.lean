@@ -1,4 +1,4 @@
-import YesMetaZFC.Model.SetTheory.Internal.FiniteSource
+import YesMetaZFC.Model.SetTheory.Internal.QuotientProgram
 import YesMetaZFC.Model.SetTheory.Internal.Hereditary
 import YesMetaZFC.Model.SetTheory.Internal.Theory
 import YesMetaZFC.Model.SetTheory.Game.NodeEmbedding
@@ -17,43 +17,26 @@ open Definitional.Project
 universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
-private set_predicate Td_build_formula_d / td_build_m (ω n F m G u) in M using I satisfies td_build_read_l :=
-  ⟪sfm_sat_l(ω, m, G) ∧ Formula.satisfies_isRestriction_iff(F, G, n) ∧ n ⊆ m ∧ u ∈ m⟫
-
-@[simp] private theoremₛ td_build_closed_l {d} (ω n F m G u : Term d)
-    (hw : ω.freeSupport = []) (hn : n.freeSupport = []) (hF : F.freeSupport = [])
-    (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
-    (td_build_m (𝒞 := 𝒞) ω n F m G u).FreeClosed := by
-  simp -implicitDefEqProofs [td_build_m,Definitional.Formula.FreeClosed,hw,hn,hF,hm,hG,hu]
-
-private theoremₛ td_build_sat_l (hE : Extensional M) .. (ρ : Env M d) (ω n F m G u) :
-    Formula.satisfies ρ (td_build_m (𝒞 := 𝒞) ω n F m G u) ↔
-      Sbuild_d I (ω.eval ρ) (n.eval ρ) (F.eval ρ) (m.eval ρ) (G.eval ρ) (u.eval ρ) := by
-  simp only [td_build_m,Formula.satisfies_conj_iff,sfm_sat_l I hE,
-    Formula.satisfies_isRestriction_iff I,Formula.satisfies_subset_iff,Formula.satisfies_mem_iff]
-  exact ⟨fun ⟨a,b,c,d⟩ => ⟨a,b,c,d⟩,fun h => ⟨h.program,h.cut,h.span,h.root⟩⟩
-
 set_predicate Td_any_d / td_any_m (ω A b n m G u) in M using I :=
   ⟪∀ X R E f x, Formula.satisfies_isFunctionSpace_iff(E, ω, X) → f ∈ E →
     Formula.satisfies_orderedPairMem_iff(b, x, f) → (ssat_sat_l(X, R, E, G, m, u, f) ↔ (∃ i ∈ n, i ∈ A ∧
     Formula.satisfies_orderedPairMem_iff(i, x, f)))⟫
 
-@[simp] theoremₛ td_any_closed_l .. (ω A b n m G u : Term d)
-    (hw) (hA : A.freeSupport = []) (hb : b.freeSupport = [])
-    (hn hm hG hu) :
+@[simp] theoremₛ td_any_closed_l {d} (ω A b n m G u : Term d)
+    (hw : ω.freeSupport = []) (hA : A.freeSupport = []) (hb : b.freeSupport = [])
+    (hn : n.freeSupport = []) (hm : m.freeSupport = []) (hG : G.freeSupport = []) (hu : u.freeSupport = []) :
     (td_any_m (𝒞 := 𝒞) ω A b n m G u).FreeClosed := by
   simp -implicitDefEqProofs [td_any_m,Formula.isFunctionSpace,Definitional.Formula.FreeClosed,hw,hA,hb,hn,hm,hG,hu]
 
 theoremₛ td_any_build_l (hZF : M.Models ZF) {ω A b n n₀ F₀}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) (base : Sfm_d I ω n₀ F₀) :
     ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b n m G u := by
-  let ρ : Env M 5 := ⟨fun i => [b,A,ω,n₀,F₀].get i,fun _ => ω⟩
   let φ : UnarySchema 5 := { code := closedₛ .existsE (.existsE (.existsE (.conj
-    (td_build_m (𝒞 := 𝒞) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest)
+    (sbuild_m (𝒞 := 𝒞) (.bound 6) (.bound 7) (.bound 8) (.bound 2) (.bound 1) .newest)
       (td_any_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)))) }
-  have sat k : φ.denote ρ k ↔ ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b k m G u := by
+  have sat k : φ.denote envₛ[b, A, ω, n₀, F₀] k ↔ ∃ m G u, Sbuild_d I ω n₀ F₀ m G u ∧ Td_any_d I ω A b k m G u := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
-      td_build_sat_l I hZF.1,td_any_sat_l I hZF.1]
+      sbuild_sat_l I hZF.1,td_any_sat_l I hZF.1]
     rfl
   apply (sat n).mp
   refine_balance [hω.induction, ZF.separation_exists_d]
@@ -162,8 +145,7 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
     (Fin.cases (uq (lb e he)) (Fin.cases (uq (hσ 0))
       (Fin.cases ((pq b).mpr (Or.inl bp.predecessor_mem))
         (Fin.cases pq.predecessor_mem (fun i => Fin.elim0 i)))))
-  obtain_dep ⟨m₃,G₃,u₃,compile,truth⟩ := source_compile_core_l I hZF hω (source_core_l φ)
-    (source_core_closed_l φ closed) v hq hv two.program
+  obtain_dep ⟨m₃,G₃,u₃,compile,truth⟩ := fillₛ source_compile_core_l via [source_core_closed_l φ closed, two.program]
   obtain_dep ⟨m₄,G₄,u₄,bothNode,both⟩ := sfm_and_l I hZF hω compile.program (compile.span u₂ two.root) compile.root
   have prior := (two.comp I compile).comp I bothNode
   obtain_dep ⟨m₅,G₅,u₅,bothAll,all⟩ := sfm_and_l I hZF hω bothNode.program (prior.span u₁ one.root) bothNode.root
@@ -195,9 +177,7 @@ theoremₛ td_node_build_l {ω e l b A B} (hω : M.IsOmega ω)
       ((read₁ c X R E f₂ g model trans hE hf₂ bg).trans (groups A g))
     have secondRead := (compile.sat_l I hZF two.program two.root X R E f₂).symm.trans
       ((read₂ c X R E f₂ h model trans hE hf₂ ph).trans (groups B h))
-    let ρ : Env (rt_model_l X nx) 5 := ⟨fun i =>
-      [⟨k,ff.output_mem_of_pairMember fk⟩,⟨S,ff.output_mem_of_pairMember fS⟩,
-        ⟨s,ff.output_mem_of_pairMember fs⟩,⟨g,hg⟩,⟨h,hh⟩].get i,fun _ => ⟨g,hg⟩⟩
+    let ρ := { envₛ[(rt_model_l X nx) | k, S, s, g, h] with free := fun _ => ⟨g,hg⟩ }
     let η : Env (smdl_structure_l I (R := R) model.1.2.1) 5 := ⟨ρ.bound,ρ.free⟩
     have values : ∀ i, Rd_entry_d (v i) (η.bound i).val f₂ := Fin.cases ((same (σ 1) k (hσ 1)).mp fk)
       (Fin.cases ((same e S (lb e he)).mp fS) (Fin.cases ((same (σ 0) s (hσ 0)).mp fs)
@@ -291,8 +271,7 @@ theoremₛ tt_demand_node_query_l {ω e n l U D s k} (hω : M.IsOmega ω)
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have same i x (hi : M.mem i n) : Rd_entry_d i x r ↔ Rd_entry_d i x f₁ := by
     refine ⟨vars i x,fun hx => ?_⟩
-    obtain_dep ⟨y,_,hy⟩ := type.tuple.2.1 i hi
-    exact ff₁.1.2 i y x (vars i y hy) hx ▸ hy
+    chaseₛ [type.tuple.2, ff₁.1]
   have constants i : Rd_entry_d (σ i) (a i) f₁ := value (σ i) (v i) (a i) (params i) (Or.inr (Or.inr (hv i)))
   have groups g h : (Td_group_d I O l f₁ g ∧ Td_group_d I E l f₁ h) ↔ Td_groups_d I ω e l r g h := by
     have first g : Td_group_d I O l f₁ g ↔
@@ -362,8 +341,7 @@ noncomputable def td_node_query_m {d} (ω e n l U D s k q : Term d) : Formula 1 
     (hs : s.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
     (td_node_query_m ω e n l U D s k q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr td_node_query0_closed_l
-  exact Fin.cases hω (Fin.cases he (Fin.cases hn (Fin.cases hl (Fin.cases hU
-    (Fin.cases hD (Fin.cases hs (Fin.cases hk (Fin.cases hq (fun i => Fin.elim0 i)))))))))
+  rowₛ
 
 theoremₛ td_node_query_sat_l (I : kpair_convention_l.Interpretation M) (hKP : M.Models KP)
     .. (ρ : Env M d) (ω e n l U D s k q) :
@@ -465,8 +443,7 @@ theoremₛ td_record_append_l {ω e k X S a b p α d q r₀}
   have same i x (hi : M.mem i q) : Rd_entry_d i x r ↔ Rd_entry_d i x r₀ := by
     refine (g₂ i x).trans ⟨?_,fun hx => Or.inl ((g₁ i x).mpr (Or.inl hx))⟩
     · rintro (hx | ⟨eq,_⟩)
-      · exact ((g₁ i x).mp hx).elim id
-          (fun h => (KP.mem_irrefl_d hKP q (h.1 ▸ hi)).elim)
+      · chaseₛ
       · exact (KP.mem_irrefl_d hKP h (eq ▸ (sh i).mpr (Or.inl hi))).elim
   have groups' : Td_groups_d I ω e q r a b := by
     constructor

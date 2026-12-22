@@ -31,21 +31,19 @@ theoremₛ ck_pool_exists_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) (D : M.Do
     constructor
     · rintro ⟨p,v,vs,vA⟩
       obtain_dep ⟨d,t,hd,ct,pair⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check v).mp vA
-      obtain ⟨eq,_⟩ := kpair_injective_l M vs pair
-      exact ⟨d,hd,eq.symm ▸ ct⟩
+      chaseₛ
     · rintro ⟨d,hd,ct⟩
       obtain ⟨v,pair⟩ := I.total s b
       exact ⟨b,v,pair,(check_mem_l M hZF.1 (check_ind_l M hZF) check v).mpr ⟨d,s,hd,ct,pair⟩⟩
-  obtainₛ C, product := ⟪S × B⟫ using I
-  obtainₛ W, power := ⟪𝒫(C)⟫
+  letₛ W := ⟪𝒫((S × B as C))⟫ using I with power
   refine ⟨W,fun t => (power t).trans ?_⟩
   constructor
   · intro sub v hv
-    obtain_dep ⟨s,hs,p,hp,pair⟩ := (product v).mp (sub v hv)
+    obtain_dep ⟨s,hs,p,hp,pair⟩ := (hC v).mp (sub v hv)
     balance via [(checks s).mp hs]
   · intro bounded v hv
     obtain_dep ⟨s,p,d,pair,hp,hd,ct⟩ := bounded v hv
-    exact (product v).mpr ⟨s,(checks s).mpr ⟨d,hd,ct⟩,p,hp,pair⟩
+    exact (hC v).mpr ⟨s,(checks s).mpr ⟨d,hd,ct⟩,p,hp,pair⟩
 
 theoremₛ Ck_pool_d.unique_l (hE : Extensional M) {B b D W V : M.Domain}
     (h : Ck_pool_d B b D W) (k : Ck_pool_d B b D V) : W = V :=
@@ -76,8 +74,7 @@ theoremₛ Ck_pool_d.represent_l (hZF) {B R z b D W a : M.Domain}
   obtain_dep ⟨s,p,pair,hp,_⟩ := (name_unfold_l M (name_ops_l M hZF) B t).mp nt v hv
   obtain_dep ⟨q,⟨u,up,hu⟩,_⟩ := bound s p ⟨v,pair,hv⟩
   obtain_dep ⟨d,s',hd,cs,up'⟩ := (check_mem_l M hZF.1 (check_ind_l M hZF) check u).mp hu
-  obtain ⟨eq,_⟩ := kpair_injective_l M up up'
-  exact_pack ⟨s,p,d,pair,hp,hd,eq.symm ▸ cs⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 

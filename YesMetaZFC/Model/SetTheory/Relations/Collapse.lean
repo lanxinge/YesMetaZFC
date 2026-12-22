@@ -26,7 +26,6 @@ theoremₛ wc_smaps_l (hZF : M.Models ZF) {ω c X R} (hω : M.IsOmega ω)
   obtain_dep ⟨j, hj, js⟩ := ZF.exists_inverseBijectionWithPairs hZF I hf
   refine_pack ⟨B, F, j, d, S, ht, hg, hf, ⟨hd, hs⟩, by balance [smap_of_iso_l] , hj,
     fun x y => js y x, smap_of_iso_l I hZF hω hd hm hj ?_⟩
-  intro x y a b ha hb
-  exact (atom a b x y ((js x a).mp ha) ((js y b).mp hb)).symm
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

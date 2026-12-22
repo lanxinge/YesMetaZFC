@@ -299,8 +299,7 @@ theoremₛ ssat_value_l (hZF) {X R E F n H k Y}
   constructor
   · rintro ⟨J, Z, hJ, hZ, hf⟩
     have he := seval_unique_l I hZF hJ hH
-    subst J
-    exact (hH.1.2.1.2 k Z Y hZ hY) ▸ hf
+    chaseₛ [hH.1.2.1]
   · exact fun hf => ⟨H, Y, hH, hY, hf⟩
 
 /-- 直接解码任意一行，所得递归语义使用精确的先前真值表。 -/
@@ -316,10 +315,7 @@ theoremₛ seval_unfold_l (hE) {X R E F n H k c Y}
   constructor
   · rintro ⟨l, d, hl, hld, h⟩
     have he := hl.eq hE hd
-    subst l
-    have he := hF.2 k d c hld hc
-    subst d
-    exact h
+    chaseₛ
   · exact fun h => ⟨k, c, hd, hc, h⟩
 
 end YesMetaZFC.SetTheory.Internal
@@ -397,9 +393,7 @@ theoremₛ ssat_rel_l (hZF) {ω V X R E F n H r c i j f x y}
   have hh := (hE f).mp hf
   constructor
   · rintro ⟨_, a, b, ha, hb, hr⟩
-    have hx := hh.1.2 i a x ha hi
-    have hy := hh.1.2 j b y hb hj
-    exact hx ▸ hy ▸ hr
+    chaseₛ
   · exact fun hr => ⟨hf, x, y, hi, hj, hr⟩
 
 theoremₛ ssat_eq_l (hZF) {ω V X R E F n H r c i j f x y}
@@ -614,8 +608,7 @@ theoremₛ smdl_satisfaction_l (hZF) {ω c X R} (hω : M.IsOmega ω)
       ∀ a f, M.PairMember I a f S ↔ M.mem a C ∧ M.mem f E ∧ Satisfies_d I ω c a f := by
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨E, hE, _⟩ := senv_space_l I hZF ω hM.2.1
-  obtainₛ U, hU := ⟪C ∪ E⟫
-  obtainₛ S, hS, hs := ⟪a, f ∈ U | a ∈ C ∧ f ∈ E ∧ Satisfies_d(ω, c, a, f)⟫ using I
+  letₛ S := ⟪a, f ∈ (C ∪ E as U) | a ∈ C ∧ f ∈ E ∧ Satisfies_d(ω, c, a, f)⟫ using I with hS, hs
   refine_pack ⟨C, E, S, hC, hE, hS.1, fun a f => (hs a f).trans ?_⟩
   exact ⟨fun h => h.2.2, fun h => ⟨(hU a).mpr (Or.inl h.1), (hU f).mpr (Or.inr h.2.1), h⟩⟩
 
@@ -696,10 +689,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 theoremₛ sfm_prefix_subset_l {ω n F m G} (hF : Sfm_d I ω n F) (hG : Sfm_d I ω m G)
-    (h : M.IsRestrictionOf I F G n) : M.MemberSubset n m := by
-  intro i hi
-  obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 i).mp hi
-  exact (hG.2.1.2.2 i).mpr ⟨c, ((h.2 i c).mp hc).2⟩
+    (h : M.IsRestrictionOf I F G n) : M.MemberSubset n m := by chaseₛ [hF.2.1.2, hG.2.1.2, h]
 
 theoremₛ sfm_append_prefix_l (hZF : M.Models ZF) {ω n F c G} (hF)
     (h : ∀ i a, M.PairMember I i a G ↔ M.PairMember I i a F ∨ (i = n ∧ a = c)) :

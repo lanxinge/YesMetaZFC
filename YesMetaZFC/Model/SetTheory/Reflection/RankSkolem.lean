@@ -24,8 +24,7 @@ theoremₛ ssk_exists_l (hZFC : M.Models ZFC) {ω X} (hω : M.IsOmega ω) (c : M
   obtain_dep ⟨u, hu⟩ := hX
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtainₛ T, hT := ⟪C × ω⟫ using I
-  obtainₛ D, hD := ⟪T × S⟫ using I
+  letₛ D := ⟪(C × ω as T) × S⟫ using I
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push c).push X).push u
   let φ : BinarySchema 4 := { code := closedₛ ssk_choice_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hφ p x : φ.denote ρ p x ↔ Ssk_choice_d I ω c X u p x := readₛ ssk_choice_sat_l I hZF.1 _ _ _ _ _ _ _
@@ -130,9 +129,8 @@ theoremₛ ssk_hull_enum_l (hZFC) {ω κ c X R A f} (hω)
   obtain_dep ⟨r, hr⟩ := (show M.Equinumerous I κ A from ⟨f, hf⟩).symm hZF I
   have hμinf : M.IsInfiniteCardinal I ω μ := ⟨hμ.1,
     (ZF.exists_inclusionInjection hZF I hωκ).elim fun p hp => ZF.exists_compositionInjection hZF I hp hq.1⟩
-  obtain_dep ⟨u, C, S, T, D, K, N, skolem, hull, small, _, _⟩ := ssk_hull_bound_l I hZFC hω hμinf hM hA
-    (ZF.exists_compositionInjection hZF I hr.1 hq.1)
-  obtain_dep ⟨p, hp⟩ := small
+  obtain_dep ⟨u, C, S, T, D, K, N, skolem, hull, ⟨p, hp⟩, _,
+    _⟩ := ssk_hull_bound_l I hZFC hω hμinf hM hA (ZF.exists_compositionInjection hZF I hr.1 hq.1)
   obtain_dep ⟨q', hq'⟩ := hμ.2
   obtain_dep ⟨g, hg⟩ := ZF.equinumerous_of_cardinalLessOrEqual hZF I
     ((ZF.exists_inclusionInjection hZF I hull.1).elim fun j hj => ZF.exists_compositionInjection hZF I hf.1 hj)

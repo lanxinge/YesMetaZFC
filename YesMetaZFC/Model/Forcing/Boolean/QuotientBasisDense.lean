@@ -42,8 +42,7 @@ theoremₛ quotient_basis_l (hM : M.Models ZF) (hN : N.Models ZF)
       obtain ⟨p,hp,rfl⟩ := (full C x).mp hx
       obtain ⟨Y,_,rfl⟩ := (full L y).mp (imageFn.output_mem_of_pairMember xy)
       exact_pack ⟨p,hp,rfl,Y,(entry p Y Γ).mpr xy,yd⟩
-    · rintro ⟨p,hp,rfl,Y,pY,YD⟩
-      exact ⟨(image_member_l j inj full).mpr hp,j Y,(entry p Y Γ).mp pY,YD⟩
+    · chaseₛ
   have preord : Preord_d N B (j R) := by
     constructor
     · intro x hx

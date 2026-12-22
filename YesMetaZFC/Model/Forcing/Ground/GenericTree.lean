@@ -40,8 +40,7 @@ theoremₛ image_cl_at_l {ω X T J K n e u} (fe : Fn0_d n X e) :
       ∃ x y, Rd_entry_d x y r ∧ j x = a ∧ j y = b := by
     obtain_dep ⟨p,pair,hp⟩ := ab
     obtain ⟨p₀,hp₀,rfl⟩ := (full r p).mp hp
-    obtain_dep ⟨x,y,xy,rfl,rfl⟩ := image_kpair_pull_l hM hN j inj full pair
-    exact ⟨x,y,⟨p₀,xy,hp₀⟩,rfl,rfl⟩
+    balance via [image_kpair_pull_l hM hN j inj full pair]
   constructor
   · intro check m t q v k l s p x hm ht fq pair vk hk kl hl cs pp lx
     -- 任务条目及有序对坐标均为旧对象，不对无界节点公式直接使用绝对性。
@@ -233,9 +232,8 @@ theoremₛ image_gn_node_l {ω X Q T n e f u} :
       exact (edge q p T).mpr (node.check.decreasing (j i) (j k) (j p) (j q) (mem.mpr hi) (mem.mpr hk)
         ((image_successor_iff_l hM hN j inj full).mp succ) ((edge i p f).mp ip) ((edge k q f).mp kq))
     · intro i k D p hi hk iD ik kp dense
-      exact mem.mp (node.check.hits (j i) (j k) (j D) (j p) (mem.mpr hi) (mem.mpr hk)
-        ((edge i D e).mp iD) ((edge i k u).mp ik) ((edge k p f).mp kp)
-        ((gn_dense_image_l hM hN j inj full Q T D).mp dense))
+      exact mem.mp (fillₛ node.check.hits .. (mem.mpr hi) (mem.mpr hk) ((edge i D e).mp iD) ((edge i k u).mp ik)
+        ((edge k p f).mp kp) ((gn_dense_image_l hM hN j inj full Q T D).mp dense))
 
 omit hM hN in
 /-- 保持原树的全部节点定义，所以目标中的新枝仍可直接调用原调度解码。 -/

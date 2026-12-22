@@ -25,8 +25,7 @@ theoremₛ mv_collapse_name_l (Z : M.Models ZF) {w b} (hw : M.IsOmega w)
           Check_d M b t s ∧ M.IsSingletonOf p t := by
   let K := ZF.modelsKP Z
   let I := kp_pair_l K
-  obtainₛ X, hX := ⟪w × A⟫ using I
-  obtainₛ B, cond := ⟪p ∈ 𝒫(X) | Mv_collapse_cond_d(p)⟫ using I
+  letₛ B := ⟪p ∈ 𝒫((w × A as X)) | Mv_collapse_cond_d(p)⟫ using I with cond
   have bB := (cond b).mpr ⟨fun t ht => (hb t ht).elim,mv_collapse_empty_l K hw hb⟩
   have cell t (ht : M.mem t X) p (s : M.IsSingletonOf p t) : M.mem p B := by
     obtain_dep ⟨i,hi,a,_,it⟩ := (hX t).mp ht

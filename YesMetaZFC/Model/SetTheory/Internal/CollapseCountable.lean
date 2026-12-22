@@ -65,9 +65,6 @@ theoremₛ Smap_d.countable_factor_l {ω a c d D X R Y S j σ k ι T}
   -- 交换三角形恢复全部内部公式的初等性，传递种子给出指定值的一致性。
   refine_pack ⟨hkX, hDX, hTX, by balance [smap_factor_l, fn0_function_l, ZF.modelsKP] ,
     ⟨η, hη, bound⟩, fun x y hxy hy => ?_⟩
-  obtain_dep ⟨z, hz, hxz⟩ := fn.2.1 x (hσ.1.1.input_mem_of_pairMember hxy)
-  obtain_dep ⟨v, _, hzv⟩ := hj.1.1.2.2 z hz
-  have eq := hσ.1.1.1.2 x v y (comm x z v hxz hzv) hxy
-  exact hj.1.2 z y y (eq ▸ hzv) (fixed y hy) ▸ hxz
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

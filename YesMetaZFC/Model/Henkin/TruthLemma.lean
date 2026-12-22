@@ -32,9 +32,7 @@ private theoremₛ rel_truth (result : Result background)
       ((HSignature σ).relDomain relation)) :
     Formula.satisfies (canonical_env result) (.rel relation arguments) ↔
       result.candidate (.rel relation arguments) := by
-  have hArguments := eval_arguments_equivalent result arguments
-  simpa [Formula.satisfies, model, relInterp] using
-    rel_mem_congr_iff result relation hArguments
+  balance [rel_mem_congr_iff, eval_arguments_equivalent]
 
 omit [DecidableEq σ.SortSymbol] in
 /-- 等词原子的语义相等恰好是闭项商中的候选等价。 -/

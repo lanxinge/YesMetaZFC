@@ -136,14 +136,12 @@ theoremₛ ng_trace_club_l {ω χ H δ F G b A X} (hω : M.IsOmega ω)
   obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
   have ht := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω hK.codes) ⟨id, hid.1⟩ hK.labels
   -- 运算族本身是实际三元集合；标签使用 (运算图,原规则)，无需宿主选择函数。
-  obtainₛ O₀, h₀ := ⟪u ∪ {K}⟫
-  obtainₛ O₁, h₁ := ⟪O₀ ∪ {P}⟫
-  obtainₛ O₂, h₂ := ⟪O₁ ∪ {Q}⟫
+  letₛ O₂ := ⟪((u ∪ {K} as O₀) ∪ {P} as O₁) ∪ {Q}⟫ with h₂
   have hO : ∀ L, M.mem L O₂ ↔ L = K ∨ L = P ∨ L = Q := by
     intro L
-    simp only [h₂ L, h₁ L, h₀ L, iff_false_intro (hu L), false_or, or_assoc]
+    simp only [h₂ L, hO₁ L, hO₀ L, iff_false_intro (hu L), false_or, or_assoc]
   have ho := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
-    (ZF.countable_insert_l I hZF hω (ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω hu)) h₀) h₁) h₂
+    (ZF.countable_insert_l I hZF hω (ZF.finite_countable_l I hZF hω (ZF.finite_empty_l I hZF hω hu)) hO₀) hO₁) h₂
   obtain_dep ⟨W, E, L, _, hE, hL, hW, hc⟩ := ZF.fc_family_l I hZF hω hK.domain ht ho (by
     intro L hL
     rcases (hO L).mp hL with rfl | rfl | rfl

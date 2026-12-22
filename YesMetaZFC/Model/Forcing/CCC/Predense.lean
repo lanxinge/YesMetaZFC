@@ -66,8 +66,7 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
   have hanti : Antichain_d M B R z X := by
     refine ⟨fun r hr => ?_, fun r s hr hs hrs => ?_⟩
     · obtain_dep ⟨i, hi⟩ := (hX r).mp hr
-      obtain_dep ⟨_, _, hr, _⟩ := spec hi
-      exact ⟨hr.1, hr.2.1⟩
+      balance via [spec]
     · obtain_dep ⟨i, hi⟩ := (hX r).mp hr
       obtain_dep ⟨j, hj⟩ := (hX s).mp hs
       exact hG.1.2 i r s hi (unique hi hj hrs ▸ hj)
@@ -76,12 +75,7 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
   obtainₛ K, hK := ⟪F ↾ J⟫ using I
   have hKF : M.IsSetFunction I K ∧ (∀ i, M.mem i J ↔ ∃ p, M.PairMember I i p K) := ⟨⟨hK.1, fun i p q hp hq =>
     hF.1.2 i p q ((hK.2 i p).mp hp).2 ((hK.2 i q).mp hq).2⟩, fun i => by
-    constructor
-    · intro hi
-      obtain_dep ⟨p, _, hp⟩ := hF.2.2 i ((hJ i).mp hi).1
-      exact ⟨p, (hK.2 i p).mpr ⟨hi, hp⟩⟩
-    · rintro ⟨p, hp⟩
-      exact ((hK.2 i p).mp hp).1⟩
+    chaseₛ [hF.2, hK]⟩
   obtainₛ D, hD := ⟪ranₛ(K)⟫ using I via hKF.1, hKF.2
   have hKD : M.IsSetFunctionFromTo I K J D := ⟨hKF.1, hKF.2, fun i hi => by
     obtain_dep ⟨p, hp⟩ := (hKF.2 i).mp hi
@@ -107,8 +101,7 @@ theoremₛ ccc_predense_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) {ω A
     rcases hmin k hkT with he | hjk
     · have he := hZF.1.eq_of_same_members j k he
       exact hκ.wellOrder.linear.irrefl k (hκ.transitive j hjκ k hkj) (he ▸ hkj)
-    · exact hκ.wellOrder.linear.irrefl j hjκ (hκ.wellOrder.linear.trans j hjκ k
-        (hκ.transitive j hjκ k hkj) j hjκ hjk hkj)⟩⟩
+    · exact hκ.wellOrder.linear.irrefl j hjκ (fillₛ hκ.wellOrder.linear.trans via [hκ.transitive j hjκ k hkj])⟩⟩
   exact ⟨q, (hD q).mpr ⟨j, (hK.2 j q).mpr ⟨hjJ, hjq⟩⟩, r, hrp, hrq⟩
 
 /-- 对实际函数族取可数个原始代表；允许投影图有任意重复值。 -/

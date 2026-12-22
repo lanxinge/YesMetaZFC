@@ -78,8 +78,7 @@ theoremₛ two_step_second_l (h : Two_step_d M B R z b A T W C S) (L : Cond_orde
       | free _ => exact hA
       | bound i => exact Fin.cases hs (Fin.cases hf (Fin.cases hT (fun _ => hA))) i
     have hd' : Formula.satisfies η φ := by balance [Iff.mpr, stage_dense_sat_l, extension_ext_l]
-    obtain_dep ⟨c, hc, hφc⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hd'
-    obtain_dep ⟨hcB, y, d, t, hy, hyd, hdc⟩ := hc
+    obtain_dep ⟨c, ⟨hcB, y, d, t, hy, hyd, hdc⟩, hφc⟩ := (forcing_truth_l O hZF hU φ hφ ρ η hρ).mpr hd'
     obtain_dep ⟨v, hv, hvx, hvy⟩ := hV.directed x y hx hy
     obtain_dep ⟨r, w, hvr, _, hr, _⟩ := coords hv
     have hyC := (hV.proper y hy).1
@@ -156,8 +155,7 @@ theoremₛ two_step_recover_l (h : Two_step_d M B R z b A T W C S) (L : Cond_ord
       ⟨p, hpG, ((two_step_le_l h hxC hxC hxp hxp).mp (L.refl x hxC)).2⟩
     balance via []
   · rintro ⟨hxC, p, s, a, hxp, hpG, hs, _, y, q, t, c, hy, hyq, ht, hca⟩
-    obtain_dep ⟨r, hrG, hrp, hts⟩ := rel_force_below_l O hZF hG hpG ht hs hT hca
-    obtain_dep ⟨hrB, v, d, f, hv, hvd, hdr⟩ := hrG
+    obtain_dep ⟨r, ⟨hrB, v, d, f, hv, hvd, hdr⟩, hrp, hts⟩ := rel_force_below_l O hZF hG hpG ht hs hT hca
     obtain_dep ⟨w, hw, hwy, hwv⟩ := hV.directed y v hy hv
     have hyC := (hV.proper y hy).1
     have hvC := (hV.proper v hv).1

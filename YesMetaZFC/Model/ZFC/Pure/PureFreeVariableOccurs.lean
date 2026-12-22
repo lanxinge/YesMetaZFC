@@ -133,8 +133,7 @@ theoremₛ equation (hℳ a0 a1 a2) :
     simp only [List.cons.injEq] at hList
     rcases hList with ⟨rfl,rfl,rfl,_⟩
     exact h
-  · intro h
-    exact ⟨a0,a1,a2,rfl,h⟩
+  · balance via []
 
 noncomputable def querySource : Formula S [] [s,s,s,s] := membership_formula
   (PureNaturalTuple.term [(.fvar (.there .here)),(.fvar (.there (.there .here))),(.fvar (.there (.there (.there .here))))]) (.fvar .here)

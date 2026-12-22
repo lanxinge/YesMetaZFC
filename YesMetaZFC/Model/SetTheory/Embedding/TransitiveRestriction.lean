@@ -41,12 +41,10 @@ theoremₛ Smap_d.transitive_restrict_l {ω b B R u U S π X Y c d R₀ S₀}
   rw [satisfies_decode_l I Z.1 src.1 form space, satisfies_decode_l I Z.1 dst.1 form space']
   obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val h := by
-    obtain_dep ⟨x,hx,edge⟩ := hh.2.2 (v i) (vw i)
-    exact ⟨⟨x,hx⟩,edge⟩
+    balance via [hh.2.2 (v i) (vw i)]
   obtain_dep ⟨x,hx⟩ := Classical.axiomOfChoice vals
   have images i : ∃ y : {y // M.mem y Y}, Rd_entry_d (x i).val y.val j := by
-    obtain_dep ⟨y,hy,edge⟩ := fn.1.2.2 (x i).val (x i).property
-    exact ⟨⟨y,hy⟩,edge⟩
+    balance via [fn.1.2.2 (x i).val (x i).property]
   obtain_dep ⟨y,hy⟩ := Classical.axiomOfChoice images
   obtain ⟨x₀,hx₀⟩ := src.1.2.1
   obtain ⟨y₀,hy₀⟩ := dst.1.2.1

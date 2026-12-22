@@ -250,8 +250,7 @@ theoremₛ rr_cardinal_bound_l {X R A B} (nx : ∃ x, M.mem x X)
     (fun x hx => ((source x).mp hx).1)
   have domain s x (sx : Rd_entry_d s x t) : Rd_entry_d x a.val R :=
     ((source x).mp (ft.1.1.output_mem_of_pairMember sx)).2
-  obtain_dep ⟨g,fg,read⟩ := smdl_function_l hZF nx hN.1 a b f
-    (fn0_of_function_l hN ff.1) coord domain
+  obtain_dep ⟨g,fg,read⟩ := fillₛ smdl_function_l via [hN.1, fn0_of_function_l hN ff.1]
   have values s y (sy : Rd_entry_d s y g) : M.mem y B := by
     obtain_dep ⟨x,hx,sx⟩ := coord.2.1 s (fg.bound_l sy).1
     exact (target y).mpr ⟨(fg.bound_l sy).2,

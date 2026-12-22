@@ -84,9 +84,7 @@ theoremₛ rs_eval_exists_l (hZF : M.Models ZF) {ω D X R G p C E a}
     have hf := hr i g hi hg
     obtain_dep ⟨B, _, hB⟩ := hp.2.2 g (hG g hf)
     refine ⟨B, hp.output_mem_of_pairMember hB, ⟨g, hg, hB⟩, ?_⟩
-    intro C hC
-    obtain_dep ⟨f, hf, hCf⟩ := hC
-    exact hp.1.2 g B C hB (hA.1.2 i f g hf hg ▸ hCf)
+    chaseₛ
   refine ⟨e, he, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hB⟩ := he.2.2 i hi
   obtain_dep ⟨g, hg, hgp⟩ := ((spec i B).mp hB).2
@@ -247,8 +245,7 @@ theoremₛ rc_los_l {ω c' Y S D t P U o G p C T E K F n b r}
   have en := ext.native_l I source.2.1
   obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF Y S E F hF.2.1.1
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF C T K F hF.2.1.1
-  let ρ : Env M 13 := ⟨Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases p (Fin.cases U (Fin.cases t
-    (Fin.cases n (Fin.cases F (Fin.cases E (Fin.cases S (Fin.cases Y (Fin.cases d.val (fun _ => b)))))))))))), fun _ => b⟩
+  let ρ := envₛ[K, T, C, p, U, t, n, F, E, S, Y, d.val, b]
   let φ : UnarySchema 13 := {
     code := closedₛ rc_los_m (𝒞 := kpair_convention_l) (.bound 13) (.bound 12) (.bound 11)
       (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -413,8 +410,7 @@ theoremₛ rs_los_l {ω c X R D P U o G p C T E K F n b r}
   have point v (hv : M.mem v D) := (hm.2 v D).mpr ⟨hX D hD v hv, hD, hv⟩
   obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF X R E F hF.2.1.1
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF C T K F hF.2.1.1
-  let ρ : Env M 12 := ⟨Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases p (Fin.cases U (Fin.cases n
-    (Fin.cases F (Fin.cases E (Fin.cases R (Fin.cases X (Fin.cases D (fun _ => b))))))))))), fun _ => b⟩
+  let ρ := envₛ[K, T, C, p, U, n, F, E, R, X, D, b]
   let φ : UnarySchema 12 := {
     code := closedₛ rs_los_m (𝒞 := kpair_convention_l) (.bound 12) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }

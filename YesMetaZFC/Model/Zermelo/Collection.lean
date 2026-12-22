@@ -137,15 +137,13 @@ theoremₛ sc_input_up {b f} (post : Bool) (φ) (r i j w v e : V.{u})
     cases s
     cases p with
     | imp p q =>
-      cases post
-      all_goals
-        intro hp x hx hq
-        have e' := (sc_four (gl_form p) ((ρ.pushBound x).pushFree r) w i j e).mpr
-          ((sc_four (gl_form p) ((ρ.pushBound x).pushFree r) v i j e).mp hq)
-        exact (sc_extra (sc_witness q) (((ρ.pushBound x).pushFree r).pushFree v) i j e).mpr
-          (sc_witness_up q r w v h (ρ.pushBound x)
-            ((sc_extra (sc_witness q) (((ρ.pushBound x).pushFree r).pushFree w) i j e).mp
-              (hp x hx e')))
+      intro hp x hx hq
+      have e' := (sc_four (gl_form p) ((ρ.pushBound x).pushFree r) w i j e).mpr
+        ((sc_four (gl_form p) ((ρ.pushBound x).pushFree r) v i j e).mp hq)
+      exact (sc_extra (sc_witness q) (((ρ.pushBound x).pushFree r).pushFree v) i j e).mpr
+        (sc_witness_up q r w v h (ρ.pushBound x)
+          ((sc_extra (sc_witness q) (((ρ.pushBound x).pushFree r).pushFree w) i j e).mp
+            (hp x (by cases post <;> exact hx) e')))
     | _ => exact k.mp
   | _ => exact k.mp
 
@@ -233,27 +231,26 @@ theoremₛ sc_collection_valid {n} (φ r i j w e)
     sat (sc_collection φ) (((((ρ.pushFree r).pushFree w).pushFree i).pushFree j).pushFree e) := by
   intro a ha h
   let c := sc_collect φ r i w ρ a
-  have hc : c ∈ e := by balance [he, sc_collect_bound]
+  let σ := ρ.pushBound (sort := SetSort.set) a
+  let τ := σ.pushBound (sort := SetSort.set) c
   have e₁ x y := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderOne)
-    (fun _ => rfl) r (((ρ.pushBound a).pushBound x).pushBound y)
-    ((ρ.pushBound x).pushBound y)
+    (fun _ => rfl) r ((σ.pushBound x).pushBound y) ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
   have e₂ x y := sc_pbind φ.code.erase φ.code.closed (.bound ∘ BoundEmbedding.binaryUnderTwo)
-    (fun _ => rfl) r ((((ρ.pushBound a).pushBound c).pushBound x).pushBound y)
-    ((ρ.pushBound x).pushBound y)
+    (fun _ => rfl) r ((τ.pushBound x).pushBound y) ((ρ.pushBound x).pushBound y)
     (fun i => fin_cases rfl (fun i => fin_cases rfl (fun _ => rfl) i) i)
-  apply nn_in
-  refine ⟨c, hc, ?_⟩
+  refine nn_in ⟨c, by balance [he, sc_collect_bound], ?_⟩
   intro x hx hxa
-  have hxi := hi a ha x hx hxa
-  have hp := (sc_extra _ ((((ρ.pushBound a).pushBound x).pushFree r).pushFree w) i j e).mp (h x hxi hxa)
-  apply (sc_extra _ (((((ρ.pushBound a).pushBound c).pushBound x).pushFree r).pushFree w) i j e).mpr
-  have hp : ¬¬∃ y, y ∈ w ∧ sc_sat (Project.fo_formula φ.code.erase φ.code.closed) r ((ρ.pushBound x).pushBound y) :=
-    st_use hp (fun ⟨y, hy, hr⟩ => nn_in ⟨y, hy,
-      (e₁ x y).mp ((sat_weaken _ ((((ρ.pushBound a).pushBound x).pushBound y).pushFree r) w).mp hr)⟩)
-  exact st_use (sc_collect_use φ r i w ρ a x hxi hxa hp) (fun ⟨y, hy, hcy, k⟩ => nn_in ⟨y, hy, hcy,
-      (sat_weaken (s := SetSort.set) _ (((((ρ.pushBound a).pushBound c).pushBound x).pushBound y).pushFree r) w).mpr
-        ((e₂ x y).mpr k)⟩)
+  have xa := (sc_four _ ((τ.pushBound x).pushFree r) w i j e).mp hxa
+  have hxi := hi a ha x hx xa
+  have hp := (sc_extra _ (((σ.pushBound x).pushFree r).pushFree w) i j e).mp
+    (h x hxi ((sc_four _ ((σ.pushBound x).pushFree r) w i j e).mpr xa))
+  refine (sc_extra _ (((τ.pushBound x).pushFree r).pushFree w) i j e).mpr ?_
+  refine st_use (sc_collect_use φ r i w ρ a x hxi xa ?_) ?_
+  · exact st_use hp (fun ⟨y, hy, hr⟩ => nn_in ⟨y, hy,
+      (e₁ x y).mp ((sat_weaken _ (((σ.pushBound x).pushBound y).pushFree r) w).mp hr)⟩)
+  · exact fun ⟨y, hy, hcy, k⟩ => nn_in ⟨y, hy, hcy,
+      (sat_weaken (s := SetSort.set) _ (((τ.pushBound x).pushBound y).pushFree r) w).mpr ((e₂ x y).mpr k)⟩
 
 /-- 模式参数的闭合量词使用 E；输入集合 a 的量词由 sc_core 单独分配。 -/
 noncomputable def sc_prefix : Nat → {b f : SortContext ℒ} → FirstOrder.Formula ℒ b f →

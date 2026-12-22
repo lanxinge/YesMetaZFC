@@ -107,10 +107,7 @@ theoremₛ wt_kernel_map_l (s t : Wt_term_m G {l // M.mem l T}) :
     ⟨fun hs => eq₀.mp (Quotient.sound hs), fun he => Quotient.exact (eq₀.mpr he)⟩
   have rel₁ : (wt_setoid_l I K' σ).r s t ↔ x' = y' :=
     ⟨fun hs => eq₁.mp (Quotient.sound hs), fun he => Quotient.exact (eq₁.mpr he)⟩
-  have eq : x = y ↔ x' = y' :=
-    ⟨fun he => h.1.1.1.2 y x' y' (he ▸ hxx) hyy,
-      fun he => h.1.2 x y y' (he ▸ hxx) hyy⟩
-  exact rel₀.trans (eq.trans rel₁.symm)
+  chaseₛ
 
 /-- 语法恒等映射下降到两端的真实项商；定义没有代表选择。 -/
 noncomputable def wt_map_l : Wt_carrier_l I (T := T) K ρ → Wt_carrier_l I (T := T) K' σ :=

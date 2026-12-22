@@ -48,23 +48,10 @@ theoremₛ realizes (hℳ : Theory.Models ℳ theory) : Realizes (expansion hℳ
       (PureValueOperator.realizes hℳ).relation ?_ ?_
     · rfl
     · refine ⟨?_, ?_⟩ <;> intro args
-      · cases args with | cons carrier tail0 =>
-        cases tail0 with | cons interpretation tail1 =>
-        cases tail1 with | cons symbols tail2 =>
-        cases tail2 with | cons assignment tail3 =>
-        cases tail3 with | cons code tail4 =>
-        cases tail4 with | cons result tail5 =>
-        cases tail5
-        balance [term_graph_correct]
-      · cases args with | cons carrier tail0 =>
-        cases tail0 with | cons interpretation tail1 =>
-        cases tail1 with | cons symbols tail2 =>
-        cases tail2 with | cons assignment tail3 =>
-        cases tail3 with | cons length tail4 =>
-        cases tail4 with | cons code tail5 =>
-        cases tail5 with | cons result tail6 =>
-        cases tail6
-        balance [list_graph_correct]
+      · match args with
+        | .cons c (.cons i (.cons σ (.cons a (.cons t (.cons y .nil))))) => balance [term_graph_correct]
+      · match args with
+        | .cons c (.cons i (.cons σ (.cons a (.cons n (.cons t (.cons y .nil)))))) => balance [list_graph_correct]
 
 noncomputable def sourceFamilyRelations (𝒩 : Structure.{0,0,0,x} S)
     (family : 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s → 𝒩.Carrier s) : PredicateExpansion.Relations 𝒩 := fun symbol args =>

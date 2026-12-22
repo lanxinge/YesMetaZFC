@@ -28,8 +28,7 @@ theoremₛ cohen_spec_exists_l (hZF : M.Models ZF) (κ : M.Domain) :
     ∃ Q D, Cohen_spec_d I κ Q D := by
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtain_dep ⟨o, ho, _⟩ := hω.1.1
-  obtainₛ l, hl := ⟪succₛ(o)⟫
-  obtainₛ Y, hY := ⟪{o, l}⟫
+  letₛ Y := ⟪{o, (succₛ(o) as l)}⟫
   obtainₛ X, hX := ⟪κ × ω⟫ using I
   obtain_dep ⟨Q, hQ⟩ := ZF.fn_set_l I hZF ω X Y
   obtain_dep ⟨D, hD, _, hGraph⟩ := subset_order_l M hZF Q

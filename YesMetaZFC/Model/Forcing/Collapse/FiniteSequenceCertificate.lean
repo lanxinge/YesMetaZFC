@@ -19,10 +19,8 @@ theoremₛ fseq_psurj_l {B R ω X} (hω : M.IsOmega ω) (space : Fseq_space_d I 
     obtain_dep ⟨n,hn,fn⟩ := (space p).mp hp
     exact ⟨fn.1,fun i x ix => ⟨by balance [hω.transitive, ZF.modelsKP, fn.input_mem_of_pairMember] ,
       fn.output_mem_of_pairMember ix⟩⟩
-  · intro i hi p hp _
-    balance [fseq_input_extend_l]
-  · intro x hx p hp _
-    balance [fseq_output_extend_l]
+  · balance [fseq_input_extend_l]
+  · balance [fseq_output_extend_l]
 
 theoremₛ fseq_collapses_l {B R ω X a} (O : Cond_order_d M B R B) (hω space order inh) (ha : M.mem a B) : Collapses_d B R B a ω X :=
   (fseq_psurj_l hZF hω space order inh).collapse_l hZF O ha

@@ -266,9 +266,7 @@ theoremₛ nr_gate_rule_l (ext : Extensional M) (pair : ∀ x y, ∃ p, KPair_d 
         funext j
         refine Fin.addCases (motive := fun j => ((nr_gate_slots_m m) j).eval ρ =
             Fin.addCases (fun i : Fin 3 => w (i.castAdd 3)) a j) ?_ ?_ j
-        · intro i
-          have z : (⟨i.val,by omega⟩ : Fin (6+(4+m))) = (i.castAdd 3).castAdd (4+m) := Fin.ext rfl
-          simp only [nr_gate_slots_m,Fin.addCases_left,Term.eval_bound,z,ρ]
+        · rowₛ
         · intro i
           have z : (⟨10+i.val,by omega⟩ : Fin (6+(4+m))) = (i.natAdd 4).natAdd 6 := Fin.ext (by simp only [Fin.val_natAdd]; omega)
           simp only [nr_gate_slots_m,Fin.addCases_right,Term.eval_bound,z,ρ,a']

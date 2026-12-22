@@ -61,8 +61,7 @@ theoremₛ idf_rel_self_l (hw : M.IsOmega ω) (X R : M.Domain) (space) : Idf_rel
   refine ⟨n,F,t,i,j,form.2.1,form.2.2,iw,jw,
     fun e => KP.mem_irrefl_d (ZF.modelsKP Z) j (e ▸ ij.predecessor_mem),?_⟩
   obtain_dep ⟨H,hH⟩ := seval_exists_l I Z X R E F form.2.1.2.1.1
-  intro f fe x y ix jy
-  balance [ssat_rel_l,form.2.1]
+  balance [ssat_rel_l, form.2.1]
 
 variable {I}
 

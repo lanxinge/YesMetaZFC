@@ -58,18 +58,15 @@ theoremₛ rs_formula_image_l {ω a X R D U c G p C T d Y S j}
         exact ((id s x).mp hsx).2 ▸ ((hm.2 x A).mp hxA).2.2
     · rintro ⟨B, hB, trace⟩
       let ψ : UnarySchema 1 := { code := .mem 0 1 }
-      let ε : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-      obtain_dep ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) ε (fun _ => hB) hD
+      obtain_dep ⟨A', hA', sep⟩ := sc_separate_source_l I hZF hω hX hm theory ψ (.mem ..) envₛ[B] (fun _ => hB) hD
       have eq : A = A' := by
         apply hZF.1.eq_of_same_members
         intro s
         apply (trace s).trans (Iff.trans ?_ (sep s).symm)
         change (M.mem s D ∧ ∃ x, Rd_entry_d s x t ∧ Rd_entry_d x B R) ↔ (M.mem s D ∧ M.mem s B)
         constructor
-        · rintro ⟨hs, x, hsx, hxB⟩
-          exact ⟨hs, ((id s x).mp hsx).2 ▸ ((hm.2 x B).mp hxB).2.2⟩
-        · rintro ⟨hs, hsB⟩
-          exact ⟨hs, s, (id s s).mpr ⟨hs, rfl⟩, (hm.2 s B).mpr ⟨hX D hD s hs, hB, hsB⟩⟩
+        · chaseₛ
+        · chaseₛ
       exact (hp A).mpr ⟨eq.symm ▸ hA', fun s hs => ((trace s).mp hs).1⟩
   have los := rc_formula_image_l hZF hω hm.1 (rf_ext_mem_l I hZF.1 hX hm) theory
     ⟨D, hD⟩ uniform ft domain source hu family md target hj

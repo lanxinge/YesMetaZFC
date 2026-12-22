@@ -37,17 +37,11 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     (PureNaturalDifferenceStage.functional hℳ) ?_ ?_
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args
-    · cases args with | cons relation tail =>
-      cases tail with | cons carrier tail =>
-      cases tail
-      balance [PureNaturalOrderType.functional]
+    · match args with | .cons relation (.cons carrier .nil) => balance [PureNaturalOrderType.functional]
     · cases args with | cons subset tail =>
       cases tail
       balance [PureNaturalSubsetType.functional]
-    · cases args with | cons left tail =>
-      cases tail with | cons right tail =>
-      cases tail
-      balance [PureSequenceConcatenation.functional]
+    · match args with | .cons left (.cons right .nil) => balance [PureSequenceConcatenation.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]

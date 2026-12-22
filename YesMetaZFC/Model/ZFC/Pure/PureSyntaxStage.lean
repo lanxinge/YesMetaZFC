@@ -50,19 +50,9 @@ theoremₛ realizes (hℳ) : Realizes (expansion hℳ) where
       (PureRoundTwoStage.realizes hℳ).relation ?_ ?_
     · rfl
     · refine ⟨?_, ?_, ?_⟩ <;> intro args
-      · cases args with | cons depth tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph2_correct]
-      · cases args with | cons depth tail =>
-        cases tail with | cons length tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph3_correct]
-      · cases args with | cons depth tail =>
-        cases tail with | cons code tail =>
-        cases tail
-        balance [graph2_correct]
+      · match args with | .cons d (.cons c .nil) => balance [graph2_correct]
+      · match args with | .cons d (.cons l (.cons c .nil)) => balance [graph3_correct]
+      · match args with | .cons d (.cons c .nil) => balance [graph2_correct]
 
 theoremₛ satisfaction (hℳ) {parameters} (body : Formula S [] parameters)
     (args : Values (E hℳ).model.Carrier parameters) :
@@ -72,32 +62,34 @@ theoremₛ satisfaction (hℳ) {parameters} (body : Formula S [] parameters)
   rw [← PredicateExpansion.with_templateEnv] at h
   exact h
 
+/-- 二元定义共用三列不动点时，按原槽序拉回首尾两列，省去中间的长度坐标。 -/
+private theoremₛ drop_length_l {𝒩 : Structure.{0,0,0,x} S} {d c : 𝒩.Carrier s} (l : 𝒩.Carrier s)
+    {φ : SetOpenFormula [s,s]} {ψ : SetOpenFormula [s,s,s]}
+    (e : φ.substituteFree (argumentsSubstitution (.cons vₘ[.here] (.cons vₘ[.there (.there .here)] .nil))) = ψ)
+    (h : ψ.satisfies (templateEnv (.cons d (.cons l (.cons c .nil))) : Env 𝒩 [] [s,s,s])) :
+    φ.satisfies (templateEnv (.cons d (.cons c .nil))) := by
+  subst ψ
+  rwa [Formula.satisfies_substituteFree, pullback_free_arguments] at h
+
 theoremₛ term_definition (hℳ) (depth code : Carrier ℳ) :
     (FormalSystem.term_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
-  change membership ℳ (tuple hℳ .term depth (zero hℳ) code) (state hℳ) ↔ _
-  apply (equation hℳ .term depth (zero hℳ) code).trans
-  apply Iff.trans ?_ (satisfaction hℳ (FormalSystem.term_code_at_condition (.fvar .here) (.fvar (.there .here))) (.cons depth (.cons code .nil))).symm
-  change (zero hℳ = (E hℳ).function .emptySet .nil ∧ _) ↔ _
-  rw [zero_eq hℳ]
-  exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
+  refine drop_length_l (zero hℳ) (FormalSystem.term_code_at_definition_instance_substituteFree _ _ _) ?_
+  exact (equation hℳ .term depth (zero hℳ) code).trans ((and_iff_right (zero_eq hℳ)).trans
+    (satisfaction hℳ _ (.cons depth (.cons (zero hℳ) (.cons code .nil)))).symm)
 
 theoremₛ term_list_definition (hℳ) (depth length code : Carrier ℳ) :
     (FormalSystem.term_list_code_at_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons depth (.cons length (.cons code .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
-  change membership ℳ (tuple hℳ .termList depth length code) (state hℳ) ↔ _
   exact (equation hℳ .termList depth length code).trans
-    (satisfaction hℳ (FormalSystem.term_list_code_at_condition (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.cons depth (.cons length (.cons code .nil)))).symm
+    (satisfaction hℳ _ (.cons depth (.cons length (.cons code .nil)))).symm
 
 theoremₛ formula_definition (hℳ depth code) :
     (FormalSystem.formula_code_at_definition_instance (.fvar .here) (.fvar (.there .here))).satisfies
       (templateEnv (.cons depth (.cons code .nil)) : Env (expansion hℳ).model [] [s,s]) := by
-  change membership ℳ (tuple hℳ .formula depth (zero hℳ) code) (state hℳ) ↔ _
-  apply (equation hℳ .formula depth (zero hℳ) code).trans
-  apply Iff.trans ?_ (satisfaction hℳ (FormalSystem.formula_code_at_condition (.fvar .here) (.fvar (.there .here))) (.cons depth (.cons code .nil))).symm
-  change (zero hℳ = (E hℳ).function .emptySet .nil ∧ _) ↔ _
-  rw [zero_eq hℳ]
-  exact ⟨And.right,fun h => ⟨rfl,h⟩⟩
+  refine drop_length_l (zero hℳ) (FormalSystem.formula_code_at_definition_instance_substituteFree _ _ _) ?_
+  exact (equation hℳ .formula depth (zero hℳ) code).trans ((and_iff_right (zero_eq hℳ)).trans
+    (satisfaction hℳ _ (.cons depth (.cons (zero hℳ) (.cons code .nil)))).symm)
 
 theoremₛ dependencies_covered (kind : Kind) : formulaCovered functionCovered relationCovered (condition kind) = true := by cases kind <;> rfl
 

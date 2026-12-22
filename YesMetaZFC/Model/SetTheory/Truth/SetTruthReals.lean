@@ -364,8 +364,7 @@ theoremₛ st_nat_collapse_l (hM : M.Models KPi) {ω Q} (hω : M.IsOmega ω)
   have closed : ((.conj (Formula.isOrdinal (.bound i))
       (.conj (Formula.isOmega (.bound i)) φ)) : Formula 1 n).FreeClosed :=
     ⟨Formula.isOrdinal_freeClosed _ rfl,Formula.isOmega_freeClosed _ rfl,hc⟩
-  obtain_dep ⟨B,F,y,ht,hf,edge,truth,entry⟩ := st_collapse_l hM closed hs
-  obtain_dep ⟨hn,ρ,values,sat⟩ := truth
+  obtain_dep ⟨B, F, y, ht, hf, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_collapse_l hM closed hs
   obtain_dep ⟨ordinal,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   obtain_dep ⟨natural,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have eq := rt_omega_eq_l ht hn (KPi.models_iff_l.mp hM).1 hω (ρ.bound i)
@@ -420,8 +419,7 @@ theoremₛ st_basis_collapse_l (hM : M.Models KPi) {ω z₀ Q} {n}
   let hKP := (KPi.models_iff_l.mp hM).1
   have closed : ((.conj (mc_nat_m (.bound w) (.bound z) (.bound c) (.bound s)) φ) : Formula 1 n).FreeClosed :=
     ⟨by balance [mc_nat_m_freeClosed, Eq.refl] ,hc⟩
-  obtain_dep ⟨B,F,y,ht,hf,ew,edge,truth,entry⟩ := st_nat_collapse_l hM basis.omega closed hs
-  obtain_dep ⟨hn,ρ,values,sat⟩ := truth
+  obtain_dep ⟨B, F, y, ht, hf, ew, edge, ⟨hn,ρ,values,sat⟩, entry⟩ := st_nat_collapse_l hM basis.omega closed hs
   obtain_dep ⟨native,sat⟩ := (Formula.satisfies_conj_iff ..).mp sat
   have native := (mc_nat_sat_l (rt_model_ext_l hKP.1 ht hn) ρ (.bound w) (.bound z) (.bound c) (.bound s)).mp native
   have hw : M.IsOmega (ρ.bound w).val := ((values w).trans ew).symm ▸ basis.omega

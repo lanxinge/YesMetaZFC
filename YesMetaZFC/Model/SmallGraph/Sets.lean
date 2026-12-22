@@ -52,8 +52,7 @@ theoremₛ ext {x y : SG_set.{u}} (h : ∀ z, z ∈ x ↔ z ∈ y) : x = y := by
           constructor
           · intro a ha
             have hz := (h (mk (G.at_node a))).mp ((mem_mk G _).mpr ⟨a, ha, rfl⟩)
-            obtain_dep ⟨b, hb, hab⟩ := (mem_mk H _).mp hz
-            exact ⟨b, hb, mk_eq.mp hab⟩
+            balance [mk_eq.mp] via [(mem_mk H _).mp hz]
           · intro b hb
             have hz := (h (mk (H.at_node b))).mpr ((mem_mk H _).mpr ⟨b, hb, rfl⟩)
             obtain_dep ⟨a, ha, hab⟩ := (mem_mk G _).mp hz

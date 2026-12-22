@@ -56,8 +56,7 @@ theoremₛ row_step_pil_l {ω χ H c J' d N K δ F G e w v α B R A T t W C S D 
     (hPr : Pr_name_d M B R B e A T w' X J) (hwN : M.mem w' N) (hJN : M.mem J N) :
     Row_pil_d I α B R e D V N := by
   intro τ p L' hQ hτ hτQ hm
-  obtain_dep ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := row_step_proper_name_l hZFC hω hχ hωχ hH hRel
-    hSub hElem hLift hF hG hFN hGN hα hαN hiB hiR htN hCN hDN h hStep hPool k L hPr hwN hJN hQ hτ hτQ hm
+  obtain_dep ⟨s, q, _, hpq, hq, hpre, hqm, hle⟩ := fillₛ row_step_proper_name_l via []
   exact ⟨q, hq, hpre, hqm, row_quot_lower_step_l hZF h hStep k hLink hm.1 hq hpq hle⟩
 
 end YesMetaZFC.Model.Forcing.Internal

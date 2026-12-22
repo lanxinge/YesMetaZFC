@@ -75,11 +75,9 @@ theoremₛ tf_kappa_source_l {d} (ρ : Env N₀ d) (w κ δ n h t : Term d) (hw 
   have env : (Definitional.Env.substitute ρ (Fin.cases t (Fin.cases h (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w))))))).bound =
       (⟨Fin.cases (t.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ)
         (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))))), fun _ => h.eval ρ⟩ : Env N₀ 6).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))) i
+    rowₛ
   exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_kappa_s.code.erase tf_kappa_s.code.closed env).trans
-    (tf_kappa_values_l hZF hω hV hW hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ) (t.eval ρ)
-      hZ hδ hωδ hκδ hB constants pool hm hn tuple point agree))
+    (fillₛ tf_kappa_values_l via [t.eval ρ]))
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -130,8 +128,7 @@ private theoremₛ st_kappa_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb 
         rfl hZ hδ hωδ hκδ hB constants pool lower hn fs point same)
   refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv
     (Fin.cases ft (Fin.cases fe (Fin.cases fv (Fin.cases fd (fun _ => fw)))))).trans ⟨?_, ?_⟩
-  · rintro ⟨h, hh, same, truth⟩
-    balance [Iff.mp, atom, graph, h.val]
+  · chaseₛ
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point

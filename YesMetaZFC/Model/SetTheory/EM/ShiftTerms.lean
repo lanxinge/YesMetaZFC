@@ -31,12 +31,10 @@ theoremₛ Fs_term_d.bounds_l (hw : M.IsOmega ω) (h : Fs_term_d Z ω κ X K B x
 
 theoremₛ fs_support_graph_l (hw) (κ X K B : M.Domain) :
     ∃ S, ∀ x p, Rd_entry_d x p S ↔ Fs_term_d Z ω κ X K B x p := by
-  obtainₛ P, pp := ⟪𝒫(κ)⟫
-  obtainₛ A, sa := ⟪X ∪ P⟫
-  obtainₛ S, _rs, read := ⟪x,p ∈ A | Fs_term_d(ω,κ,X,K,B,x,p)⟫ using I
+  letₛ S := ⟪x,p ∈ (X ∪ (𝒫(κ) as P) as A) | Fs_term_d(ω,κ,X,K,B,x,p)⟫ using I with _rs, read
   refine ⟨S,fun x p => (read x p).trans ⟨fun h => h.2.2,fun h => ?_⟩⟩
   have b := h.bounds_l Z hw
-  exact ⟨(sa x).mpr (.inl b.1),(sa p).mpr (.inr ((pp p).mpr b.2.2)),h⟩
+  exact ⟨(hA x).mpr (.inl b.1),(hA p).mpr (.inr ((hP p).mpr b.2.2)),h⟩
 
 include Z in
 theoremₛ fs_range_l (fr : Fn0_d n κ r) (ran : M.IsRangeOf I p r) (ff : Fn0_d κ κ f)

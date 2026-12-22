@@ -180,10 +180,7 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     exact ⟨⟨t,src t ht⟩,(name ⟨t,src t ht⟩).mp ht,tx⟩
   · intro S hS
     -- 在地面中收集该支撑实际用到的条件，另纳入一个已接受条件。
-    obtainₛ Y₁, h₁ := ⟪⋃S⟫
-    obtainₛ Y₂, h₂ := ⟪⋃Y₁⟫
-    obtainₛ Y₃, h₃ := ⟪⋃Y₂⟫
-    obtainₛ Y, hY := ⟪B₀ ∪ Y₃⟫
+    letₛ Y := ⟪B₀ ∪ (⋃(⋃(⋃S as Y₁) as Y₂) as Y₃)⟫
     obtain_dep ⟨D,hD⟩ := ZF.separation_exists_d Z χ η Y
     have bD := (hD b).mpr ⟨(hY b).mpr (.inl bB),(cond b).mpr (hP _ hb₀)⟩
     have dP x (h : K.native_l.mem x D) := (cond x).mp ((hD x).mp h).2
@@ -191,9 +188,9 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
       intro t tS q qt
       obtain_dep ⟨s,p,sp,sS,pP⟩ := (support S).mpr hS t tS q qt
       obtain_dep ⟨a,v,hs₀,vp,qv⟩ := sp
-      have q₁ := (h₁ q).mpr ⟨t,tS,qt⟩
-      have v₂ := (h₂ v).mpr ⟨q,q₁,(qv v).mpr (.inr rfl)⟩
-      have p₃ := (h₃ p).mpr ⟨v,v₂,(vp p).mpr (.inr rfl)⟩
+      have q₁ := (hY₁ q).mpr ⟨t,tS,qt⟩
+      have v₂ := (hY₂ v).mpr ⟨q,q₁,(qv v).mpr (.inr rfl)⟩
+      have p₃ := (hY₃ p).mpr ⟨v,v₂,(vp p).mpr (.inr rfl)⟩
       exact ⟨s,p,⟨a,v,hs₀,vp,qv⟩,sS,(hD p).mpr ⟨(hY p).mpr (.inr p₃),(cond p).mpr pP⟩⟩
     obtainₛ j, hj, je := ⟪x ∈ S ↦ y ∈ S | x = y⟫ using I
     have jrow x y : Entry_d K.native_l x y j ↔ K.native_l.mem x S ∧ x = y :=
@@ -252,7 +249,6 @@ theoremₛ cv_model_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models Z
     · rintro ⟨i,hi,rfl,iy⟩
       obtain_dep ⟨q,qp⟩ := J.total i.val x
       exact ⟨q,qp,(members q).mpr ⟨i,x,hi,iy,qp⟩⟩
-    · obtain_dep ⟨i,y,_,_,hp⟩ := (members z).mp hz
-      exact ⟨i.val,y,hp⟩
+    · balance via [(members z).mp hz]
 
 end YesMetaZFC.SetTheory.Multiverse

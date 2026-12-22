@@ -55,9 +55,7 @@ theoremₛ Prod_d.step_map_l {Q T P U C R b A ν W D E}
     subst s'
     balance [kpair_unique_l, hZF.1]
   case bound =>
-    intro v t hv ht
-    obtain_dep ⟨q,p,s,pair,check,out⟩ := ht
-    balance [mapped]
+    chaseₛ
   have domain v t (vt : Entry_d M v t F) : (M.mem v C ∧ v ≠ C) ∧ M.mem t D ∧ t ≠ D :=
     ⟨⟨fn.input_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) C (eq ▸ fn.input_mem_of_pairMember vt)⟩,
       fn.output_mem_of_pairMember vt,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) D (eq ▸ fn.output_mem_of_pairMember vt)⟩
@@ -173,8 +171,7 @@ theoremₛ Prod_d.extension_values_l {Q T P U C R b}
   have productGeneric := reg_generic_l OP OD hZF reg compose hit
   obtain_dep ⟨e,ev,em,ei,eo,eg⟩ := reg.dense_ground_values_l hZF OP OD map.functional compose hd
     (fun q hq => map.dense q hq.1 hq.2.1)
-  obtain_dep ⟨f,values,mem,inj,onto⟩ := two_step_iso_l O hZF small step OD
-    (checks P A name) (checks U ν relation) order K generic hb
+  obtain_dep ⟨f,values,mem,inj,onto⟩ := fillₛ two_step_iso_l via [checks P A name, checks U ν relation]
   have ground := curry_ground_l O hZF small step K generic compose f values inj hb j checks
   dsimp only
   rw [← same]

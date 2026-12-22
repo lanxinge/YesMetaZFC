@@ -152,8 +152,7 @@ theoremₛ curry_entry_l (hE : Extensional M) (hI : Mem_ind_d M)
   constructor
   · rintro ⟨v, hv, hvt⟩
     obtain_dep ⟨a, c, u, p', s, k', hac, hc, hcp, hau, hk, hv'⟩ := (curry_mem_l M hE hI h v).mp hvt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    balance via []
+    chaseₛ
   · rintro ⟨a, c, u, s, hac, hc, hcp, hau, hk⟩
     obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hE hP).total k p
     exact ⟨v, hv, (curry_mem_l M hE hI h v).mpr ⟨a, c, u, p, s, k, hac, hc, hcp, hau, hk, hv⟩⟩

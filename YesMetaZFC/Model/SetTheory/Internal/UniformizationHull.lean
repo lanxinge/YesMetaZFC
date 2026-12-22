@@ -31,9 +31,7 @@ theoremₛ h_uniform_hull_l (hZFC : M.Models ZFC) {ω A} (hω : M.IsOmega ω)
   obtain_dep ⟨X, e, T, B, F, q, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hq⟩ :=
     selem_hull_collapse_l hZFC hω hHt ⟨hm, hr⟩ (hHt A hAH) hc
   refine_pack ⟨χ, H, B, c, R, d, S, q, hχ, hωχ, hH, hB, hb, ⟨hm, hr⟩, hs, hq, ?_, ?_⟩
-  · intro x hx
-    obtain_dep ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
-    exact ⟨b, hb, (hp x b).mpr hf⟩
+  · chaseₛ [hf.function.2]
   · intro E F n r i f D hE hF hrF hi hf hD
     obtain_dep ⟨D', hDH, hDD⟩ := hq.1.1.2.2 D hD
     have small := (hq.small_l I hZF hω hs.1 hm hDD).mpr

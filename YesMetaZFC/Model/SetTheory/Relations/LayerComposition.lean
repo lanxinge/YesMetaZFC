@@ -53,11 +53,9 @@ private theoremₛ rf_append_l {N : Structure.{u}} (ext : Extensional N)
     · exact ⟨i, step.predecessor_mem, v, (hb v).mpr (Or.inr rfl), hp⟩
   · intro x hx
     rcases (step x).mp hx with old | eq
-    · obtain_dep ⟨y, hy, hxy⟩ := fn.2.1 x old
-      exact ⟨y, (hb y).mpr (Or.inl hy), (graph x y).mpr (Or.inl hxy)⟩
+    · chaseₛ
     · have eq := ext.eq_of_same_members x i eq
-      subst x
-      exact ⟨v, (hb v).mpr (Or.inr rfl), (graph i v).mpr (Or.inr ⟨rfl, rfl⟩)⟩
+      chaseₛ
   · intro x _ y _ z _ hy hz
     rcases (graph x y).mp hy with hy | hy <;> rcases (graph x z).mp hz with hz | hz
     · balance [fn.2.2, (fn.bound_l hy).1, (fn.bound_l hy).2, (fn.bound_l hz).2]
@@ -546,10 +544,7 @@ theoremₛ Rr_layer_d.function_pull_l {Γ B X R H V z t D A}
   intro i n x y hin hxy
   constructor
   · intro hix
-    obtain_dep ⟨n',y',hin',hxy',val⟩ := ((graph i x).mp hix).2
-    have en := domain.injection.1.1.2 i n' n hin' hin
-    have ey := range.injection.1.1.2 x y' y hxy' hxy
-    exact en ▸ ey ▸ val
+    chaseₛ [domain.injection.1.1, range.injection.1.1]
   · intro val
     have native := (rf_val_native_l I _ ext
       ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩
@@ -616,8 +611,7 @@ theoremₛ Rr_layer_d.function_pull_alphabet_l {Γ D X R H z A B t}
   intro i n x y hin hxy
   constructor
   · intro hix
-    obtain_dep ⟨n',y',hin',hxy',val⟩ := ((graph i x).mp hix).2
-    exact domain.injection.1.1.2 i n' n hin' hin ▸ letters.1.1.1.2 x y' y hxy' hxy ▸ val
+    chaseₛ [domain.injection.1.1, letters.1.1.1]
   · intro val
     have native := (rf_val_native_l I _ ext
       ⟨n,domain.injection.1.output_mem_of_pairMember hin⟩

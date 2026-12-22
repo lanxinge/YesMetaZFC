@@ -106,8 +106,7 @@ theoremₛ kernelMatrix (kind) {middle n input output}
 theoremₛ kernel (kind) {n input output}
     (hn hi ho) :
     Stable h𝒩 (SchemaKernelJoin.condition kind n input output) :=
-  ternary (SchemaKernelJoin.template kind)
-    (quantify 1 (successor (fvar _)) (kernelMatrix kind (bvar _) (fvar _) (fvar _) (fvar _))) hn hi ho
+  fillₛ ternary via [quantify 1 (successor (fvar _)) (kernelMatrix kind (bvar _) (fvar _) (fvar _) (fvar _))]
 
 theoremₛ packetMatrix (tag : Nat) (kind) {env}
     {packet output} (he : ∀ i, Natural h𝒩 (env i))

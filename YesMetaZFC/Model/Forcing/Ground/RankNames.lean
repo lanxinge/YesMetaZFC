@@ -107,17 +107,15 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
     obtain ⟨ν,νL,rfl⟩ := (ef δ β).mp βL
     obtain_dep ⟨V,rV⟩ := ZF.v_exists_l I Z (reg.isCardinal.1.mem νL)
     obtainₛ L, ls := ⟪z ∈ K | z ∈ V⟫
-    obtainₛ H, hs := ⟪{b}⟫
-    obtainₛ T, ts := ⟪L × H⟫ using I
-    obtainₛ S, ss := ⟪K ∪ {T}⟫
+    letₛ S := ⟪K ∪ {(L × ({b} as H) as T)}⟫ using I with ss
     have tS : M.mem T S := (ss T).mpr (.inr rfl)
     have sS : Supp_d M B S := by
       intro σ hσ p hp
       rcases (ss σ).mp hσ with old | same
       · obtain_dep ⟨s,c,pair,sk,cb⟩ := kS σ old p hp
         exact ⟨s,c,pair,(ss s).mpr (.inl sk),cb⟩
-      · obtain_dep ⟨s,sk,c,ch,pair⟩ := (ts p).mp (same ▸ hp)
-        exact ⟨s,c,pair,(ss s).mpr (.inl ((ls s).mp sk).1),((hs c).mp ch).symm ▸ bp⟩
+      · obtain_dep ⟨s,sk,c,ch,pair⟩ := (hT p).mp (same ▸ hp)
+        exact ⟨s,c,pair,(ss s).mpr (.inl ((ls s).mp sk).1),((hH c).mp ch).symm ▸ bp⟩
     obtain_dep ⟨v,tv⟩ := name_value_l (R := R) (z := z) (U := G) ⟨S,tS,sS⟩
     obtain_dep ⟨s,_,sx⟩ := value_name_l x
     have sub : E.MemberSubset x v := by
@@ -127,7 +125,7 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
       have tV := (ZF.rk_mem_l I Z rγ rV).mpr ((image_member_l e ei ef).mp av)
       obtain_dep ⟨p,pair⟩ := (I).total t b
       exact (qval_mem_l O Z g tv).mpr
-        ⟨t,b,⟨p,pair,(ts p).mpr ⟨t,(ls t).mpr ⟨tk,tV⟩,b,(hs b).mpr rfl,pair⟩⟩,gb,ty⟩
+        ⟨t,b,⟨p,pair,(hT p).mpr ⟨t,(ls t).mpr ⟨tk,tV⟩,b,(hH b).mpr rfl,pair⟩⟩,gb,ty⟩
     obtain_dep ⟨q,nq,_,source,qx⟩ := normalize_name_l O Z g sS tS sx tv sub
     obtainₛ P, products := ⟪V × B⟫ using I
     have vX := ZF.v_mem_l I Z rV ground νL
@@ -136,7 +134,7 @@ theoremₛ rank_name_cover_l {ω δ X B R z b}
     have qX : M.mem q X := v_subset_mem_l I ground pX (fun p hp => by
       obtain_dep ⟨a,c,pair,_,hc⟩ := su q qu p hp
       obtain_dep ⟨d,⟨p',pair',hp'⟩,_⟩ := source a c ⟨p,pair,hp⟩
-      obtain_dep ⟨t,tl,d',_,pair''⟩ := (ts p').mp hp'
+      obtain_dep ⟨t,tl,d',_,pair''⟩ := (hT p').mp hp'
       exact (products p).mpr ⟨a,(kpair_injective_l M pair' pair'').1.symm ▸ ((ls t).mp tl).2,c,hc,pair⟩)
     exact ⟨q,(km q).mpr ⟨qX,U,qu,su⟩,qx⟩
   obtainₛ U, missing := ⟪x ∈ Y | ¬ ∃ t, entry_sat_l(t, x, D)⟫

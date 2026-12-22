@@ -73,9 +73,7 @@ theoremₛ sm_ultra_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z G) (hb
     by_cases h : ∃ p, G p ∧ L p
     · obtain_dep ⟨p,hp,A,hA,hit⟩ := h
       refine Or.inl ((basis X).mpr ⟨sub,A,hA,?_⟩)
-      intro y hy
-      obtain ⟨a,ha,rfl⟩ := (ef A y).mp hy
-      exact (trace a).mpr ⟨p,hp,hit a ha⟩
+      chaseₛ
     · let ρ : Env M 3 := ⟨fun i => [b,t,U].get i,fun _ => b⟩
       let φ : BinarySchema 3 := {
         code := closedₛ .disj (sm_large_m (.bound 2) (.bound 3) (.bound 4) (.bound 1))
@@ -224,10 +222,7 @@ private theoremₛ sm_envelope_l (O : Cond_order_d M B R z) (gen : Generic_d M B
     rfl
   have fF := fn0_function_l (ZF.modelsKP ZE) fn
   obtain_dep ⟨L,hL,law⟩ := ZFC.uniformize_formula_l J CE ψ σ (X := e l) (Y := e U) (by
-    intro i hi
-    obtain_dep ⟨X,hX,ix⟩ := fF.2.2 i hi
-    obtain_dep ⟨_,A,hA,ax⟩ := (basis X).mp hX
-    exact ⟨e A,(image_member_l e ei ef).mpr hA,(read i (e A)).mpr ⟨X,hX,ix,ax⟩⟩)
+    chaseₛ)
   obtainₛ S, prod := ⟪l × U⟫ using I
   have prodE := image_product_l (hEN := ZE.1) (hPN := KP.exists_pair (ZF.modelsKP ZE)) e ei ef prod
   obtain ⟨t,trace⟩ := sm_trace_l O gen hb ei ec (D := S) (X := L) (by
@@ -352,8 +347,7 @@ theoremₛ sm_measure_l (O gen hb) .. (ei ef ec) (hμ size)
       m.ultra.1.2.1 m.complete basis (fn0_of_function_l (ZF.modelsKP ZE) hF) true (fun H f => by
         obtain_dep ⟨C,hC,law⟩ := nm_diagonal_l Z o m.ultra m.normal f
         exact ⟨C,hC,fun a ha i _ guard A hA ia => ((law a).mp ha).2 i (guard rfl) A hA ia⟩)
-    have cV : (E).mem (e C) V := (basis _).mpr ⟨(image_subset_iff_l e ei ef).mpr
-      (m.ultra.1.1 C hC),C,hC,fun _ h => h⟩
+    have cV : (E).mem (e C) V := by chaseₛ
     obtain_dep ⟨D,dV,da,dc⟩ := ultra.1.2.2.2 A (e C) hA cV
     obtain_dep ⟨x,hx⟩ := ultra.2.1 D dV
     obtain ⟨a,ha,rfl⟩ := (ef C x).mp (dc x hx)

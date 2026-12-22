@@ -104,19 +104,11 @@ theoremₛ mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
   obtain_dep ⟨l',q,hl,add,qf,pre,tail⟩ := ZF.fseq_join_l I z hw hn hm hs pC
   obtainₛ q', q'f, comp := ⟪k ∘ q⟫ via qf, K.1
   have qmap i x y (ix : Rd_entry_d i x q) (iy : Rd_entry_d i y q') : Rd_entry_d x y k := by
-    obtain_dep ⟨_,x',ix',xy⟩ := (comp i y).mp iy
-    exact qf.1.2 i x' x ix' ix ▸ xy
+    chaseₛ
   have pre' : M.IsRestrictionOf I t q' n := by
     refine ⟨ht.1.1,fun i y => ⟨?_,?_⟩⟩
-    · intro iy
-      have hi := ht.input_mem_of_pairMember iy
-      obtain_dep ⟨x,_,ix⟩ := hs.2.2 i hi
-      have xq := ((pre.2 i x).mp ix).2
-      exact ⟨hi,(comp i y).mpr ⟨qf.input_mem_of_pairMember xq,x,xq,st i x y ix iy⟩⟩
-    · intro h
-      obtain_dep ⟨x,_,ix⟩ := hs.2.2 i h.1
-      obtain_dep ⟨y',_,iy'⟩ := ht.2.2 i h.1
-      exact K.1.1.2 x y' y (st i x y' ix iy') (qmap i x y ((pre.2 i x).mp ix).2 h.2) ▸ iy'
+    · chaseₛ
+    · chaseₛ
   have tail' : Fs_tail_d I n m q' p := by
     refine ⟨hp.1.1,fun j x => ⟨?_,?_⟩⟩
     · intro jx
@@ -126,9 +118,7 @@ theoremₛ mc_truth_elementary_l {ω c C R d X S k B u n m p s t : M.Domain}
       obtain_dep ⟨y,_,jy⟩ := hp.2.2 j hj
       obtain_dep ⟨_,i',ha',iy⟩ := (tail.2 j y).mp jy
       obtain_dep ⟨_,_,unique⟩ := ZF.ordinalAddition_existsUnique z I n ((hw.members_areOrdinals kp m hm).mem hj)
-      have ie := (unique i' ha').trans (unique i ha).symm
-      have yx := K.1.1.2 y y x (fix y (hp.output_mem_of_pairMember jy)) (qmap i y x (ie ▸ iy) ix)
-      exact yx ▸ jy
+      chaseₛ
   obtain_dep ⟨f,ff,_⟩ := senv_fill_exists_l I z (ω := ω) qf uC
   obtain_dep ⟨f',ff',_⟩ := senv_fill_exists_l I z (ω := ω) q'f uX
   obtain_dep ⟨j,nj⟩ := standard l' hl
@@ -164,12 +154,9 @@ theoremₛ bp_elementary_rebase_l
     have sf := fn0_function_l kp (hs.retarget_l fun _ x hx => rt x (hs.bound_l hx).2)
     obtainₛ t, tf, ts := ⟪k ∘ s⟫ via sf, kf.1
     have map i x y (ix : Rd_entry_d i x s) (iy : Rd_entry_d i y t) : Rd_entry_d x y k := by
-      obtain_dep ⟨_,x',ix',xy⟩ := (ts i y).mp iy
-      exact sf.1.2 i x' x ix' ix ▸ xy
+      chaseₛ
     have ht : M.IsSetFunctionFromTo I t n H := ⟨tf.1,tf.2.1,fun i hi => (tf.2.2 i hi).imp fun y hy => by
-      obtain_dep ⟨_,x,ix,xy⟩ := (ts i y).mp hy.2
-      obtain_dep ⟨v,hv,xv⟩ := cover x (hs.bound_l ix).2
-      exact ⟨kf.1.1.2 x v y xv xy ▸ hv,hy.2⟩⟩
+      chaseₛ⟩
     have ti : M.IsIncreasingOrdinalSequence I t n := by
       refine ⟨⟨⟨si.1.1.1,ht.1,ht.2.1⟩,fun i _ y iy => hκ.mem (hH y (ht.output_mem_of_pairMember iy))⟩,?_⟩
       intro i hi j hj ij x y ix jy

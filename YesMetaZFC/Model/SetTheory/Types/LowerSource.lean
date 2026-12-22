@@ -28,8 +28,7 @@ noncomputable def tf_lower_type_m {d} (ω C τ n A h δ t : Term d) : Formula 1 
     (hw : ω.freeSupport = []) (hc : C.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (ha : A.freeSupport = []) (hh : h.freeSupport = []) (hd : δ.freeSupport = []) (hu : t.freeSupport = []) :
     (tf_lower_type_m ω C τ n A h δ t).FreeClosed :=
-  pred_m_freeClosed tf_lower_type_s _ _ (Fin.cases hd (Fin.cases hh (Fin.cases ha
-    (Fin.cases hn (Fin.cases ht (Fin.cases hc (fun _ => hw))))))) hu
+  pred_m_freeClosed tf_lower_type_s _ _ (by rowₛ) hu
 
 /-- 低层类型的实际原式只读已给的有限坐标。 -/
 theoremₛ tf_lower_type_read_l .. (ρ : Env M d) (ω C τ n A h δ t) :
@@ -44,8 +43,7 @@ theoremₛ tf_lower_type_read_l .. (ρ : Env M d) (ω C τ n A h δ t) :
         (Fin.cases τ (Fin.cases C (fun _ => ω)))))) i : Term d).eval ρ) =
       Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ)
         (Fin.cases (n.eval ρ) (Fin.cases (τ.eval ρ) (Fin.cases (C.eval ρ) (fun _ => ω.eval ρ)))))) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))))
+    funext (by rowₛ)
   rw [row]
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
@@ -128,9 +126,7 @@ theoremₛ tf_lower_type_source_l {d} (ρ : Env N d) (w C τ n A h δ t : Term d
       (Fin.cases C (fun _ => w))))))))).bound =
       (⟨Fin.cases (t.eval ρ) (Fin.cases (δ.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (A.eval ρ) (Fin.cases (n.eval ρ)
         (Fin.cases (τ.eval ρ) (Fin.cases (C.eval ρ) (fun _ => ⟨ω, hωY⟩))))))), fun _ => h.eval ρ⟩ : Env N 8).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))))) i
+    rowₛ
   exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l tf_lower_type_s.code.erase tf_lower_type_s.code.closed env).trans
     (tf_lower_type_values_l hZF hω hY hωY (C.eval ρ) (τ.eval ρ) (n.eval ρ) (A.eval ρ) (h.eval ρ) (δ.eval ρ) (t.eval ρ)
       hC hξ hωξ hτξ hA hων hτA hB constants pool hm hn tuple point agree))

@@ -34,8 +34,7 @@ theoremₛ left_total_m (s : Term signature_m [] Δ .num) :
   apply Completeness.derives_m
   intro ℳ hℳ η
   simp only [Formula.satisfies, Unpairing.left_sat_m, Term.eval_weakenBound, Term.eval]
-  obtain_dep ⟨m, n, h⟩ := Pairing.surjective_m hℳ (s.eval η)
-  exact ⟨m, n, h⟩
+  balance [Pairing.surjective_m]
 
 theoremₛ right_total_m (s) :
     Derives T Γ (.existsE .num (Logic.Arithmetic.Pairing.right_m (s.weakenBound sort_m.num) (.bvar .here))) := by

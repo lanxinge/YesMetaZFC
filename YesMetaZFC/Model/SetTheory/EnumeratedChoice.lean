@@ -61,10 +61,9 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
     obtain_dep ⟨t,paired⟩ := I.total j q
     have ht := (prod t).mpr ⟨j,hj,q,hq,paired⟩
     exact ⟨t,ht,(edges s t).mpr ⟨hs,ht,i,p,j,q,a,pair,paired,succ,ia,pq⟩⟩)
-  let ξ : Env M 1 := ⟨fun _ => G,fun _ => G⟩
   let χ : UnarySchema 1 := { code := closedₛ .forallE (.imp (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 2))
     (.existsE (𝒞.code (.bound 1) (.bound 2) .newest))) }
-  have test i : χ.denote ξ i ↔ ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by
+  have test i : χ.denote envₛ[G] i ↔ ∀ s, M.PairMember I i s G → ∃ p, I.Codes s i p := by
     simp only [χ,schema_eval,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
       Formula.satisfies_orderedPairMem_iff I,Formula.satisfies_exists_iff,I.realizes]
     rfl
@@ -74,8 +73,7 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
       exact ⟨C,cut⟩
     · intro b eb s bs
       have bo := hZF.1.eq_of_same_members b o (fun x => iff_of_false (eb x) (empty x))
-      have ss := fg.1.2 b s s₀ bs (zero b eb)
-      exact ⟨p₀,ss.symm ▸ bo.symm ▸ pair₀⟩
+      chaseₛ
     · intro i hi ih j succ t jt
       obtain_dep ⟨s,_,is⟩ := fg.2.2 i hi
       obtain_dep ⟨p,sp⟩ := ih s is
@@ -86,14 +84,9 @@ theoremₛ Dc_d.parameter_l (hZF : M.Models ZF) {ω X Y e p₀} (hw : M.IsOmega 
   obtain_dep ⟨_,f,_,ff,coords⟩ := ZF.function_coords_l I hZF fg
     (fun s hs => ((prod s).mp hs).elim fun i h => h.2.elim fun p hp => ⟨i,p,h.1,hp.1,hp.2⟩)
   have point i p (ip : M.PairMember I i p f) : ∃ s, M.PairMember I i s G ∧ I.Codes s i p := by
-    have hi := ff.input_mem_of_pairMember ip
-    obtain_dep ⟨s,_,is⟩ := fg.2.2 i hi
-    obtain_dep ⟨q,sq⟩ := number i hi s is
-    exact ⟨s,is,ff.1.2 i q p (coords i s i q is sq).2 ip ▸ sq⟩
+    chaseₛ
   refine ⟨f,ff,?_,?_⟩
-  · intro b eb
-    have bo := hZF.1.eq_of_same_members b o (fun x => iff_of_false (eb x) (empty x))
-    exact bo.symm ▸ (coords o s₀ o p₀ (zero o empty) pair₀).2
+  · chaseₛ
   · intro i j p q succ ip jq a ia
     obtain_dep ⟨s,is,sp⟩ := point i p ip
     obtain_dep ⟨t,jt,tq⟩ := point j q jq

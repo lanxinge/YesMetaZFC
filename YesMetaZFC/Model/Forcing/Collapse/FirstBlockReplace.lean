@@ -102,8 +102,7 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
   have extend {p p' x} (hx : M.mem x C)
       (cut : M.IsRestrictionOf I x p' n) (le : Fp_le_d I p p') : p ≠ o := by
     obtain_dep ⟨s,os⟩ := (domain hx o).mp succ.predecessor_mem
-    obtain_dep ⟨t,ot,_⟩ := le o s ((cut.2 o s).mp os).2
-    obtain_dep ⟨a,_,ha⟩ := ot
+    obtain_dep ⟨t, ⟨a,_,ha⟩, _⟩ := le o s ((cut.2 o s).mp os).2
     exact fun e => ho a (e ▸ ha)
   have active {x p} (hx : M.mem x C) (cut : M.IsRestrictionOf I x p n) : p ≠ o :=
     extend hx cut (Fp_le_d.refl_l I p)
@@ -127,8 +126,7 @@ theoremₛ fp_first_replace_l {ω η o n C S Q T A B P R U V F a d r₀ q₀ s�
       (hy : M.mem y C) : ∃ r, M.mem r P ∧ Ft_join_d n y p r := by
     obtain_dep ⟨m,hm,fp⟩ := shape p hp
     have sub i (hi : M.mem i n) : M.mem i m := by
-      obtain_dep ⟨s,is⟩ := (domain hx i).mp hi
-      exact (fp.domain i).mpr ⟨s,((cut.2 i s).mp is).2⟩
+      chaseₛ [fp.domain]
     obtain_dep ⟨r,fr,_,_,read⟩ := fp.splice_l Z ((first.conditions y).mp hy) sub
     exact ⟨r,closed hp fp hm fr,fr.function.1,read⟩
   have sc {a q s} (ha : M.mem a A) (p : KPair_d M a q s) := (small.components_l Z ha p).2

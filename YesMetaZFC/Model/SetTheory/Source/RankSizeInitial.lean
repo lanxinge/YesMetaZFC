@@ -204,11 +204,10 @@ theoremₛ sc_power_subset_l (hZF) {ω c X R A B P} (hω hX hm)
     (theory : Sc_theory_d (kp_pair_l (ZF.modelsKP hZF)) ω X R)
     (hB : M.mem B X) (hP : M.mem P X) (power) (sub : M.MemberSubset B A) :
     ∃ Q, M.mem Q X ∧ Source_d X B Q := by
-  let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
   let φ : UnarySchema 1 := { code := closedₛ Formula.subset .newest (.bound 1) }
   obtain_dep ⟨Q, hQ, spec⟩ := sc_separate_source_l _ hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
-    exact .atom ..) ρ (fun _ => hB) hP
+    exact .atom ..) envₛ[B] (fun _ => hB) hP
   refine ⟨Q, hQ, fun C => (spec C).trans ((and_congr_right fun _ => readₛ Formula.satisfies_subset_iff ..).trans ?_)⟩
   exact ⟨fun ⟨hc, cb⟩ => ⟨((power C).mp hc).1, cb⟩,
     fun ⟨hc, cb⟩ => ⟨(power C).mpr ⟨hc, fun x hx => sub x (cb x hx)⟩, cb⟩⟩
@@ -873,8 +872,7 @@ theoremₛ sc_rank_stage_l {ω c X R α V B F β W} (hω : M.IsOmega ω)
     ρ (fun _ => hF) hβX hB (fun a ha => (fn.2.1 a (ho.transitive β hβ a ha)).imp fun b hb => ⟨hb.1, (sat a b).mpr hb.2⟩)
   have edge a (ha : M.mem a β) b : Rd_entry_d a b G ↔ Rd_entry_d a b F := by
     refine ⟨fun h => (sat a b).mp (select a b h), fun h => ?_⟩
-    obtain_dep ⟨v, _, hav⟩ := gf.2.1 a ha
-    exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 a v b ((sat a v).mp (select a v hav)) h ▸ hav
+    chaseₛ
   have step δ (sub : M.MemberSubset δ β) U t : Vc_step_d δ B F U t ↔ Vc_step_d δ B G U t :=
     iff_congr Iff.rfl (exists_congr fun γ => and_congr_right fun hγ => exists_congr fun T =>
       and_congr_right fun _ => and_congr (edge γ (sub γ hγ) T).symm Iff.rfl)

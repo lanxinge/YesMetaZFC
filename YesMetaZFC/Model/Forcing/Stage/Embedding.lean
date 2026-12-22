@@ -66,9 +66,7 @@ theoremₛ reg_embed_max_l (hZF : M.Models ZF) (L : Cond_order_d M Q S w)
     rw [hE x]
     exact ⟨And.right, fun hp => ⟨hp.elim fun p hp => (h.domain p x hp.2).2.2.1, hp⟩⟩
   refine ⟨E, image, ⟨?_, ?_⟩, ?_⟩
-  · intro x hx
-    obtain_dep ⟨p, _, hp⟩ := (image x).mp hx
-    exact (h.domain p x hp).2.2
+  · chaseₛ [h.domain]
   · intro x y hx hy hxy
     obtain_dep ⟨p, hpD, hpx⟩ := (image x).mp hx
     obtain_dep ⟨q, hqD, hqy⟩ := (image y).mp hy

@@ -41,8 +41,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
   case total =>
     intro p hp
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-    obtain_dep ⟨s,edge⟩ := rows q hq
-    exact ⟨e s,((row q hq (e s)).mpr ⟨s,edge,rfl⟩)⟩
+    chaseₛ
   case unique =>
     intro p hp s t hs ht
     obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
@@ -56,8 +55,7 @@ theoremₛ generic_coordinate_l {B R z i X Y b} (O : Cond_order_d M B R z)
       obtain_dep ⟨s,hs,hxs⟩ := (union x).mp hx
       obtain_dep ⟨p,hp,ps⟩ := (members s).mp hs
       obtain ⟨q,hq,rfl⟩ := (accepted p).mp hp
-      obtain ⟨t,it,rfl⟩ := (row q hq s).mp ps
-      balance via [(full t x).mp hxs]
+      chaseₛ
     · rintro ⟨p,hp,s,a,is,ha,rfl⟩
       exact (union (e a)).mpr ⟨e s,(members (e s)).mpr ⟨e p,
         (accepted (e p)).mpr ⟨p,hp,rfl⟩,((row p hp (e s)).mpr ⟨s,is,rfl⟩)⟩,

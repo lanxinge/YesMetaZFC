@@ -93,8 +93,7 @@ private theoremₛ cg_family_l (V) (K : V.world_m) (count : K.countable_d V.omeg
     exact dense t A ((vp _ _).mp ta).2
   · intro A hA
     obtain_dep ⟨t,ta⟩ := (ran A).mp hA
-    obtain_dep ⟨n,hn,tn⟩ := hi.1.2.2 t ((vp _ _).mp ta).1
-    exact ⟨n,hn,(ep n A).mpr ⟨hn,t,back t n tn,ta⟩⟩
+    chaseₛ [hi.1.2]
   · intro q a A hq ha trace hd
     obtain_dep ⟨t,qt⟩ := J.total q a
     have ht := (hX t).mpr ⟨q,hq,a,ha,qt⟩

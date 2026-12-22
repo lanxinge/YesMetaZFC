@@ -122,8 +122,7 @@ theoremₛ bv_local_kernel_l .. (O hp hz) (b τ Q : M.Domain) :
   have meet := ropen_meet_values_l hZF family order algebra.toBoolean_d hW hU ((projectValues W V).mp WV).2
   apply Iff.trans ?_ (reads q W qW)
   constructor
-  · rintro ⟨r,hr,hV⟩
-    exact ⟨r,hr,((meet r).mp hV).1⟩
+  · chaseₛ
   · rintro ⟨r,hr,hrW⟩
     obtain_dep ⟨s,hs,sr,sp⟩ := generic.directed r p hr hpG
     have proper := generic.proper s hs

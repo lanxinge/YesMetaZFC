@@ -225,8 +225,7 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
     obtain_dep ⟨n,_,fn⟩ := (part.params s).mp hs
     have bL := ((union b).mp (fn.output_mem_of_pairMember jb)).resolve_left nb
     obtain_dep ⟨k,_,kb⟩ := ea.2 b bL
-    have eq := en.1.2 a k b ab ((res.2 k b).mp kb).2
-    exact eq.symm ▸ Fs k ((supp k).mpr ⟨b,j,kb,jb⟩)
+    chaseₛ
   have cofinal x (hx : M.mem x O) : ∃ i y, Rd_entry_d i y E ∧ M.mem x y := by
     obtain_dep ⟨hx,t,tx⟩ := (ospec x).mp hx
     obtain_dep ⟨i,y,_,iy,xy⟩ := bound_stage reg.isLimitOrdinal eb res union part (fun t x h => ((read t x).mp h).1) hx tx
@@ -253,8 +252,7 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
         obtain_dep ⟨j,hj,jy⟩ := (cut y).mp hy
         exact (initial y).mpr ⟨j,reg.1.1.transitive β βδ j hj,jy⟩
       exact ⟨(ospec x).mpr ⟨xκ,t,(read t x).mpr ⟨full,l,s,ls,inSeed⟩⟩,xb⟩
-    · obtain_dep ⟨_,t,tx⟩ := (ospec x).mp hx
-      exact (exactCut x).mpr ⟨xb,t,((read t x).mp tx).1⟩
+    · chaseₛ
   have before β b (bl : M.IsLimitOrdinal β) (βb : Rd_entry_d β b E) :
       (∀ x, M.mem x O → M.mem x b → ∃ i y, M.mem i β ∧ Rd_entry_d i y E ∧ M.mem x y) ∧
       ∀ ν, M.IsInfiniteCardinal I ω ν → M.CardinalLessOrEqual I B ν → M.CardinalLessOrEqual I β ν →
@@ -266,8 +264,7 @@ theoremₛ Et_flat_d.ordinal_height_l (z : M.Models ZF)
     refine ⟨?_,?_⟩
     · intro x hx xb
       obtain_dep ⟨t,tx⟩ := capture x hx xb
-      obtain_dep ⟨i,y,hi,iy,xy⟩ := bound_stage bl eb' res' union' part' read'
-        ((ospec x).mp hx).1 tx
+      obtain_dep ⟨i,y,hi,iy,xy⟩ := fillₛ bound_stage via [((ospec x).mp hx).1]
       exact ⟨i,y,hi,(res.2 i y).mpr ⟨reg.1.1.transitive β βδ i hi,((res'.2 i y).mp iy).2⟩,xy⟩
     · intro ν inf bν aν
       obtain_dep ⟨i,ii⟩ := bν
@@ -338,10 +335,7 @@ theoremₛ ep_height_l (z)
       obtain_dep ⟨a,_,ax⟩ := onto x ((yr x).mpr ⟨t,tx⟩)
       exact ⟨ord.mem hx,a,ax⟩
     · rintro ⟨ox,a,ax⟩
-      obtain_dep ⟨t,ta⟩ := (quotient.classes.range a).mp (quotient.values.bound_l ax).1
-      obtain_dep ⟨y,_,ty⟩ := part.graph.2.2 t (quotient.classes.function.bound_l ta).1
-      have eq := (fn0_function_l kp quotient.values).1.2 a y x (quotient.commute t a y ta ty) ax
-      exact (read x).mpr ⟨exactOrd x (quotient.values.bound_l ax).2 ox,t,eq ▸ ty⟩
+      chaseₛ [quotient.classes, quotient]
   · intro β b bl βb
     obtain_dep ⟨L',V',P',D',f',E',init',eb',union',part',cut⟩ := short β b bl βb
     refine_pack ⟨L',V',P',D',f',E',init',eb',union',part',fun x => ?_⟩

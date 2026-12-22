@@ -59,8 +59,7 @@ theoremₛ Ssk_d.tree_l {ω c X R u C L T E K} (hw)
   obtainₛ Y, letters := ⟪X × ω⟫ using I
   obtain_dep ⟨d,h,left,right,coordinates⟩ := cl_pair_maps_l hZF letters
   obtain_dep ⟨F,sequences⟩ := ZF.fseq_space_exists_l I hZF hw Y
-  obtain_dep ⟨A,tree,nodes⟩ := cl_tree_exists_l hZF left right sequences (T := T) (J := J) (K := K)
-  balance via []
+  balance via [cl_tree_exists_l hZF left right sequences (T := T) (J := J) (K := K)]
 
 omit hZF in
 /-- 由真实可数种子构造整套树数据及包含种子的实际枝，不预交闭包或初等性。 -/

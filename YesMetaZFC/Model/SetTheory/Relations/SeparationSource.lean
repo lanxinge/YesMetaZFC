@@ -27,13 +27,11 @@ theoremₛ sc_separate_raw_l (hZF : M.Models ZF) {ω c X R c' Y S q}
   have read x g (hu : Senv_update_d I f (v 0) x.val g) :
       Ssat_d I Y S E F n r g ↔ φ.denote ρ x := by
     apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
-    apply code Y S model.2.1 E hE g
-      ((hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property)) (ρ.push x)
+    refine_balance [code, model.2.1, (hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property), ρ.push x]
     exact Fin.cases ((hu.2 (v 0) x.val).mpr (Or.inl ⟨rfl, rfl⟩)) (fun i =>
       (hu.2 (v i.succ) (ρ.bound i).val).mpr
         (Or.inr ⟨fun h => Fin.succ_ne_zero i (inj h), params i.succ⟩))
-  obtain_dep ⟨A, hA, sep⟩ := sc_separation_raw_l I hZF hω hm model hq theory
-    hE hF.2.1 hF.2.2 (vn 0) hf D.property
+  obtain_dep ⟨A, hA, sep⟩ := fillₛ sc_separation_raw_l via [hF.2.1, hF.2.2, vn 0, D.property]
   refine ⟨A, hA, fun x => (sep x.val x.property).trans (and_congr_right fun _ => ?_)⟩
   refine ⟨fun ⟨g, hu, ht⟩ => (read x g hu).mp ht, fun ht => ?_⟩
   obtain_dep ⟨g, hu, _⟩ := senv_update_exists_l I hZF ((hE f).mp hf) (vn 0) x.property

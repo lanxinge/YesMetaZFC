@@ -116,8 +116,7 @@ theoremₛ cflip_exists_l (hY : Pair_d M Y o l) (hp : Fn_d I ω X Y p) (S : M.Do
     intro v hv
     obtain_dep ⟨a, b, hvab⟩ := hp.1.1.1 v hv
     obtain_dep ⟨c, _, hc⟩ := cflip_val_total_l hY (hp.1.2 a b ⟨v, hvab, hv⟩).2 S a
-    obtain_dep ⟨w, hw⟩ := (I).total a c
-    exact ⟨w, ⟨a, b, c, hvab, hw, hc⟩⟩
+    balance via [(I).total a c]
   have he v : M.mem v q ↔ ∃ w, M.mem w p ∧ Cflip_pair_d S o l w v :=
     hq v
   have hc : Cflip_d S o l p q := ⟨fun v hv => by

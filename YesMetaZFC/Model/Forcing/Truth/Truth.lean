@@ -314,10 +314,7 @@ private theoremₛ code_eval_conj_l {n} {C D : Formula 1 (n + 4)} {ρ : Env M n}
     (h : Eval_d M B R z U (Code_d M B R z C ρ) P)
     (k : Eval_d M B R z U (Code_d M B R z D ρ) Q) :
     Eval_d M B R z U (Code_d M B R z (.conj C D) ρ) (P ∧ Q) := by
-  have he : Code_d M B R z (.conj C D) ρ = (fun p => Code_d M B R z C ρ p ∧ Code_d M B R z D ρ p) :=
-    funext fun _ => propext (Formula.satisfies_conj_iff _ C D)
-  rw [he]
-  balance [eval_conj_l]
+  balance [Formula.satisfies_conj_iff, eval_conj_l]
 
 private theoremₛ code_eval_imp_l ..
     (hC) (hD : D.FreeClosed)

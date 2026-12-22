@@ -145,8 +145,7 @@ theoremₛ sc_v_algebra_l (hZFC) {δ X} (hδ)
     obtainₛ p, hp := ⟪a × b⟫ using I
     exact ⟨p, by balance [ZF.v_product_mem_l] , hp⟩
   · intro A B R _ _ hr ht
-    obtain_dep ⟨f, hf, sub⟩ := sc_choice_graph_l hZFC ht
-    exact ⟨f, v_subset_mem_l I hX hr sub, hf, sub⟩
+    balance [v_subset_mem_l] via [sc_choice_graph_l hZFC ht]
   · intro R B hr _
     obtain_dep ⟨T, ht⟩ := rd_fibers_exists_l (ZF.modelsKP hZF) R B
     exact ⟨T, ZF.v_fibers_mem_l I hZF hX hδ hr ht, ht⟩
@@ -322,8 +321,7 @@ theoremₛ Sc_theory_d.map_l (hZF) ..
   intro ny η
   obtain_dep ⟨x, hx⟩ := hm.2.1
   let ρ : Env (smdl_structure_l I (R := R) hm.2.1) 0 := ⟨Fin.elim0, fun _ => ⟨x, hx⟩⟩
-  exact (smap_source_l I hZF hω hm hn hq sc_algebra_m sc_algebra_closed_l ρ η (fun i => Fin.elim0 i)).mp
-    (source.algebra hm.2.1 ρ)
+  transferₛ from (source.algebra hm.2.1 ρ) via hq
 
 /-- 分离模式的全称闭包沿完整初等图回拉，赋值仍允许内部非标准长度。 -/
 theoremₛ Sc_theory_d.pull_l (hZF) ..

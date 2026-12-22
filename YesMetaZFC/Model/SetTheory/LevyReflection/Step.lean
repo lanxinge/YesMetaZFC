@@ -95,8 +95,7 @@ theoremₛ ZF.lr_next_exists_l (hZF) .. (hω Φ) (X : M.Domain) : ∃ Y, Lr_next
   obtainₛ Z, hZ := ⟪W ∪ {X}⟫
   have hz := (lr_cover_sat_l Φ (⟨fun _ => X, fun _ => X⟩ : Env M 1) Z).mpr
     ⟨(hZ X).mpr (Or.inr rfl), hw.mono_l (fun _ h => h) (fun x hx => (hZ x).mpr (Or.inl hx))⟩
-  obtain_dep ⟨α, S, hs⟩ := v_min_exists_l I hZF (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ ⟨Z, hz⟩
-  balance via [hs]
+  balance via [v_min_exists_l I hZF (lr_cover_s Φ) ⟨fun _ => X, fun _ => X⟩ ⟨Z, hz⟩]
 
 theoremₛ Lr_next_d.unique_l (hZF) {Φ X Y Z}
     (h : Lr_next_d I Φ X Y) (k : Lr_next_d I Φ X Z) : Y = Z := by
@@ -107,8 +106,7 @@ theoremₛ Lr_next_d.unique_l (hZF) {Φ X Y Z}
 
 theoremₛ Lr_next_d.cover_l (hZF) {Φ X Y} (h : Lr_next_d I Φ X Y) :
     (∃ α, V_d I α Y) ∧ M.mem X Y ∧ Lr_step_d Φ X Y := by
-  obtain_dep ⟨α, S, hs, hy⟩ := h
-  obtain_dep ⟨V, hv, ⟨Z, hz⟩, hS, _⟩ := hs
+  obtain_dep ⟨α, S, ⟨V, hv, ⟨Z, hz⟩, hS, _⟩, hy⟩ := h
   have he := ZF.v_unique_l I hZF hv hy
   subst V
   obtain ⟨hzY, hZ⟩ := (hS Z).mp hz

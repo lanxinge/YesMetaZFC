@@ -55,10 +55,9 @@ theoremₛ sg_trace_build_l (Z : M.Models ZF) {ω D b N F T n}
     ∃ m G U r R, Sbuild_d I ω N F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
       M.mem r U ∧ Sg_trace_d I D b n m G R r := by
   let k := ZF.modelsKP Z
-  let η : Env M 6 := ⟨fun i => [T,F,N,b,D,ω].get i, fun _ => F⟩
   let φ : UnarySchema 6 := {code := closedₛ (sg_build_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote η i ↔ Sg_build_d I ω D b N F T i := readₛ sg_build_sat_l I Z.1 ..
+  have sat i : φ.denote envₛ[T, F, N, b, D, ω] i ↔ Sg_build_d I ω D b N F T i := readₛ sg_build_sat_l I Z.1 ..
   have ow := hw.isOrdinal k
   have all : ∀ i, M.mem i ω → Sg_build_d I ω D b N F T i := by
     intro j jw

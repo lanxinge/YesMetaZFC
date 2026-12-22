@@ -412,8 +412,7 @@ theoremₛ semanticEnv_wellSorted {σ : Signature.{u, v, w}}
   constructor
   · intro index sort hLookup
     simp [Context.lookup?] at hLookup
-  · intro sort id
-    balance [hSource.2]
+  · balance [hSource.2]
 /-- `semanticEnv` 满足自由变量平移的环境关系。 -/
 theoremₛ semanticEnv_matches {σ : Signature.{u, v, w}}
     {M : Structure.{u, v, w, x} σ} {offset : Nat} {sourceEnv : Env M} :
@@ -435,8 +434,7 @@ theoremₛ push {σ : Signature.{u, v, w}} {M : Structure.{u, v, w, x} σ}
         rfl
     | succ previous =>
         simpa using hEnv.1 previous
-  · intro sort id
-    simpa [Env.push] using hEnv.2 sort id
+  · balance [hEnv.2]
 end EnvMatches
 end FreeVarRenaming
 mutual

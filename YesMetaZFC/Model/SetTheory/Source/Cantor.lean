@@ -113,8 +113,7 @@ theoremₛ sc_cantor_bernstein_l {ω c X R A B f g} (hω : M.IsOmega ω)
         obtain_dep ⟨b, hb, hba⟩ := pre
         exact ⟨b, hb, (vs a b).mpr (Or.inr ⟨hc, hba⟩)⟩)
   have realize a b (ha : M.mem a A) (hv : value a b) : Rd_entry_d a b k := by
-    obtain_dep ⟨d, _, had⟩ := fn.2.1 a ha
-    exact unique a d b ((vs a d).mp (select a d had)) hv ▸ had
+    chaseₛ
   refine ⟨k, hk, ⟨by balance [fn0_function_l] , ?_⟩, ?_⟩
   · intro a d b ha hd
     rcases (vs a b).mp (select a b ha) with ⟨hc, hab⟩ | ⟨hc, hba⟩ <;>

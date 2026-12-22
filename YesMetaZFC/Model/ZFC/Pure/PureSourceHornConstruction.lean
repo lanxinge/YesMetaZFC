@@ -100,7 +100,6 @@ theoremₛ rule_intro (h𝒩 rules rule hRule values hValues)
     (hVariables : ∀ i, i ∈ rule.head.variables)
     (hGuards hPremises) :
     Witness (ObjectHorn.step rules) (exprValue 𝒩 values rule.head) :=
-  rule_intro_bounds h𝒩 rules rule hRule values hValues
-    (fun i => expr_bound h𝒩 hValues rule.head (hVariables i)) hGuards hPremises
+  fillₛ rule_intro_bounds via [fun i => expr_bound h𝒩 hValues rule.head (hVariables i)]
 
 end YesMetaZFC.Logic.FirstOrder.FormalSystem.ProofT.ZFC.PureSourceHornConstruction

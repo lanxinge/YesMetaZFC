@@ -85,8 +85,7 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   letₛ C := ⟪∀ x ∈ L, ∃ W ∈ C, ∃ s ∈ D, ∃ p ∈ B, ∃ q ∈ W,
     kpair0_sat_l(x, s, p) ∧ fb_below_sat_l(B, R, z, q, p) ∧
     fb_cert_sat_l[φ.toBinarySchema] (ρ, B, R, z, D, s, q, W)⟫
-  letₛ W := ⟪⋃C⟫
-  letₛ K := ⟪S ∈ W | Fb_support_d(B, S)⟫ via₀ kp
+  letₛ K := ⟪S ∈ (⋃C as W) | Fb_support_d(B, S)⟫ via₀ kp
   letₛ J := ⟪⋃K⟫
   have sJ : Supp_d M B J := by
     intro s hs p hp
@@ -95,8 +94,7 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
     obtain_dep ⟨w, b, c, hw, hb⟩ := supp s sS p hp
     exact ⟨w, b, c, (hJ w).mpr ⟨S, kS, hw⟩, hb⟩
   obtain_dep ⟨b, hb⟩ := g.inhabited
-  letₛ I := ⟪{b}⟫
-  letₛ τ := ⟪J ×ₖ I⟫
+  letₛ τ := ⟪J ×ₖ ({b} as I)⟫
   have nτ : Name_d M B τ := name_adjoin_l M (KP.exists_pair kp) (KP.exists_union kp) sJ (fun p hp => by
     obtain_dep ⟨w, jw, c, ic, tag⟩ := (hτ p).mp hp
     exact ⟨w, c, tag, jw, ((hI c).mp ic).symm ▸ (g.proper b hb).1⟩)
@@ -136,17 +134,14 @@ theoremₛ val_collection_l (O : Cond_order_d M B R z) (g : Generic_d M B R z U)
   obtain_dep ⟨q, hq, hqGq⟩ := g.meets r hr Gq (by
     intro p hp
     have pForce := ev.1.1 r p (g.proper r hr).1 hp force
-    letₛ W₁ := ⟪{w, T}⟫
-    letₛ W₂ := ⟪W₁ ∪ {F}⟫
-    letₛ Z := ⟪W₂ ∪ {p}⟫
+    letₛ Z := ⟪(({w, T} as W₁) ∪ {F} as W₂) ∪ {p}⟫
     obtain_dep ⟨x, tag⟩ := I₀.total s p
     have xL := (hL x).mpr ⟨(hP₀ x).mpr ⟨s, sIn, p, hp.1, tag⟩, Z, s, sIn, p, hp.1, p, (hZ p).mpr (.inr rfl), tag,
       below_refl_l O hp.1 hp.2.1, w, (hZ w).mpr (.inl ((hW₂ w).mpr (.inl ((hW₁ w).mpr (.inl rfl))))),
       T, (hZ T).mpr (.inl ((hW₂ T).mpr (.inl ((hW₁ T).mpr (.inr rfl))))),
       F, (hZ F).mpr (.inl ((hW₂ F).mpr (.inr rfl))), wT, sub, (fb_support_iff_l M).mpr sT, f,
       (fb_cons_env_eq_l ρ s w).symm ▸ pForce⟩
-    obtain_dep ⟨Z, zC, check⟩ := hC x xL
-    obtain_dep ⟨s', _, p', _, q, _, tag', qp, cert⟩ := check
+    obtain_dep ⟨Z, zC, s', _, p', _, q, _, tag', qp, cert⟩ := hC x xL
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M tag tag'
     exact ⟨q, qp, (hGq q).mpr ⟨qp.1, Z, zC, cert⟩⟩)
   obtain_dep ⟨_, Z, zC, w, _, S, sZ, F, _, wS, sub, hS, hF, h⟩ := (hGq q).mp hqGq

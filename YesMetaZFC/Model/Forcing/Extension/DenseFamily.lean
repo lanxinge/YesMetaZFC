@@ -99,8 +99,7 @@ theoremₛ dense_names_l (O hZF hA hT)
   obtain_dep ⟨q, _, hq, _, valueq⟩ := normalize_name_l O hZF generic hull.closed hull.left value valueA
     (fun x hx => (dense.1 x hx).1)
   have hqW : M.mem q W := (bound q).mpr (fun p hp => by
-    obtain_dep ⟨a, b, ha, hb, pair⟩ := hq p hp
-    exact ⟨a, b, pair, ha, hb⟩)
+    balance via [hq])
   let E := extension_l M hZF B R z U
   let η : Env E 3 := (ord_env_l E C S).push K
   have values : Env_val_d hZF (ρ.push q) η := by

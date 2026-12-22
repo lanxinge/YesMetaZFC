@@ -117,8 +117,7 @@ theoremₛ di_pred_collapse_l (Z) ..
   intro a b x y ax by'
   obtain ⟨ha, hx⟩ := iso.function.bound_l ax
   obtain ⟨hb, hy⟩ := iso.function.bound_l by'
-  have e : a = b ↔ x = y := ⟨fun h => (fn0_function_l k iso.function).1.2 a x y ax (h.symm ▸ by'),
-    fun h => iso.injective a ha b hb x hx ax (h.symm ▸ by')⟩
+  have e : a = b ↔ x = y := by chaseₛ [iso]
   have mem' := (iso.member a ha b hb x hx y hy ax by').symm.trans
     ((mem.2 a b).trans ((and_iff_right ha).trans (and_iff_right hb)))
   have diag := di_mark_read_l iso mark ax

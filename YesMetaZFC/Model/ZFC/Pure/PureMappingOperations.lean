@@ -92,20 +92,19 @@ theoremₛ exists_output (hℳ)
     exact (hOutput pair).trans ⟨fun h => hCondition.mp h.2, fun h =>
       ⟨hBound h, hCondition.mpr h⟩⟩
   | restriction =>
-    cases args with | cons function tail =>
-    cases tail with | cons source tail =>
-    cases tail
-    let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
-      { bound := fun _ => source, free := fun _ => source }
-    obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
-      (Project.UnarySchema.restrictionMember PureKuratowskiProject.convention) env function
-    refine ⟨output, (restriction_correct output function source).mpr ?_⟩
-    intro pair
-    have hCondition := Project.Formula.satisfies_restrictionMember_iff
-      (PureKuratowskiProject.interpretation hℳ) env pair
-    exact (hOutput pair).trans (and_congr Iff.rfl (hCondition.trans
-      ⟨fun ⟨input, value, hCode, hInput⟩ => ⟨input, value, hInput, hCode⟩,
-        fun ⟨input, value, hInput, hCode⟩ => ⟨input, value, hCode, hInput⟩⟩))
+    match args with
+    | .cons function (.cons source .nil) =>
+      let env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 1 :=
+        { bound := fun _ => source, free := fun _ => source }
+      obtain_dep ⟨output, hOutput⟩ := _root_.YesMetaZFC.SetTheory.ZF.separation_exists_d (project_modelsZF hℳ)
+        (Project.UnarySchema.restrictionMember PureKuratowskiProject.convention) env function
+      refine ⟨output, (restriction_correct output function source).mpr ?_⟩
+      intro pair
+      have hCondition := Project.Formula.satisfies_restrictionMember_iff
+        (PureKuratowskiProject.interpretation hℳ) env pair
+      exact (hOutput pair).trans (and_congr Iff.rfl (hCondition.trans
+        ⟨fun ⟨input, value, hCode, hInput⟩ => ⟨input, value, hInput, hCode⟩,
+          fun ⟨input, value, hInput, hCode⟩ => ⟨input, value, hCode, hInput⟩⟩))
 
 theoremₛ functional (hℳ)
     .. (primitive args) :

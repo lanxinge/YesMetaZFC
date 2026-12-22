@@ -56,13 +56,12 @@ theoremₛ Qc_d.point_cmp_l (h : Qc_d hZF Q T w u A S e L V d J P N) {a b q}
 
 theoremₛ Qc_d.conditions_l (h) (c : M.Domain) :
     ∃ C R F, Qcp_d hZF Q T w c L V d J P N C R F := by
-  obtainₛ U, union := ⟪Q ∪ L⟫
-  obtainₛ C, clean, graph := ⟪q, x ∈ U | Qc_cond_d(Q, T, w, c, d, P, q, x)⟫ using I
+  letₛ C := ⟪q, x ∈ (Q ∪ L as U) | Qc_cond_d(Q, T, w, c, d, P, q, x)⟫ using I with clean, graph
   have conditions q x : Entry_d M q x C ↔ Qc_cond_d Q T w c d P q x := by
     apply (graph q x).trans
     refine ⟨fun hh => hh.2.2,fun hh => ?_⟩
     obtain_dep ⟨a,xa,_⟩ := hh.2.2
-    exact ⟨(union q).mpr (Or.inl hh.1.1),(union x).mpr (Or.inr (h.projection.input_mem_of_pairMember xa)),hh⟩
+    exact ⟨(hU q).mpr (Or.inl hh.1.1),(hU x).mpr (Or.inr (h.projection.input_mem_of_pairMember xa)),hh⟩
   obtainₛ R, _rel, edges := ⟪v, v' ∈ C |
     ∃ q x q' x', KPair_d(v, q, x) ∧ KPair_d(v', q', x') ∧ Entry_d(q, q', T) ∧ Entry_d(x, x', V)⟫ using I
   obtainₛ (point) F, fn, values := ⟪v ∈ C ↦ b ∈ L |
@@ -108,19 +107,11 @@ theoremₛ Qcp_d.le_l (k) {v v' q x q' x'}
     (hv : M.mem v C) (hv' : M.mem v' C) (pair) (pair' : KPair_d M v' q' x') :
     Entry_d M v v' R ↔ Entry_d M q q' T ∧ Entry_d M x x' V := by
   apply (k.order v v').trans
-  constructor
-  · rintro ⟨_,_,r,y,r',y',ry,ry',rr,yy⟩
-    obtain_dep ⟨rq,yx⟩ := kpair_injective_l M ry pair
-    obtain_dep ⟨rq',yx'⟩ := kpair_injective_l M ry' pair'
-    exact rq ▸ yx ▸ rq' ▸ yx' ▸ ⟨rr,yy⟩
-  · exact fun h => ⟨hv,hv',q,x,q',x',pair,pair',h⟩
+  chaseₛ
 
 theoremₛ Qcp_d.value_l (k) {v q x b}
     (pair) (vb : Entry_d M v b F) :
-    ∃ a y, Entry_d M q a N ∧ Entry_d M a y J ∧ BooleanZF.Meet_d I L V x y b := by
-  obtain_dep ⟨_,r,t,a,y,rt,ra,ay,meet⟩ := (k.values v b).mp vb
-  obtain_dep ⟨rq,tx⟩ := kpair_injective_l M rt pair
-  exact rq ▸ tx ▸ ⟨a,y,ra,ay,meet⟩
+    ∃ a y, Entry_d M q a N ∧ Entry_d M a y J ∧ BooleanZF.Meet_d I L V x y b := by chaseₛ [k.values]
 
 theoremₛ Qcp_d.order_l (k)
     (h : Qc_d hZF Q T w u A S e L V d J P N) : Cond_order_d M C R C := by

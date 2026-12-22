@@ -36,9 +36,7 @@ theoremₛ rr_native_rank_value_l {N R Γ C W H t A B}
   let v : C₀.Domain := ⟨B, ft.1.output_mem_of_pairMember hVB⟩
   have domain (x : N₀.Domain) (hx : N₀.mem x U) := (carrier x.val).mpr ⟨x.property, hx⟩
   have down E P (hEH : M.PairMember I E H W) (hPE : M.PairMember I P E W) : M.PairMember I P H W := by
-    obtain_dep ⟨x, _, hxE⟩ := (image E).mp hEH
-    obtain_dep ⟨y, _, hyP⟩ := (pred x E hxE P).mp hPE
-    exact (image P).mpr ⟨y, ft.1.input_mem_of_pairMember hyP, hyP⟩
+    chaseₛ
   obtain_dep ⟨⟨D, hD⟩, ⟨F, hF⟩, cert⟩ := rank
   obtain_dep ⟨b₀, hb₀, hDb⟩ := ft.1.2.2 D.val (domain D hD)
   obtain_dep ⟨f₀, hf₀, hFf⟩ := ft.1.2.2 F.val (domain F hF)

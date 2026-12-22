@@ -170,8 +170,7 @@ theoremₛ no_new_countable_l {ω b X} (hω : M.IsOmega ω) (hD : Distributive_d
     obtain_dep ⟨g, hg⟩ := hy
     obtain_dep ⟨F, hF, hfg⟩ := ZF.injection_retract_l J (preserves_zf_l O hZF hU) hg (fun _ h => h) hyY
     have hFX : (E).IsSetFunctionFromTo J F (e ω) (e X) := ⟨hF.1, hF.2.1, fun i hi => by
-      obtain_dep ⟨x, hx, hix⟩ := hF.2.2 i hi
-      exact ⟨x, hY x hx, hix⟩⟩
+      chaseₛ⟩
     obtain_dep ⟨G, hG, hGF⟩ := no_new_functions_l O hZF hU hD hb e hv he hFX
     obtainₛ A, hA := ⟪ranₛ(G)⟫
     have hGA : M.IsSetFunctionFromTo I G ω A := ⟨hG.1, hG.2.1, fun i hi => by

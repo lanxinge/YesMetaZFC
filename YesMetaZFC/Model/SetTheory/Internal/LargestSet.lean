@@ -69,8 +69,7 @@ theoremₛ Sr_top_code_d.correct_l (hZF : M.Models ZF) {ω b G m w c Y S D g X}
     (hω : M.IsOmega ω) (hG : Sfm_d I ω m G) (h : Sr_top_code_d I b G w)
     (hm : Smem_d I c Y S) (hY : M.TransitiveSet Y) (hD : M.IsFunctionSpace I D ω Y)
     (hg : M.mem g D) (hx : M.PairMember I b X g) : Ssat_d I Y S D G m w g ↔ Sr_top_d Y X := by
-  obtain_dep ⟨i, j, a, d, e, t, u, v, hi, hj, ha, hd, he, ht, hu, hv, hw⟩ := h
-  obtain_dep ⟨ca, hca, opa⟩ := ha
+  obtain_dep ⟨i, j, a, d, e, t, u, v, hi, hj, ⟨ca, hca, opa⟩, hd, he, ht, hu, hv, hw⟩ := h
   obtain_dep ⟨cd, hcd, opd⟩ := hd
   obtain_dep ⟨ce, hce, ope⟩ := he
   obtain_dep ⟨ct, hct, opt⟩ := ht

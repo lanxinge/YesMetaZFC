@@ -35,8 +35,7 @@ theoremₛ ng_indexed_lift_l {ω δ F G X u w C T S D K L N i q}
   obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B X
   obtain_dep ⟨K', hK', hk', hcK⟩ := ng_joint_slice_l hZF hω hS hD hK hF hG hk hi (hNX i hiN) hB hR hμ
   obtain_dep ⟨L', hL', hl', hcL⟩ := ng_joint_slice_l hZF hω hS hD hL hF hG hl hi (hNX i hiN) hB hR hμ
-  exact ng_elementary_l O hZF hU hb hω hu huN hw hμ hC hT hS hD hK' hL' hk' hl'
-    hNX (hcK N hiN hKN) (hcL N hiN hLN) hm hq
+  exact fillₛ ng_elementary_l via [hcK N hiN hKN, hcL N hiN hLN]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_IndexedLift

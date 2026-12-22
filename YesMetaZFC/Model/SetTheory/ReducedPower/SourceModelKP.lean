@@ -34,9 +34,7 @@ theoremₛ rp_map_kp_l (K : M.Models KP) {D Q U G}
   have cls f B : Rd_entry_d f B p ↔ M.mem f G ∧ Rp_class_d Q U G f B := by
     constructor
     · rintro ⟨q,tag,qp⟩
-      obtain_dep ⟨g,gG,A,h,tag'⟩ := (graph q).mp qp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      exact ⟨gG,(read _ _).mp h⟩
+      chaseₛ
     · rintro ⟨fG,c⟩
       obtain_dep ⟨q,tag⟩ := (kp_pair_l K).total f B
       exact ⟨q,tag,(graph q).mpr ⟨f,fG,B,(read f B).mpr c,tag⟩⟩
@@ -74,8 +72,7 @@ theoremₛ rp_model_kp_l (K) {D Q U G R} (base : FilterZF.Base_d (ℳ := M) D U)
         exact ⟨(prod t).mpr ⟨X,xC,Y,yC,tag⟩,X,xC,Y,yC,tag,read⟩⟩
   obtain_dep ⟨c,tag⟩ := I.total C T
   have mdl : Smdl0_d c C T := ⟨tag,⟨B,bC,trivial⟩,fun t tt => by
-    obtain_dep ⟨X,xC,Y,yC,pair,_⟩ := (sat t).mp tt
-    exact ⟨X,xC,Y,yC,pair⟩⟩
+    chaseₛ⟩
   refine_pack ⟨c,p,C,T,hp,(smdl0_iff_l K).mp mdl,fun f g X Y fx gy => ⟨?_,?_⟩⟩
   · rintro ⟨t,xy,tt⟩
     obtain_dep ⟨X',_,Y',_,tag,f',fG,g',gG,fx',gy',hit⟩ := (sat t).mp tt

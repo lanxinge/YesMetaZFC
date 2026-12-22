@@ -273,10 +273,9 @@ theoremₛ aut_eq_push_l (hZF : M.Models ZF) (h : Aut_d M B R z F)
   have name {a b} (hab : Nmap_d M F a b) : Name_d M B b :=
     nmap_name_l M hZF (fun c d hcd => (h.domain c d hcd).2) hab
   obtain_dep ⟨W, hsW, htW, hW⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) (name hs) (name ht)
-  let ρ : Env M 4 := (((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F
   let φ : BinarySchema 5 := {
     code := closedₛ aut_eq_m (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨K, hK⟩ := rel_separation_l hZF φ ρ B W
+  obtain_dep ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, z, R, B] B W
   have hk v a b : Rel_d M K v a b ↔ M.mem v B ∧ M.mem a W ∧ M.mem b W ∧ Aut_eq_d B R z F v a b := by
     simpa only [schema_eval, φ, aut_eq_sat_l hZF.1] using! hK v a b
   have symm {v a b} (hab : Rel_d M K v a b) : Rel_d M K v b a := by

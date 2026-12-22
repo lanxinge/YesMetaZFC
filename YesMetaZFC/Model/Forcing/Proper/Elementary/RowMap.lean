@@ -89,8 +89,7 @@ theoremₛ selem_row_map_l (hZFC : M.Models ZFC) {ω χ H c J d N K α t C D F} 
   obtainₛ P, hP := ⟪C × D⟫ using I
   have hPH := ZFC.h_product_l hZFC hω hχ hωχ hH (hSub.subset C hC) (hSub.subset D hD) hP
   have hFH := ZF.h_subsets_l I hZF hχ.isLimitOrdinal hH hPH F (fun v hv => (hP v).mpr (by
-    obtain_dep ⟨c, q, hc, hq, hv⟩ := hF.1 v hv
-    exact ⟨c, hc, q, hq, hv⟩))
+    balance via [hF.1]))
   let L := smdl_structure_l I (R := J) hSub.source.2.1
   let Q := smdl_structure_l I (R := K) hSub.target.2.1
   let ρ₀ : Env L 1 := ⟨fun _ => ⟨α, hSub.subset α hα⟩, fun _ => ⟨α, hSub.subset α hα⟩⟩

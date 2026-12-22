@@ -57,11 +57,7 @@ theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
   · intro x hx
     obtain_dep ⟨a, ha, rfl⟩ := (full A x).mp hx
     balance [read.mp, h.identity]
-  · intro x y z xy yz
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (bound xy).1
-    obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (bound xy).2
-    obtain_dep ⟨c, _, rfl⟩ := (full A z).mp (bound yz).2
-    balance [read.mp, h.comp, read.mpr]
+  · chaseₛ [h]
   · intro x i j xi ij
     obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
     obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
@@ -84,15 +80,7 @@ theoremₛ Di_system_d.image_l {J L A p T R} (h : Di_system_d J L A p T R) :
     obtain_dep ⟨a, b, ab, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full xy
     obtain_dep ⟨i, ai, bi⟩ := h.locality a b ab
     exact ⟨e i, read.mp ai, read.mp bi⟩
-  · intro x y i u v j xi yi uj vj xu yv
-    obtain_dep ⟨a, _, rfl⟩ := (full A x).mp (idx.bound_l xi).1
-    obtain_dep ⟨b, _, rfl⟩ := (full A y).mp (idx.bound_l yi).1
-    obtain_dep ⟨c, _, rfl⟩ := (full A u).mp (idx.bound_l uj).1
-    obtain_dep ⟨d, _, rfl⟩ := (full A v).mp (idx.bound_l vj).1
-    obtain_dep ⟨i₀, _, rfl⟩ := (full J i).mp (idx.bound_l xi).2
-    obtain_dep ⟨j₀, _, rfl⟩ := (full J j).mp (idx.bound_l uj).2
-    exact read.symm.trans ((h.relation a b i₀ c d j₀ (read.mpr xi) (read.mpr yi) (read.mpr uj)
-      (read.mpr vj) (read.mpr xu) (read.mpr yv)).trans read)
+  · chaseₛ [h]
 
 theoremₛ di_eq_image_l {T x y} : Di_eq_d T x y ↔ Di_eq_d (e T) (e x) (e y) := by
   have edge a b := image_entry_iff_l e ei full (KP.exists_pair k) l.1 a b T
@@ -121,8 +109,7 @@ theoremₛ Di_limit_d.image_l {A p T R q C S} (h : Di_limit_d A p T R q C S) :
   · intro B
     refine ⟨fun hB => ?_, fun ⟨x, xB⟩ => ?_⟩
     · obtain_dep ⟨E, hE, rfl⟩ := (full C B).mp hB
-      obtain_dep ⟨x, xE⟩ := (h.range E).mp hE
-      exact ⟨e x, read.mp xE⟩
+      chaseₛ [h.range]
     · obtain_dep ⟨x₀, E, xE, _, rfl⟩ := pull xB
       exact mem.mpr ((h.range E).mpr ⟨x₀, xE⟩)
   · intro x y B D xB yD

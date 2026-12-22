@@ -79,8 +79,7 @@ theoremₛ friedman_m (h non) (e : Nat → num_l A) (he : Function.Surjective e)
   have next (n : Nat) (l : {l : Tup A // good B l}) :
       ∃ k : {l : Tup A // good B l}, (∀ p ∈ l.val, p ∈ k.val) ∧ (∃ t, (e n,t) ∈ k.val) ∧
         ((∃ p ∈ l.val, lt_l (e (unpair_l n).2) p.2) → ∃ a, (a,e (unpair_l n).2) ∈ k.val) := by
-    obtain_dep ⟨k,hk,hi,ht,hb⟩ := step_m h non (e n) (e (unpair_l n).2) l.val l.property
-    exact ⟨⟨k,hk⟩,hi,ht,hb⟩
+    balance via [step_m h non (e n) (e (unpair_l n).2) l.val l.property]
   let step (n : Nat) (l : {l : Tup A // good B l}) := Classical.choose (next n l)
   have steps (n : Nat) (l : {l : Tup A // good B l}) := Classical.choose_spec (next n l)
   let seq : Nat → {l : Tup A // good B l} := Nat.rec ⟨([] : Tup A),hB,by simp⟩ step

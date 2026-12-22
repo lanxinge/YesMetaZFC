@@ -31,6 +31,8 @@ noncomputable def smdl_structure_l {X R : M.Domain} (hX : ∃ x, M.mem x X) : St
 theoremₛ smdl_unique_l {c X R Y S} (h : Smdl_d I c X R) (k : Smdl_d I c Y S) : X = Y ∧ R = S :=
   I.injective h.1 k.1
 
+attribute [chase_key] smdl_unique_l
+
 /-- 在非空集合上，任意实际二元公式都生成内部关系结构及精确解释证书。 -/
 theoremₛ smdl_exists_l (hZF : M.Models ZF) {n} (φ : BinarySchema n) (ρ : Env M n)
     {X} (hX : ∃ x, M.mem x X) : ∃ c R, Smdl_d I c X R ∧
@@ -103,9 +105,7 @@ theoremₛ qt_map_exists_kp_l (K : M.Models KP) (A E : M.Domain) : ∃ q C, Qt_m
   have read x B : Rd_entry_d x B q ↔ M.mem x A ∧ Qt_class_d A E x B := by
     constructor
     · rintro ⟨p,tag,pq⟩
-      obtain_dep ⟨y,hy,C,hc,tag'⟩ := (hq p).mp pq
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag'
-      exact ⟨hy,(sat _ _).mp hc⟩
+      chaseₛ
     · rintro ⟨hx,hB⟩
       obtain_dep ⟨p,tag⟩ := I.total x B
       exact ⟨p,tag,(hq p).mpr ⟨x,hx,B,(sat x B).mpr hB,tag⟩⟩
@@ -149,16 +149,11 @@ theoremₛ qt_descend_l (hZF) {A q C Y f} (hq : Fn0_d A C q)
     obtain_dep ⟨x, hx⟩ := hr B hB
     obtain_dep ⟨y, _, hxy⟩ := hf.2.1 x (hq.bound_l hx).1
     refine ⟨y, (hf.bound_l hxy).2, ⟨x, hx, hxy⟩, ?_⟩
-    intro v hv
-    obtain_dep ⟨y, hy, hyv⟩ := hv
-    balance [hc]
+    chaseₛ
   have fn := fn0_of_function_l (ZF.modelsKP hZF) hg
   have law x B y (hx : Rd_entry_d x B q) (hy : Rd_entry_d x y f) : Rd_entry_d B y g :=
     (spec B y).mpr ⟨(hq.bound_l hx).2, ⟨x, hx, hy⟩⟩
   refine ⟨g, fn, law, fun k hk hkq => hk.ext_l hZF.1 fn ?_⟩
-  intro B hB
-  obtain_dep ⟨x, hx⟩ := hr B hB
-  obtain_dep ⟨y, _, hy⟩ := hf.2.1 x (hq.bound_l hx).1
-  exact ⟨y, hkq x B y hx hy, law x B y hx hy⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

@@ -29,11 +29,7 @@ variable {N : Structure.{v}} (hN : N.Models ZF) (e : M.Domain → N.Domain) (ele
 include elem
 
 theoremₛ rp_name_image_l .. (name) :
-    Rp_name_d hN (e ω) (e A) (e P) (e r) := by
-  let ρ : Env M 4 := ⟨fun i => [ω,A,P,r].get i,fun _ => r⟩
-  let φ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  exact (rp_name_sat_l hN (image_env_l e ρ) _ _ _ _).mp
-    ((elem φ (rp_name_m_freeClosed _ _ _ _ rfl rfl rfl rfl) ρ).mp ((rp_name_sat_l hM ρ _ _ _ _).mpr name))
+    Rp_name_d hN (e ω) (e A) (e P) (e r) := by transferₛ from name via elem
 
 theoremₛ Rp_name_d.prefix_transfer_l {ω A P R r n C S W}
     (name) (hw : M.IsOmega ω)

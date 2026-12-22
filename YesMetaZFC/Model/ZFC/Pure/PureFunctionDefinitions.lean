@@ -149,16 +149,9 @@ theoremₛ exists_output .. (hM)
     intro element
     exact ⟨fun h => hOutput element h, False.elim⟩
   | unorderedPair =>
-    cases args with | cons left tail =>
-    cases tail with | cons right tail =>
-    cases tail
-    obtain_dep ⟨output, hOutput⟩ := PureModel.pair hM left right
-    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
+    balance [PureModel.pair, Iff.mpr]
   | singleton =>
-    cases args with | cons input tail =>
-    cases tail
-    obtain_dep ⟨output, hOutput⟩ := PureModel.singleton hM input
-    exact ⟨output, by balance [Iff.mpr, comprehension_correct]⟩
+    balance [PureModel.singleton, Iff.mpr]
   | union =>
     cases args with | cons input tail =>
     cases tail

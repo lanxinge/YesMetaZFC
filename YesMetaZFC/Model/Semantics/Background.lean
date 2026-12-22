@@ -184,8 +184,7 @@ theoremₛ rules (U) : Sem_rules (model U) where
     cases f with
     | nil => exact k
     | cons s f =>
-        simpa [Formula.fromSentence, Formula.renameFree, Renaming.emptyFree] using
-          Provable.free_renaming (VariableRenaming.empty : VariableRenaming [] (s :: f)) k
+        balance [Provable.free_renaming]
   mp h k := (holds_iff U _).mpr (Provable.modus_ponens
     ((holds_iff U _).mp h) ((holds_iff U _).mp k))
   generalize h := (holds_iff U _).mpr (Provable.forall_generalization ((holds_iff U _).mp h))

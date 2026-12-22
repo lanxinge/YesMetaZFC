@@ -36,8 +36,7 @@ theoremₛ row_repr_map_l (hZF : M.Models ZF) {α t B R z b A T W C S D V}
       (hrow p' ((two_step_mem_l h hdp).mp hd).2.1.1) hpq hp'q
     balance [kpair_unique_l, hZF.1]
   refine ⟨F, ⟨⟨hF, inj⟩, fun q hq => ?_⟩, edge, fun c d p q hcp hdq => ?_⟩
-  · obtain_dep ⟨c, hc, hcq⟩ := (k.conditions q).mp hq
-    exact ⟨c, hc, (edge c q).mpr ⟨hc, hcq⟩⟩
+  · chaseₛ [k.conditions, edge]
   · constructor
     · intro hpq
       obtain_dep ⟨a, b, ha, hb, hap, hbq, hab⟩ := (k.relation p q).mp hpq
@@ -59,8 +58,7 @@ theoremₛ row_repr_order_l (hZF) ..
   · obtain_dep ⟨p, hp, hcp⟩ := fn.2.2 c hc
     obtain_dep ⟨q, hq, hdq⟩ := fn.2.2 d hd
     obtain_dep ⟨r, hr, har⟩ := fn.2.2 a ha
-    exact (he c a p r hcp har).mp (L.trans p q r hp hq hr
-      ((he c d p q hcp hdq).mpr hcd) ((he d a q r hdq har).mpr hda))
+    exact (he c a p r hcp har).mp (fillₛ L.trans via [(he c d p q hcp hdq).mpr hcd, (he d a q r hdq har).mpr hda])
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) C ((h.relation c C).mp hc).2.1).elim
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -96,8 +96,7 @@ theoremₛ gforce_sat_l {M : SetTheory.Structure.{u}} (hE : Extensional M) {n d}
       Gforce_d M (B.eval ρ) (R.eval ρ) (z.eval ρ) φ (fun i => (e i).eval ρ) := by
   rw [gforce_shape_l (hc := hφ) (hExt := hE)]
   constructor
-  · rintro ⟨p, hp, hpz, v, hv, hf⟩
-    exact_pack ⟨p, ⟨v, fun _ => p⟩, hp, hpz, hv, hf⟩
+  · balance via []
   · rintro ⟨p, η, hp, hpz, hv, hf⟩
     exact_pack ⟨p, hp, hpz, η.bound, hv,
       (forces_env_l hE φ hφ η ⟨η.bound, fun _ => p⟩ (fun _ => rfl) p).mp hf⟩
@@ -315,8 +314,7 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
   obtain_dep ⟨α, hα, hακ⟩ := no_new_ordinals_l O hZF hU (hU.proper b hb).1 e hv he hi hκ
   subst κ
   -- 载体是旧序数的可定义子集；关系是旧笛卡尔积的可定义子集。
-  obtain_dep ⟨C₀, hoC₀, eqC⟩ := whom_ob_old_subset_l O hZF hU hb e hv he hi hH hB hR hz
-    (ob_ordinal_l hZF A hα) hoC hCκ
+  obtain_dep ⟨C₀, hoC₀, eqC⟩ := fillₛ whom_ob_old_subset_l via [ob_ordinal_l hZF A hα]
   subst C
   obtainₛ P, hP := ⟪α × α⟫ using (kp_pair_l (ZF.modelsKP hZF))
   have hp := image_product_l (hEN := hE.1) (hPN := KP.exists_pair (ZF.modelsKP hE)) e hi he hP
@@ -335,9 +333,8 @@ theoremₛ whom_hb_l (hH : Whom_d M B R z) {A}
 theoremₛ whom_hod_l (hH) (hB : Od_d B) (hR : Od_d R) (hz : Od_d z)
     {x} (hx : Hod_d x) : ∃ y, Hod_d y ∧ e y = x := by
   obtainₛ A, hA := ⟪∅[M]⟫
-  obtain_dep ⟨y, hy, hyx⟩ := whom_hb_l O hZF hU hb e hv he hi hH
-    (ob_of_od_l hZF A hB) (ob_of_od_l hZF A hR) (ob_of_od_l hZF A hz)
-    (hb_of_hod_l (preserves_zf_l O hZF hU) (e A) hx)
+  obtain_dep ⟨y, hy, hyx⟩ := fillₛ whom_hb_l via
+    [ob_of_od_l hZF A hB, ob_of_od_l hZF A hR, ob_of_od_l hZF A hz, hb_of_hod_l (preserves_zf_l O hZF hU) (e A) hx]
   exact ⟨y, (hb_ordinal_parameter_l hZF (Structure.IsOrdinal.of_no_members hA)).mp hy, hyx⟩
 
 omit hb e hv he hi in

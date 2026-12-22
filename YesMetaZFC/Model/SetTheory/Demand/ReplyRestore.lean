@@ -109,8 +109,7 @@ theoremₛ td_reply_endpoints_l
     rcases (labels T).mpr ⟨v,hv,ne,value⟩ with ha | hb
     · balance [KPair_d.empty_not_mem_l] via [fa.1.1 T ha]
     · balance [KPair_d.empty_not_mem_l] via [fb.1.1 T hb]
-  have eqT : T = S := old.2 e T S (ve ▸ value) oldRoot
-  exact_pack ⟨i,j,qi,lj,order,ve ▸ ev,eqT,keep⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -145,12 +144,9 @@ theoremₛ td_reply_record_l
   have hl := hw.transitive (ZF.modelsKP hZF) m hm l sm.predecessor_mem
   have hq := hw.transitive (ZF.modelsKP hZF) l hl q sl.predecessor_mem
   have oldFn : M.IsSetFunctionFromTo I r q X := ⟨old.1,old.2,fun i hi => by
-    obtain_dep ⟨x,ix⟩ := (old.2 i).mp hi
-    obtain_dep ⟨j,_,ji⟩ := perm.2 i (qm i hi)
-    exact ⟨x,(actual.bound_l ((moved i j x ji hi).mp ix)).2,ix⟩⟩
-  obtain_dep ⟨l',m',r₀,record,kept⟩ := td_record_append_l (ZF.modelsKP hZF) hw empty hq add sq
-    (fn0_of_function_l (ZF.modelsKP hZF) oldFn) root groups
-    (actual.bound_l pending).2 (actual.bound_l height).2
+    chaseₛ⟩
+  obtain_dep ⟨l',m',r₀,record,kept⟩ := fillₛ td_record_append_l .. hw empty hq add sq
+    (fn0_of_function_l (ZF.modelsKP hZF) oldFn) root groups (actual.bound_l pending).2 (actual.bound_l height).2
   have el := record.pending_end.eq hZF.1 sl
   subst l'
   have em := record.height_end.eq hZF.1 sm
@@ -158,20 +154,16 @@ theoremₛ td_reply_record_l
   obtainₛ ρ, cut := ⟪π ↾ q⟫ using I
   have base := cut.isSetFunctionFromTo perm.1.1 qm
   have small : M.IsSetFunctionFromTo I ρ q q := ⟨base.1,base.2.1,fun i hi => by
-    obtain_dep ⟨j,_,ij⟩ := base.2.2 i hi
-    exact ⟨j,(preserved i j ((cut.2 i j).mp ij).2).mp hi,ij⟩⟩
+    chaseₛ⟩
   have bij : M.IsSetBijectionFromTo I ρ q q := ⟨⟨small,fun i j x ix jx =>
     perm.1.2 i j x ((cut.2 i x).mp ix).2 ((cut.2 j x).mp jx).2⟩,fun j hj => by
-      obtain_dep ⟨i,_,ij⟩ := perm.2 j (qm j hj)
-      have hi := (preserved i j ij).mpr hj
-      exact ⟨i,hi,(cut.2 i j).mpr ⟨hi,ij⟩⟩⟩
+      chaseₛ⟩
   obtain_dep ⟨ψ,bψ,entries⟩ := tp_extend_l hZF qm bij
   have sf := (fn0_function_l (ZF.modelsKP hZF) actual).1
   have rf := (fn0_function_l (ZF.modelsKP hZF) record.tuple).1
   refine ⟨r₀,ψ,record,bψ,fun i j x ij => ?_⟩
   rcases (entries i j).mp ij with ij | ⟨hi,out,eq⟩
-  · have hj := small.output_mem_of_pairMember ij
-    exact (moved j i x ((cut.2 i j).mp ij).2 hj).symm.trans (kept j x hj).symm
+  · chaseₛ
   · subst j
     rcases (sm i).mp hi with hi | eq
     · rcases (sl i).mp hi with hi | eq

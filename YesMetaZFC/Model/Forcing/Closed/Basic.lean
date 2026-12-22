@@ -121,8 +121,7 @@ private theoremₛ closed_family_l (hDC : Dc_d I ω) (hω)
     intro r hr
     obtain_dep ⟨t, hit, htr⟩ := hr
     have heq := hg.1.2 i s t his hit
-    subst t
-    exact (kpair_injective_l M hs htr).2
+    chaseₛ
   have pair {i q} (hi : Entry_d M i q f) := ((hfe i q).mp hi).2
   have hchain : Chain_d J B R z ω f := by
     refine ⟨hf, fun i q hi => ?_, fun i j q r hji hi hj => ?_⟩

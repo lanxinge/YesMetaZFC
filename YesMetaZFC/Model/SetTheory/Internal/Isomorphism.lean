@@ -45,8 +45,7 @@ theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
     (hF : Sfm_d I ω n F) (hr : M.mem r n) : Smap_row_d I ω X R E Y S K F n j r := by
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF Y S K F hF.2.1.1
-  let ρ : Env M 10 := ⟨Fin.cases j (Fin.cases n (Fin.cases F (Fin.cases K (Fin.cases S
-    (Fin.cases Y (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))))), fun _ => ω⟩
+  let ρ := envₛ[j, n, F, K, S, Y, E, R, X, ω]
   let φ : UnarySchema 10 := {
     code := closedₛ smap_row_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -69,8 +68,7 @@ theoremₛ smap_row_l (hZF : M.Models ZF) {ω X R E Y S K F n j r}
       ((hm x y x' y' hxx hyy).trans (ssat_rel_l I hZF hF hJ ho hs hK hg hax' hby').symm)
   · obtain_dep ⟨x, x', hax, hxx, hax'⟩ := point a ha
     obtain_dep ⟨y, y', hby, hyy, hby'⟩ := point b hb
-    have he : x = y ↔ x' = y' := ⟨fun h => hj.1.1.1.2 y x' y' (h ▸ hxx) hyy,
-      fun h => hj.1.2 x y y' (h ▸ hxx) hyy⟩
+    have he : x = y ↔ x' = y' := by chaseₛ
     exact (ssat_eq_l I hZF hF hH ho hs hE hf hax hby).trans
       (he.trans (ssat_eq_l I hZF hF hJ ho hs hK hg hax' hby').symm)
   · exact (ssat_nor_l I hZF hF hH ho hs hf).trans ((not_congr (or_congr

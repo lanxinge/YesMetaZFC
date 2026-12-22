@@ -30,8 +30,7 @@ theoremₛ omega_cases_eq_l (K) {ω z x} (hw)
 theoremₛ Std_d.down_l (hE : Extensional M) {x y}
     (hy : Std_d y) (hx : M.mem x y) : Std_d x := by
   obtain ⟨_, hy⟩ := hy
-  obtain ⟨i, hi⟩ := (num_members_l hE hy).mp hx
-  exact ⟨i.val, hi⟩
+  balance via [(num_members_l hE hy).mp hx]
 
 theoremₛ std_succ_iff_l (hE) {x y}
     (hs : M.SuccessorOf y x) : Std_d y ↔ Std_d x :=

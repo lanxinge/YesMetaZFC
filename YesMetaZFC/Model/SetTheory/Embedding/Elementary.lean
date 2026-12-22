@@ -30,9 +30,7 @@ theoremₛ Selem_d.trans_l {ω c d e} (h : Selem_d I ω c d) (k : Selem_d I ω d
   refine_pack ⟨X, R, B, U, C, ⟨hS.source, hU.target, fun x hx => hS.subset x (hU.subset x hx), ?_⟩,
     hC, fun a f ha hf => (hs a f ha (hf.mono_target_l I hU.subset)).trans
       (hu a f ((hD a).mpr ((hC a).mp ha)) hf)⟩
-  intro x y
-  exact (hU.relation x y).trans ⟨fun h => ⟨h.1, h.2.1, ((hS.relation x y).mp h.2.2).2.2⟩,
-    fun h => ⟨h.1, h.2.1, (hS.relation x y).mpr ⟨hU.subset x h.1, hU.subset y h.2.1, h.2.2⟩⟩⟩
+  chaseₛ [hU, hS]
 
 /-- 任意实际内部理论集合的模型性沿内部初等子结构保持。 -/
 theoremₛ Selem_d.models_l (hZF) {ω c d T} (he : Selem_d I ω c d)

@@ -49,10 +49,7 @@ theoremₛ image_cofinal_subset_l (hEM : Extensional M)
   refine ⟨⟨hα, ?_, ?_⟩, ?_, ?_⟩
   · obtain_dep ⟨x, hx⟩ := hA.1.2.1
     exact ⟨e x, mem.mpr hx⟩
-  · intro y hy
-    obtain ⟨x, hx, rfl⟩ := (he α y).mp hy
-    obtain_dep ⟨z, hz, hxz⟩ := hA.1.2.2 x hx
-    exact ⟨e z, mem.mpr hz, mem.mpr hxz⟩
+  · chaseₛ [hA.1.2]
   · intro y hy
     obtain ⟨x, hx, rfl⟩ := (he A y).mp hy
     balance [mem.mpr, hA.2.1]
@@ -120,8 +117,7 @@ theoremₛ support_values_l {b S} (hb : M.mem b B) (hS : Supp_d M B S)
   · rintro ⟨s, v, hsv, hsx, hvy⟩
     obtain ⟨hs, rfl⟩ := (he s v).mp hsv
     exact ⟨v, hs, hsx, hvy⟩
-  · rintro ⟨s, hs, hsx, hsy⟩
-    exact ⟨s, s, (he s s).mpr ⟨hs, rfl⟩, hsx, hsy⟩
+  · chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 

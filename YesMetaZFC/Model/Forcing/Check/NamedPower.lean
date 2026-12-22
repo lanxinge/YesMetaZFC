@@ -19,8 +19,7 @@ theoremₛ val_name_pool_l (kp : M.Models KP) (wf : _root_.WellFounded M.mem)
   obtain_dep ⟨Y,hy,_⟩ := val_exists_unique_l M wf (ground_setlike_l M) B U name
   refine ⟨t,Y,hy,fun x => (val_mem_l M hy).trans ⟨?_,?_⟩⟩
   · rintro ⟨s,r,⟨p,c,hp⟩,_,sx⟩
-    obtain_dep ⟨s',hs,r',_,c'⟩ := (ht p).mp hp
-    exact ⟨s,(kpair_injective_l M c c').1.symm ▸ hs,sx⟩
+    chaseₛ
   · rintro ⟨s,hs,sx⟩
     obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
     exact ⟨s,b,⟨p,c,(ht p).mpr ⟨s,hs,b,(hJ b).mpr rfl,c⟩⟩,bu,sx⟩
@@ -38,8 +37,7 @@ theoremₛ val_powerset_name_l (kp) (sep : Sep_schema_d M)
   have hE := kp.1
   let I := kp_pair_l kp
   obtain_dep ⟨S,sS,hS⟩ := sx.elim fun _ h => h.1.1
-  letₛ P := ⟪S ×ₖ B⟫
-  letₛ A := ⟪p ∈ P | Named_power_row_d(B, R, z, s, p)⟫ via sep
+  letₛ A := ⟪p ∈ (S ×ₖ B as P) | Named_power_row_d(B, R, z, s, p)⟫ via sep
   obtain_dep ⟨H,hH⟩ := power A
   have rows {t p} (tH : M.mem t H) (pt : M.mem p t) :
       ∃ a r, M.mem a S ∧ M.mem r B ∧ KPair_d M p a r ∧ Mem_force_d M B R z r a s := by

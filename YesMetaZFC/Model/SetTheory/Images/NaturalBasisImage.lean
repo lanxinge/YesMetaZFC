@@ -36,17 +36,13 @@ theoremₛ mc_basis_iff_l (hE) {ω z c s} (hw : M.IsOmega ω) :
   constructor
   · rintro ⟨empty,fc,fs,zero,succ⟩
     refine_pack ⟨hw,empty,fc,fun i y => ⟨?_,?_⟩,fs,fun i y => ⟨?_,?_⟩⟩
-    · intro iy
-      have hi := (fc.bound_l iy).1
-      have iz := zero i hi
-      exact ⟨hi,fc.2.2 i hi y (fc.bound_l iy).2 z (fc.bound_l iz).2 iy iz⟩
+    · chaseₛ
     · rintro ⟨hi,rfl⟩
       balance [zero]
     · intro iy
       have hi := (fs.bound_l iy).1
       obtain_dep ⟨y',sy,hy⟩ := hw.1.2 i hi
-      have eq := fs.2.2 i hi y' hy y (fs.bound_l iy).2 (succ i y' hi hy sy) iy
-      exact ⟨hi,eq ▸ sy⟩
+      chaseₛ
     · rintro ⟨hi,sy⟩
       obtain_dep ⟨y',sy',hy⟩ := hw.1.2 i hi
       exact succ i y hi (sy'.eq hE sy ▸ hy) sy
@@ -58,9 +54,8 @@ theoremₛ Mc_nat_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Exten
     (full : ∀ a y, N.mem y (e a) ↔ ∃ b, M.mem b a ∧ e b = y)
     {ω z c s : M.Domain} (basis : Mc_nat_d ω z c s) (hw : N.IsOmega (e ω)) :
     Mc_nat_d (e ω) (e z) (e c) (e s) := by
-  let ρ : Env M 4 := ⟨fun i => [ω,z,c,s].get i,fun _ => ω⟩
   apply (mc_basis_iff_l hN hw).mp
-  apply (mc_basis_sat_l hN (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
+  apply (mc_basis_sat_l hN (image_env_l e envₛ[ω, z, c, s]) (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mp
   transferₛ from basis via e using [mc_basis_iff_l hM basis.omega]
 
 end YesMetaZFC.SetTheory

@@ -180,7 +180,6 @@ theoremₛ Gset_d.ground_global_l {B R z 𝒟} {H}
     (cover : ∀ D, Dense_set_d M B R z D → M.mem D 𝒟)
     (h : Gset_d (j B) (j R) (j z) (j 𝒟) H) :
     Generic_d M B R z (fun p => N.mem (j p) H) :=
-  Gset_d.ground_global_kp_l hN j inj full (ZF.modelsKP hZF) O
-    (fun D dense => (image_member_l j inj full).mpr (cover D dense)) h
+  fillₛ Gset_d.ground_global_kp_l via [ZF.modelsKP hZF, fun D dense => (image_member_l j inj full).mpr (cover D dense)]
 
 end YesMetaZFC.Model.Forcing.Internal

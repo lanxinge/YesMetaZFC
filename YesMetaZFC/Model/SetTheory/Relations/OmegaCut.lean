@@ -297,11 +297,10 @@ theoremₛ Sc_bounded_omega_closed_d.cut_l {ω N R D S z}
   have value (x y : P.Domain) (hx : P.mem x U) (hy : P.mem y U) :
       Rf_val_d I D S x.val y.val g ↔ Rd_entry_d x y F := by
     let η : Env E 3 := ⟨Fin.cases ⟨x, hx⟩ (Fin.cases ⟨y, hy⟩ (fun _ => t)), fun _ => t⟩
-    let ε : Env P 3 := ⟨Fin.cases x (Fin.cases y (fun _ => F)), fun _ => F⟩
     let τ : Env Q 3 := ⟨Fin.cases (l ⟨x, hx⟩) (Fin.cases (l ⟨y, hy⟩) (fun _ => l t)), fun _ => l t⟩
     let φ : Formula 1 3 := rd_entry0_m .newest (.bound 1) (.bound 2)
     have delta : φ.IsDelta0 := rd_entry0_delta_l ..
-    have relative : Formula.satisfies η φ ↔ Formula.satisfies ε φ :=
+    have relative : Formula.satisfies η φ ↔ Formula.satisfies envₛ[x, y, F] φ :=
       by transferₛ via ut
     have absolute : Formula.satisfies η φ ↔ Rd_entry_d x y F := by
       balance [relative.trans, rd_entry0_sat_l]
@@ -357,10 +356,7 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
     obtain_dep ⟨y, _, hny⟩ := ff.2.1 n hn
     obtain_dep ⟨x, _, hxy⟩ := (full y).mp (inside n y hny)
     refine ⟨x, fk.1.input_mem_of_pairMember hxy, ⟨y, hny, hxy⟩, ?_⟩
-    intro y' hy
-    obtain_dep ⟨b, hnb, hyb⟩ := hy
-    have same := ff.2.2 n hn y (ff.bound_l hny).2 b (ff.bound_l hnb).2 hny hnb
-    exact fk.2 x y' y hxy (same.symm ▸ hyb)
+    chaseₛ
   have fg' := fn0_of_function_l (ZF.modelsKP hZF) fg
   have values n x (hnx : Rd_entry_d n x g) := ((graph n x).mp hnx).2
   obtain_dep ⟨F, B, hf, hb, fn, original⟩ := closed.capture_l (ZF.modelsKP hZF) hω nx J ext w δ U numbers rank limit bound hw
@@ -372,8 +368,7 @@ theoremₛ Sc_bounded_omega_closed_d.image_l
   let a : Q.Domain := ⟨w', fk.1.output_mem_of_pairMember hw'⟩
   let b : Q.Domain := ⟨B', hB'⟩
   let t : Q.Domain := ⟨F', hF'⟩
-  have lift := rr_native_function_l Kp nx ny en et U (v_transitive_l J rank) carrier fk pred
-    w B F a b t hw' hBB hFF fn
+  haveₛ lift := rr_native_function_l .. en et U (v_transitive_l J rank) carrier fk pred w B F a b t hw' hBB hFF fn
   have ft := (rf_fun_native_l Kp ny et a t).mpr ⟨b, lift.1⟩
   refine ⟨F', (full F').mpr ⟨F.val, owned F hf, hFF⟩, ft, ?_⟩
   intro n x y hnx

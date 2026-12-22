@@ -66,9 +66,7 @@ theoremₛ gm_ch_split_l (W) (s : Nat → W.model.Domain) (hs : Function.Surject
   exact_pack ⟨U, V, wu, wv, u ▸ ch, v ▸ nch⟩
 
 theoremₛ gm_countable_ground_l : ∃ W : Gm_world_m.{1}, WellFounded W.model.mem ∧
-    ∃ s : Nat → W.model.Domain, Function.Surjective s := by
-  obtain_dep ⟨M, z, wf, c⟩ := countable_ground_l
-  exact ⟨⟨M, z⟩, wf, c⟩
+    ∃ s : Nat → W.model.Domain, Function.Surjective s := by balance via [countable_ground_l]
 
 open Model.SmallGraph in
 /-- 小图宇宙是外部不可数的地模型；若有枚举，收集其全像就会产生一个属于自己的集合。 -/

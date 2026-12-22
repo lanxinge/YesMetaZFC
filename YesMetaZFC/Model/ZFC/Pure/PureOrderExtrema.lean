@@ -74,8 +74,7 @@ theoremₛ body_correct {ℳ : Structure.{0, 0, 0, x} ℒ} (hℳ : Theory.Models
         Extreme (PureStageSemantics.expansion hℳ).model direction relation subset output := by
   apply (openFormula_correct (PureStageSemantics.expansion hℳ) (PureStageSemantics.realizes hℳ)
     (.conj asymmetricCondition (specification direction)) (.cons output (.cons relation (.cons subset .nil)))).trans
-  exact and_congr (asymmetric_correct (PureStageSemantics.expansion hℳ).model output relation subset)
-    (specification_correct (PureStageSemantics.expansion hℳ).model direction output relation subset)
+  balance [and_congr, asymmetric_correct, PureStageSemantics.expansion, specification_correct]
 
 theoremₛ extreme_unique (ℳ direction relation subset)
     (hAsymmetric : Asymmetric ℳ relation subset) {left right}

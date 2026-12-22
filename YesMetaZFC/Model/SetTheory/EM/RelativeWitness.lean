@@ -133,8 +133,7 @@ theoremₛ bq_relative_witness_l {ω c X R B C S T D K κ L : M.Domain}
   have zero l : Bp_supported_d I L (.app l 0 empty) := app l empty (fun i => Fin.elim0 i)
   have bs : Bp_supported_d I L bt := app lB (fun _ => wt) (fun _ => zero l₀)
   have qs : Bp_supported_d I L qt := app l args (Fin.cases (zero l₀) (Fin.cases bs (fun i => (t i).property)))
-  exact app l' ts (Fin.cases (zero l₀) (Fin.cases bs
-    (Fin.cases (fun _ h => (List.not_mem_nil h).elim) (fun _ => qs))))
+  exact app l' ts (by rowₛ)
 
 /-- 单点常元生成基集，最小序数码在一次项应用中给出见证。 -/
 theoremₛ bq_singleton_witness_l {ω c X R x B C S T D K κ L : M.Domain}

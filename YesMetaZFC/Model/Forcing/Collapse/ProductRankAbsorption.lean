@@ -200,9 +200,7 @@ theoremₛ fp_block_pull_l {ω A W} (hw : M.IsOmega ω) (hw' : N.IsOmega (e ω))
     obtain ⟨κ₀,hκ₀,rfl⟩ := (full W κ).mp (fa'.output_mem_of_pairMember ia)
     have fs' : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP hN)) s m (e Z) := by
       refine ⟨fs.1,fs.2.1,fun j hj => ?_⟩
-      obtain_dep ⟨a,ha,ja⟩ := fs.2.2 j hj
-      obtain ⟨a₀,ha₀,rfl⟩ := (full κ₀ a).mp ha
-      exact ⟨e a₀,(image_member_l e inj full).mpr ((hZ a₀).mpr ⟨κ₀,hκ₀,ha₀⟩),ja⟩
+      chaseₛ
     exact ⟨s,(rows' s).mpr ⟨m,hm,fs'⟩,is⟩
   obtain_dep ⟨k,q,hk,_,ek,eq⟩ := image_finite_function_pull_l hM hN e inj full hw hw' hn bounded
   exact_pack ⟨k,q,hk,(image_fp_at_l (ZF.modelsKP hM) (ZF.modelsKP hN) e inj full).mpr (ek.symm ▸ eq.symm ▸ block),ek,eq⟩
@@ -701,8 +699,7 @@ theoremₛ Fp_product_d.countable_absorb_l {ω A P R W o κ α Q T}
     have eqν := (gval_check_map_l O hZF small accepted j checks ω ν).mp baseω
     subst ν
     have fn₁ := fn0_image_l hE (preserves_zf_l L hZF genericF) inj₁ full₁ fn
-    have fn₂ := fn0_image_l (preserves_zf_l L hZF genericF) (preserves_zf_l (stage.order_l hZF) hZF first)
-      inj₂ full₂ fn₁
+    haveₛ fn₂ := fn0_image_l via [preserves_zf_l L hZF genericF, preserves_zf_l (stage.order_l hZF) hZF first]
     obtain_dep ⟨τ,_,value⟩ := value_name_l (i₂ (i₁ x))
     have enter := stage.real_value_l (τ := τ) hZF hw hOne fa product whole
     rw [eq] at enter

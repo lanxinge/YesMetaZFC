@@ -329,8 +329,7 @@ theoremₛ rt_function_formula_l .. (ρ f) :
   constructor
   · rintro ⟨rel, func⟩
     refine ⟨fun p hp => ?_, fun a b c hab hac => ?_⟩
-    · obtain_dep ⟨a, b, hp'⟩ := rel ⟨p, hX _ (f.eval ρ).property p hp⟩ hp
-      exact ⟨a.val, b.val, hp'⟩
+    · balance via [rel ⟨p, hX _ (f.eval ρ).property p hp⟩ hp]
     · have ab := rd_entry_transitive_l hX (f.eval ρ).property hab
       have ac := rd_entry_transitive_l hX (f.eval ρ).property hac
       exact congrArg Subtype.val (func ⟨a, ab.1⟩ ⟨b, ab.2⟩ ⟨c, ac.2⟩ ⟨hab, hac⟩)
@@ -746,9 +745,7 @@ local_alias "J" => rt_pair_l hZ nz (And.left hKP) pair
 
 theoremₛ rt_sequence_l (F n : (N).Domain) :
     (N).IsSequenceOfLength J F n ↔ M.IsSequenceOfLength I F.val n.val :=
-  and_congr (rt_ordinal_iff_l hZ nz hKP n)
-    (and_congr (rt_function_l hZ nz hKP.1 (KP.exists_pair hKP) pair F)
-      (rt_domain_l hKP.1 (KP.exists_pair hKP) hZ nz pair n F))
+  by balance [and_congr, rt_ordinal_iff_l, rt_function_l, hKP.1, rt_domain_l]
 
 theoremₛ rt_ordinal_sequence_l (F n) :
     (N).IsOrdinalValuedSequence J F n ↔ M.IsOrdinalValuedSequence I F.val n.val := by

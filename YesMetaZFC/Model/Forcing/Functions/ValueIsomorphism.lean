@@ -164,15 +164,6 @@ private theoremₛ push_l {n} {ρ} (hρ : ∀ t : Term n, Name_d M B (t.eval ρ)
 
 theoremₛ force_entry_l (hE : Extensional M) {n} (ρ : Env M n) (p : M.Domain) (s t F : Term n) :
     Forces_d M B R z (entry_m s t F) ρ p ↔ Rel_force_d M B R z (F.eval ρ) p (s.eval ρ) (t.eval ρ) := by
-  have h : rel_at_m s t F = entry_m s t F := by
-    change (entry_m (.bound 1) .newest (.bound 2) : Formula 1 3).bind
-      (Fin.cases t (Fin.cases s (fun _ => F))) = entry_m s t F
-    simp [entry_m, kpair_m, Formula.isSingleton,
-      Formula.isUnorderedPair, Formula.extensionalEq, Definitional.Formula.bind,
-      Definitional.Term.bind, Definitional.Term.liftSubstitution, Definitional.Term.newest,
-      Definitional.Term.weaken, Definitional.Term.rename, Definitional.TermVector.bind,
-      Formula.pairArguments, fin_cases, Fin.cases, Fin.induction, Fin.induction.go]
-  rw [← h]
   balance [force_rel_at_l]
 
 set_predicate Nvalue_d[M] / nvalue_m (B R z b f p s i) in M :=

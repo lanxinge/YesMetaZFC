@@ -53,8 +53,7 @@ theoremₛ di_factor_elementary_l {ω J L A p T R q c C V d Y W f}
       (forward : ∀ i x, M.mem i b → Rd_entry_d i x f → Rd_entry_d i x g) : Senv_agree_d I b f g := by
     intro i x hi
     refine ⟨forward i x hi, fun hx => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := hf.2.2 i (bω i hi)
-    exact hg.1.2 i y x (forward i y hi hy) hx ▸ hy
+    chaseₛ [hf.2, hg.1]
   have left := agree hu hu₀ (fun j B hj hjB => by
     obtain_dep ⟨x, hx, hjx⟩ := ha.2.1 j (bω j hj)
     exact aus j (bω j hj) x B hjx ((ss x B).mpr ⟨hx, cover j x B hj hjx hjB⟩))

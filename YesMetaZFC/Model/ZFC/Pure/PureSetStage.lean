@@ -37,10 +37,7 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     (PureArithmeticStage.functional hℳ) ?_ ?_
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args
-    · cases args with | cons left tail =>
-      cases tail with | cons right tail =>
-      cases tail
-      balance [PureGodelPairing.functional]
+    · match args with | .cons left (.cons right .nil) => balance [PureGodelPairing.functional]
     · cases args with | cons source tail =>
       cases tail
       balance [PureTransitiveClosure.functional]

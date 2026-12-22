@@ -156,10 +156,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     have es := cp0_unique_l hZF.1 fq eX comp' cs
     subst s'
     have ep := kpair_unique_l M hZF.1 pp' pp
-    subst p'
-    have ex := operations.1.2 p x' x px' px
-    subst x'
-    exact inj.1.1.2 x l l' xl xl'
+    chaseₛ
   classical
   by_cases inhabited : ∃ v, M.mem v D
   · obtain_dep ⟨v,hv⟩ := inhabited
@@ -176,8 +173,7 @@ theoremₛ cl_witness_l {ω X T Q D J L E K N e} (hw : M.IsOmega ω)
     have es := cp0_unique_l hZF.1 fq eX comp' comp
     subst s'
     have ep := kpair_unique_l M hZF.1 pp' pp
-    subst p'
-    exact (fn0_function_l (ZF.modelsKP hZF) fe).1.2 l y x (section' y l yl) lx ▸ py
+    chaseₛ
   · obtain_dep ⟨z,_,hz⟩ := hw.1.1
     obtainₛ u, fu, _ := ⟪ω ↦ z⟫ using I via hz
     refine ⟨u,by balance [fn0_of_function_l] ,fun m t q v _ _ _ _ _ hm ht fq pair _ _ _ _ _ _ _ => ?_⟩
@@ -325,22 +321,12 @@ theoremₛ cl_pair_word_l {X W Y d h n e u} (pair)
     exact (I).unique pv pw
   have lift i x l (ix : Rd_entry_d i x e) (il : Rd_entry_d i l u) :
       ∃ v, Rd_entry_d i v f ∧ Rd_entry_d v x d ∧ Rd_entry_d v l h := by
-    obtain_dep ⟨v,pv⟩ := (I).total x l
-    have iv := (entries i v).mpr ⟨(fe.bound_l ix).1,⟨x,l,ix,il,pv⟩⟩
-    exact ⟨v,iv,read v x l (ff.output_mem_of_pairMember iv) pv⟩
+    chaseₛ
   refine ⟨f,ff,⟨(fn0_function_l (ZF.modelsKP hZF) fe).1.1,fun i x => ⟨?_,?_⟩⟩,
     ⟨(fn0_function_l (ZF.modelsKP hZF) fu).1.1,fun i l => ⟨?_,?_⟩⟩⟩
-  · intro ix
-    obtain_dep ⟨l,_,il⟩ := fu.2.1 i (fe.bound_l ix).1
-    balance via [lift i x l ix il]
-  · rintro ⟨v,iv,vx⟩
-    obtain_dep ⟨y,l,iy,il,pv⟩ := ((entries i v).mp iv).2
-    exact fd.1.2 v y x (read v y l (ff.output_mem_of_pairMember iv) pv).1 vx ▸ iy
-  · intro il
-    obtain_dep ⟨x,_,ix⟩ := fe.2.1 i (fu.bound_l il).1
-    balance via [lift i x l ix il]
-  · rintro ⟨v,iv,vl⟩
-    obtain_dep ⟨x,k,ix,ik,pv⟩ := ((entries i v).mp iv).2
-    exact fh.1.2 v k l (read v x k (ff.output_mem_of_pairMember iv) pv).2 vl ▸ ik
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

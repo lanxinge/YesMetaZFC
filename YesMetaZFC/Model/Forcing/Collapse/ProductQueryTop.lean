@@ -410,8 +410,7 @@ theoremₛ Rp_name_d.prefix_real_l {ω A P R W r n C S b} (name hw fa product st
   obtain_dep ⟨y,vy⟩ := name_value_l (R := S) (z := C) (U := H) ns
   have eq : e y = x := by balance [qval_unique_l, keep]
   let δ : Env D 3 := ⟨fun i => [k ω,k ω,y].get i,fun _ => y⟩
-  have formula := (fn0_sat_l hD.1 δ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e ei ef (fn0_delta_l ..) δ).trans (fn0_sat_l hE.1 _ _ _ _))
+  have formula : Fn0_d (k ω) (k ω) y ↔ Fn0_d (e (δ.bound 0)) (e (δ.bound 1)) (e (δ.bound 2)) := by transferₛ via e
   exact_pack ⟨σ,ns,value,n,C,S,b,hn,stage,k,groundK,σ,y,vy,value,
     formula.mpr (by change Fn0_d (e (k ω)) (e (k ω)) (e y); exact commute ω ▸ eq ▸ real)⟩
 
@@ -487,8 +486,7 @@ theoremₛ Rp_name_d.decision_l {ω A P R r} (name hw fa product) :
   refine ⟨fun _ _ _ => fp_tail_homogeneous_l hZF hw fa product,?_,?_⟩
   · intro o empty k φ closed ρ params
     exact ⟨by balance [name.top_decides_l], fun _ _ _ _ => by balance [name.top_truth_l]⟩
-  · intro n C S b hn stage H small k φ closed ρ params
-    balance [name.prefix_global_l]
+  · balance [name.prefix_global_l]
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -650,8 +648,7 @@ theoremₛ Rp_name_d.minimum_prefix_l {φ} (hc : φ.FreeClosed) {ω A P R W r}
   have vκ := check_map_change_l O hZF generic hp hb.2 j checks q κ check
   let ρ : Env M 3 := ⟨fun i => [r,τ,κ].get i,fun _ => r⟩
   let η : Env E 3 := ⟨fun i => [Z,a,j q].get i,fun _ => Z⟩
-  have values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i) :=
-    Fin.cases value (Fin.cases target (Fin.cases vκ (fun i => Fin.elim0 i)))
+  have values : ∀ i, Qval_d M P R P G (ρ.bound i) (η.bound i) := by rowₛ
   obtain_dep ⟨u,hu,_,all⟩ := name.prefix_global_l hZF hw fa.1 product stage hn small (dm_min_m φ) (dm_min_closed_l hc) ρ
     (Fin.cases (Or.inl rfl) (Fin.cases (Or.inr nt) (Fin.cases (Or.inr nκ) (fun i => Fin.elim0 i))))
   have forced := (all G generic (fun _ h => h.2) η values).mp
@@ -699,8 +696,7 @@ theoremₛ Rp_name_d.minimum_top_l .. (hc) {ω A P R r a} (name hw) (fa : M.IsSe
   refine_pack ⟨q,o,τ,κ,oq,empty,ca,cq,eq,forced,fun H h j' ground' Z' vz => ?_⟩
   have hoH := (product_empty_top_mem_l hZF hw product empty h).2
   obtain_dep ⟨checked,_,_⟩ := check_map_of_gval_l hZF O h hoH j' ground'
-  let η' : Env (extension_l M hZF P R P H) 3 := ⟨fun i => [Z',j' a,j' q].get i,fun _ => Z'⟩
-  have minimum := dm_min_of_forced_l hZF O h hc ρ η'
+  have minimum := dm_min_of_forced_l hZF O h hc ρ envₛ[Z', j' a, j' q]
     (Fin.cases vz (Fin.cases (checked a τ ca) (Fin.cases (checked q κ cq) (fun i => Fin.elim0 i)))) hoH forced
   exact ⟨minimum,fun d hd => hd.unique_l _ minimum⟩
 
@@ -782,9 +778,8 @@ theoremₛ Rp_name_d.query_top_l {φ : Formula 1 4} (hc : φ.FreeClosed)
   have ground z := (gval_check_map_l O hZF generic go j checks z (j z)).mpr rfl
   obtain_dep ⟨Z,vZ,members⟩ := name.value_l hZF hw fa product generic
   let E := extension_l M hZF P R P G
-  let ρ : Env M 3 := ⟨fun i => [r,s,t].get i,fun _ => r⟩
   let η : Env E 3 := ⟨fun i => [Z,j a,j q].get i,fun _ => Z⟩
-  have least := dm_min_of_forced_l hZF O generic hc ρ η
+  have least := dm_min_of_forced_l hZF O generic hc envₛ[r, s, t] η
     (Fin.cases vZ (Fin.cases (checks a s ca) (Fin.cases (checks q t cq) (fun i => Fin.elim0 i)))) go forced
   have hw' : E.IsOmega (j ω) := by balance [image_omega_kp_l, ZF.modelsKP]
   have binary' := (bc_binary_image_l j inj full hZF.1 hE.1).mp binary

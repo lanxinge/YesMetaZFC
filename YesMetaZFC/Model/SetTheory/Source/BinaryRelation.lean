@@ -89,8 +89,7 @@ theoremₛ sc_binary_relation_l {ω c X R E F n r i j f} (hω : M.IsOmega ω)
     obtain_dep ⟨hp, a, b, pair', ht⟩ := (spec p).mp hp
     obtain ⟨rfl, rfl⟩ := kpair_injective_l N pair' pair
     obtain_dep ⟨a, ha, b, hb, pair'⟩ := (product p).mp hp
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l N (codes.mp pair') pair
-    exact ⟨ha, hb, ht⟩
+    chaseₛ
   · rintro ⟨hx, hy, ht⟩
     obtain_dep ⟨p, pair⟩ := J.total x y
     exact ⟨p, codes.mp pair, (spec p).mpr ⟨(product p).mpr ⟨x, hx, y, hy, pair⟩, x, y, codes.mp pair, ht⟩⟩

@@ -75,8 +75,7 @@ theoremₛ Qname_d.force_l {Q T w c L d A P τ x a t q} (O : Cond_order_d M Q T 
     have match' r (hr : Below_d M Q T w r q) : ∃ s, Below_d M Q T w s r ∧ x ≠ d ∧ M.mem s a := by
       obtain_dep ⟨s,v,p,hs,vp,sp,eq⟩ := force.2 r hr
       obtain_dep ⟨hp,y,b,_,nz,check',yb,pb⟩ := (name.2 v p).mp vp
-      have xy := check_force_reflect_l O hZF hc check check'
-        (below_trans_l O hc hs (below_trans_l O hc hr hq)) eq
+      haveₛ xy := check_force_reflect_l via [below_trans_l O hc hs (below_trans_l O hc hr hq)]
       subst y
       have ab := fn.1.2 x b a yb xa
       subst b

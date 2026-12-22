@@ -100,9 +100,7 @@ theoremₛ sc_relation_source_l {ω c X R D C} (hω : M.IsOmega ω)
   refine ⟨Q, hQX, fun q hq => ?_, fun x y => ⟨?_, ?_⟩⟩
   · balance via [(product q).mp ((spec q).mp hq).1]
   · rintro ⟨q, code, hq⟩
-    obtain_dep ⟨a, ha, b, hb, pair, h⟩ := (sat q).mp ((spec q).mp hq).2
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair code
-    exact ⟨ha, hb, h⟩
+    chaseₛ
   · rintro ⟨hx, hy, hxy⟩
     obtain_dep ⟨q, hq⟩ := (kp_pair_l (ZF.modelsKP hZF)).total x y
     exact ⟨q, hq, (spec q).mpr ⟨(product q).mpr ⟨x, hx, y, hy, hq⟩,
@@ -121,16 +119,14 @@ theoremₛ sc_identity_l .. (hω hX hm theory hD) : ∃ f, M.mem f X ∧ Fn0_d D
     ⟨fun h => ⟨h.1, (eqs x y).mp h.2.2⟩, fun ⟨hx, e⟩ => ⟨hx, e ▸ hx, (eqs x y).mpr e⟩⟩
   refine ⟨f, hf, fn0_of_function_l (ZF.modelsKP hZF) ⟨⟨rel, ?_⟩, ?_, ?_⟩, graph⟩
   · exact fun x y z hxy hxz => ((graph x y).mp hxy).2.symm.trans ((graph x z).mp hxz).2
-  · exact fun x => ⟨fun hx => ⟨x, (graph x x).mpr ⟨hx, rfl⟩⟩,
-      fun ⟨y, h⟩ => ((graph x y).mp h).1⟩
+  · chaseₛ
   · exact fun x hx => ⟨x, hx, (graph x x).mpr ⟨hx, rfl⟩⟩
 
 theoremₛ sc_uniform_source_l .. (hω hX hm theory) (φ hd ρ hρ hD hC) (ht : ∀ x, M.mem x D → ∃ y, M.mem y C ∧ φ.denote ρ x y) :
     ∃ B, M.mem B X ∧ Fn0_d D C B ∧ ∀ x y, Rd_entry_d x y B → φ.denote ρ x y := by
   obtain_dep ⟨Q, hQ, _, spec⟩ := sc_relation_source_l hZF hω hX hm theory φ hd ρ hρ hD hC
   obtain_dep ⟨B, hB, hf, sub⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).choice D C Q hD hC hQ (fun x hx => by
-    obtain_dep ⟨y, hy, hxy⟩ := ht x hx
-    exact ⟨y, hy, (spec x y).mpr ⟨hx, hy, hxy⟩⟩)
+    chaseₛ)
   exact ⟨B, hB, hf, fun x y ⟨q, code, hq⟩ => ((spec x y).mp ⟨q, code, sub q hq⟩).2.2⟩
 
 /-- 两次并给出的坐标界内可以分离精确值域；关系无需单值。 -/
@@ -158,9 +154,7 @@ theoremₛ sc_constant_l {ω c X R D x} (hω hX hm theory hD) (hx : M.mem x X) :
     exact .atom _ _ _)
     ρ (fun _ => hx) hD hC (fun a _ => ⟨x, (hc x).mpr (Or.inl rfl), (sat a x).mpr rfl⟩)
   refine_pack ⟨g, C, hg, hC, hf, fun a y => ⟨fun h => ⟨(hf.bound_l h).1, (sat a y).mp (hs a y h)⟩, ?_⟩⟩
-  rintro ⟨ha, rfl⟩
-  obtain_dep ⟨y, _, hy⟩ := hf.2.1 a ha
-  exact (sat a y).mp (hs a y hy) ▸ hy
+  chaseₛ
 
 /-- 已在源中的函数图也有源内值域界，因而属于代码化函数域。 -/
 theoremₛ sc_function_domain_l {X D F} (algebra : Sc_algebra_d X)
@@ -172,8 +166,7 @@ theoremₛ sc_function_domain_l {X D F} (algebra : Sc_algebra_d X)
 theoremₛ sc_function_domain_mem_l {ω c X R A B F} (hω hX hm theory hF) (hf : Fn0_d A B F) : M.mem A X := by
   obtain_dep ⟨C, hCX, coords⟩ := (theory.algebra_l _ (ZF.modelsKP hZF) hX hm).envelope_l hF
   have bound a (ha : M.mem a A) : M.mem a C := by
-    obtain_dep ⟨b, _, hab⟩ := hf.2.1 a ha
-    exact (coords a b hab).1
+    chaseₛ
   let η : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let ψ : UnarySchema 1 := {
     code := closedₛ Formula.existsMem (.bound 1) (Formula.existsMem .newest

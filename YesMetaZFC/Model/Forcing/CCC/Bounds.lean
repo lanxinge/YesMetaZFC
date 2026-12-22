@@ -70,8 +70,7 @@ theoremₛ value_val_truth_l (kp : M.Models KP) (sep : Sep_schema_d M)
       (val_mem_forcing_l O kp sep g (eval check) val).mp ⟨p,hp,forces⟩⟩
   · rintro ⟨a,c,h⟩
     obtain_dep ⟨d,dc⟩ := (kp_pair_l kp).total x y
-    have eq := kpair_unique_l SmallGraph.sg_structure SmallGraph.sg_extensional c
-      (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
+    haveₛ eq := kpair_unique_l .. SmallGraph.sg_extensional c (image_kpair_l (N := SmallGraph.sg_structure) i full dc)
     obtain_dep ⟨s,check,_,_⟩ := check_weak_l M kp sep ind (g.proper b gb).1 d
     balance via [(val_mem_forcing_l O kp sep g (eval check) val).mpr (eq ▸ h)]
 

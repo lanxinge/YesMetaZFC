@@ -57,8 +57,7 @@ theoremₛ Ck_bound_d.real_push_l (hM hN e inj full)
   obtain_dep ⟨y,vy⟩ := name_value_l (R := e R) (z := e z) (U := H)
     (target.name_l hN (h.proper (e b) ((same b).mp hb)).1)
   obtain_dep ⟨equivalent,read⟩ := bound.real_compare_l hM hN e inj full product O g h same j k jc kc ji jf ki kf value vy
-  have fy := equivalent.mp real
-  exact ⟨y,vy,fy,read fy⟩
+  chaseₛ
 
 /-- 任意原实数先规范化，再实际提升到目标泛型扩张；保留原值的完整图。 -/
 theoremₛ check_real_image_l (hM hN e inj full)

@@ -52,8 +52,7 @@ theoremₛ rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T}
   obtain_dep ⟨t, ft, values⟩ := ZFC.uniformize_formula_l I Z ψ η (X := ω) (Y := X) (by
     intro i hi
     obtain_dep ⟨g, gg, ig⟩ := ha.2.2 i hi
-    obtain_dep ⟨x, xx, vx⟩ := (h.map.functions g gg).2.1 v vd
-    exact ⟨x, xx, (val i x).mpr ⟨g, ig, vx⟩⟩)
+    chaseₛ [h.map])
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro i j x y ij ix jy
   obtain_dep ⟨B, _, ib⟩ := fF.2.2 i (ft.input_mem_of_pairMember ix)
@@ -66,8 +65,6 @@ theoremₛ rp_wf_of_countable_inter_l (Z : M.Models ZFC) {ω D X R U c G p C T}
   have g'g := ha.1.2 i g' g ig' ig
   have f'f := ha.1.2 j f' f jf' jf
   subst g' f'
-  have eg := (fn0_function_l k (h.map.functions g (ha.output_mem_of_pairMember ig))).1.2 v x' x vx' vx
-  have ef := (fn0_function_l k (h.map.functions f (ha.output_mem_of_pairMember jf))).1.2 v y' y vy' vy
-  exact ef ▸ eg ▸ less
+  chaseₛ [h.map]
 
 end YesMetaZFC.SetTheory.Internal

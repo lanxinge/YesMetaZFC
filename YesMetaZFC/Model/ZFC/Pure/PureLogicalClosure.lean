@@ -122,9 +122,7 @@ theoremₛ universal_bounded (hℳ code) :
       (by apply agree_m _ _ SyntaxEncode.function_roundtrip; rfl)
       (by apply agree_m _ _ SyntaxEncode.relation_roundtrip; rfl) claim rfl
   rw [hTranslate,syntax_map_values] at hNew
-  have hResult := hNew.mp hPure
-  change membership ℳ _ ((PureAllSchemaStage.expansion hℳ).function .omega .nil) at hResult
-  exact PureAllSchemaStage.omega_eq hℳ ▸ hResult
+  balance [hNew.mp, PureAllSchemaStage.omega_eq]
 
 theoremₛ closure_witness (𝒩) (source index target : 𝒩.Carrier s)
     (h : closureSource.satisfies (templateEnv (.cons source (.cons index (.cons target .nil))) : Env 𝒩 [] [s,s,s])) :

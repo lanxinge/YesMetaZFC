@@ -219,9 +219,8 @@ theoremₛ st_separated_values_l (z : M.Models ZF) {ω κ U H c X R}
   obtain_dep ⟨N,hN⟩ := num_exists_l k (n+1)
   obtain_dep ⟨o,ho⟩ := num_exists_l k 0
   obtainₛ F, func := ⟪N ⟶ H⟫ using I
-  let σ : Env M 1 := ⟨fun _ => N,fun _ => N⟩
   let ψ : UnarySchema 1 := { code := closedₛ Formula.isIncreasingOrdinalSequence kpair_convention_l .newest (.bound 1) }
-  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ σ F
+  obtain_dep ⟨S,sep⟩ := ZF.separation_exists_d z ψ envₛ[N] F
   have typed s : M.mem s S ↔ M.IsSetFunctionFromTo I s N H ∧ M.IsIncreasingOrdinalSequence I s N :=
     (sep s).trans (and_congr (func s) (readₛ Formula.satisfies_isIncreasingOrdinalSequence_iff I z.1 ..))
   obtain_dep ⟨V,table⟩ := st_tuple_table_l z (S := S) src tr sub φ cl p hp

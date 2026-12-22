@@ -24,10 +24,9 @@ local_alias "I" => kpair_interpretation_l M (And.left hZF) (KP.exists_pair (ZF.m
 include hZF
 
 theoremₛ dense_family_l (Q T z : M.Domain) : ∃ D, ∀ E, M.mem E D ↔ Dense_set_d M Q T z E := by
-  obtainₛ P, power := ⟪𝒫(Q)⟫
-  obtainₛ D, read := ⟪E ∈ P | Dense_set_d(Q, T, z, E)⟫
+  letₛ D := ⟪E ∈ (𝒫(Q) as P) | Dense_set_d(Q, T, z, E)⟫ with read
   exact ⟨D,fun E => (read E).trans ⟨fun h => h.2,
-    fun h => ⟨(power E).mpr (fun q hq => (h.1 q hq).1),h⟩⟩⟩
+    fun h => ⟨(hP E).mpr (fun q hq => (h.1 q hq).1),h⟩⟩⟩
 
 theoremₛ dense_family_bound_l {Q T z D δ P}
     (family : ∀ E, M.mem E D → Dense_set_d M Q T z E)
@@ -96,12 +95,8 @@ theoremₛ sequence_filter_l {ω Q T D f} (O : Cond_order_d M Q T Q)
   · intro p q hp hq pq
     obtain_dep ⟨hp,i,r,ir,rp⟩ := (members p).mp hp
     exact (members q).mpr ⟨hq,i,r,ir,by balance [O.trans, ff.output_mem_of_pairMember]⟩
-  · intro p q hp hq
-    obtain_dep ⟨k,t,kt,tp,tq⟩ := generated p q hp hq
-    exact ⟨t,includes kt,tp,tq⟩
-  · intro _ _ E hE _
-    obtain_dep ⟨i,p,ip,pE⟩ := hits E hE
-    exact ⟨p,includes ip,pE⟩
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -281,13 +276,12 @@ theoremₛ gn_run_filter_l {ω X Q T e f u} (hw O)
       (∀ p, M.mem p H ↔ M.mem p Q ∧ ∃ i q, Entry_d M i q f ∧ Entry_d M q p T) ∧ Gset_d Q T Q D H ∧
       ∀ p q, M.mem p H → M.mem q H → ∃ i r, Entry_d M i r f ∧ Entry_d M r p T ∧ Entry_d M r q T := by
   have fe := fn0_function_l (ZF.modelsKP hZF) fe
-  obtainₛ N, range := ⟪ranₛ(e)⟫
-  obtainₛ D, members := ⟪E ∈ N | Dense_set_d(Q, T, Q, E)⟫
+  letₛ D := ⟪E ∈ (ranₛ(e) as N) | Dense_set_d(Q, T, Q, E)⟫ with members
   obtain_dep ⟨H,filter,gen,generated⟩ := sequence_filter_l hZF O hw (fn0_function_l (ZF.modelsKP hZF) ff)
     (fun i j p q succ ip jq => run.decreasing i j p q (ff.bound_l ip).1 (ff.bound_l jq).1 succ ip jq) (D := D) (by
       intro E hE
       obtain_dep ⟨hE,dense⟩ := (members E).mp hE
-      obtain_dep ⟨i,iE⟩ := (range E).mp hE
+      obtain_dep ⟨i,iE⟩ := (hN E).mp hE
       obtain_dep ⟨k,hk,ik⟩ := fu.2.1 i (fe.input_mem_of_pairMember iE)
       obtain_dep ⟨p,_,kp⟩ := ff.2.1 k hk
       exact ⟨k,p,kp,run.hits i k E p (fe.input_mem_of_pairMember iE) hk iE ik kp dense⟩)
@@ -327,9 +321,8 @@ structure Gn_tree_d (ω X Q T Z Y d h l r F A : M.Domain) : Prop where
 
 theoremₛ gn_tree_exists_l {ω} (hw : M.IsOmega ω) (X Q T : M.Domain) :
     ∃ Z Y d h l r F A, Gn_tree_d hZF ω X Q T Z Y d h l r F A := by
-  obtainₛ Z, inner := ⟪Q × ω⟫ using I
-  obtainₛ Y, outer := ⟪X × Z⟫ using I
-  obtain_dep ⟨l,r,fl,fr,read₁⟩ := cl_pair_maps_l hZF inner
+  letₛ Y := ⟪X × (Q × ω as Z)⟫ using I with outer
+  obtain_dep ⟨l,r,fl,fr,read₁⟩ := cl_pair_maps_l hZF hZ
   obtain_dep ⟨d,h,fd,fh,read₂⟩ := cl_pair_maps_l hZF outer
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   obtainₛ A, sep := ⟪p ∈ F | Gn_word_d(ω, X, Q, T, Y, d, h, l, r, p)⟫
@@ -337,7 +330,7 @@ theoremₛ gn_tree_exists_l {ω} (hw : M.IsOmega ω) (X Q T : M.Domain) :
     rw [sep p]
     exact ⟨And.right,fun ⟨n,e,b,f,u,fp,de,hb,lf,ru,node⟩ =>
       ⟨(space p).mpr ⟨n,node.natural,by balance [fn0_function_l]⟩,n,e,b,f,u,fp,de,hb,lf,ru,node⟩⟩
-  refine_pack ⟨Z,Y,d,h,l,r,F,A,inner,outer,fd,fh,fl,fr,read₁,read₂,space,⟨fun p hp => ((sep p).mp hp).1,?_⟩,nodes⟩
+  refine_pack ⟨Z,Y,d,h,l,r,F,A,hZ,outer,fd,fh,fl,fr,read₁,read₂,space,⟨fun p hp => ((sep p).mp hp).1,?_⟩,nodes⟩
   intro p hp q hq sub
   obtain_dep ⟨_,e,b,f,u,_,de,hb,lf,ru,node⟩ := (nodes p).mp hp
   obtain_dep ⟨n,hn,fq⟩ := (space q).mp hq
@@ -477,8 +470,7 @@ theoremₛ gn_source_branch_l .. (hw) (dc : Dc_d I ω)
   obtain ⟨ι,fi⟩ := count
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) p₀.property
   have onto : M.IsSetSurjectiveOnto I e ω X := fun x hx => by
-    obtain_dep ⟨i,hi,xi⟩ := fi.1.2.2 x hx
-    exact ⟨i,hi,back x i xi⟩
+    chaseₛ
   obtain_dep ⟨Z,Y,d,h,l,r,F,A,tree⟩ := gn_tree_exists_l hZF hw X Q.val T.val
   obtain_dep ⟨p,b,f,u,fp,branch,de,hb,lf,ru,zero⟩ := tree.branch_exists_l hZF hw dc
     (image_cond_order_l (ZF.modelsKP native) hZF.1 Subtype.val inj full O) fe

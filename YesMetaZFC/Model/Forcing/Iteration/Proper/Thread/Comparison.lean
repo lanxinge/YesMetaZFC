@@ -147,8 +147,7 @@ theoremₛ row_pr_bound_l {ω δ F G b β D V N A Z E X Q α B R τ p j x₀ γ�
     subst γ
     have heT := h.relations.2.1.2 γ₀ R₀ T hR₀ hT
     have hey := hQ.1.2 j x₀ y hx₀ hy
-    have heq := (kpair_injective_l M (hey ▸ hxτ) hyq).1
-    exact heT ▸ heq ▸ h₀
+    chaseₛ
   -- 归纳命题量化当前状态的全部解码；初始指标无需是外部标准自然数。
   have all : ∀ k, M.mem k ω → (M.mem j k ∨ j = k) → ∀ y γ C T q σ,
       Entry_d M k y Q → Entry_d M k γ A → Entry_d M γ C F → Entry_d M γ T G → KPair_d M y q σ →

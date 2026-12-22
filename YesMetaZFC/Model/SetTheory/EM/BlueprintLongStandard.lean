@@ -171,9 +171,7 @@ theoremₛ Bl_code_d.value_l {ω B α T o p l w f c X R U V D K H Q}
           exact Or.inl ((into.symm.trans eq) ▸ to)
   have seq : Wt_seq_d I (fun j => (v₀ j).val) w' := by
     refine ⟨rel,fun n y => (inst n y).trans ⟨?_,?_⟩⟩
-    · rintro ⟨a,na,ay⟩
-      obtain_dep ⟨j,nj,eq⟩ := (word.entries n a).mp na
-      exact ⟨j,nj,(letter j y).mp (eq.symm ▸ ay)⟩
+    · chaseₛ [word.entries, letter]
     · rintro ⟨j,nj,jy⟩
       exact ⟨d j,(word.entries n _).mpr ⟨j,nj,rfl⟩,(letter j y).mpr jy⟩
   let y : N.Domain := ⟨x,hx⟩

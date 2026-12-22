@@ -143,9 +143,7 @@ theoremₛ gh_sg_mirage_l {w : SG_set.{u}} (hw : sg_structure.IsOmega w)
   refine_pack ⟨ω,hω,Q,gh_sg_reads_l hw M M Q (e ∘ g) (ei.comp gi) (eo.comp go)
     (fun x y => (gm x y).trans (em _ _)),f d,wQ,l,chain.1.mono_target_l J sub,?_,?_⟩
   · intro i y iy
-    have hy := chain.1.output_mem_of_pairMember iy
-    exact ((above ⟨y,sub y hy⟩).mp hy).1
-  · intro i j x y step ix jy
-    exact ((rel x y).mp (chain.2.2 i j x y step ix jy)).2.2
+    chaseₛ [chain.1]
+  · chaseₛ [chain.2]
 
 end YesMetaZFC.SetTheory.Multiverse

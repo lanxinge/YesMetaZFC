@@ -102,9 +102,8 @@ theoremₛ local_ground_extension_l (_tr : M.TransitiveSet X) (ZN : (N).Models Z
       ((em_name_l ZN.1 ZN'.1 p ep).mpr nt)
     exact ⟨x,qval_unique_l (values ax) ty⟩
   have lm (x y : L.Domain) : L.mem x y ↔ L'.mem (l x) (l y) := by
-    let ρ : Env L 2 := ⟨Fin.cases y (fun _ => x),fun _ => x⟩
     exact em_lift_elementary_l ZN ZN' p ep accepted O gN g' (.mem (.bound 1) .newest)
-      (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) ρ
+      (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) envₛ[y, x]
   have js (a : L.Domain) y : E.mem y (k (l a)) ↔ ∃ b, L.mem b a ∧ k (l b) = y := by
     rw [kf]
     constructor

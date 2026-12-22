@@ -28,9 +28,7 @@ private theoremₛ positive_extension_l (Z : M.Models ZF) {B R z} (O : Cond_orde
   obtain_dep ⟨F, idF, embed⟩ := reg_embed_id_l Z L
   have map : Dmap_d P S P B R z F := dmap_of_order_l O embed.total
     (fun p q pq => ⟨⟨(embed.domain p q pq).1, (embed.domain p q pq).2.1⟩, by
-      obtain_dep ⟨hp, _, eq⟩ := (idF p q).mp pq
-      subst q
-      exact (pos p).mp hp⟩) embed.functional
+      chaseₛ⟩) embed.functional
     (fun p q x y px qy => by
       obtain_dep ⟨hp, _, ex⟩ := (idF p x).mp px
       obtain_dep ⟨hq, _, ey⟩ := (idF q y).mp qy

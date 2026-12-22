@@ -36,10 +36,7 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
     (PureFiniteUniverseStage.functional hℳ) ?_ ?_
   · rfl
   · intro args
-    cases args with | cons left tail =>
-    cases tail with | cons right tail =>
-    cases tail
-    balance [PureNaturalDifference.functional]
+    match args with | .cons left (.cons right .nil) => balance [PureNaturalDifference.functional]
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)
 theoremₛ realizes (hℳ) : Realizes (expansion hℳ) := by balance [expansion_realizes]

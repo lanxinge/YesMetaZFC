@@ -265,10 +265,9 @@ theoremₛ rt_coordinate_l (hZF : M.Models ZF) {A D F N} {k} (a : Fin (k+1))
     ∃ G, Fn0_d A N G ∧
       ∀ i x, Rd_entry_d i x G ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.conj (rd_entry0_m (.bound 2) .newest (.bound 3))
     (rt_coord_m a .newest (.bound 1))) }
-  have sat i x : φ.denote ρ i x ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
+  have sat i x : φ.denote envₛ[F] i x ↔ ∃ r, Rd_entry_d i r F ∧ Rt_coord_d a r x := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rt_coord_sat_l hZF.1]; rfl
   obtainₛ G, gf, gs := ⟪i ∈ A ↦ x ∈ N | sat(i, x)⟫ using I
@@ -289,8 +288,7 @@ theoremₛ rt_coordinate_l (hZF : M.Models ZF) {A D F N} {k} (a : Fin (k+1))
     obtain_dep ⟨r, hr, v, code, eq⟩ := hx
     exact eq ▸ bound i r v hr code
   refine ⟨G, by balance [fn0_of_function_l] , fun i x => (gs i x).trans ?_⟩
-  exact ⟨And.right, fun h =>
-    ⟨h.elim fun r h => (fn.bound_l h.1).1, h⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 

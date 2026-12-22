@@ -45,10 +45,9 @@ theoremₛ nmap_refine_below_l (O : Cond_order_d M B R z) (hZF) {b₀} (hb₀ : 
   let hP := KP.exists_pair (ZF.modelsKP hZF)
   have htN := nmap_name_l M hZF (fun b c hc => (bound b c hc).2.1) ht
   obtain_dep ⟨S, hxS, htS, hS⟩ := name_support_l M hP (KP.exists_union (ZF.modelsKP hZF)) hx htN
-  let ρ : Env M 3 := ⟨fun i => [F,R,b₀].get i,fun _ => F⟩
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (entry_m (.bound 2) (.bound 5) (.bound 4)) (nmap_m (.bound 3) (.bound 1) .newest) }
-  obtain ⟨K, hK⟩ := rel_separation_l hZF φ ρ B S
+  obtain ⟨K, hK⟩ := rel_separation_l hZF φ envₛ[F, R, b₀] B S
   have hk q s u : Rel_d M K q s u ↔ M.mem q B ∧ M.mem s S ∧ M.mem u S ∧ Entry_d M q b₀ R ∧ Nmap_d M F s u := by
     simpa only [schema_eval,φ,Formula.satisfies_conj_iff,entry_sat_l M hZF.1,nmap_sat_l M hZF.1] using! hK q s u
   refine ⟨hp, K, ?_, (hk p x t).mpr ⟨hp, hxS, htS, pb, ht⟩⟩

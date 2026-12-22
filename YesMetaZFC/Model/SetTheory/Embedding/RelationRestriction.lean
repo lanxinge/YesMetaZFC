@@ -46,8 +46,7 @@ private theoremₛ smdl_cut_ext_l (hm : M.mem H B) (cut : ∀ x, M.mem x X ↔ R
     (cut z).mpr (tr ⟨x,sub.subset x hx⟩ ((cut x).mp hx) ⟨z,hz⟩ zx)
   have yd : Rd_entry_d z y R → M.mem z X := fun zy =>
     (cut z).mpr (tr ⟨y,sub.subset y hy⟩ ((cut y).mp hy) ⟨z,hz⟩ zy)
-  exact ⟨fun zx => ((sub.relation z y).mp ((eq z (xd zx)).mp ((sub.relation z x).mpr ⟨xd zx,hx,zx⟩))).2.2,
-    fun zy => ((sub.relation z x).mp ((eq z (yd zy)).mpr ((sub.relation z y).mpr ⟨yd zy,hy,zy⟩))).2.2⟩
+  chaseₛ [sub]
 
 end
 
@@ -77,10 +76,8 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
     obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (left.subset x hx)
     refine ⟨y, ?_, xy, ?_⟩
     · exact (cy y).mpr ((map.relation_l I Z hw left.source right.source xy hj).mp ((cx x).mp hx))
-    · intro z hz
-      exact map.1.1.1.2 x y z xy hz
-  have inj : M.IsSetInjectionFromTo I j X Y := ⟨fn,fun x y z xz yz =>
-    map.1.2 x y z ((graph x z).mp xz).2 ((graph y z).mp yz).2⟩
+    · chaseₛ
+  have inj : M.IsSetInjectionFromTo I j X Y := by chaseₛ
   obtain_dep ⟨C,codes⟩ := scode_exists_l I Z hw
   obtainₛ E, space := ⟪ω ⟶ X⟫ using I
   obtainₛ D, space' := ⟪ω ⟶ Y⟫ using I
@@ -90,12 +87,10 @@ theoremₛ Smap_d.cut_restrict_l {ω b B R u U S π H J c X T d Y V}
   rw [satisfies_decode_l I Z.1 left.target form space,satisfies_decode_l I Z.1 right.target form space']
   obtain_dep ⟨m,v,φ,_,vw,closed,decode⟩ := sfm_decompile_l Z wf hw program hr
   have vals i : ∃ x : {x // M.mem x X}, Rd_entry_d (v i) x.val f := by
-    obtain_dep ⟨x,hx,vx⟩ := hf.2.2 (v i) (vw i)
-    exact ⟨⟨x,hx⟩,vx⟩
+    balance via [hf.2.2 (v i) (vw i)]
   obtain_dep ⟨x,hx⟩ := Classical.axiomOfChoice vals
   have vals' i : ∃ y : {x // M.mem x Y}, Rd_entry_d (x i).val y.val j := by
-    obtain_dep ⟨y,hy,xy⟩ := fn.2.2 (x i).val (x i).property
-    exact ⟨⟨y,hy⟩,xy⟩
+    balance via [fn.2.2 (x i).val (x i).property]
   obtain_dep ⟨y,hy⟩ := Classical.axiomOfChoice vals'
   obtain ⟨x₀,hx₀⟩ := left.target.2.1
   obtain ⟨y₀,hy₀⟩ := right.target.2.1

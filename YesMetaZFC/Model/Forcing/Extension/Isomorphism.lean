@@ -35,8 +35,7 @@ noncomputable instance name_quot_membership_l : Membership (Name_quot_l M B R z 
 
 theoremₛ qval_unique_l {t x y} (h : Qval_d M B R z U t x) (k : Qval_d M B R z U t y) : x = y := by
   obtain ⟨_, rfl⟩ := h
-  obtain ⟨_, rfl⟩ := k
-  rfl
+  balance via [k]
 
 theoremₛ qval_name_l .. (h) : Name_d M B t :=
   h.elim fun ht _ => ht
@@ -110,8 +109,7 @@ theoremₛ qval_mem_l {t x y} (ht : Qval_d M B R z U t x) : y ∈ x ↔
     obtain_dep ⟨p, hp, hm⟩ := (qval_mem_forcing_l O hZF hU hay ht).mpr h
     obtain_dep ⟨q, hq, s, b, hs, hqb, he⟩ := generic_pick_l hZF hU
       (wit_defined_l M hZF.1 false B R z a t) hp (fun q hq => by
-        obtain_dep ⟨r, s, b, hr, hs, hrb, he⟩ := hm.2 q hq
-        exact_pack ⟨r, hr, s, b, hs, hrb, he⟩)
+        balance via [hm.2])
     have hsN := (name_entry_l M (qval_name_l ht) hs).1
     obtain_dep ⟨v, hv⟩ := name_value_l (R := R) (z := z) (U := U) hsN
     have hey := (qval_eq_l O hZF hU hay hv).mp ⟨q, hq, he⟩

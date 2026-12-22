@@ -128,8 +128,7 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
     · exact (kpair_injective_l M ax ay).2
     · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
     · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
-    · obtain ⟨_,rfl⟩ := kpair_injective_l M aj al
-      balance [tuple.1.2]
+    · chaseₛ
   case bound =>
     intro i x _ hx
     obtain_dep ⟨a,ia,ax⟩ := hx
@@ -139,8 +138,7 @@ theoremₛ Ep_inst_d.exists_l (z) {ω B A o p w s m n X}
       · exact (alphabet.distinct (kpair_injective_l M ax aj).1).elim
     · exact tuple.output_mem_of_pairMember jx
   refine ⟨t,fn,fun i x => (spec i x).trans (⟨And.right,?_⟩)⟩
-  rintro ⟨a,ia,ax⟩
-  exact ⟨word.input_mem_of_pairMember ia,a,ia,ax⟩
+  chaseₛ
 
 /-- 从实际参数列抽取带标记的模板。基集参数优先原样保留，没有选取函数。 -/
 theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
@@ -190,10 +188,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
     obtain_dep ⟨x,ix,code⟩ := ((edge i a).mp ia).2
     exact ⟨x,ix,code.elim (fun h => Or.inl h.2) (fun h => Or.inr (h.2.imp fun _ h => ⟨h.2,h.1⟩))⟩
   refine ⟨w,fn,fun i x => ⟨?_,?_⟩,?_⟩
-  · intro ix
-    obtain_dep ⟨a,_,ia⟩ := fn.2.2 i (params.input_mem_of_pairMember ix)
-    obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
-    exact ⟨a,ia,params.1.2 i y x iy ix ▸ ay⟩
+  · chaseₛ [fn.2, params.1]
   · rintro ⟨a,ia,ax⟩
     obtain_dep ⟨y,iy,ay⟩ := exactSlot i a ia
     have eq : x = y := by
@@ -201,8 +196,7 @@ theoremₛ ep_abstract_l (z) {ω B A o p s t m n X}
       · exact (kpair_injective_l M ax ay).2
       · exact (alphabet.distinct (kpair_injective_l M ax al).1).elim
       · exact (alphabet.distinct (kpair_injective_l M ay aj).1).elim
-      · obtain ⟨_,rfl⟩ := kpair_injective_l M aj al
-        balance [tuple.1.1.2]
+      · chaseₛ
     exact eq.symm ▸ iy
   · intro i a j ia aj
     obtain_dep ⟨x,_,ax⟩ := exactSlot i a ia

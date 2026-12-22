@@ -155,11 +155,10 @@ theoremₛ rc_code_map_l {X R D d t G} (nx : ∃ x, M.mem x X)
     (family : Rc_family_d I X R D d t G) :
     ∃ L, M.IsSetFunctionFromTo I L G X ∧ ∀ g f, Rd_entry_d g f L ↔
       M.mem g G ∧ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
-  let ρ : Env M 4 := ⟨Fin.cases X (Fin.cases R (Fin.cases d (fun _ => t))), fun _ => X⟩
   let φ : BinarySchema 4 := {
     code := closedₛ .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
       (rc_graph_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 5) .newest (.bound 1)) }
-  have read g f : φ.denote ρ g f ↔ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
+  have read g f : φ.denote envₛ[X, R, d, t] g f ↔ Rf_fun_d I X R d f ∧ Rc_graph_d I X R t f g := by
     simp only [φ, schema_eval, Formula.satisfies_conj_iff, rf_fun_sat_l I, rc_graph_sat_l I hZF.1]; rfl
   obtainₛ L, fn, graph := ⟪g ∈ G ↦ f ∈ X | read(g, f)⟫ using I
   case total =>
@@ -313,9 +312,7 @@ theoremₛ rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p�
       (tr : Rt_trace_d I D t W B A) : ∀ s, M.mem s A ↔ M.mem s D ∧ M.mem s B := by
     intro s
     refine (tr s).trans ⟨?_, ?_⟩
-    · rintro ⟨hs,x,hsx,hx⟩
-      obtain ⟨_,rfl⟩ := (ts s x).mp hsx
-      exact ⟨hs,((mz.2 s B).mp hx).2.2⟩
+    · chaseₛ
     · rintro ⟨hs,hb⟩
       exact ⟨hs,s,(ts s s).mpr ⟨hs,rfl⟩,(mz.2 s B).mpr ⟨tz B hB s hb,hB,hb⟩⟩
   -- 任意源集合的坐标迹是它与定义域的交，因此仍属于原容许子集代数。
@@ -335,8 +332,7 @@ theoremₛ rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p�
         exact ((mz.2 s A).mp hx).2.2
     · rintro ⟨B,hB,tr⟩
       let φ : UnarySchema 1 := { code := .mem 0 1 }
-      let ρ : Env M 1 := ⟨fun _ => B,fun _ => B⟩
-      obtain_dep ⟨C,hC,cs⟩ := sc_separate_source_l I hZF hω tz mz theory φ (.mem _ _) ρ (fun _ => hB) hD
+      obtain_dep ⟨C,hC,cs⟩ := sc_separate_source_l I hZF hω tz mz theory φ (.mem _ _) envₛ[B] (fun _ => hB) hD
       have eq : A = C := hZF.1.eq_of_same_members A C (fun s => (trace_read tz mz ts hB tr s).trans
         (show M.mem s C ↔ M.mem s D ∧ M.mem s B from cs s).symm)
       exact (hp A).mpr ⟨eq.symm ▸ hC,fun s hs => ((tr s).mp hs).1⟩
@@ -357,11 +353,9 @@ theoremₛ rs_copy_embedding_l {ω c d X R Y S π D D' P Q U V o₀ o₁ G H p�
     (rf_ext_mem_l I hZF.1 hX hm) source u₀ u₁ hD ftx fuy
     (fun x hx => ⟨x,(ts x x).mpr ⟨((hm.2 x D).mp hx).2.2,rfl⟩⟩)
     (fun s x hsx => by
-      obtain ⟨hs,rfl⟩ := (ts s x).mp hsx
-      exact (hm.2 s D).mpr ⟨hX D hDX s hs,hDX,hs⟩)
+      chaseₛ)
     (fun s x hsx => by
-      obtain ⟨hs,rfl⟩ := (us s x).mp hsx
-      exact (hn.2 s D').mpr ⟨hY D' hDY s hs,hDY,hs⟩)
+      chaseₛ)
     (family hX hm hDX ftx ts hG sf) (family hY hn hDY fuy us hH sg)
     (admissible hX hm source hDX ts hP) (admissible hY hn target hDY us hQ)
     hU hV transport hM₀ hM₁

@@ -174,8 +174,7 @@ theoremₛ check_entry_l (hE hI hP) .. (h) (s c : M.Domain) :
   constructor
   · rintro ⟨p, hp, hpt⟩
     obtain_dep ⟨y, a, hy, ha, hpa⟩ := (check_mem_l M hE hI h p).mp hpt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hpa
-    exact ⟨rfl, y, hy, ha⟩
+    chaseₛ
   · rintro ⟨rfl, y, hy, hs⟩
     obtain_dep ⟨p, hp⟩ := (kpair_interpretation_l M hE hP).total s c
     exact ⟨p, hp, (check_mem_l M hE hI h p).mpr ⟨y, s, hy, hs, hp⟩⟩

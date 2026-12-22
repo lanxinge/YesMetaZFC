@@ -71,23 +71,17 @@ theoremₛ at_node_of_l {ω c d A R B S j e τ n p}
     have ey := (fn0_function_l (ZF.modelsKP hZF) hp.1).1.2 i b y hpb hpy
     exact ex ▸ ey ▸ hab
   refine ⟨hnω, hp.1, fun i hi k hk => ⟨?_, ?_⟩, fun i hi x _ y _ hex hτ => ?_, ?_⟩
-  · rintro ⟨x, _, hix, hkx⟩
-    obtain_dep ⟨y, hy, hiy⟩ := hp.1.2.1 i hi
-    obtain_dep ⟨z, _, hkz⟩ := hp.1.2.1 k hk
-    exact ⟨y, hy, hiy, (hj.1.1.1.2 x z y (maps k x z hk hkx hkz) (maps i x y hi hix hiy)) ▸ hkz⟩
+  · chaseₛ [hp.1.2, hj.1.1.1]
   · rintro ⟨y, _, hiy, hky⟩
     obtain_dep ⟨x, hx, hix⟩ := he.2.1 i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)
     obtain_dep ⟨z, _, hkz⟩ := he.2.1 k (hω.transitive (ZF.modelsKP hZF) n hnω k hk)
     exact ⟨x, hx, hix, (hj.1.2 z x y (maps k z y hk hkz hky) (maps i x y hi hix hiy)) ▸ hkz⟩
-  · obtain_dep ⟨z, _, hiz⟩ := hp.1.2.1 i hi
-    exact hj.1.1.1.2 x z y (maps i x z hi hex hiz) (hτj x y hτ) ▸ hiz
+  · chaseₛ [hp.1.2, hj.1.1.1]
   · intro b l F E D q s t hb hF bound hE hD hq ha ht r hr
     have mapped : Cp0_d b A B s j t := ⟨ht.1, fun v hv => by
       obtain_dep ⟨i, _, x, hx, hvi, hix, hvx⟩ := ha.2 v hv
       obtain_dep ⟨k, hk, y, hy, hvk, hky, hvy⟩ := ht.2 v hv
-      have eq := hq.2.2 v hv k hk i (hq.bound_l hvi).2 hvk hvi
-      subst k
-      exact ⟨x, hx, y, hy, hvx, by balance [maps] , hvy⟩⟩
+      chaseₛ⟩
     balance [hj.finite_sat_l, ha.1]
 
 end YesMetaZFC.SetTheory.Internal
@@ -183,8 +177,7 @@ theoremₛ at_decode_l {ω c d A R B S e τ ι g j}
       obtain_dep ⟨y, hy, hxy⟩ := hj.1.2.1 x hx
       have hui := (hq.value_l sf hι hux).mpr hxi
       have huv := assign u (sub u hu) x y ((hs.2 u x).mp hux).2 hxy
-      exact ⟨i, (qn.bound_l hui).2, y, hy, hui,
-        (res.2 i y).mpr ⟨(qn.bound_l hui).2, (hj.value_l hι hg hxi).mp hxy⟩, (ht.2 u y).mpr ⟨hu, huv⟩⟩⟩
+      chaseₛ⟩
     obtainₛ E, hE := ⟪b ⟶ A⟫ using I
     obtainₛ D, hD := ⟪b ⟶ B⟫ using I
     obtainₛ E₀, hE₀ := ⟪ω ⟶ A⟫ using I
@@ -389,8 +382,7 @@ theoremₛ at_node_relative_l (hKP) .. (hZ hz) (ρ)
     at_relative_sat_l hKP hZ hz, Definitional.Term.eval_weaken]
   constructor
   · rintro ⟨n, hn, hf, hc, hp, he⟩
-    obtain_dep ⟨hf, hc, hp⟩ := (basic n).mp ⟨hf, hc, hp⟩
-    exact_pack ⟨n.val, hn, hf, hc, hp, he⟩
+    balance via [(basic n).mp ⟨hf, hc, hp⟩]
   · rintro ⟨n, hn, hf, hc, hp, he⟩
     let v : (rt_model_l Z hz).Domain := ⟨n, hZ _ (ω.eval ρ).property n hn⟩
     exact ⟨v, hn, by balance via [(basic v).mpr ⟨hf, hc, hp⟩]⟩

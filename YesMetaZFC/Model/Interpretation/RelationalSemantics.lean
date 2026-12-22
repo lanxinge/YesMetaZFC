@@ -43,12 +43,7 @@ noncomputable def sourceEnv {I : Interpretation σ τ} {M : Structure.{0, 0, 0, 
     (env : Env M bound free) (values : Values M.Carrier sorts)
     (bs : TermAssignment I sb bound free) (fs : TermAssignment I sf bound free) :
     sourceEnv E (pushBlock env values) (weakenAssignment I sorts bs) (weakenAssignment I sorts fs) =
-      sourceEnv E env bs fs := by
-  apply Env.ext
-  · intro sort entry
-    exact weakenTerm_eval env values (bs entry)
-  · intro sort entry
-    exact weakenTerm_eval env values (fs entry)
+      sourceEnv E env bs fs := by balance [Env.ext, weakenTerm_eval]
 
 @[simp] theoremₛ sourceEnv_lift ..
     (E)
@@ -109,8 +104,7 @@ theoremₛ arguments_correct {I : Interpretation σ τ} {M : Structure.{0, 0, 0,
       constructor
       · rintro ⟨hFirst, hRest⟩
         rw [hFirst, hRest]
-      · intro h
-        exact Values.cons.inj h
+      · balance [Values.cons.inj]
 end
 
 /-- 完整公式翻译的满足关系等价，包含任意嵌套量词及否定。 -/
@@ -150,8 +144,7 @@ theoremₛ formula_correct .. {M}
     constructor
     · rintro ⟨_, hLeft, hRight⟩
       balance [hLeft.symm.trans]
-    · intro h
-      exact ⟨left.eval (sourceEnv E env bs fs), rfl, h⟩
+    · balance via []
   | neg body ih => balance [not_congr, ih]
   | conj left right ihLeft ihRight => exact and_congr (ihLeft env bs fs) (ihRight env bs fs)
   | disj left right ihLeft ihRight => balance [or_congr, ihLeft, ihRight]

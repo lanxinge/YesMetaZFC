@@ -30,9 +30,7 @@ theoremₛ step_le_iff_l {x y p s q t} (hx : KPair_d M x p s) (hy : KPair_d M y 
     Step_le_d M B R z T x y ↔ Below_d M B R z p q ∧ Rel_force_d M B R z T p s t := by
   constructor
   · rintro ⟨p', s', q', t', hx', hy', h⟩
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hx hx'
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hy hy'
-    exact h
+    chaseₛ
   · exact fun h => ⟨p, s, q, t, hx, hy, h⟩
 
 variable (O : Cond_order_d M B R z) (hZF : M.Models ZF)
@@ -98,10 +96,8 @@ theoremₛ two_step_mem_l (h : Two_step_d M B R z b A T W C S) {x p s} (hx : KPa
   rw [h.conditions x]
   constructor
   · rintro ⟨q, t, hq, ht, hp, hm⟩
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hx hq
-    exact ⟨ht, hp, hm⟩
-  · intro h
-    exact ⟨p, s, hx, h⟩
+    chaseₛ
+  · balance via []
 
 theoremₛ two_step_le_l (h) {x y p s q t}
     (hx : M.mem x C) (hy : M.mem y C) (hxp : KPair_d M x p s) (hyq : KPair_d M y q t) :

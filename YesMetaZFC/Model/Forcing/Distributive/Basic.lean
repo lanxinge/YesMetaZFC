@@ -22,8 +22,7 @@ theoremₛ distributive_intersection_l (hZF : M.Models ZF) {B R z ω} (hD : Dist
     (hl : ∀ i, M.mem i ω → Lower_d M B R z (φ.denote ρ i)) (hp : M.mem p B) (hn : p ≠ z) :
     ∃ q, Below_d M B R z q p ∧ ∀ i, M.mem i ω → φ.denote ρ i q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ P, hP := ⟪{ω, B}⟫
-  obtainₛ W, hW := ⟪⋃P⟫
+  letₛ W := ⟪⋃({ω, B} as P)⟫
   have hw i (hi : M.mem i ω) : M.mem i W := (hW i).mpr ⟨ω, (hP ω).mpr (Or.inl rfl), hi⟩
   have hb q (hq : M.mem q B) : M.mem q W := (hW q).mpr ⟨B, (hP B).mpr (Or.inr rfl), hq⟩
   obtain_dep ⟨H, _, he⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W

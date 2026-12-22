@@ -276,8 +276,7 @@ private theoremₛ mem_pack (h : Theory.Models A Logic.Arithmetic.PA.theory_m) (
     obtain_dep ⟨be,ke⟩ := pair_inj h e
     obtain_dep ⟨ce,de⟩ := pair_inj h ke
     exact ⟨de.symm ▸ hx, be.symm ▸ (ce.symm ▸ hβ)⟩
-  · rintro ⟨hx,hβ⟩
-    exact_pack ⟨b,c,d,rfl,hx,hβ⟩
+  · balance via []
 
 /-- 可行的局部规则与真正存在内部证书等价。有界全称所需的子证书统一收集后取并。 -/
 theoremₛ eval_iff (h r x) :

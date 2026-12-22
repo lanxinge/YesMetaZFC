@@ -71,10 +71,9 @@ theoremₛ eq_force_symm_l {p s t} (hs) (ht : Name_d M B t)
     (h : Eq_force_d M B R z p s t) : Eq_force_d M B R z p t s := by
   obtain_dep ⟨S, hsS, htS, hS⟩ := name_support_l M (KP.exists_pair (ZF.modelsKP hZF))
     (KP.exists_union (ZF.modelsKP hZF)) hs ht
-  let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : BinarySchema 4 := {
     code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 0) (.bound 1) }
-  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ ρ B S
+  obtain_dep ⟨F, hF⟩ := rel_separation_l hZF φ envₛ[z, R, B] B S
   have he p s t : Rel_d M F p s t ↔
       M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p t s := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t

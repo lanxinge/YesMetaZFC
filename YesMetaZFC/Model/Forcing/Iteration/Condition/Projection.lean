@@ -119,8 +119,7 @@ theoremₛ row_link_comp_l (hZF : M.Models ZF) {α β B R D V E W}
     obtain_dep ⟨d, hd⟩ := row_splice_exists_l M hZF α q b
     obtain_dep ⟨hdD, hdb, _⟩ := h.splice b a q d hb (hbp.trans ha hαβ) hq hqa hd
     have hcd := h.splice_glb b a q d c hb (hbp.trans ha hαβ) hq hqa hd hc hcb hcq
-    have hud := L.trans u c d hu (k.mem c hc) (k.mem d hdD) (k.below u c hu hcu)
-      ((k.order c d hc hdD).mpr hcd)
+    haveₛ hud := L.trans .. hu (k.mem c hc) (k.mem d hdD) (k.below u c hu hcu) ((k.order c d hc hdD).mpr hcd)
     balance [k.splice_glb, row_splice_nested_l, hZF.1, hbp.2]
   · intro p q a b hp hq ha hb hab hd
     let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))

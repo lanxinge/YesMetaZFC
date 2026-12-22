@@ -43,8 +43,7 @@ theoremₛ selem_cofinal_sequence_l (hZF : M.Models ZF) {ω H c T d N S β α}
   obtain_dep ⟨γ, F, hγ, hγβ, hF, hc, hα⟩ := ZF.cc_cofinal_sequence_l I hZF hω hβ.1
     (fun x hx => ((hA x).mp hx).2) (ZF.exists_compositionInjection hZF I hf hg)
     ((hA α).mpr ⟨hαN, hαβ⟩) (fun x hx => by
-      obtain_dep ⟨y, hyN, hyβ, hxy⟩ := next x ((hA x).mp hx).1 ((hA x).mp hx).2
-      exact ⟨y, (hA y).mpr ⟨hyN, hyβ⟩, hxy⟩)
+      chaseₛ)
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

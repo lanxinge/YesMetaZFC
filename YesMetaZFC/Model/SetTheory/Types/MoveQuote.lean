@@ -26,10 +26,7 @@ noncomputable def Tn_names_d (n U N : M.Domain) : Prop := ∀ a, M.mem a N ↔ T
 
 theoremₛ tn_names_exists_l (hZF : M.Models ZF) (n U : M.Domain) : ∃ N, Tn_names_d n U N := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ m, hm := ⟪succₛ(n)⟫
-  obtainₛ P, hP := ⟪U × U⟫ using I
-  obtainₛ B, hB := ⟪m ∪ P⟫
-  obtainₛ N, sep := ⟪a ∈ B | Tn_name_d(n, U, a)⟫
+  letₛ N := ⟪a ∈ ((succₛ(n) as m) ∪ (U × U as P) as B) | Tn_name_d(n, U, a)⟫ using I with sep
   refine ⟨N, fun a => (sep a).trans (⟨And.right, fun ha => ⟨?_, ha⟩⟩)⟩
   rcases ha with ha | ha | ⟨x, hx, code⟩
   · exact (hB a).mpr (Or.inl ((hm a).mpr (Or.inl ha)))

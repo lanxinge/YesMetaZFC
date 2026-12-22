@@ -77,8 +77,7 @@ theoremₛ oc_fold_image_l {ω F n c} (hw : M.IsOmega ω) (hn : M.mem n ω)
         (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (.conj (KP.ord0_delta_l _) (KP.ord0_delta_l _)))))) ρ
     have env : image_env_l e ρ = (⟨fun k => [e i,e F,e H,e b,e a].get k,fun _ => e i⟩ : Env N 5) := by
       rw [Env.mk.injEq]
-      exact ⟨funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun k => Fin.elim0 k)))))),rfl⟩
+      exact ⟨funext (by rowₛ),rfl⟩
     rw [env] at tr
     exact (oc_read0_sat_l (ZF.modelsKP hM) seq).symm.trans (tr.trans (oc_read0_sat_l (ZF.modelsKP hN) seq'))
   rcases step with ⟨b,a,valid,code⟩ | ⟨no,empty⟩

@@ -69,9 +69,7 @@ theoremₛ tf_type_rank_l .. (ρ : Env M d) (Y ω δ n h D t) {ν μ X Z c R s U
     let u : N.Domain := ⟨t.eval ρ, trans Z hZY (t.eval ρ) (v_subset_mem_l Q hZ hDZ sub)⟩
     let η : Env N 6 := ⟨Fin.cases u (Fin.cases B (Fin.cases f (Fin.cases k (Fin.cases a (fun _ => w))))), fun _ => f⟩
     exact (sc_relative_sat_l trans nz φ (tf_type_m_freeClosed _ _ _ _ _ _ rfl rfl rfl rfl rfl rfl)
-      η ρ Y e rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun i => i.elim0)))))))).trans
+      η ρ Y e rfl (by rowₛ)).trans
         (tf_type_source_l hZF hω hV hW hs hw η (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest rfl
           hZ hδ hωδ hm hn tuple point constants pool hDZ agree)
   simp only [tf_type_local_m, Formula.satisfies_conj_iff, Formula.satisfies_subset_iff]
@@ -145,8 +143,7 @@ private theoremₛ st_type_slots_l {ω w v d e t b n} (hω : M.IsOmega ω) (hb :
         rfl hZ hδ hωδ lower hn fs point constants pool hDZ same)
   refine (compile ν μ X Y c' R' f upper ρ hV hW hs hωY fn fw fv
     (Fin.cases ft (Fin.cases fe (Fin.cases fv (Fin.cases fd (fun _ => fw)))))).trans ⟨?_, ?_⟩
-  · rintro ⟨h, hh, same, truth⟩
-    balance [Iff.mp, atom, graph, h.val]
+  · chaseₛ
   · intro truth
     obtain_dep ⟨h, hh, same⟩ := fn_recode_l Q K hZF sfn
     have hδν := ZF.v_ordinal_height_l hZF hV hδ.1 point

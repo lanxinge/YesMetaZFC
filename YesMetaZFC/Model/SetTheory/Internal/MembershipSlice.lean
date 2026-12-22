@@ -56,8 +56,7 @@ theoremₛ Smem_d.slice_pair_l (C inside)
     (pair : ∀ a b, M.mem a C.val → M.mem b C.val → ∃ p, M.mem p C.val ∧ Pair_d M p a b) :
     ∀ a b, (X₀).mem a C → (X₀).mem b C → ∃ p, (X₀).mem p C ∧ Pair_d X₀ p a b := by
   intro a b ha hb
-  obtain_dep ⟨p, hp, spec⟩ := pair a.val b.val ((model.2 a.val C.val).mp ha).2.2
-    ((model.2 b.val C.val).mp hb).2.2
+  obtain_dep ⟨p, hp, spec⟩ := fillₛ pair .. ((model.2 a.val C.val).mp ha).2.2 ((model.2 b.val C.val).mp hb).2.2
   refine ⟨⟨p, inside p hp⟩, (model.2 p C.val).mpr ⟨inside p hp, C.property, hp⟩, fun z => ?_⟩
   exact (smem_member_l I model.1 model.2 z ⟨p, inside p hp⟩).trans
     ((spec z.val).trans (or_congr ⟨Subtype.ext, congrArg Subtype.val⟩ ⟨Subtype.ext, congrArg Subtype.val⟩))

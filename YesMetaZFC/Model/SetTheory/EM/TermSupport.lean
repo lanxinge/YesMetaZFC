@@ -35,18 +35,14 @@ theoremₛ Et_flat_d.support_l (z : M.Models ZF)
     refine (sep i).trans ⟨?_,?_⟩
     · rintro ⟨_,x,hx,ix⟩
       balance via [(range x).mp hx]
-    · rintro ⟨x,j,ix,jx⟩
-      exact ⟨enum.1.1.input_mem_of_pairMember ix,x,(range x).mpr ⟨j,jx⟩,ix⟩
+    · chaseₛ
   have sub : M.MemberSubset A κ := fun i hi => ((sep i).mp hi).1
   obtainₛ g, cut := ⟪e ↾ A⟫ using I
   have fg := cut.isSetFunctionFromTo enum.1.1 sub
   have gY : M.IsSetInjectionFromTo I g A Y := by
     refine ⟨⟨fg.1,fg.2.1,?_⟩,?_⟩
-    · intro i hi
-      obtain_dep ⟨x,j,ix,jx⟩ := (support i).mp hi
-      exact ⟨x,(range x).mpr ⟨j,jx⟩,(cut.2 i x).mpr ⟨hi,ix⟩⟩
-    · intro i j x ix jx
-      exact enum.1.2 i j x ((cut.2 i x).mp ix).2 ((cut.2 j x).mp jx).2
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨n',hn',f',bound⟩ := yFinite
   have finite : Finite_d I ω A := ⟨n',hn',ZF.exists_compositionInjection z I gY bound⟩
   by_cases ne : ∃ x, M.mem x A

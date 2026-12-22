@@ -62,62 +62,112 @@ theoremₛ all_read_l .. (i : Fin d) (p : Sb_src (d+1)) (A v) :
   simp only [all, read, not_exists, not_and, Classical.not_not]
 end Sb_src
 
-def Sb_compile_d {d} (ω n F r : M.Domain) (v : Fin d → M.Domain) (p : Sb_src d) : Prop :=
-  ∀ {c X A R E f}, Spred_d I c X A R → M.TransitiveSet X → M.IsFunctionSpace I E ω X →
-    M.mem f E → ∀ y : Fin d → M.Domain, (∀ i, M.PairMember I (v i) (y i) f) →
-    (Ssat_d I X R E F n r f ↔ p.read A y)
+/-- 在实际程序中核对固定有界源码的各条指令。存在量词的新槽必须避开所有实参。 -/
+def Sb_code_d (F : M.Domain) : {d : Nat} → Sb_src d → (Fin d → M.Domain) → M.Domain → Prop
+  | _, .top, _, r => ∃ i, Sb_at_d I 1 F r i i
+  | _, .eq i j, v, r => Sb_at_d I 1 F r (v i) (v j)
+  | _, .mem i j, v, r => Sb_guard_d I F r (v i) (v j)
+  | _, .pred i, v, r => Sb_at_d I 0 F r (v i) (v i)
+  | _, .neg p, v, r => ∃ a, Sb_at_d I 2 F r a a ∧ Sb_code_d F p v a
+  | _, .nor p q, v, r => ∃ a b, Sb_at_d I 2 F r a b ∧ Sb_code_d F p v a ∧ Sb_code_d F q v b
+  | _, .ex i p, v, r => ∃ t a, (∀ j, v j ≠ t) ∧ Sb_bex_d I F r t (v i) a ∧
+      Sb_code_d F p (Fin.cases t v) a
+
+theoremₛ Sb_code_d.extend_l {ω n F m G r s} {d} {p : Sb_src d} {v}
+    (h : Sb_code_d I F p v r) (g : Sbuild_d I ω n F m G s) : Sb_code_d I G p v r := by
+  induction p generalizing r with
+  | top =>
+    obtain ⟨i,a⟩ := h
+    exact ⟨i,a.extend_l I g⟩
+  | eq i j => exact Sb_at_d.extend_l I h g
+  | mem i j => exact Sb_guard_d.extend_l I h g
+  | pred i => exact Sb_at_d.extend_l I h g
+  | neg p ih =>
+    obtain ⟨a,op,hp⟩ := h
+    exact ⟨a,op.extend_l I g,ih hp⟩
+  | nor p q ih jh =>
+    obtain ⟨a,b,op,hp,hq⟩ := h
+    exact ⟨a,b,op.extend_l I g,ih hp,jh hq⟩
+  | ex i p ih =>
+    obtain ⟨t,a,ne,op,hp⟩ := h
+    exact ⟨t,a,ne,op.extend_l I g,ih hp⟩
+
+/-- 语法核验只需一次，真值结论适用于所有传递的单谓词结构。 -/
+theoremₛ Sb_code_d.read_l (Z : M.Models ZF) {ω n F r} {d} {p : Sb_src d} {v}
+    (h : Sb_code_d I F p v r) (hF : Sfm_d I ω n F)
+    {c X A R E f} (hs : Spred_d I c X A R) (tr : M.TransitiveSet X)
+    (hE : M.IsFunctionSpace I E ω X) (hf : M.mem f E) (y : Fin d → M.Domain)
+    (hy : ∀ i, M.PairMember I (v i) (y i) f) :
+    Ssat_d I X R E F n r f ↔ p.read A y := by
+  let K := ZF.modelsKP Z
+  obtain ⟨H,hH⟩ := seval_exists_l I Z X R E F hF.2.1.1
+  induction p generalizing r f with
+  | top =>
+    obtain ⟨i,op⟩ := h
+    obtain_dep ⟨x,_,ix⟩ := ((hE f).mp hf).2.2 i (op.refs_l I K hF).1
+    exact (sb_at_eq_l I Z hF hH op hE hf ix ix).trans ⟨fun _ => trivial,fun _ => rfl⟩
+  | eq i j => exact sb_at_eq_l I Z hF hH h hE hf (hy i) (hy j)
+  | mem i j => exact sb_guard_read_l I Z hF hH h hs hE hf (hy i) (hy j)
+  | pred i =>
+    exact (sb_at_rel_l I Z hF hH h hE hf (hy i) (hy i)).trans (spred_read_l I K hs (y i) (y i)).1
+  | neg p ih =>
+    obtain ⟨a,op,hp⟩ := h
+    rw [sb_at_nor_l I Z hF hH op hf,or_self]
+    exact not_congr (ih hp hf y hy)
+  | nor p q ih jh =>
+    obtain ⟨a,b,op,hp,hq⟩ := h
+    exact (sb_at_nor_l I Z hF hH op hf).trans
+      (not_congr (or_congr (ih hp hf y hy) (jh hq hf y hy)))
+  | ex i p ih =>
+    obtain ⟨t,q,ne,op,body⟩ := h
+    have tw := (op.vars_l I K hF).1
+    have cut := tr (y i) (((hE f).mp hf).output_mem_of_pairMember (hy i))
+    refine (sb_bex_read_l I Z hF hH op hs hE hf (hy i) cut).trans ?_
+    have read {x a} (hx : M.mem x (y i)) (ha : Senv_update_d I f t x a) :
+        Ssat_d I X R E F n q a ↔ p.read A (Fin.cases x y) := by
+      have par : ∀ j, M.PairMember I (Fin.cases t v j) (Fin.cases x y j) a :=
+        Fin.cases ((ha.2 t x).mpr (.inl ⟨rfl,rfl⟩)) (fun j => (ha.2 _ _).mpr (.inr ⟨ne j,hy j⟩))
+      exact ih body ((hE a).mpr (ha.function_l I ((hE f).mp hf) tw (cut x hx))) _ par
+    change (∃ x a, M.mem x (y i) ∧ Senv_update_d I f t x a ∧ _) ↔ ∃ x, M.mem x (y i) ∧ _
+    constructor
+    · chaseₛ
+    · rintro ⟨x,hx,sat⟩
+      obtain_dep ⟨a,ha,_⟩ := senv_update_exists_l I Z ((hE f).mp hf) tw (cut x hx)
+      exact ⟨x,a,hx,ha,(read hx ha).mpr sat⟩
 
 /-- 对任意已有程序追加一个有界源码，真值等价对全部传递谓词结构成立。 -/
 theoremₛ sb_src_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
     (p : Sb_src d) {σ n F T} (v : Fin d → M.Domain) (hσ : M.mem σ ω)
     (hv : ∀ i, M.mem (v i) σ) (hF : Sfm_d I ω n F) (hT : Sb_roots_d I F n T) :
     ∃ m G r U, Sbuild_d I ω n F m G r ∧ Sb_roots_d I G m U ∧ M.MemberSubset T U ∧
-      M.mem r U ∧ Sb_compile_d I ω m G r v p := by
+      M.mem r U ∧ Sb_code_d I G p v r := by
   let K := ZF.modelsKP Z
   induction p generalizing σ n F T with
   | top =>
     obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide) hσ hσ
-    refine ⟨m, G, n, U, g, hU, sub, hn, fun {c X A R E f} _ _ hE hf _ _ => ?_⟩
-    obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E G g.program.2.1.1
-    obtain_dep ⟨x, _, hx⟩ := ((hE f).mp hf).2.2 σ hσ
-    exact (sb_at_eq_l I Z g.program hH e hE hf hx hx).trans ⟨fun _ => trivial, fun _ => rfl⟩
+    exact ⟨m,G,n,U,g,hU,sub,hn,σ,e⟩
   | eq i j =>
     obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 1 (by decide)
       (hw.transitive K σ hσ _ (hv i)) (hw.transitive K σ hσ _ (hv j))
-    refine ⟨m, G, n, U, g, hU, sub, hn, fun {c X A R E f} _ _ hE hf _ hy => ?_⟩
-    obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E G g.program.2.1.1
-    balance [sb_at_eq_l, (hy i), (hy j), g.program]
+    exact ⟨m,G,n,U,g,hU,sub,hn,e⟩
   | mem i j =>
     obtain_dep ⟨m, G, r, U, g, hU, sub, hr, e⟩ := sb_guard_build_l I Z hw hF hT
       (hw.transitive K σ hσ _ (hv i)) (hw.transitive K σ hσ _ (hv j))
-    refine ⟨m, G, r, U, g, hU, sub, hr, fun {c X A R E f} hs _ hE hf _ hy => ?_⟩
-    obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E G g.program.2.1.1
-    balance [sb_guard_read_l, (hy i), (hy j), g.program]
+    exact ⟨m,G,r,U,g,hU,sub,hr,e⟩
   | pred i =>
     have hi := hw.transitive K σ hσ _ (hv i)
     obtain_dep ⟨m, G, U, g, hU, sub, hn, e⟩ := sb_atom_build_l I Z hw hF hT 0 (by decide) hi hi
-    refine ⟨m, G, n, U, g, hU, sub, hn, fun {c X A R E f} hs _ hE hf y hy => ?_⟩
-    obtain_dep ⟨H, hH⟩ := seval_exists_l I Z X R E G g.program.2.1.1
-    exact (sb_at_rel_l I Z g.program hH e hE hf (hy i) (hy i)).trans (spred_read_l I K hs (y i) (y i)).1
+    exact ⟨m,G,n,U,g,hU,sub,hn,e⟩
   | neg p ih =>
     obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
     obtain_dep ⟨l, H, V, b, hV, su, hm, e⟩ := sb_nor_build_l I Z hw g.program hU hr hr
-    refine ⟨l, H, m, V, g.comp I b, hV, fun i hi => su i (sub i hi), hm,
-      fun {c X A R E f} hs tr hE hf y hy => ?_⟩
-    obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z X R E H b.program.2.1.1
-    rw [sb_at_nor_l I Z b.program hJ e hf, or_self, ← b.sat_l I Z g.program g.root X R E f, hp hs tr hE hf y hy]
-    rfl
+    exact ⟨l,H,m,V,g.comp I b,hV,fun i hi => su i (sub i hi),hm,r,e,hp.extend_l I b⟩
   | nor p q ih jh =>
     obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih v hσ hv hF hT
     obtain_dep ⟨l, H, s, V, b, hV, su, hs, hq⟩ := jh v hσ hv g.program hU
     obtain_dep ⟨o, J, W, e, hW, sw, hl, op⟩ := sb_nor_build_l I Z hw b.program hV (su r hr) hs
-    refine ⟨o, J, l, W, (g.comp I b).comp I e, hW, fun i hi => sw i (su i (sub i hi)), hl,
-      fun {c X A R E f} hm tr hE hf y hy => ?_⟩
-    obtain_dep ⟨K', hk⟩ := seval_exists_l I Z X R E J e.program.2.1.1
-    rw [sb_at_nor_l I Z e.program hk op hf,
-      ← (b.comp I e).sat_l I Z g.program g.root X R E f, ← e.sat_l I Z b.program b.root X R E f,
-      hp hm tr hE hf y hy, hq hm tr hE hf y hy]
-    rfl
+    exact ⟨o,J,l,W,(g.comp I b).comp I e,hW,fun i hi => sw i (su i (sub i hi)),hl,
+      r,s,op,hp.extend_l I (b.comp I e),hq.extend_l I e⟩
   | ex i p ih =>
     obtain_dep ⟨τ, hτ, hτω⟩ := hw.1.2 σ hσ
     have hV : ∀ j, M.mem (Fin.cases σ v j) τ :=
@@ -126,24 +176,6 @@ theoremₛ sb_src_build_l (Z : M.Models ZF) {ω} (hw : M.IsOmega ω) {d}
     obtain_dep ⟨m, G, r, U, g, hU, sub, hr, hp⟩ := ih (Fin.cases σ v) hτω hV hF hT
     obtain_dep ⟨l, H, s, V, b, hV, su, hs, e⟩ := sb_bex_build_l I Z hw g.program hU hr hσ
       (hw.transitive K σ hσ _ (hv i)) (ne i).symm
-    refine ⟨l, H, s, V, g.comp I b, hV, fun j hj => su j (sub j hj), hs,
-      fun {c X A R E f} hm tr hE hf y hy => ?_⟩
-    obtain_dep ⟨J, hJ⟩ := seval_exists_l I Z X R E H b.program.2.1.1
-    have cut := tr (y i) (((hE f).mp hf).output_mem_of_pairMember (hy i))
-    refine (sb_bex_read_l I Z b.program hJ e hm hE hf (hy i) cut).trans ?_
-    have read {x a} (hx : M.mem x (y i)) (ha : Senv_update_d I f σ x a) :
-        Ssat_d I X R E H l r a ↔ p.read A (Fin.cases x y) := by
-      have par : ∀ j, M.PairMember I (Fin.cases σ v j) (Fin.cases x y j) a :=
-        Fin.cases ((ha.2 σ x).mpr (.inl ⟨rfl, rfl⟩)) (fun j => (ha.2 _ _).mpr (.inr ⟨ne j, hy j⟩))
-      exact (b.sat_l I Z g.program g.root X R E a).symm.trans
-        (hp hm tr hE ((hE a).mpr (ha.function_l I ((hE f).mp hf) hσ (cut x hx))) _ par)
-    change (∃ x a, M.mem x (y i) ∧ Senv_update_d I f σ x a ∧ _) ↔
-      ∃ x, M.mem x (y i) ∧ _
-    constructor
-    · rintro ⟨x, a, hx, ha, sat⟩
-      exact ⟨x, hx, (read hx ha).mp sat⟩
-    · rintro ⟨x, hx, sat⟩
-      obtain_dep ⟨a, ha, _⟩ := senv_update_exists_l I Z ((hE f).mp hf) hσ (cut x hx)
-      exact ⟨x, a, hx, ha, (read hx ha).mpr sat⟩
+    exact ⟨l,H,s,V,g.comp I b,hV,fun j hj => su j (sub j hj),hs,σ,r,ne,e,hp.extend_l I b⟩
 
 end YesMetaZFC.SetTheory.Internal

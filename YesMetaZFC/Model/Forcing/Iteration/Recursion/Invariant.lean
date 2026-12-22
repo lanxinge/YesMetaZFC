@@ -87,8 +87,7 @@ theoremₛ row_op_decode_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p
   rcases hc with ⟨δ', F', H', D, V, h', ha, hc⟩ | ⟨hn, _⟩
   · have hd := Structure.IsSequenceOfLength.length_eq hE h.1 h'.1
     obtain_dep ⟨hf, hh⟩ := row_history_unique_l hE h.2.1 h'.2.1
-    subst δ'; subst F'; subst H'
-    exact ⟨D, V, ha, hc⟩
+    chaseₛ
   · exact False.elim (hn ⟨δ, F, H, h⟩)
 
 /-- 对任意集合输入全定义；合法历史给出真正迭代阶段，无效历史只返回空集。 -/
@@ -118,9 +117,7 @@ theoremₛ row_op_extend_l .. {φ} {ρ} {k ω e S c δ F H}
     ∃ D V, KPair_d M c D V ∧ Row_action_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) φ k ρ ω δ F H e D V ∧ Row_extend_d (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) k ω δ F H e D V := by
   obtain_dep ⟨D, V, ha, he, hu⟩ := row_action_l hZF hω hRule h.2.2.1 h.2.2.2
   obtain_dep ⟨D', V', ha', hc'⟩ := row_op_decode_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) h hc
-  obtain_dep ⟨hd, hv⟩ := hu D' V' ha'
-  subst D'; subst V'
-  exact ⟨D, V, hc', ha, he⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Step

@@ -66,18 +66,14 @@ noncomputable def fn_bg_m {d} (X B R z D A H x : Term d) : Formula 1 d :=
     (hD : D.freeSupport = []) (hA : A.freeSupport = []) (hH : H.freeSupport = []) (hx : x.freeSupport = []) :
     (fn_bg_m X B R z D A H x).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr fn_code0_closed_l
-  intro i
-  exact Fin.cases hX (Fin.cases hB (Fin.cases hR (Fin.cases hz
-    (Fin.cases hD (Fin.cases hA (Fin.cases hH (Fin.cases hx (fun i => Fin.elim0 i)))))))) i
+  rowₛ
 
 theoremₛ fn_bg_sat_l {M : Structure.{u}} {d} (ρ : Env M d) (X B R z D A H x) :
     Formula.satisfies ρ (fn_bg_m X B R z D A H x) ↔
       Fn_bg_d (X.eval ρ) (B.eval ρ) (R.eval ρ) (z.eval ρ) (D.eval ρ) (A.eval ρ) (H.eval ρ) (x.eval ρ) := by
   rw [fn_bg_m,Formula.satisfies_bind]
   apply Formula.closed_env_l _ fn_code0_closed_l
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
+  rowₛ
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) (hM : Extensional M)
   {c X R : M.Domain} (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -92,9 +88,7 @@ theoremₛ fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.D
     (lr_rel_decode_l I source.1 source.2 trans fn_check0_m fn_check0_closed_l
       (⟨fun i => [B,T,z,b,D,A,p,t,w,τ].get i,fun _ => τ⟩ : Env N 10)
       (((((ρ.push b.val).push p.val).push t.val).push w.val).push τ.val) (.bound 5)
-      fn_check_cols rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))))).trans
+      fn_check_cols rfl (by rowₛ)).trans
       (show Formula.satisfies (⟨fun i => [B,T,z,b,D,A,p,t,w,τ].get i,fun _ => τ⟩ : Env N 10) fn_check0_m ↔
         Check_d N b D t ∧ Check_d N b A w ∧ Fn_name_d N B T z p t w τ from by
           simp only [fn_check0_m,Formula.satisfies_conj_iff,check_sat_l N hN,fn_name_sat_l hN]; rfl)
@@ -102,9 +96,7 @@ theoremₛ fn_bg_read_l (hN : Extensional N) (B T z D A : (N).Domain) (H x : M.D
     (lr_rel_decode_l I source.1 source.2 trans nentry0_m nentry0_closed_l
       (⟨fun i => [B,T,z,b,τ,a,d,q].get i,fun _ => τ⟩ : Env N 8)
       ((((((((ρ.push b.val).push p.val).push t.val).push w.val).push τ.val).push a.val).push d.val).push q.val)
-      (.bound 8) fn_edge_cols rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))).trans
+      (.bound 8) fn_edge_cols rfl (by rowₛ)).trans
       (show Formula.satisfies (⟨fun i => [B,T,z,b,τ,a,d,q].get i,fun _ => τ⟩ : Env N 8) nentry0_m ↔
         Nentry_d B T z b τ a d q from by simp only [nentry0_m,nentry_sat_l hN]; rfl)
   change Formula.satisfies ρ fn_code0_m ↔ _
@@ -181,21 +173,14 @@ theoremₛ fn_code_real_lift_l (hM) (hN : Extensional N) (hL : L.Models ZF)
   obtain_dep ⟨b,p,t,w,τ,hb,hp,ct,cw,fn,read⟩ := code
   let E := extension_l L hL (e B) (e R) (e z) V
   have hE := preserves_zf_l O hL generic
-  have typed : Fn_name_d L (e B) (e R) (e z) (e p) (e t) (e w) (e τ) := by
-    let ρ : Env N 7 := ⟨fun i => [B,R,z,p,t,w,τ].get i,fun _ => τ⟩
-    let φ := fn_name_m (.bound 0 : Term 7) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-    exact (fn_name_sat_l hL.1 (image_env_l e ρ) _ _ _ _ _ _ _).mp
-      ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((fn_name_sat_l hN ρ _ _ _ _ _ _ _).mpr fn))
+  have typed : Fn_name_d L (e B) (e R) (e z) (e p) (e t) (e w) (e τ) := by transferₛ from fn via elem
   have edge {a c q : N.Domain} (h : Nentry_d B R z b τ a c q) :
       Nentry_d (e B) (e R) (e z) (e b) (e τ) (e a) (e c) (e q) := by
-    let ρ : Env N 8 := ⟨fun i => [B,R,z,b,τ,a,c,q].get i,fun _ => τ⟩
-    exact (nentry_sat_l hL.1 (image_env_l e ρ) _ _ _ _ _ _ _ _).mp
-      ((elem nentry0_m nentry0_closed_l ρ).mp ((nentry_sat_l hN ρ _ _ _ _ _ _ _ _).mpr h))
+    transferₛ from h via elem
   obtain_dep ⟨j,checks,full,inj⟩ := check_map_l O hL generic (accepted b hb)
   obtain_dep ⟨y,value⟩ := name_value_l (R := e R) (z := e z) (U := V) typed.2.2.1
-  have fnY := fn_name_val_l O hL generic typed (accepted p hp)
-    (checks (e ω) (e t) ((em_check_l hN hL.1 e elem).mp ct))
-    (checks (e A) (e w) ((em_check_l hN hL.1 e elem).mp cw)) value
+  haveₛ fnY := fn_name_val_l via [accepted p hp, checks (e ω) (e t) ((em_check_l hN hL.1 e elem).mp ct),
+    checks (e A) (e w) ((em_check_l hN hL.1 e elem).mp cw)]
   have fx := fn0_function_l hM real
   have fx' : M.IsSetFunctionFromTo (kp_pair_l hM) x (l (e ω)) (k ω) := fixedω.symm ▸ fx
   have rows (a : L.Domain) (ha : L.mem a (e ω)) :

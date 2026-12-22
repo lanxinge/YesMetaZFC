@@ -273,9 +273,8 @@ theoremₛ iso_extension_l (e : M.Domain → N.Domain)
   have fi := em_lift_injective_l hM hN e elem accepted O generic moved
   have fm x y : (extension_l M hM B R z G).mem x y ↔
       (extension_l N hN (e B) (e R) (e z) (Em_generic_d e G)).mem (f x) (f y) := by
-    let ρ : Env (extension_l M hM B R z G) 2 := ⟨Fin.cases y (fun _ => x),fun _ => x⟩
     exact em_lift_elementary_l hM hN e elem accepted O generic moved
-      (.mem (.bound 1) .newest) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) ρ
+      (.mem (.bound 1) .newest) (by simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]) envₛ[y, x]
   have fs : Function.Surjective f := by
     intro y
     obtain_dep ⟨t,nt,ty⟩ := value_name_l y

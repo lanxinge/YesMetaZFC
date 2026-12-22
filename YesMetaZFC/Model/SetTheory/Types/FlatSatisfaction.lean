@@ -103,8 +103,7 @@ theoremₛ Ft_eval_d.correct_l {ω ν X R E F n b T r f p} (hω hV hων hF hE) 
     (hr : M.mem r n) (hf hp) :
     M.PairMember J r p T ↔ Ssat_d J X R E F n r f := by
   obtain_dep ⟨H, hH⟩ := seval_exists_l J hZF X R E F hF.2.1.1
-  let ρ : Env M 8 := ⟨Fin.cases T (Fin.cases b (Fin.cases n (Fin.cases F
-    (Fin.cases E (Fin.cases R (Fin.cases X (fun _ => ω))))))), fun _ => X⟩
+  let ρ := envₛ[T, b, n, F, E, R, X, ω]
   let φ : UnarySchema 8 := { code := closedₛ .forallE (.forallE (.imp (.mem (.bound 1) (.bound 7)) (.imp
     (fs_code_m (𝒞 := FlatPairing.convention) (.bound 10) (.bound 9) (.bound 1) (.bound 4) .newest) (.iff
     (Formula.orderedPairMem FlatPairing.convention (.bound 2) .newest (.bound 3))

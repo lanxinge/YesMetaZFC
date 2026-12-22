@@ -21,8 +21,7 @@ theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
       Row_stage_d M σ D V e := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   obtainₛ X, hX := ⟪ranₛ(F)⟫ via h.conditions.2
-  obtainₛ Y, hY := ⟪⋃X⟫
-  obtainₛ Z, hZ := ⟪⋃Y⟫
+  letₛ Z := ⟪⋃(⋃X as Y)⟫
   have bounded p (hp : Row_lim_d I k ω σ F p) : M.MemberSubset p Z := by
     intro v hv
     obtain_dep ⟨i, s, his⟩ := hp.1.graph v hv
@@ -32,8 +31,7 @@ theoremₛ row_lim_order_l (hZF : M.Models ZF) {δ F H e ω σ}
     obtain_dep ⟨w, hw, hwa⟩ := (hap.2 i s).mpr ⟨hiα, v, his, hv⟩
     have hva := (kpair_unique_l M hZF.1 hw his) ▸ hwa
     exact (hZ v).mpr ⟨a, (hY a).mpr ⟨B, (hX B).mpr ⟨α, hB⟩, ha⟩, hva⟩
-  obtainₛ P, hP := ⟪𝒫(Z)⟫
-  obtainₛ D, hD' := ⟪p ∈ P | Row_lim_d[k] (ω, σ, F, p)⟫ using I
+  letₛ D := ⟪p ∈ (𝒫(Z) as P) | Row_lim_d[k] (ω, σ, F, p)⟫ using I with hD'
   have hD p : M.mem p D ↔ Row_lim_d I k ω σ F p :=
     (hD' p).trans ⟨And.right, fun hp => ⟨(hP p).mpr (bounded p hp), hp⟩⟩
   obtainₛ V, hGraph, hV := ⟪p, q ∈ D | Row_lim_le_d(H, p, q)⟫ using I

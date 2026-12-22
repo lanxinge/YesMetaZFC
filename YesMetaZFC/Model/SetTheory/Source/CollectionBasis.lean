@@ -128,8 +128,7 @@ theoremₛ sc_index_image_l (hZF : M.Models ZF) {ω c X R μ e A B q} (hω hX) (
   obtain_dep ⟨a, ha, hab, hay⟩ := (sat b y).mp (select b y hb)
   obtain_dep ⟨d, hd, hdc, hdy⟩ := (sat c y).mp (select c y hc)
   have eq := idx.injective a ha d hd y (hfn.bound_l hb).2 hay hdy
-  subst d
-  exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 a b c hab hdc
+  chaseₛ
 
 theoremₛ sc_small_image_l (hZF) .. (hω hX hm theory hA hB hq) (small : Sc_small_d X A)
     (fn onto) : Sc_small_d X B := by
@@ -159,8 +158,7 @@ theoremₛ sc_small_pull_l (hZF) {ω c X R A B p} (hω hX hm theory hA hB) (hp :
   obtain_dep ⟨b, hb, hab, hby⟩ := (sat a y).mp (select a y ha)
   obtain_dep ⟨d, hd, hcd, hdy⟩ := (sat c y).mp (select c y hc)
   have eq := idx.injective b hb d hd y (hfn.bound_l ha).2 hby hdy
-  subst d
-  balance [inj.2 a c b]
+  chaseₛ
 
 /-- 将已有的部分编号限制到指定定义域，实际图仍在源中。 -/
 theoremₛ Sc_index_d.restrict_l (hZF) {ω c X R μ A e} (hω hX hm theory hA) (hμ : M.mem μ X) (he idx) :
@@ -218,8 +216,7 @@ theoremₛ sc_graph_numbering_l {ω c Z R μ A B ι j}
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases hA (Fin.cases hB (fun _ => hιZ))) hjZ hμZ (fun p hp => by
       obtain_dep ⟨x, hx, y, hy, hpair⟩ := hj.1 p hp
-      obtain_dep ⟨i, hi, hxi⟩ := hι.1.2.2 x hx
-      exact ⟨i, hi, (sat p i).mpr ⟨x, hx, y, hy, hpair, hxi⟩⟩)
+      chaseₛ)
   refine ⟨η, hηZ, by balance [fn0_function_l] , fun p q i hpi hqi => ?_⟩
   obtain_dep ⟨x, _, y, _, hp, hxi⟩ := (sat p i).mp (select p i hpi)
   obtain_dep ⟨z, _, v, _, hq, hzi⟩ := (sat q i).mp (select q i hqi)
@@ -250,12 +247,9 @@ theoremₛ sc_domain_numbering_l {ω c Z R μ A B η j}
       exact .existsMem _ (.existsMem _ (.conj (kpair0_delta_l ..) (rd_entry0_delta_l ..))))
     ρ (Fin.cases hjZ (Fin.cases hC (fun _ => hηZ))) hA hμZ (fun x hx => by
       obtain_dep ⟨y, hy, p, hp, hpj⟩ := fn.2.1 x hx
-      obtain_dep ⟨i, hi, hpi⟩ := hη.1.2.2 p hpj
-      exact ⟨i, hi, (sat x i).mpr ⟨p, hpj, y, hy, hp, hpi⟩⟩)
+      chaseₛ)
   refine ⟨hA, ι, hιZ, by balance [fn0_function_l] , fun x z i hxi hzi => ?_⟩
-  obtain_dep ⟨p, _, y, _, hp, hpi⟩ := (sat x i).mp (select x i hxi)
-  obtain_dep ⟨q, _, v, _, hq, hqi⟩ := (sat z i).mp (select z i hzi)
-  exact (kpair_injective_l M (hη.2 p q i hpi hqi ▸ hp) hq).1
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 

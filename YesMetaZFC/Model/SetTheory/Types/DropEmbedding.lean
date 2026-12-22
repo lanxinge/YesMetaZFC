@@ -289,8 +289,7 @@ theoremₛ td_project_source_exists_l (hZF : M.Models ZF) {ω c R n m D t}
   let P := rt_pair_l hX nc hZF.1 (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair
   let φ : UnarySchema 3 := { code := closedₛ .existsE (.conj
     (td_query_m (.bound 4) (.bound 3) (.bound 1) .newest) (.mem .newest (.bound 2))) }
-  let ρ : Env (rt_model_l X nc) 3 :=
-    ⟨Fin.cases ⟨t, ht⟩ (Fin.cases ⟨m, hm⟩ (fun _ => ⟨n, hn⟩)), fun _ => ⟨n, hn⟩⟩
+  let ρ := envₛ[(rt_model_l X nc) | t, m, n]
   have read (p : (rt_model_l X nc).Domain) : φ.denote ρ p ↔
       ∃ q, Td_query_d K₀ n m p.val q ∧ M.mem q t := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,

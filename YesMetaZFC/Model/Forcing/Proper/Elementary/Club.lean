@@ -69,8 +69,7 @@ theoremₛ selem_club_mem_l {ω χ H c T d N S C X K} (hω : M.IsOmega ω)
     constructor
     · intro hx
       obtain_dep ⟨hxN, hxX⟩ := (hK x).mp hx
-      obtainₛ E, hE := ⟪∅[M]⟫
-      obtainₛ Y, hY := ⟪E ∪ {x}⟫
+      letₛ Y := ⟪(∅[M] as E) ∪ {x}⟫
       obtain_dep ⟨v, hvC, hYv⟩ := hC.unbounded Y
         (fun y hy => ((hY y).mp hy).elim (fun hy => (hE y hy).elim) (fun hy => hy.symm ▸ hxX))
         (ZF.countable_insert_l I hZF hω (ZF.exists_inclusionInjection hZF I (fun y hy => (hE y hy).elim)) hY)

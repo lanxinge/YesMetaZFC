@@ -36,11 +36,7 @@ private theoremₛ fb_eval_neg_l .. {C} {ρ} {A}
 include g in
 private theoremₛ fb_eval_conj_l .. {C D} {ρ} {A T}
     (h) (k : Eval_d M B R z U (W D ρ) T) :
-    Eval_d M B R z U (W (.conj C D) ρ) (A ∧ T) := by
-  have e : W (.conj C D) ρ = fun p => W C ρ p ∧ W D ρ p :=
-    funext fun _ => propext (Formula.satisfies_conj_iff _ _ _)
-  rw [e]
-  balance [eval_conj_l]
+    Eval_d M B R z U (W (.conj C D) ρ) (A ∧ T) := by balance [Formula.satisfies_conj_iff, eval_conj_l]
 
 include O kp sep g in
 private theoremₛ fb_eval_imp_l .. {C D} {ρ} {A T}
@@ -132,8 +128,7 @@ private theoremₛ fb_eval_l (ext : Extensional E) .. (C : Formula 1 n) (c : C.F
   case falsum =>
     simp only [fb_code_m,Formula.satisfies_falsum_iff]
     exact ⟨⟨fun _ _ _ _ h => h,fun p pB pn h => by
-      obtain_dep ⟨_,_,no⟩ := h p (below_refl_l O pB pn)
-      exact no⟩,⟨fun ⟨_,_,h⟩ => h,False.elim⟩⟩
+      balance via [h p (below_refl_l O pB pn)]⟩,⟨fun ⟨_,_,h⟩ => h,False.elim⟩⟩
   case truth =>
     simp only [fb_code_m,Formula.satisfies_truth_iff]
     exact ⟨⟨fun _ _ _ _ _ => trivial,fun _ _ _ _ => trivial⟩,

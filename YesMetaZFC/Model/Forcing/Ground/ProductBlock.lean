@@ -20,8 +20,7 @@ private theoremₛ fp_function_image_l {a b f} :
     M.IsSetFunctionFromTo (kp_pair_l hM) f a b ↔
       N.IsSetFunctionFromTo (kp_pair_l hN) (e f) (e a) (e b) := by
   let ρ : Env M 3 := ⟨fun i => [a,b,f].get i,fun _ => f⟩
-  have same := (fn0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e inj full (fn0_delta_l ..) ρ).trans (fn0_sat_l hN.1 _ _ _ _))
+  have same : Fn0_d a b f ↔ Fn0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) := by transferₛ via e
   exact ⟨fun h => fn0_function_l hN (same.mp (fn0_of_function_l hM h)),
     fun h => fn0_function_l hM (same.mpr (fn0_of_function_l hN h))⟩
 

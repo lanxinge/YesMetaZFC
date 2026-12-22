@@ -87,10 +87,7 @@ private theoremₛ cp_body_lift {n} (φ : Project.BinarySchema n) (r : V.{u})
     | there j => cases j with
       | here => exact V.eq_refl _
       | there _ => exact V.eq_refl _
-  · intro s j
-    cases j with
-    | here => exact V.eq_refl _
-    | there j => nomatch j
+  · balance [V.eq_refl]
 
 private theoremₛ cp_collect_mem_lift .. (φ) (r i w : V.{u})
     (ρ a y) :

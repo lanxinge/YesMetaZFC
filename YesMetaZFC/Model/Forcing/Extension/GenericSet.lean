@@ -21,10 +21,7 @@ theoremₛ generic_name_l (hZF : M.Models ZF) {B b} (hb : M.mem b B) :
   · obtain_dep ⟨⟨s, hs, p, hp, hq⟩, _⟩ := (hτ q).mp hq
     exact ⟨s, p, hq, hp, names s hs⟩
   · rintro ⟨q, hq, hqt⟩
-    obtain_dep ⟨⟨_, _, p', hp', hq''⟩, _, _, hq', hc⟩ := (hτ q).mp hqt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq''
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
-    exact ⟨hp', hc⟩
+    chaseₛ
   · rintro ⟨hp, hc⟩
     obtain_dep ⟨q, hq⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
     exact ⟨q, hq, (hτ q).mpr ⟨⟨s, (members s).mpr ⟨p, hp, hc⟩, p, hp, hq⟩, s, p, hq, hc⟩⟩

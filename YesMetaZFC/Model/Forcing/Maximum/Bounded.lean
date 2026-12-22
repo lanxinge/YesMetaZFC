@@ -27,11 +27,10 @@ set_predicate Min_mem_d / min_mem_m (B R z F κ p s t) in M :=
 
 theoremₛ min_mem_defined_l (hE : Extensional M) (B R z F κ t : M.Domain) :
     Defined_d M (fun p => ∃ s, Min_mem_d M B R z F κ p s t) := by
-  let ρ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push F).push κ).push t
   let φ : UnarySchema 6 := {
     code := closedₛ .existsE (min_mem_m (.bound 7) (.bound 6) (.bound 5) (.bound 4)
       (.bound 3) (.bound 1) .newest (.bound 2)) }
-  refine ⟨6, φ, ρ, fun p => ?_⟩
+  refine ⟨6, φ, envₛ[t, κ, F, z, R, B], fun p => ?_⟩
   simp only [schema_eval, φ, Formula.satisfies_exists_iff, min_mem_sat_l M hE]
   rfl
 

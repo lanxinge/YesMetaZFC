@@ -37,8 +37,7 @@ theoremₛ equation (hℳ) (kind : Kind) (symbols depth length code : Carrier �
   · rintro ⟨other,d,l,c,hEqual,hCondition⟩
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
-  · intro hCondition
-    exact_pack ⟨kind,depth,length,code,rfl,hCondition⟩
+  · balance via []
 
 noncomputable def graph2 (kind : Kind) : Formula ℒ [] [setSort,setSort,setSort] :=
   .existsE setSort <| .conj

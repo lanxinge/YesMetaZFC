@@ -40,15 +40,9 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
     exact ⟨fun h => h.2.2, fun ⟨x, hs, ht⟩ => ⟨(hf.bound_l hs).1, (hf.bound_l ht).1, x, hs, ht⟩⟩
   have eqv : Qt_equiv_d D E := by
     refine ⟨?_, ?_, ?_⟩
-    · intro s hs
-      balance via [hf.2.1 s hs, kernel]
-    · intro s t h
-      balance via [(kernel s t).mp h, kernel]
-    · intro s t r h k
-      obtain_dep ⟨x, hs, ht⟩ := (kernel s t).mp h
-      obtain_dep ⟨y, hy, hr⟩ := (kernel t r).mp k
-      have e := single t x y ht hy
-      exact (kernel s r).mpr ⟨x, hs, e.symm ▸ hr⟩
+    · chaseₛ
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨q, Q, hq⟩ := qt_map_exists_l hZF D E
   obtain_dep ⟨v, hv, commute, _⟩ := qt_descend_l hZF hq.function
     (fun B hB => (hq.range B).mp hB) hf (by
@@ -57,10 +51,7 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
       balance [Eq.trans, single, (single t z y hz' hy)])
   have vsingle := (fn0_function_l (ZF.modelsKP hZF) hv).1.2
   have repr B x (hx : Rd_entry_d B x v) : ∃ t, Rd_entry_d t B q ∧ Rd_entry_d t x f := by
-    obtain_dep ⟨t, ht⟩ := (hq.range B).mp (hv.bound_l hx).1
-    obtain_dep ⟨y, _, hy⟩ := hf.2.1 t (hq.function.bound_l ht).1
-    have e := vsingle B y x (commute t B y ht hy) hx
-    exact ⟨t, ht, e ▸ hy⟩
+    chaseₛ [hq]
   have inj B C x (hB : Rd_entry_d B x v) (hC : Rd_entry_d C x v) : B = C := by
     obtain_dep ⟨s, hs, hx⟩ := repr B x hB
     obtain_dep ⟨t, ht, hy⟩ := repr C x hC
@@ -71,15 +62,7 @@ theoremₛ et_quotient_exists_l (hZF : M.Models ZF) {D f X}
     obtain_dep ⟨B, C, hBC⟩ := hS.1 p hp
     have hs := (spec B C).mp ⟨p, hBC, hp⟩
     exact ⟨B, hs.1, C, hs.2.1, hBC⟩
-  · intro B C x y hx hy
-    change M.PairMember I B C S ↔ _
-    rw [spec B C]
-    constructor
-    · rintro ⟨_, _, a, b, ha, hb, hab⟩
-      have ex := vsingle B a x ha hx
-      have ey := vsingle C b y hb hy
-      exact ex ▸ ey ▸ hab
-    · exact fun h => ⟨(hv.bound_l hx).1, (hv.bound_l hy).1, x, y, hx, hy, h⟩
+  · chaseₛ
 
 namespace Et_quotient_d
 variable {D f X R E q Q v S : M.Domain}
@@ -101,8 +84,7 @@ theoremₛ range_l (hZF) (h : Et_quotient_d D f X R E q Q v S)
   refine ⟨H, h.values.retarget_l inside, range, ?_⟩
   intro x hx
   obtain_dep ⟨t, ht⟩ := (range x).mp hx
-  obtain_dep ⟨B, hB, htB⟩ := h.classes.function.2.1 t (hf.bound_l ht).1
-  exact ⟨B, hB, h.commute t B x htB ht⟩
+  chaseₛ [h.classes, h]
 
 /-- 模型内部的良基性通过已构造取值图回拉。 -/
 theoremₛ wf_l (hZF h)

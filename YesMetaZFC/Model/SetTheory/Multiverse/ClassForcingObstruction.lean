@@ -100,8 +100,7 @@ theoremₛ mv_collapse_bad_poset_l (B : Mv_bg_m.{u}) (M : B.world_m) (Z : M.nati
   have onto (y : N.native_l.Domain) (yL : N.native_l.mem y L) :
       ∃ i, N.native_l.mem i (e w) ∧ ∃ a, N.native_l.mem a (e S) ∧
         Entry_d N.native_l i a r ∧ Entry_d N.native_l a y F := by
-    obtain_dep ⟨t,p,tp,_,ty⟩ := (h.value τ L y nt₀ τL).mp yL
-    obtain_dep ⟨k,kt,kτ⟩ := tp
+    obtain_dep ⟨t, p, ⟨k,kt,kτ⟩, _, ty⟩ := (h.value τ L y nt₀ τL).mp yL
     obtain_dep ⟨s,p',ks,sS,_⟩ := hs τ tS k kτ
     have tS' := (kpair_injective_l M.native_l kt ks).1.symm ▸ sS
     have teS := em.mpr tS'

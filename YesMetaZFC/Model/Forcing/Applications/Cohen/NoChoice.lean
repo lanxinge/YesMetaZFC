@@ -145,9 +145,7 @@ theoremₛ zf_not_ac_model_l : ∃ N : Structure.{1}, N.Models ZF_not_AC := by
 
 /-- 对象层 ZF 中选择公理不可推导。 -/
 theoremₛ zf_not_derives_choice_l : ¬ Derives ZF Axioms.choice := by
-  intro h
-  obtain_dep ⟨N, zf, nac⟩ := cohen_no_choice_l
-  balance [nac, FirstOrderSemantics.sound_l]
+  balance [cohen_no_choice_l, FirstOrderSemantics.sound_l] via [cohen_no_choice_l]
 
 /-- 在原 Project 推导核中，ZF 既不证明选择公理，也不证明其否定。 -/
 theoremₛ ac_independent_l : ¬ Derives ZF Axioms.choice ∧ ¬ Derives ZF not_choice_sentence_l := by

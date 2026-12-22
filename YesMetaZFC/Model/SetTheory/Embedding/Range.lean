@@ -17,10 +17,7 @@ private theoremₛ smap_comp_of_graph_l {ω c d e X Y Z j k l}
     (lift : ∀ f, M.IsSetFunctionFromTo I f ω X →
       ∃ v, M.IsSetFunctionFromTo I v ω Y ∧ Smap_assign_d I ω j f v) : Smap_d I ω c e X Z l := by
   have inj x y z (hx : M.PairMember I x z l) (hy : M.PairMember I y z l) : x = y := by
-    obtain_dep ⟨a, hxa, haz⟩ := (spec x z).mp hx
-    obtain_dep ⟨b, hyb, hbz⟩ := (spec y z).mp hy
-    have eq := g.1.2 a b z haz hbz
-    exact h.1.2 x y b (eq ▸ hxa) hyb
+    chaseₛ
   obtain_dep ⟨C, hC, read⟩ := h.2
   obtain_dep ⟨D, hD, next⟩ := g.2
   refine ⟨⟨hl, inj⟩, C, hC, fun a f u ha hf hu hfu => ?_⟩
@@ -39,8 +36,7 @@ theoremₛ smap_comp_l (hZF : M.Models ZF) ..
   obtainₛ l, hl, spec := ⟪k ∘ j⟫ via h.1.1, g.1.1
   refine ⟨l,smap_comp_of_graph_l I h g hl (fun x z => (spec x z).trans ⟨And.right,?_⟩)
     (fun _ hf => smap_assign_exists_l I hZF h.1.1 hf),spec⟩
-  rintro ⟨y,xy,yz⟩
-  exact ⟨h.1.1.input_mem_of_pairMember xy,y,xy,yz⟩
+  chaseₛ
 
 /-- KP 的函数复合也给出完整初等复合。中间赋值是原赋值和第一根箭头的实际复合。 -/
 theoremₛ smap_comp_kp_l (K : M.Models KP) {ω c d e X Y Z j k}
@@ -75,6 +71,8 @@ theoremₛ smap_factor_l (hZF) {ω c d e X Y Z f g j}
     exact hg.1.1.1.2 x w z (comm x y w hxy hyw) hxz ▸ su i hi y w (assign i hi x y hix hxy) hyw
   exact (read a t u ha ht hu tu).trans (next a s u ((hD a).mpr ((hC a).mp ha)) hs hu su).symm
 
+attribute [chase_factor] smap_factor_l
+
 end YesMetaZFC.SetTheory.Internal
 
 /-! ## 同一实际像的两个表示之间传递初等性
@@ -103,30 +101,15 @@ theoremₛ smap_same_range_l {ω X C N Y b c d R S f i g k}
     obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
     obtain_dep ⟨z, hzy⟩ := (range y).mp ⟨E, hEy⟩
     refine ⟨z, hk.1.input_mem_of_pairMember hzy, ⟨y, hEy, hzy⟩, ?_⟩
-    intro w hw
-    obtain_dep ⟨y', hEy', hwy⟩ := hw
-    exact hk.2 z w y hzy (hg.1.1.2 E y' y hEy' hEy ▸ hwy)
+    chaseₛ
   have bij : M.IsSetBijectionFromTo I e C N := by
     refine ⟨⟨he, fun E H z hE hH => ?_⟩, fun z hz => ?_⟩
-    · obtain_dep ⟨_, y, hEy, hzy⟩ := (spec E z).mp hE
-      obtain_dep ⟨_, y', hHy, hzy'⟩ := (spec H z).mp hH
-      exact hg.2 E H y hEy (hk.1.1.2 z y' y hzy' hzy ▸ hHy)
-    · obtain_dep ⟨y, _, hzy⟩ := hk.1.2.2 z hz
-      obtain_dep ⟨E, hEy⟩ := (range y).mpr ⟨z, hzy⟩
-      exact ⟨E, hg.1.input_mem_of_pairMember hEy,
-        (spec E z).mpr ⟨hg.1.input_mem_of_pairMember hEy, y, hEy, hzy⟩⟩
+    · chaseₛ
+    · chaseₛ
   have elem := smap_of_iso_l I hZF hω hc hd bij (fun E H z w hEz hHw => by
-    obtain_dep ⟨_, y, hEy, hzy⟩ := (spec E z).mp hEz
-    obtain_dep ⟨_, y', hHy, hwy⟩ := (spec H w).mp hHw
-    balance [rel])
+    chaseₛ)
   obtain_dep ⟨i', hi', cs⟩ := smap_comp_l I hZF hf elem
-  have eq : i' = i := by
-    apply (fn0_of_function_l (ZF.modelsKP hZF) hi'.1.1).ext_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) hi)
-    intro x hx
-    obtain_dep ⟨E, hE, hxE⟩ := hf.1.1.2.2 x hx
-    obtain_dep ⟨z, _, hxz⟩ := hi.2.2 x hx
-    obtain_dep ⟨y, _, hEy⟩ := hg.1.2.2 E hE
-    exact ⟨z, (cs x z).mpr ⟨hx, E, hxE, (spec E z).mpr ⟨hE, y, hEy, comm x E z y hxE hxz hEy⟩⟩, hxz⟩
+  have eq : i' = i := by chaseₛ [cs, spec, comm]
   exact eq ▸ hi'
 
 end YesMetaZFC.SetTheory.Internal

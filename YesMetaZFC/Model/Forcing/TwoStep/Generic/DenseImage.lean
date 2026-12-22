@@ -16,11 +16,10 @@ noncomputable def Proj_below_d (C S D x p : M.Domain) : Prop :=
 
 theoremₛ proj_below_defined_l (hE : Extensional M) (C S D x : M.Domain) :
     Defined_d M (Proj_below_d M C S D x) := by
-  let ρ : Env M 4 := (((⟨fun _ => C, fun _ => C⟩ : Env M 1).push S).push D).push x
   let φ : UnarySchema 4 := { code := closedₛ .existsE (.existsE
     (.conj (.mem (.bound 1) (.bound 6)) (.conj (.mem (.bound 1) (.bound 4))
       (.conj (kpair_m (.bound 1) (.bound 2) .newest) (entry_m (.bound 1) (.bound 3) (.bound 5)))))) }
-  refine ⟨4, φ, ρ, fun p => ?_⟩
+  refine ⟨4, φ, envₛ[x, D, S, C], fun p => ?_⟩
   simp only [schema_eval, φ, Proj_below_d, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_mem_iff, kpair_sat_l M hE, entry_sat_l M hE]
   rfl
@@ -61,8 +60,7 @@ theoremₛ two_step_image_l (h D) :
   constructor
   · intro ha
     obtain_dep ⟨s, p, hsp, hp, hs⟩ := (qval_mem_l O hZF hU hF).mp ha
-    obtain_dep ⟨_, _, hφ'⟩ := (hfE s p).mp hsp
-    balance via [(hφ s p).mp hφ']
+    chaseₛ
   · rintro ⟨x, p, s, hxC, hxD, hp, hxp, hs⟩
     exact (qval_mem_l O hZF hU hF).mpr ⟨s, p,
       (hfE s p).mpr ⟨((two_step_mem_l h hxp).mp hxC).1, (hU.proper p hp).1,

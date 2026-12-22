@@ -92,8 +92,7 @@ omit generic in
 theoremₛ fseq_output_extend_l {x p} (hx : M.mem x X) (hp) :
     ∃ q, Below_d M F R F q p ∧ ∃ i, Entry_d M i x q := by
   obtain_dep ⟨n, hn, fn⟩ := (space p).mp hp
-  obtain_dep ⟨m, q, hm, fq, endt⟩ := ZF.fseq_end_exists_l I hZF hw hn fn hx
-  obtain_dep ⟨m', n', decomp⟩ := endt
+  obtain_dep ⟨m, q, hm, fq, m', n', decomp⟩ := ZF.fseq_end_exists_l I hZF hw hn fn hx
   obtain rfl := decomp.prefix_sequence.2.2.2.eq hZF.1 fn.2.1
   exact ⟨q, subset_below_l hZF order hp ((space q).mpr ⟨m, hm, fq⟩)
     (Fseq_end_d.subset_l I ⟨m', n', decomp⟩), n', decomp.last_value⟩

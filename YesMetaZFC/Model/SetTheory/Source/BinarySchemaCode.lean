@@ -53,7 +53,7 @@ theoremₛ sbin_schema_l (wf : WellFounded M.mem) {ω c X R E F n r i j f}
 /-- 编译一个原二元模式，保留参数赋值且指定两个实际可更新的位置。 -/
 theoremₛ sbin_compile_l .. (hw src space)
     {m} (ψ : BinarySchema m) (ρ : Env (smdl_structure_l I (R := R) src.2.1) m) :
-    ∃ F n r i j f, Sfm_d I ω n F ∧ M.mem r n ∧ M.mem i ω ∧ M.mem j ω ∧ M.mem f E ∧
+    ∃ F n r i j f, Sfm_d I ω n F ∧ M.mem r n ∧ M.mem i ω ∧ M.mem j ω ∧ i ≠ j ∧ M.mem f E ∧
       ∀ x y, Sbin_d I X R E F n r i j f x.val y.val ↔ ψ.denote ρ x y := by
   let L := smdl_structure_l I (R := R) src.2.1
   obtain_dep ⟨_,n,F,r,v,program,num,read⟩ := source_compile_l I Z hw ψ.code.erase ψ.code.closed
@@ -66,7 +66,11 @@ theoremₛ sbin_compile_l .. (hw src space)
   let η := (ρ.push p).push p
   obtain_dep ⟨f,ff,fv⟩ := senv_params_l I Z space src.2.1 v (fun k => (η.bound k).val) inj vw
     (fun k => (η.bound k).property)
-  refine_pack ⟨F,n,r,i,j,f,program.2.1,program.2.2,vw 1,vw 0,ff,fun x y => ?_⟩
+  have ne : i ≠ j := by
+    intro eq
+    have bad : (1 : Fin (m+2)) = 0 := inj eq
+    exact Nat.succ_ne_zero 0 (congrArg Fin.val bad)
+  refine_pack ⟨F,n,r,i,j,f,program.2.1,program.2.2,vw 1,vw 0,ne,ff,fun x y => ?_⟩
   obtain_dep ⟨g,u,fg⟩ := senv_update_exists_l I Z ((space f).mp ff) (vw 1) x.property
   obtain_dep ⟨h,w,fh⟩ := senv_update_exists_l I Z fg (vw 0) y.property
   apply (sbin_value_l I Z.1 u w).trans

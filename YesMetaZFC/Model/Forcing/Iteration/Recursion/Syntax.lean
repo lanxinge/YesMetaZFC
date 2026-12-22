@@ -84,8 +84,7 @@ theoremₛ row_part_exists_l (hZF : M.Models ZF) {S}
     exact ⟨i, if k then b else a, hv⟩
   refine ⟨F, graph, fun i x => ⟨?_, ?_⟩⟩
   · rintro ⟨v, hix, hv⟩
-    obtain_dep ⟨w, hw, hmap⟩ := (hF v).mp hv
-    obtain_dep ⟨j, c, a, b, hwc, hc, hv⟩ := hmap
+    obtain_dep ⟨w, hw, j, c, a, b, hwc, hc, hv⟩ := (hF v).mp hv
     obtain_dep ⟨hi, hx⟩ := kpair_injective_l M hix hv
     subst j
     balance via []

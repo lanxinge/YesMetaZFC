@@ -21,9 +21,8 @@ theoremₛ ccc_proper_l (O : Cond_order_d M B R z) (hZFC : M.Models ZFC) (hω : 
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   intro X hBX
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ C, hC' := ⟪N ∈ P |
-    Formula.satisfies_cardinalLessOrEqual_iff(N, ω) ∧ ∀ p ∈ B, p ≠ z → Mstr_d(B, R, z, N, p)⟫ using I
+  letₛ C := ⟪N ∈ (𝒫(X) as P) |
+    Formula.satisfies_cardinalLessOrEqual_iff(N, ω) ∧ ∀ p ∈ B, p ≠ z → Mstr_d(B, R, z, N, p)⟫ using I with hC'
   have hC N : M.mem N C ↔ M.MemberSubset N X ∧ M.CardinalLessOrEqual I N ω ∧
       ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
     exact (hC' N).trans (and_congr (hP N) Iff.rfl)
@@ -51,8 +50,7 @@ theoremₛ proper_mstr_l (hZF : M.Models ZF) (hω)
     M.CardinalLessOrEqual (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))) N ω ∧
     Below_d M B R z q p ∧ Mstr_d M B R z N q := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ S, hS := ⟪A ∪ {p}⟫
-  obtainₛ X, hX := ⟪B ∪ S⟫
+  letₛ X := ⟪B ∪ (A ∪ {p} as S)⟫
   obtain_dep ⟨C, hC, hm⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
   obtain_dep ⟨N, hN, hSN⟩ := hC.unbounded S (fun x hx => (hX x).mpr (Or.inr hx))
     (ZF.countable_insert_l I hZF hω hA hS)

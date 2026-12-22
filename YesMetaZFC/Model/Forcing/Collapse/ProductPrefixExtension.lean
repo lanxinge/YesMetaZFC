@@ -88,8 +88,7 @@ theoremₛ Fp_prefix_d.extend_in_l {ω A n m C R B S Y}
   obtain_dep ⟨g,fg,back⟩ := ZF.injection_retract_l J ZE fi (fun _ h => h) (em.mpr nonempty)
   have onto : E.IsSetSurjectiveOnto J g (e ω) (e Y) := by
     intro x hx
-    obtain_dep ⟨n,hn,xn⟩ := fi.1.2.2 x hx
-    exact ⟨n,hn,back x n xn⟩
+    chaseₛ
   let σ : Env E 1 := ⟨fun _ => e S, fun _ => e S⟩
   let χ : UnarySchema 3 := { code := closedₛ fp_seq_step_m (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x D y : χ.denote ((σ.push x).push D) y ↔ Fp_seq_step_d (e S) x D y :=

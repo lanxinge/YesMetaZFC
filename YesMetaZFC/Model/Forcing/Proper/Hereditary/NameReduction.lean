@@ -128,8 +128,7 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
     obtain_dep ⟨G, A, hG, hGA, hAH, hAN, hg⟩ := hchild_choice_l (B := B) (R := R) (z := z)
       (b := b) (f := f) (t := t) (p := p) hZFC huH huN hD
     obtain_dep ⟨ν, hν, hDν⟩ := ZF.hmem_size_l I hZF ((hH D).mp hDH)
-    have hAH' := ZFC.h_small_closed_l I hZFC hω hχ hωχ hH hAH hν
-      (ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hν) hDν hG hGA)
+    haveₛ hAH' := ZFC.h_small_closed_l via [ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hν) hDν hG hGA]
     let δ := (((ρ.push t).push p).push f).push G
     let ψ : BinarySchema 10 := {
       code := closedₛ .existsE (.existsE (.conj (kpair_m .newest (.bound 1) (.bound 2))
@@ -171,8 +170,7 @@ theoremₛ h_name_reduce_l {ω χ H b T μ w f t p} (hω : M.IsOmega ω)
       obtain_dep ⟨a', ha'A, hka⟩ := hG.2.2 k ((hD k).mpr ⟨i, hi, q, hqr.1, hk⟩)
       have hsel := hg k a' i q hka hk ⟨v', hv'H, hv'N, v, a, hva, hqp, hqa, ⟨c, hc, hvc⟩, hv'e⟩
       have he' := (hs a' q).mpr ⟨ha'A, hqr.1, (hψ a' q).mpr ⟨i, k, hk, hka, hsel⟩⟩
-      obtain_dep ⟨ha'N, v'', d, hv'', _, _, hci, he⟩ := hsel
-      obtain_dep ⟨c', hc', hvc'⟩ := hci
+      obtain_dep ⟨ha'N, v'', d, hv'', _, _, ⟨c', hc', hvc'⟩, he⟩ := hsel
       have hec := check_unique_l M hZF.1 (check_ind_l M hZF) b i c' c hc' hc
       subst c'
       have hv''N := (name_entry_l M ht hv'').1

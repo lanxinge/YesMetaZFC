@@ -34,8 +34,6 @@ theoremₛ Smap_d.range_l (Z : M.Models ZF) {ω a X R b Y S f A} (hw : M.IsOmega
       ((and_iff_right (into qv)).trans (h.relation_l I Z hw src dst pu qv).symm)))
   obtain_dep ⟨j,map,read⟩ := smap_comp_l I Z rev h
   refine ⟨c,T,inc,map.inclusion_selem_l I inc ?_⟩
-  intro u v uv
-  obtain_dep ⟨_,p,up,pv⟩ := (read u v).mp uv
-  exact inj.1.2 p u v ((inv u p).mp up) pv
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

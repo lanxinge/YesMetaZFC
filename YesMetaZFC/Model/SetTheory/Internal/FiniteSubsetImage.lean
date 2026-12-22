@@ -18,9 +18,7 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
   classical
   let k := ZF.modelsKP Z
   let l := ZF.modelsKP W
-  obtainₛ z, hz := ⟪∅[M]⟫
-  obtainₛ o, ho := ⟪{z}⟫
-  obtainₛ D, hD := ⟪{z, o}⟫
+  letₛ D := ⟪{(∅[M] as z), ({z} as o)}⟫
   have cod := image_pair_l e full hD
   have one : e o ≠ e z := fun eq => hz z (ei eq ▸ (ho z).mpr rfl)
   let ρ : Env N 3 := ⟨fun i => [e z, e o, B].get i, fun _ => B⟩
@@ -41,8 +39,7 @@ theoremₛ image_finite_subset_pull_l (Z : M.Models ZF) (W : N.Models ZF) (e : M
       by_cases ha : N.mem a B <;> simp only [ha, ite_true, ite_false]
       · exact (cod _).mpr (.inr rfl)
       · exact (cod _).mpr (.inl rfl))
-  obtain_dep ⟨m, g, _, _, em, eg⟩ := image_finite_function_pull_l Z W e ei full hw hw'
-    ((image_member_l e ei full).mpr hn) hf
+  obtain_dep ⟨m, g, _, _, em, eg⟩ := fillₛ image_finite_function_pull_l via [(image_member_l e ei full).mpr hn, hf]
   have eq : m = n := ei em
   subst m
   obtainₛ A, hA := ⟪a ∈ n | rd_entry0_sat_l(a, o, g)⟫ via₀ k

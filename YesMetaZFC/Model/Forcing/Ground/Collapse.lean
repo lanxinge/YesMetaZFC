@@ -80,8 +80,7 @@ theoremₛ image_full_comp_l {F : SetTheory.Structure.{v}}
   constructor
   · intro hz
     obtain ⟨y, hy, rfl⟩ := (jf (e a) z).mp hz
-    obtain ⟨x, hx, rfl⟩ := (ef a y).mp hy
-    exact ⟨x, hx, rfl⟩
+    balance via [(ef a y).mp hy]
   · rintro ⟨x, hx, rfl⟩
     exact (jf (e a) (j (e x))).mpr ⟨e x, (ef a (e x)).mpr ⟨x, hx, rfl⟩, rfl⟩
 
@@ -438,8 +437,7 @@ theoremₛ Fn_read_d.background_image_l {D : Structure} (e : M.Domain → D.Doma
   constructor
   · intro ab
     obtain_dep ⟨a₀,b₀,edge,rfl,rfl⟩ := (image_entries_l e full rel a b).mp ab
-    obtain_dep ⟨a₁,b₁,ea,eb,old⟩ := (read a₀ b₀).mp edge
-    exact ⟨a₁,b₁,congrArg e ea,congrArg e eb,old⟩
+    balance via [(read a₀ b₀).mp edge]
   · rintro ⟨a₀,b₀,rfl,rfl,old⟩
     exact (image_entries_l e full rel _ _).mpr ⟨k a₀,k b₀,(read _ _).mpr ⟨a₀,b₀,rfl,rfl,old⟩,rfl,rfl⟩
 
@@ -502,8 +500,7 @@ theoremₛ function_read_l (hM hE)
       obtain ⟨a,ha,rfl⟩ := (kf D i).mp (fx.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fx.1.2] ,ab'⟩
-    · rintro ⟨a,b,rfl,rfl,ab⟩
-      balance [backward]
+    · chaseₛ
   refine ⟨read,?_,?_⟩
   · intro i y
     constructor
@@ -511,8 +508,7 @@ theoremₛ function_read_l (hM hE)
       obtain ⟨a,ha,rfl⟩ := (jf D i).mp (fF.input_mem_of_pairMember iy)
       obtain_dep ⟨b,ab,ab'⟩ := rows a ha
       exact ⟨a,b,rfl,by balance [fF.1.2] ,ab⟩
-    · rintro ⟨a,b,rfl,rfl,ab⟩
-      balance [forward]
+    · chaseₛ
   · intro g rg
     exact ⟨fun h => h.unique_l hM read rg fx.1.1,fun eq => eq.symm ▸ read⟩
 

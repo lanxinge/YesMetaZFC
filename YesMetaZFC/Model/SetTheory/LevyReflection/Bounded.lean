@@ -40,8 +40,7 @@ theoremₛ lr_truth_reflect_l {M : Structure} {𝒞 : OrderedPairConvention} (I 
     (ht : M.TransitiveSet X) (φ) (hr : Lr_reflect_d φ.code.erase X)
     {q y} (hq : M.mem q X) (hy : M.mem y X) :
     Lr_truth_d φ X q y ↔ φ.denote (⟨fun _ => q, fun _ => q⟩ : Env M 1) y := by
-  let η : Env (Internal.smdl_structure_l I (R := R) hM.2.1) 1 :=
-    ⟨fun _ => ⟨q, hq⟩, fun _ => ⟨q, hq⟩⟩
+  let η := envₛ[(Internal.smdl_structure_l I (R := R) hM.2.1) | q]
   simp only [Lr_truth_d, BinarySchema.denote_iff, UnarySchema.denote_iff, schema_read, lr_truth_s]
   exact (lr_rel_decode_l I hM hR ht φ.code.erase φ.code.closed (η.push ⟨y, hy⟩)
     (((⟨fun _ => X, fun _ => X⟩ : Env M 1).push q).push y) (.bound 2)

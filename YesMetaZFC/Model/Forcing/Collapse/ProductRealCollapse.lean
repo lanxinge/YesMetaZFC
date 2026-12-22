@@ -210,8 +210,7 @@ theoremₛ Fp_aut_d.restrict_l {ω A P R F n C S b}
       obtain_dep ⟨hp,ps⟩ := (edges p s).mp ps
       obtain_dep ⟨hq,qt⟩ := (edges q t).mp qt
       rw [section₀.2 p q,section₀.2 s t]
-      exact and_congr (iff_of_true hp ((preserve ps).mp hp))
-        (and_congr (iff_of_true hq ((preserve qt).mp hq)) (h.aut.order p q s t ps qt))
+      balance [and_congr, iff_of_true, preserve, h.aut.order]
     · intro p q pq; obtain_dep ⟨hp,pq⟩ := (edges p q).mp pq; exact iff_of_false (irrefl hp) (irrefl ((preserve pq).mp hp))
   obtain_dep ⟨b',bb'⟩ := aut.total b stage.member
   have top p (hp : M.mem p C) : Entry_d M p b' S := by
@@ -385,10 +384,7 @@ private theoremₛ fp_id_reg_map_l (hZF : M.Models ZF) {C S D T Γ}
   · intro p q pq
     obtain_dep ⟨hp,rfl⟩ := (entries p q).mp pq
     exact ⟨hp,fp_ne_l hZF hp,sub hp,fp_ne_l hZF (sub hp)⟩
-  · intro p q x y px qy pq
-    obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
-    obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
-    exact order hp hq pq
+  · chaseₛ
   · intro p q x y px qy cmp
     obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
     obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy

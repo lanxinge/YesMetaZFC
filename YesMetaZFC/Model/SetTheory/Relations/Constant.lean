@@ -65,9 +65,7 @@ theoremₛ sc_identity_raw_l {ω c Y S}
   have graph x y : Rd_entry_d x y F ↔ N.mem x d ∧ x = y := by
     constructor
     · rintro ⟨p, pair, hp⟩
-      obtain_dep ⟨v, hv, pv⟩ := (members p).mp hp
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l N pair pv
-      exact ⟨hv, rfl⟩
+      chaseₛ
     · rintro ⟨hx, rfl⟩
       obtain_dep ⟨p, _, pair⟩ := prod.2 x hx x hx trivial
       exact ⟨p, pair, (members p).mpr ⟨x, hx, pair⟩⟩

@@ -96,8 +96,7 @@ theoremₛ sb_bex_read_l (Z) {ω c X A R E F n H r i j q f y}
       Ssat_d I X R E F n b g ↔ M.mem x y ∧ Ssat_d I X R E F n q g := by
     have ge := (hE g).mpr (hg.function_l I ((hE f).mp hf) hi hx)
     exact (sb_and_read_l I Z hF hH hb ge).trans (and_congr
-      (sb_guard_read_l I Z hF hH hp hX hE ge ((hg.2 i x).mpr (.inl ⟨rfl, rfl⟩))
-        ((hg.2 j y).mpr (.inr ⟨Ne.symm ne, hy⟩))) Iff.rfl)
+      (fillₛ sb_guard_read_l via [(hg.2 i x).mpr (.inl ⟨rfl, rfl⟩), (hg.2 j y).mpr (.inr ⟨Ne.symm ne, hy⟩)]) Iff.rfl)
   exact ⟨fun ⟨x, g, hx, hg, h⟩ => ⟨x, g, ((read x g hx hg).mp h).1, hg, ((read x g hx hg).mp h).2⟩,
     fun ⟨x, g, hx, hg, h⟩ => ⟨x, g, sub x hx, hg, (read x g (sub x hx) hg).mpr ⟨hx, h⟩⟩⟩
 

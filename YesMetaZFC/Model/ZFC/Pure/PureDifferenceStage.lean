@@ -38,11 +38,7 @@ theoremₛ functional {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ 
   · rfl
   · intro args
     cases args with | cons relation tail =>
-    cases tail with | cons carrier tail =>
-    cases tail with | cons first tail =>
-    cases tail with | cons second tail =>
-    cases tail
-    balance [PureMinimumDifference.functional]
+    match tail with | .cons carrier (.cons first (.cons second .nil)) => balance [PureMinimumDifference.functional]
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)

@@ -70,8 +70,7 @@ theoremₛ tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g}
       ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, y, ⌜(.bound 3 : Term 5)⌝ₛ) ∧
       ⌜Formula.orderedPairMem kpair_convention_l⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ, z, ⌜(.bound 2 : Term 5)⌝ₛ) ∧
       ⌜kpair_convention_l.code⌝ₚ(v, y, z) ∧ ⌜kpair_convention_l.code⌝ₚ(⌜(.newest : Term 5)⌝ₛ, x, v)⟫ }
-  let ρ : Env M 3 := ⟨Fin.cases g (Fin.cases t (fun _ => s)), fun _ => s⟩
-  have read i p : φ.denote ρ i p ↔ ∃ x y z v, M.PairMember I i x s ∧ M.PairMember I i y t ∧
+  have read i p : φ.denote envₛ[g, t, s] i p ↔ ∃ x y z v, M.PairMember I i x s ∧ M.PairMember I i y t ∧
       M.PairMember I i z g ∧ I.Codes v y z ∧ I.Codes p x v := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_orderedPairMem_iff I, I.satisfies_code_iff]
@@ -95,8 +94,7 @@ theoremₛ tg_join_exists_l (hZF : M.Models ZF) {k X Y Z s t g}
       subst x' y' z'
       exact I.unique cp (I.unique cv' cv ▸ cq)
   refine_pack ⟨V, P, q, hv, hp, fn, ⟨fn.1, fn.2.1⟩, fun i hi => ?_⟩
-  obtain_dep ⟨p, _, hq⟩ := fn.2.2 i hi
-  balance via [((graph i p).mp hq).2]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -374,8 +372,7 @@ theoremₛ tg_node_build_l {ω e l b} (hω : M.IsOmega ω)
   let v : Fin 5 → M.Domain := Fin.cases (σ 2) (Fin.cases e (Fin.cases (σ 0) (Fin.cases (σ 1) (fun _ => b))))
   have hv : ∀ i, M.mem (v i) p := Fin.cases (up (hσ 2))
     (Fin.cases (up (lb e he)) (Fin.cases (up (hσ 0)) (Fin.cases (up (hσ 1)) (fun _ => bp))))
-  obtain_dep ⟨m₁, G₁, u₁, add, compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
-    (source_core_closed_l φ hc) v hp hv prog
+  obtain_dep ⟨m₁, G₁, u₁, add, compile⟩ := fillₛ source_compile_core_l via [source_core_closed_l φ hc]
   obtain_dep ⟨m₂, G₂, u₂, bothProg, both⟩ := sfm_and_l I hZF hω add.program (add.span u₀ root) add.root
   obtain_dep ⟨m, G, u, finalProg, ex⟩ := sfm_ex_l I hZF hω bothProg.program hb bothProg.root
   obtain_dep ⟨a, ca⟩ := (I).total G u
@@ -407,8 +404,7 @@ theoremₛ tg_node_build_l {ω e l b} (hω : M.IsOmega ω)
         (tg_node_source_l trans nx (ZF.modelsKP hZF).1 (KP.exists_pair (ZF.modelsKP hZF)) ρ _ _ _ _ _)))
     exact (both X R E f₁ hf₁).trans (and_congr setRead nodeRead)
   refine (satisfies_decode_l I hZF.1 model.1 form hE).trans ((ex X R E f hf).trans ⟨?_, ?_⟩)
-  · rintro ⟨g, f₁, hg, update, truth⟩
-    exact ⟨g, hg, by balance [Iff.mp, body]⟩
+  · chaseₛ
   · rintro ⟨g, hg, truth⟩
     obtain_dep ⟨f₁, update, _⟩ := senv_update_exists_l I hZF ff hb hg
     exact ⟨g, f₁, hg, update, by balance [Iff.mpr, body]⟩
@@ -464,8 +460,7 @@ theoremₛ tt_node_query_l {ω e n l U D s t k} (hω : M.IsOmega ω)
     value i i x (original i (type.tuple.bound_l hx).1) (Or.inl hx)
   have same i x (hi : M.mem i n) : Rd_entry_d i x r ↔ Rd_entry_d i x f₁ := by
     refine ⟨vars i x, fun hx => ?_⟩
-    obtain_dep ⟨y, _, hy⟩ := type.tuple.2.1 i hi
-    exact ff₁.1.2 i y x (vars i y hy) hx ▸ hy
+    chaseₛ [type.tuple.2, ff₁.1]
   have sets g : Sg_set_d I e l f₁ g ↔ Sg_set_d I e l r g :=
     forall_congr' fun x => iff_congr Iff.rfl (exists_congr fun i => and_congr_right fun hi =>
       and_congr_right fun _ => (same i x (ln i hi)).symm)
@@ -516,8 +511,7 @@ theoremₛ tt_root_query_l {ω e n U D} (hω : M.IsOmega ω)
     (tg_root_m_freeClosed _ rfl) (fun _ : Fin 1 => e) (fun _ => Or.inl hen)
   refine ⟨q, hq, fun c X R r δ T S model trans type rS => ?_⟩
   let a : (smdl_structure_l I (R := R) type.model.2.1).Domain := ⟨S, (type.tuple.bound_l rS).2⟩
-  let ρ : Env (smdl_structure_l I (R := R) type.model.2.1) 1 := ⟨fun _ => a, fun _ => a⟩
-  apply (read c X R r δ T type ρ (fun _ => Or.inl rS)).trans
+  apply (read c X R r δ T type envₛ[a] (fun _ => Or.inl rS)).trans
   transferₛ via model reading tg_root_sat_l
 
 end YesMetaZFC.SetTheory.Internal
@@ -549,9 +543,7 @@ theoremₛ tg_bound_rank_l {δ S α} : Tg_bound_d I δ S α ↔
   · rintro ⟨B, hB, hS⟩
     obtain ⟨ρ, rank⟩ := ZF.rk_exists_l I hZF S
     exact ⟨ρ, rank, by balance [Iff.mp, ZF.rk_mem_l]⟩
-  · rintro ⟨ρ, rank, lt⟩
-    obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hα
-    exact ⟨B, hB, by balance [Iff.mpr, ZF.rk_mem_l]⟩
+  · balance [Iff.mpr, ZF.rk_mem_l] via [ZF.v_exists_l I hZF hα]
 
 theoremₛ tg_bound_source_l {ω η X} (hω : M.IsOmega ω) (hX : V_d I η X) (hw : M.mem ω X)
     {d} (ρ : Env (rt_model_l X ⟨⟨ω, hw⟩⟩) d) (δ S α : Term d) :
@@ -742,8 +734,7 @@ noncomputable def tg_max_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hq : q.freeSupport = []) :
     (tg_max_query_m ω l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_max_query0_closed_l
-  exact Fin.cases hω (Fin.cases hl (Fin.cases hn (Fin.cases hU (Fin.cases hD
-    (Fin.cases hq (fun i => Fin.elim0 i))))))
+  exact Fin.cases hω (by rowₛ)
 
 theoremₛ tg_max_query_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω l n U D q) :
     Formula.satisfies ρ (tg_max_query_m ω l n U D q) ↔
@@ -769,8 +760,7 @@ noncomputable def tg_bound_query_m {d} (ω e l n U D q : Term d) : Formula 1 d :
     (hω) (he : e.freeSupport = []) (hl hn hU hD hq) :
     (tg_bound_query_m ω e l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_bound_query0_closed_l
-  exact Fin.cases hω (Fin.cases he (Fin.cases hl (Fin.cases hn (Fin.cases hU
-    (Fin.cases hD (Fin.cases hq (fun i => Fin.elim0 i)))))))
+  exact Fin.cases hω (by rowₛ)
 
 theoremₛ tg_bound_query_sat_l (hKP) .. (ρ ω e l n U D q) :
     Formula.satisfies ρ (tg_bound_query_m ω e l n U D q) ↔ Tg_bound_query_d I
@@ -795,8 +785,7 @@ noncomputable def tg_height_query_m {d} (ω l n U D q : Term d) : Formula 1 d :=
 @[simp] theoremₛ tg_height_query_m_freeClosed .. (ω l n U D q hω hl hn hU hD hq) :
     (tg_height_query_m ω l n U D q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_height_query0_closed_l
-  exact Fin.cases hω (Fin.cases hl (Fin.cases hn (Fin.cases hU (Fin.cases hD
-    (Fin.cases hq (fun i => Fin.elim0 i))))))
+  exact Fin.cases hω (by rowₛ)
 
 theoremₛ tg_height_query_sat_l (hKP) .. (ρ ω l n U D q) :
     Formula.satisfies ρ (tg_height_query_m ω l n U D q) ↔ Tg_height_query_d I

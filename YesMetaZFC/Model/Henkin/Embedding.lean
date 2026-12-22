@@ -471,11 +471,7 @@ end
     (formula : OpenFormula σ sourceFree) :
     liftFormula (formula.substituteFree substitution) =
       Formula.substituteFree (σ := HSignature σ)
-        (liftVariableSubstitution substitution) (liftFormula formula) := by
-  simpa only [Formula.substituteFree,
-    liftSubstitution_free_map] using
-    liftFormula_substitute
-      (Substitution.free_map substitution) formula
+        (liftVariableSubstitution substitution) (liftFormula formula) := by balance [liftFormula_substitute]
 
 @[simp] theoremₛ liftFormula_forallFreeTop
     {free : SortContext σ} (sort : σ.SortSymbol)
@@ -531,8 +527,7 @@ theoremₛ liftTerm_not_usesWitness
   match term with
   | .bvar _ | .fvar _ => simp [liftTerm, Term.usesWitness]
   | .app function arguments =>
-      simpa [liftTerm, Term.usesWitness] using
-        liftArguments_not_usesWitness witnessSort witnessIndex arguments
+      balance [liftArguments_not_usesWitness]
 
 theoremₛ liftArguments_not_usesWitness
     [DecidableEq σ.SortSymbol]
@@ -835,8 +830,7 @@ end Provable
   induction Γ generalizing formula with
   | nil => rfl
   | cons assumption rest ih =>
-      simpa [Context.discharge, liftFormula] using
-        ih (.imp assumption formula)
+      balance [ih]
 
 namespace Derives
 

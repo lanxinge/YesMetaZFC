@@ -84,9 +84,7 @@ theoremₛ Sx_program_d.row_l {F G r c d} (h : Sx_program_d I J F G) (hf : M.IsS
 
 theoremₛ sx_program_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω) (hf : Sfm_d I ω n F) :
     ∃ G, Sx_program_d I J F G := by
-  obtainₛ P, hp := ⟪ω × ω⟫ using J
-  obtainₛ Q, hq := ⟪ω × P⟫ using J
-  obtainₛ (point) G, fn, graph := ⟪r ∈ n ↦ d ∈ Q | ∃ c, ⟨r, c⟩[𝒞] ∈ F ∧ Sx_node_d[I, J] (c, d)⟫ using J
+  letₛ (point) G := ⟪r ∈ n ↦ d ∈ (ω × (ω × ω)) | ∃ c, ⟨r, c⟩[𝒞] ∈ F ∧ Sx_node_d[I, J] (c, d)⟫ using J with fn, graph
   case value =>
     intro r hr
     obtain_dep ⟨c, hc⟩ := (hf.2.1.2.2 r).mp hr
@@ -98,8 +96,7 @@ theoremₛ sx_program_exists_l (hZF : M.Models ZF) {ω n F} (hω : M.IsOmega ω)
       have eq := hf.2.1.2.1.2 r b c hb hc; subst b
       balance [hd.unique_l]
   refine ⟨G, fn.1, fun r d => (graph r d).trans ⟨fun h => h.2, ?_⟩⟩
-  rintro ⟨c, hc, hd⟩
-  exact ⟨(hf.2.1.2.2 r).mpr ⟨c, hc⟩, ⟨c, hc, hd⟩⟩
+  chaseₛ [hf.2.1.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -132,8 +129,7 @@ theoremₛ Sx_program_d.correct_l (hZF : M.Models ZF) {ω X R S E D F G n r}
   have hg := h.program_l I J hf
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hf.2.1.1
   obtain_dep ⟨K, hK⟩ := seval_exists_l J hZF X S D G hg.2.1.1
-  let ρ : Env M 8 := ⟨Fin.cases n (Fin.cases G (Fin.cases F (Fin.cases D
-    (Fin.cases E (Fin.cases S (Fin.cases R (fun _ => X))))))), fun _ => X⟩
+  let ρ := envₛ[n, G, F, D, E, S, R, X]
   let φ : UnarySchema 8 := { code := closedₛ (sx_row_m (𝒞 := 𝒞) (𝒟 := 𝒟)
     (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
   have sat k : φ.denote ρ k ↔ Sx_row_d I J X R S E D F G n k := by

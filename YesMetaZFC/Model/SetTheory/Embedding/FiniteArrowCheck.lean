@@ -53,8 +53,7 @@ theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
             · obtain_dep ⟨q,hq,hp⟩ := (cut.2 i y).mpr ⟨il,iy⟩
               exact ⟨q,hq,pg q hp⟩
             · have e := Z.1.eq_of_same_members i l eq
-              subst i
-              exact ff.2.2 l sl.predecessor_mem y (ff.bound_l iy).2 x hx iy lx ▸ lg
+              chaseₛ
           have eq := Structure.IsSetRelation.eq_of_pairMember_iff Z.1
             (fn0_function_l kp ff).1.1 (fn0_function_l kp gg).1.1 fun i y =>
             ⟨graph i y,fun iy => by
@@ -79,8 +78,7 @@ theoremₛ sft_fseq_iff_l {ω X J} (hw : M.IsOmega ω) :
       ⟨(hw.isOrdinal kp).mem nw,fn.1,fn.2.1⟩ ((hw.isOrdinal kp).mem mw) s
     have gf : M.IsSetFunctionFromTo I g m X := ⟨hg.2.1,hg.2.2,fun i hi => by
       rcases (s i).mp hi with h | eq
-      · obtain_dep ⟨y,hy,iy⟩ := fn.2.2 i h
-        exact ⟨y,hy,(entries i y).mpr (.inl iy)⟩
+      · chaseₛ
       · have e := Z.1.eq_of_same_members i n eq
         exact ⟨x,hx,(entries i x).mpr (.inr ⟨e,rfl⟩)⟩⟩
     refine ⟨g,(Jf g).mpr ⟨m,mw,gf⟩,fn0_of_function_l kp gf,?_,

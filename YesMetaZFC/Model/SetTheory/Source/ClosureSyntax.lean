@@ -80,8 +80,7 @@ theoremₛ sc_fseq_mem_l (hKP : M.Models KP) {ω c A K X R}
   · intro h f
     constructor
     · intro hf
-      obtain_dep ⟨n, hn, fn⟩ := (h ⟨f, trans K hK f hf⟩).mp hf
-      exact ⟨n.val, hn, fn0_function_l hKP fn⟩
+      balance [fn0_function_l] via [(h ⟨f, trans K hK f hf⟩).mp hf]
     · rintro ⟨n, hn, fn⟩
       have fn := fn0_of_function_l hKP fn
       have hf := sc_finite_function_l hKP hω trans pair union hw (trans A hA) hn fn
@@ -156,10 +155,7 @@ theoremₛ sc_h_collection_l (hZFC : M.Models ZFC) {ω χ H} (hω)
   let I := kp_pair_l (ZF.modelsKP hZF)
   have trans := ZF.h_transitive_l I hZF hH
   apply (sc_collection_mem_l I (ZF.modelsKP hZF) trans model).mpr
-  intro D hD _
-  refine_balance [Iff.mpr, sc_uniform_mem_l, hZF.1]
-  intro E F n r i j f A _ _ _ _ _ _ _ hA _ total
-  balance [h_uniform_l]
+  balance [Iff.mpr, sc_uniform_mem_l, hZF.1, h_uniform_l]
 
 theoremₛ sc_v_collection_l (hZFC) {δ V}
     (hδ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) δ)
@@ -174,8 +170,7 @@ theoremₛ sc_v_collection_l (hZFC) {δ V}
   refine_balance [Iff.mpr, sc_uniform_mem_l, hZF.1]
   intro E F n r i j f A _ _ _ _ _ _ _ hA hAD total
   obtain_dep ⟨μ, e, hμ, _, index⟩ := small.mono_l hAD
-  let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
-    (Fin.cases F (Fin.cases E (Fin.cases R (fun _ => V)))))))), fun _ => V⟩
+  let ρ := envₛ[f, j, i, r, n, F, E, R, V]
   let φ : BinarySchema 9 := {
     code := closedₛ sbin_m (𝒞 := kpair_convention_l) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -227,8 +222,7 @@ theoremₛ sc_collection0_sat_l (I : kpair_convention_l.Interpretation M) (hE : 
   constructor
   · intro h nx D μ e index ny E F n r i j f A hE hF hr hi hj hij hf hA sub total
     have small := (Rf_small_d.of_index_l I nx D μ e index).mono_l I hA sub
-    obtain_dep ⟨B, funB, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
-    obtain_dep ⟨_, hB, C, valid⟩ := funB
+    obtain_dep ⟨B, ⟨_, hB, C, valid⟩, select⟩ := h A hA small E F n r i j f hE hF hr hi hj hij hf total
     have fn : Fn0_d (⟨A, hA⟩ : (smdl_structure_l I (R := R.eval ρ) ny).Domain) C ⟨B, hB⟩ :=
       (fn0_sat_l (ext.native_l I ny) ..).mp valid
     exact ⟨⟨B, hB⟩, C, fn, fun x y hxy =>
@@ -294,8 +288,7 @@ theoremₛ Sc_sequences_d.space_l (I : kpair_convention_l.Interpretation M) {w X
   obtain_dep ⟨K, finite, _⟩ := valid ⟨A, hA⟩
   refine ⟨K.val, Fin.cases K.property (Fin.cases hA (fun _ => hw 0)), ?_⟩
   exact (Formula.closed_env_l (sc_fseq0_m (d := 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) (funext (Fin.cases (Subtype.ext rfl)
-      (Fin.cases (Subtype.ext rfl) (fun _ => Subtype.ext rfl))))).mp finite
+    (by simp -implicitDefEqProofs) (funext (by rowₛ))).mp finite
 
 /-- 实际隶属实例用有限函数闭性回收全部背景内部有限图。 -/
 theoremₛ sc_sequences_mem_l (I hKP)

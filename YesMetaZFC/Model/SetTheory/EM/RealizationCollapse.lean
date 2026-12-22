@@ -114,15 +114,7 @@ theoremₛ bq_collapse_def_l
   refine_pack ⟨C,f,k,iso,ki,chart,?_,km,nc,
     pc_models_l V lV rV (fun {_ _ _ _} => mV)
       (fun {a _ _} h h' => Subtype.ext ((fn0_function_l kp iso.function).1.2 a.val _ _ h h')) model,?_⟩
-  · intro x
-    constructor
-    · rintro ⟨a,ax⟩
-      obtain_dep ⟨q,_,qx⟩ := (chart a x).mp ax
-      exact (range x).mp (vf.bound_l qx).2
-    · intro hx
-      obtain_dep ⟨q,hq,qx⟩ := onto x ((range x).mpr hx)
-      obtain_dep ⟨a,_,qa⟩ := iso.function.2.1 q hq
-      exact ⟨a,(chart a x).mpr ⟨q,qa,qx⟩⟩
+  · chaseₛ
   · intro n φ closed ρ τ h
     obtain_dep ⟨a,ha⟩ := wt_collect_l fun i => (chart _ _).mp (h i)
     let σ : Env U n := ⟨fun i => ⟨a i,(iso.function.bound_l (ha i).1).1⟩,fun _ => ⟨_,(quo.values.bound_l ax).1⟩⟩

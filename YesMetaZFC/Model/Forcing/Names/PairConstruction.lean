@@ -138,9 +138,7 @@ theoremₛ name_rows_l (kp : M.Models KP) (sep : Sep_schema_d M) {n} (φ : Binar
     · balance via []
   refine ⟨t, hm, fun s b => ⟨?_,?_⟩⟩
   · rintro ⟨q, hq, hqt⟩
-    obtain_dep ⟨a, c, ha, hc, hq', hφ⟩ := (hm q).mp hqt
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hq hq'
-    exact ⟨ha, hc, hφ⟩
+    chaseₛ
   · rintro ⟨hs, hb, hφ⟩
     obtain_dep ⟨q, hq⟩ := I.total s b
     exact ⟨q, hq, (hm q).mpr ⟨s, b, hs, hb, hq, hφ⟩⟩
@@ -152,9 +150,7 @@ theoremₛ name_comp_l (hZF) {n} (φ ρ B S) (hS : ∀ s, M.mem s S → Name_d M
       ∀ s b, Entry_d M s b t ↔ M.mem s S ∧ M.mem b B ∧ φ.denote ρ s b := by
   obtain_dep ⟨t,hm,he⟩ := name_rows_l M (ZF.modelsKP hZF) (ZF.separates_l hZF) φ ρ B S
   refine ⟨t,(name_unfold_l M (name_ops_l M hZF) B t).mpr ?_,hm,he⟩
-  intro q hq
-  obtain_dep ⟨s,b,hs,hb,hq,_⟩ := (hm q).mp hq
-  exact ⟨s,b,hq,hb,hS s hs⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 
@@ -178,8 +174,7 @@ set_predicate Nkpair_d / nkpair_m (B a b t) in M :=
 
 
 theoremₛ npair_weak_l (kp : M.Models KP) (B a b : M.Domain) : ∃ t, Npair_d M B a b t := by
-  obtainₛ D, hD := ⟪{a, b}⟫
-  obtainₛ t, ht := ⟪D ×ₖ B⟫
+  letₛ t := ⟪({a, b} as D) ×ₖ B⟫
   refine ⟨t, fun v => (ht v).trans ?_⟩
   constructor
   · rintro ⟨s, hs, p, hp, hv⟩

@@ -475,8 +475,7 @@ theoremₛ sr_and_build_l (hZF) {ω m G u v} (hω hG) (hu : M.mem u m) (hv : M.m
 theoremₛ Sr_and_d.correct_l (hZF) {ω G m t u v X R E f}
     (hG h) (hf : M.mem f E) :
     Ssat_d I X R E G m t f ↔ Ssat_d I X R E G m u f ∧ Ssat_d I X R E G m v f := by
-  obtain_dep ⟨a, b, ha, hb, ht⟩ := h
-  obtain_dep ⟨ca, hca, oa⟩ := ha
+  obtain_dep ⟨a, b, ⟨ca, hca, oa⟩, hb, ht⟩ := h
   obtain_dep ⟨cb, hcb, ob⟩ := hb
   obtain_dep ⟨ct, hct, ot⟩ := ht
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E G hG.2.1.1
@@ -504,11 +503,10 @@ set_predicate Sg_all_d / sg_all_m (ω b n m G u) in M using I :=
 theoremₛ sg_all_build_l (hZF : M.Models ZF) {ω b n}
     (hω : M.IsOmega ω) (hb : M.mem b ω) (hn : M.mem n ω) :
     ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b n m G u := by
-  let ρ : Env M 2 := ⟨Fin.cases b (fun _ => ω), fun _ => ω⟩
   let φ : UnarySchema 2 := { code := closedₛ .existsE (.existsE (.existsE (.conj
     (sfm_m (𝒞 := 𝒞) (.bound 5) (.bound 2) (.bound 1)) (.conj (.mem .newest (.bound 2))
       (sg_all_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest))))) }
-  have sat k : φ.denote ρ k ↔ ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b k m G u := by
+  have sat k : φ.denote envₛ[b, ω] k ↔ ∃ m G u, Sfm_d I ω m G ∧ M.mem u m ∧ Sg_all_d I ω b k m G u := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sfm_sat_l I hZF.1, Formula.satisfies_mem_iff, sg_all_sat_l I hZF.1]; rfl
   apply (sat n).mp

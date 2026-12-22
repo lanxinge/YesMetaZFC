@@ -72,8 +72,7 @@ theoremₛ step_index_l (hZF : M.Models ZF) (h : Two_step_d M B R z b A T W C S)
     subst c'
     balance [nkpair_unique_l, hZF.1]
   have hn a (ha : M.mem a Y) : Name_d M B a := by
-    obtain_dep ⟨x, hxD, hxa⟩ := (hY a).mp ha
-    obtain_dep ⟨p, s, c, hxp, hc, ha⟩ := hxa
+    obtain_dep ⟨x, hxD, p, s, c, hxp, hc, ha⟩ := (hY a).mp ha
     obtain_dep ⟨v, hv, hvN, _⟩ := zf_check_l M hZF h.base x
     have he := check_unique_l M hZF.1 (check_ind_l M hZF) b x v c hv hc
     exact nkpair_name_l M hZF (he ▸ hvN) ⟨W, ((two_step_mem_l h hxp).mp (hd x hxD)).1, h.closed⟩ ha
@@ -161,8 +160,7 @@ theoremₛ step_index_countable_l (h : Two_step_d M B R z b A T W C S) (L : Cond
   have hF : (E).IsSetFunctionFromTo J G I Q := by
     refine ⟨⟨?_, ?_⟩, ?_, ?_⟩
     · intro y hy
-      obtain_dep ⟨x, _, _, v, _, _, _, _, hy⟩ := (graph y).mp hy
-      exact ⟨e x, v, hy⟩
+      balance via [(graph y).mp hy]
     · intro x v w hxv hxw
       obtain_dep ⟨a, p, s, ha, hap, _, hax, hsv⟩ := (edge x v).mp hxv
       obtain_dep ⟨b, q, t, _, hbq, _, hbx, htw⟩ := (edge x w).mp hxw

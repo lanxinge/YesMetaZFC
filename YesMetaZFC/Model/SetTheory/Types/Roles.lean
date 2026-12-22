@@ -67,9 +67,7 @@ theoremₛ tr_step_sat_l (hE) .. (ρ p q) :
   simp (disch := assumption) only [tr_step_read_l (M := M), Tr_step_check_d]
   exact ⟨fun ⟨_, _, i, _, _, _, j, _, hp, hq, hs⟩ => ⟨i, j, hp, hq, hs⟩,
     fun ⟨i, j, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩ => by
-      obtain_dep ⟨a, ha, hi⟩ := (kpair_union_l M hp i).mpr (Or.inl rfl)
-      obtain_dep ⟨b, hb, hj⟩ := (kpair_union_l M hq j).mpr (Or.inl rfl)
-      exact ⟨a, ha, i, hi, b, hb, j, hj, ⟨x, hp⟩, ⟨y, hq⟩, hs⟩⟩
+      balance via [(kpair_union_l M hp i).mpr (Or.inl rfl), (kpair_union_l M hq j).mpr (Or.inl rfl)]⟩
 
 theoremₛ tr_zero_iff_l (hE) {e p} (he : ∀ x, ¬ M.mem x e) :
     Tr_zero_d p ↔ Tr_tag_d e p := by
@@ -182,15 +180,13 @@ theoremₛ tr_roles_build_l (hZF : M.Models ZF) {ω k} (hω : M.IsOmega ω) (hk 
       have fn := (hE f).mp hf
       obtain_dep ⟨p, hpX, hp⟩ := fn.2.2 n hn
       obtain_dep ⟨q, hqX, hq⟩ := fn.2.2 l hlω
-      let η : Env (smdl_structure_l I (R := R) model.1.2.1) 2 :=
-        ⟨Fin.cases ⟨q, hqX⟩ (fun _ => ⟨p, hpX⟩), fun _ => ⟨q, hqX⟩⟩
+      let η := envₛ[(smdl_structure_l I (R := R) model.1.2.1) | q, p]
       have atom := (compile X R model.1.2.1 E hE f hf η (Fin.cases hq (fun _ => hp))).trans
         ((source_core_sat_l ψ η).trans (smem_delta_image_l I model trans delta η))
       have env : image_env_l Subtype.val η = (⟨Fin.cases q (fun _ => p), fun _ => q⟩ : Env M 2) := by
         change Env.mk _ _ = Env.mk _ _
         congr 1
-        funext i
-        exact Fin.cases rfl (fun _ => rfl) i
+        rowₛ
       rw [env] at atom
       have old := (add.sat_l I hZF hG hu X R E f).symm.trans (all c X R E f model trans hE hf)
       exact (both X R E f hf).trans ((and_congr old atom).trans

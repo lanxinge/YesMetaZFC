@@ -51,8 +51,7 @@ theoremₛ tp_extend_l {n m ψ} (included : M.MemberSubset n m)
     · exact ex.symm.trans ey
   · intro j hj
     by_cases hn : M.mem j n
-    · obtain_dep ⟨i,hi,ij⟩ := bij.2 j hn
-      exact ⟨i,included i hi,(entries i j).mpr (Or.inl ij)⟩
+    · chaseₛ
     · exact ⟨j,hj,(entries j j).mpr (Or.inr ⟨hj,hn,rfl⟩)⟩
 
 /-- 输入元组改变排列，目标 w 和同一实现见证保持不变。 -/
@@ -77,34 +76,22 @@ theoremₛ Ts_at_d.input_permute_l {ω δ n r s m U D w ν ψ}
     have hi := bijθ.1.1.input_mem_of_pairMember ij
     have hj := bijθ.1.1.output_mem_of_pairMember ij
     refine (filled i x hi).trans ((composition i x).trans ⟨?_,?_⟩)
-    · rintro ⟨_,z,iz,zx⟩
-      have eq := bijθ.1.1.1.2 i z j ((recode i z).mp iz) ij
-      exact eq ▸ ((cut.2 z x).mp zx).2
-    · intro hx
-      exact ⟨hi,j,(recode i j).mpr ij,(cut.2 j x).mpr ⟨hj,hx⟩⟩
+    · chaseₛ
+    · chaseₛ
   have newOriginal i x (hi : M.mem i n) : Rd_entry_d i x r ↔ M.PairMember K i x g' := by
-    obtain_dep ⟨j,hj,ij⟩ := bij.1.1.2.2 i hi
-    exact (points i j x ij).trans ((original j x hj).trans
-      (renamed i j x ((extend i j).mpr (Or.inl ij))).symm)
+    chaseₛ
   obtainₛ θi, inverse, back := ⟪invₛ(θ)⟫ via bijθ
   obtainₛ π', fπ', composed := ⟪θi ∘ π⟫ via bijπ.1.1, inverse.1.1
   have bijπ' : M.IsSetBijectionFromTo Q π' m m := by
     refine ⟨⟨fπ',?_⟩,?_⟩
-    · intro i j x hx hy
-      obtain_dep ⟨_,a,ia,ax⟩ := (composed i x).mp hx
-      obtain_dep ⟨_,b,jb,bx⟩ := (composed j x).mp hy
-      have eq := inverse.1.2 a b x ax bx
-      exact bijπ.1.2 i j a ia (eq.symm ▸ jb)
+    · chaseₛ [composed]
     · intro x hx
-      obtain_dep ⟨j,hj,jx⟩ := inverse.2 x hx
-      obtain_dep ⟨i,hi,ij⟩ := bijπ.2 j hj
-      exact ⟨i,hi,(composed i x).mpr ⟨hi,j,ij,jx⟩⟩
+      chaseₛ
   refine_pack ⟨A,c,R,t,g',h,π',rank,model,type,fg',fh,realized,newOriginal,bijπ',fun i hi x hx => ?_⟩
   constructor
   · intro ix
     obtain_dep ⟨j,hj,ij,jx⟩ := (perm i hi x hx).mp ix
-    obtain_dep ⟨k,hk,kj⟩ := bijθ.2 j hj
-    exact ⟨k,hk,(composed i k).mpr ⟨hi,j,ij,(back j k).mpr kj⟩,(renamed k j x kj).mpr jx⟩
+    chaseₛ
   · rintro ⟨k,_,ik,kx⟩
     obtain_dep ⟨_,j,ij,jk⟩ := (composed i k).mp ik
     exact (perm i hi x hx).mpr ⟨j,bijπ.1.1.output_mem_of_pairMember ij,ij,
@@ -209,8 +196,7 @@ noncomputable def ts_at_m {d} (ω δ n s m U D w ν : Term d) : Formula 1 d :=
     (hm : m.freeSupport = []) (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hu : w.freeSupport = [])
     (hν : ν.freeSupport = []) : (ts_at_m ω δ n s m U D w ν).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ts_at0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, hδ, hn, hs, hm, hU, hD, hu, hν, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ ts_at_sat_l .. (ρ ω δ n s m U D w ν) :
     Formula.satisfies ρ (ts_at_m ω δ n s m U D w ν) ↔ Ts_at_d hZF

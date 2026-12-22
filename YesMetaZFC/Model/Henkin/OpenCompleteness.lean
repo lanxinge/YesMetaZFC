@@ -18,8 +18,7 @@ theoremₛ derives_open_m {T} (schedule : Completeness.Henkin.Schedule σ)
     apply Completeness.strong_completeness schedule
     intro ℳ hℳ
     balance [Iff.mpr, ModelClosure.forall_close_iff, h]
-  apply Metatheory.Derives.forall_close_open φ
-  simpa [Formula.fromSentence, Renaming.emptyFree] using hClosed
+  balance [Metatheory.Derives.forall_close_open, hClosed]
 
 /-- 通过模型非空性保留开放上下文一致性，纯关系语言也适用。 -/
 theoremₛ consistent_open_m {T} (schedule)

@@ -257,8 +257,7 @@ theoremₛ Zc_model_d.separate_l (hω : M.IsOmega ω) (h : Zc_model_d I ω c X R
   have read x g (hu : Senv_update_d I f (v 0) x.val g) :
       Ssat_d I X R E F n r g ↔ φ.denote ρ x := by
     apply Iff.trans _ (UnarySchema.denote_iff φ ρ x).symm
-    apply code X R h.model.2.1 E hE g
-      ((hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property)) (ρ.push x)
+    refine_balance [code, h.model.2.1, (hE g).mpr (hu.function_l I ((hE f).mp hf) (vn 0) x.property), ρ.push x]
     exact Fin.cases ((hu.2 (v 0) x.val).mpr (Or.inl ⟨rfl, rfl⟩)) (fun i =>
       (hu.2 (v i.succ) (ρ.bound i).val).mpr
         (Or.inr ⟨fun e => Fin.succ_ne_zero i (inj e), params i.succ⟩))
@@ -322,12 +321,10 @@ theoremₛ Zc_model_d.native_l (hω h) :
     | foundation => exact hb.2.2.2.2.2.2.1
     | separation φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.separationCore φ)).mpr
-      intro b
       balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, h.separate_l]
     | collection φ =>
       apply (Formula.satisfies_forallClosure_iff f (Axioms.Schema.collectionCore φ)).mpr
-      intro b
-      balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, (h.collect_l I hZF hω φ ⟨b, f⟩)]
+      balance [Iff.mpr, Axioms.Schema.collection_sat_iff_d, h.collect_l]
 
 theoremₛ Zc_model_d.membership_l (hω h)
     (hm : Smem_d I c X R) (nx : Nonempty {x // M.mem x X}) : (rt_model_l X nx).Models ZFC := by
@@ -499,9 +496,7 @@ theoremₛ Sc_bound_d.function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interp
     (limit : M.IsLimitOrdinal δ) (hD : M.mem D X) (fn : Fn0_d D X f) : Sfun_d X D f := by
   obtain_dep ⟨B, hB, cover⟩ := bound D f hD (fun x hx => fn.2.1 x hx)
   have fb : Fn0_d D B f := fn.retarget_l (fun x y hxy => by
-    obtain_dep ⟨z, hz, hxz⟩ := cover x (fn.bound_l hxy).1
-    have eq := fn.2.2 x (fn.bound_l hxy).1 y (fn.bound_l hxy).2 z (fn.bound_l hxz).2 hxy hxz
-    exact eq.symm ▸ hz)
+    chaseₛ)
   obtain_dep ⟨U, hU, du, bu⟩ := v_joint_bound_l I rank hD hB
   refine ⟨v_relation_mem_l I rank limit hU (fun p hp => ?_), B, hB, fb⟩
   obtain_dep ⟨x, hx, y, hy, pair⟩ := fb.1 p hp

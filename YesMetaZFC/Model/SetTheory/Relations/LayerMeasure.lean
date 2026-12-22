@@ -22,8 +22,7 @@ theoremₛ Rr_layer_d.trace_l {Γ Y S H k D A a t}
   · intro hs
     obtain_dep ⟨x, _, hsx⟩ := layer.injection.1.2.2 s
       (layer.transitive A (layer.injection.1.input_mem_of_pairMember ha) s hs)
-    exact ⟨sub s hs, x, (ht.2 s x).mpr ⟨sub s hs, hsx⟩,
-      (layer.predecessors A a ha x).mpr ⟨s, hs, hsx⟩⟩
+    chaseₛ [ht, layer.predecessors]
   · rintro ⟨_, x, hsx, hxa⟩
     obtain_dep ⟨r, hr, hrx⟩ := (layer.predecessors A a ha x).mp hxa
     exact layer.injection.2 r s x hrx ((ht.2 s x).mp hsx).2 ▸ hr
@@ -48,8 +47,7 @@ theoremₛ Rr_layer_d.measure_l (hZF : M.Models ZF)
     (fun s x hsx => (layer.predecessors D d.val hDd x).mpr
       ⟨s, ((ht.2 s x).mp hsx).1, ((ht.2 s x).mp hsx).2⟩)
     (fun x _ hx => by
-      obtain_dep ⟨s, hs, hsx⟩ := (layer.predecessors D d.val hDd x).mp hx
-      exact ⟨s, hs, (ht.2 s x).mpr ⟨hs, hsx⟩⟩) power hP measure spec
+      chaseₛ [layer.predecessors, ht]) power hP measure spec
   have measurable A (hA : M.mem A Γ) (sub : M.MemberSubset A D) : M.mem A P := by
     obtain_dep ⟨a, ha, hAa⟩ := layer.injection.1.2.2 A hA
     exact (hP A).mpr ⟨a, ha, layer.trace_l I hAa ht sub⟩

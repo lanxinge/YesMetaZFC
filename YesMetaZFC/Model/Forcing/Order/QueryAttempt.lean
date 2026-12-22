@@ -62,9 +62,7 @@ theoremₛ nr_edge_delta_l {n} (X Q T b τ i y p : Term n) : (nr_edge_m X Q T b 
 
 @[simp] theoremₛ nr_edge_closed_l .. (X Q T b τ i y p hX hQ hT hb hτ) (hi : i.freeSupport = []) (hy : y.freeSupport = []) (hp) :
     (nr_edge_m X Q T b τ i y p).FreeClosed :=
-  lr_rel_closed_l _ nentry0_closed_l _ _ hX
-    (Fin.cases hQ (Fin.cases hT (Fin.cases hQ (Fin.cases hb (Fin.cases hτ
-      (Fin.cases hi (Fin.cases hy (Fin.cases hp (fun k => Fin.elim0 k)))))))))
+  lr_rel_closed_l _ nentry0_closed_l _ _ hX (by rowₛ)
 
 noncomputable def Nr_base_d {M : Structure.{u}} (X Q T ω b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,ω,b,τ,p].get i,fun _ => X⟩ : Env M 7)
@@ -83,9 +81,7 @@ theoremₛ nr_base_sat_l {M : Structure.{u}} {n} (ρ : Env M n) (X Q T ω b τ p
 theoremₛ nr_edge_sat_l {M} {n} (ρ X Q T b τ i y p) :
     Formula.satisfies ρ (nr_edge_m X Q T b τ i y p) ↔
       Nr_edge_d (X.eval ρ) (Q.eval ρ) (T.eval ρ) (b.eval ρ) (τ.eval ρ) (i.eval ρ) (y.eval ρ) (p.eval ρ) :=
-  lr_rel_arguments_l _ nentry0_closed_l _ _ _ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))
+  lr_rel_arguments_l _ nentry0_closed_l _ _ _ _ _ _ rfl (by rowₛ)
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) {c X R : M.Domain}
   (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -102,9 +98,7 @@ theoremₛ nr_base_read_l (hN : Extensional N) (Q T ω b τ p : (N).Domain) :
 theoremₛ nr_edge_read_l (hN) (Q T b τ i y p : (N).Domain) :
     Nr_edge_d X Q.val T.val b.val τ.val i.val y.val p.val ↔ Nentry_d Q T Q b τ i y p := by
   let ρ : Env N 8 := ⟨fun j => [Q,T,Q,b,τ,i,y,p].get j,fun _ => Q⟩
-  exact (lr_rel_decode_l I source.1 source.2 trans nentry0_m nentry0_closed_l ρ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))).trans
+  exact (lr_rel_decode_l I source.1 source.2 trans nentry0_m nentry0_closed_l ρ _ _ _ rfl (by rowₛ)).trans
     (nentry_sat_l hN ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
 
 /-- 原条件列中的加强仍判定同一条名字图边。 -/
@@ -321,9 +315,8 @@ theoremₛ qs_truth_l {φ : Formula 1 4} (hc) {r ω a τ b : M.Domain} (hb : G b
   have read s t (cs : Check_d M b ω s) (ct : Check_d M b a t) :
       (∃ p, G p ∧ Forces_d M Q T Q φ (⟨fun i => [r,s,t,τ].get i,fun _ => r⟩ : Env M 4) p) ↔
         Formula.satisfies (⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩ : Env E 4) φ := by
-    let ρ : Env M 4 := ⟨fun i => [r,s,t,τ].get i,fun _ => r⟩
     let η : Env E 4 := ⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩
-    exact forcing_closed_truth_l hZF O generic _ hc ρ η
+    exact forcing_closed_truth_l hZF O generic _ hc envₛ[r, s, t, τ] η
       (Fin.cases value (Fin.cases (checks ω s cs) (Fin.cases (checks a t ct) (Fin.cases query (fun i => Fin.elim0 i)))))
   constructor
   · rintro ⟨p,hp,s,t,cs,ct,force⟩
@@ -341,8 +334,7 @@ theoremₛ qs_cover_l .. (hc) {r ω a τ b} (hb : G b)
     (least : Dm_min_d (preserves_zf_l O hZF generic) φ Z (j a) c) (hx : (E).mem x Z) :
     (∃ p, G p ∧ Qs_force_d (dq_signed_m φ true) Q T r ω a τ b p) ∨ ∃ p, G p ∧ Qs_force_d (dq_signed_m φ false) Q T r ω a τ b p := by
   let hE := preserves_zf_l O hZF generic
-  let η : Env E 4 := ⟨fun i => [Z,j ω,j a,x].get i,fun _ => Z⟩
-  have accept s := (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc s η).mpr
+  have accept s := (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc s envₛ[Z, j ω, j a, x]).mpr
   have read s := (qs_truth_l hZF O generic (φ := dq_signed_m φ s) (dq_signed_closed_l hc s) (ω := ω) (a := a) hb j ground value query).mpr
   exact (least.signed_queries_l hE hc hw binary x hx).imp (fun h => read true (accept true h))
     (fun h => read false (accept false h))
@@ -387,9 +379,7 @@ theoremₛ qs_check_delta_l {n} (φ) (X Q T r ω a b τ p : Term n) :
     (hX : X.freeSupport = []) (hQ : Q.freeSupport = []) (hT : T.freeSupport = []) (hr : r.freeSupport = [])
     (hw : ω.freeSupport = []) (ha : a.freeSupport = []) (hb : b.freeSupport = []) (hτ : τ.freeSupport = []) (hp : p.freeSupport = []) :
     (qs_check_m φ X Q T r ω a b τ p).FreeClosed :=
-  lr_rel_closed_l _ (qs_force0_closed_l hc) _ _ hX
-    (Fin.cases hQ (Fin.cases hT (Fin.cases hr (Fin.cases hw (Fin.cases ha
-      (Fin.cases hτ (Fin.cases hb (Fin.cases hp (fun i => Fin.elim0 i)))))))))
+  lr_rel_closed_l _ (qs_force0_closed_l hc) _ _ hX (by rowₛ)
 
 noncomputable def Qs_check_d {M : Structure.{u}} (φ : Formula 1 4) (X Q T r ω a b τ p : M.Domain) : Prop :=
   Formula.satisfies (⟨fun i => [X,Q,T,r,ω,a,b,τ,p].get i,fun _ => X⟩ : Env M 9)
@@ -399,9 +389,7 @@ theoremₛ qs_check_sat_l {M : Structure.{u}} {n} {φ : Formula 1 4} (hc)
     (ρ : Env M n) (X Q T r ω a b τ p) :
     Formula.satisfies ρ (qs_check_m φ X Q T r ω a b τ p) ↔
       Qs_check_d φ (X.eval ρ) (Q.eval ρ) (T.eval ρ) (r.eval ρ) (ω.eval ρ) (a.eval ρ) (b.eval ρ) (τ.eval ρ) (p.eval ρ) :=
-  lr_rel_arguments_l _ (qs_force0_closed_l hc) _ _ _ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))
+  lr_rel_arguments_l _ (qs_force0_closed_l hc) _ _ _ _ _ _ rfl (by rowₛ)
 
 theoremₛ qs_check_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpretation M) {c X R : M.Domain}
     (source : Smem_d I c X R) (trans : M.TransitiveSet X)
@@ -411,9 +399,7 @@ theoremₛ qs_check_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpret
     Qs_check_d φ X Q.val T.val r.val ω.val a.val b.val τ.val p.val ↔ Qs_force_d φ Q T r ω a τ b p := by
   let N := smdl_structure_l I (R := R) source.1.2.1
   let ρ : Env N 8 := ⟨fun i => [Q,T,r,ω,a,τ,b,p].get i,fun _ => Q⟩
-  exact (lr_rel_decode_l I source.1 source.2 trans _ (qs_force0_closed_l hc) ρ _ _ _ rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))).trans
+  exact (lr_rel_decode_l I source.1 source.2 trans _ (qs_force0_closed_l hc) ρ _ _ _ rfl (by rowₛ)).trans
       (qs_force_sat_l hN hc ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
 
 end YesMetaZFC.Model.Forcing.Internal

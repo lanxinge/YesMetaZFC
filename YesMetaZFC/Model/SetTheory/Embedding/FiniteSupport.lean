@@ -37,13 +37,12 @@ theoremₛ scode_container_l {ω μ θ} (hw)
     (inf : M.IsInfiniteCardinal I ω μ) (next : M.IsHartogsNumber I θ μ) :
     ∃ P L C A, M.IsCartesianProduct I P ω ω ∧ M.IsCartesianProduct I L ω P ∧ Scode_d I ω C ∧
       M.TransitiveSet A ∧ M.CardinalLessOrEqual I A μ ∧ M.mem ω A ∧ M.mem L A ∧ M.mem C A := by
-  obtainₛ P, prod := ⟪ω ×ₖ ω⟫
-  obtainₛ L, ops := ⟪ω ×ₖ P⟫
+  letₛ L := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫ with ops
   obtain_dep ⟨C, codes⟩ := scode_exists_l I Z hw
   have reg := ZFC.hartogs_regular_l I CM hw inf next
   have wt := (next.2 ω (hw.isOrdinal kp)).mpr inf.2
   obtain_dep ⟨H, hh⟩ := ZF.h_exists_l I Z reg.isCardinal
-  obtain ⟨_, lh, ch⟩ := scode_h_l CM hw reg wt hh prod ops codes
+  obtain ⟨_, lh, ch⟩ := scode_h_l CM hw reg wt hh hP ops codes
   obtain_dep ⟨Q, lc⟩ := I.total L C
   obtain_dep ⟨R, wr⟩ := I.total ω Q
   have qh := ZFC.h_kpair_l CM hw reg wt hh lc lh ch
@@ -56,6 +55,6 @@ theoremₛ scode_container_l {ω μ θ} (hw)
       exact tc.1 u (tc.1 p pa u up) z zu
     exact ⟨under x (.inl rfl), under y (.inr rfl)⟩
   obtain ⟨wa, qa⟩ := pair wr tc.2.1
-  exact ⟨P, L, C, A, prod, ops, codes, tc.1, ZF.exists_compositionInjection Z I f g, wa, pair lc qa⟩
+  exact ⟨P, L, C, A, hP, ops, codes, tc.1, ZF.exists_compositionInjection Z I f g, wa, pair lc qa⟩
 
 end YesMetaZFC.SetTheory.Internal

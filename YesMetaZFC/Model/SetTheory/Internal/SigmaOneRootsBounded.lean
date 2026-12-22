@@ -11,7 +11,7 @@ open Definitional.Project InnerModel
 universe u
 variable {M : Structure.{u}}
 
-private theoremₛ sb_at_vars_mem_l {k} {o} {U F r i j}
+theoremₛ sb_at_vars_mem_l {k} {o} {U F r i j}
     (tr : M.TransitiveSet U) (fu : M.mem F U) (h : Sb_at_d (kp_pair_l k) o F r i j) : M.mem i U ∧ M.mem j U := by
   obtain_dep ⟨c,rc,a,_,_,ab,tag⟩ := h
   exact ab.mem_l M tr ((tag.mem_l M tr (rd_entry_transitive_l tr fu rc).2).2)

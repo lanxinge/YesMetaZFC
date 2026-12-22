@@ -101,20 +101,18 @@ theoremₛ Bv_hit_d.value_l {B R z b τ U V : M.Domain} (value O) {G : M.Domain 
     (value.read_l hZF check p).trans ⟨fun h => h.2.2,fun h => ⟨(generic.proper p hp).1,(generic.proper p hp).2,h⟩⟩)
   apply (forcing_truth_l O hZF generic hit_body_m hit_body_closed_l ρ η values).trans
   change (∃ x, (extension_l M hZF B R z G).mem x (j U) ∧ (extension_l M hZF B R z G).mem x H) ↔ _
-  exact ⟨fun ⟨x,hx,hH⟩ => ((full U x).mp hx).elim fun q hq => ⟨q,hq.1,hq.2.symm ▸ hH⟩,
-    fun ⟨q,hq,hH⟩ => ⟨j q,(full U (j q)).mpr ⟨q,hq,rfl⟩,hH⟩⟩
+  chaseₛ
 
 theoremₛ bv_hit_graph_l (B R z b τ K : M.Domain) : ∃ P F, M.IsPowerSetOf P B ∧
     M.IsSetFunctionFromTo I F K P ∧ ∀ U V, Entry_d M U V F ↔ M.mem U K ∧ Bv_hit_d B R z b τ U V := by
-  obtainₛ P, power := ⟪𝒫(B)⟫
-  obtainₛ (point) F, fn, values := ⟪U ∈ K ↦ V ∈ P | Bv_hit_d(B, R, z, b, τ, U, V)⟫ using I
+  letₛ (point) F := ⟪U ∈ K ↦ V ∈ (𝒫(B) as P) | Bv_hit_d(B, R, z, b, τ, U, V)⟫ using I with fn, values
   case value =>
     intro U _
     obtain_dep ⟨V, hv⟩ := bv_hit_exists_l hZF B R z b τ U
-    refine ⟨V, (power V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
+    refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  exact ⟨P,F,power,fn,values⟩
+  exact ⟨P,F,hP,fn,values⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_HitValue

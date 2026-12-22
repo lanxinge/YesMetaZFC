@@ -31,13 +31,7 @@ private theoremₛ nr_gate_image_l (j) .. (A k one : M.Domain)
   refine Fin.addCases (motive := fun i =>
     j (Fin.addCases (Fin.lastCases one tags) a i) =
       Fin.addCases (Fin.lastCases (j one) (j ∘ tags)) (j ∘ a) i) ?_ ?_ i
-  · intro i
-    simp only [Fin.addCases_left]
-    refine Fin.lastCases (motive := fun i => j (Fin.lastCases one tags i) =
-      Fin.lastCases (j one) (j ∘ tags) i) ?_ ?_ i
-    · simp only [Fin.lastCases_last]
-    · intro i
-      simp only [Fin.lastCases_castSucc,Function.comp_apply]
+  · rowₛ
   · intro i
     simp only [Fin.addCases_right,Function.comp_apply]
 

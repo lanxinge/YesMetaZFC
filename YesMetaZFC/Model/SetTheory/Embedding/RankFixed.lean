@@ -106,9 +106,7 @@ theoremₛ Smap_d.finite_injection_l {ω c d X R Y S q n A A' f f'}
     have hix' := (hq.entry_l hZF hω hX hY hm hn (natural i (hω.transitive (ZF.modelsKP hZF) n hnω i hi)) hxx hff).mp hix
     exact ⟨x, hix, hf'.1.2 i x' y hix' hiy ▸ hxx⟩
   refine ⟨hf', fun i j y hi hj => ?_⟩
-  obtain_dep ⟨x, hix, hxy⟩ := back i y hi
-  obtain_dep ⟨z, hjz, hzy⟩ := back j y hj
-  exact hf.2 i j z (hq.1.2 x z y hxy hzy ▸ hix) hjz
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -134,11 +132,10 @@ theoremₛ Smap_d.limit_l .. (hω hX hY hm hn hj hab) : M.IsLimitOrdinal a ↔ M
   have hy := hj.1.1.output_mem_of_pairMember hab
   let nx : Nonempty {x // M.mem x X} := ⟨⟨a, hx⟩⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨b, hy⟩⟩
-  let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨a, hx⟩, fun _ => ⟨a, hx⟩⟩
   let η : Env (rt_model_l Y ny) 1 := ⟨fun _ => ⟨b, hy⟩, fun _ => ⟨b, hy⟩⟩
   obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩
-    nx ny (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs) ρ η (fun _ => hab)
+    nx ny (Formula.isLimitOrdinal .newest) (by simp -implicitDefEqProofs) envₛ[(rt_model_l X nx) | a] η (fun _ => hab)
   simp only [Formula.satisfies_isLimitOrdinal_iff] at tr
   exact (rt_limit_l hX nx (ZF.modelsKP hZF) ⟨a, hx⟩).symm.trans
     (tr.trans (rt_limit_l hY ny (ZF.modelsKP hZF) ⟨b, hy⟩))

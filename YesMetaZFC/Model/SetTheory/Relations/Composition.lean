@@ -46,8 +46,7 @@ theoremₛ sc_compose_raw_l {ω c' Y S}
     constructor
     · rintro ⟨p, pair, hp⟩
       obtain_dep ⟨u, hu, v, hv, pv, point⟩ := (read p).mp ((sep p).mp hp).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l N pv pair
-      exact ⟨hu, hv, point⟩
+      chaseₛ
     · rintro ⟨hx, hz, point⟩
       obtain_dep ⟨p, hp, pair⟩ := prod.2 x hx z hz trivial
       exact ⟨p, pair, (sep p).mpr ⟨hp, (read p).mpr ⟨x, hx, z, hz, pair, point⟩⟩⟩
@@ -61,11 +60,7 @@ theoremₛ sc_compose_raw_l {ω c' Y S}
     balance via [(read p).mp ((sep p).mp hp).2]
   · intro x hx
     balance via [point x hx]
-  · intro x hx y hy z hz hxy hxz
-    obtain_dep ⟨u, hu, hxu, huy⟩ := ((graph x y).mp hxy).2.2
-    obtain_dep ⟨v, hv, hxv, hvz⟩ := ((graph x z).mp hxz).2.2
-    have eq := ft.2.2 x hx u hu v hv hxu hxv
-    exact ff.2.2 u hu y hy z hz huy (eq.symm ▸ hvz)
+  · chaseₛ
 
 set_predicate Rf_pull_d / rf_pull_m (Y S d t f g) in M using I :=
   ⟪rf_fun_sat_l(Y, S, d, g) ∧ (∀ x y, ∀ z ∈ Y, rf_val_sat_l(Y, S, x, y, t) → (rf_val_sat_l(Y, S, x, z, g) ↔

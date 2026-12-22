@@ -23,8 +23,7 @@ theoremₛ row_countable_coords_l (hZFC : M.Models ZFC) {ω J} (hω : M.IsOmega 
   let hZF := ZFC.models_zf_l hZFC
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   have total p (_ : M.mem p J) : ∃ D, Coord_d M p D := by
-    obtain ⟨D, hD⟩ := coord_exists_l M hZF p
-    exact ⟨D, hD⟩
+    balance via [coord_exists_l M hZF p]
   obtainₛ (via [coord_unique_l M hZF.1]) X, hX, F, hF, hFF := ⟪p ∈ J ↦ D | Coord_d(p, D)⟫ using I
   obtain ⟨f, hf⟩ := ZFC.surjection_bound_l I hZFC hF (by
     intro D hD

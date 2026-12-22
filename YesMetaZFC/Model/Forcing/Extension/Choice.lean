@@ -114,17 +114,12 @@ private theoremₛ weighted_kpair_name_l {B S q : M.Domain} (R z : M.Domain) (U 
       (∀ s p, Entry_d M s p q ↔ M.mem s S ∧ M.mem p B ∧ P s p) ∧
       ∃ C : Name_quot_l M B R z U, Qval_d M B R z U q C := by
   have hmem v (hv : M.mem v q) : ∃ s p, M.mem s S ∧ M.mem p B ∧ KPair_d M v s p := by
-    obtain_dep ⟨⟨s, hs, p, hp, hv⟩, _⟩ := (hq v).mp hv
-    exact ⟨s, p, hs, hp, hv⟩
+    balance via [(hq v).mp hv]
   have hN : Name_d M B q := (name_unfold_l M (name_ops_l M hZF) B q).mpr fun v hv => by
-    obtain_dep ⟨s, p, hs, hp, hv⟩ := hmem v hv
-    exact ⟨s, p, hv, hp, hS s hs⟩
+    chaseₛ
   refine ⟨hN, hmem, fun s p => ⟨?_, ?_⟩, name_value_l hN⟩
   · rintro ⟨v, hv, hvq⟩
-    obtain_dep ⟨⟨s', hs', p', hp', hv''⟩, _, _, hv', hP⟩ := (hq v).mp hvq
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv''
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-    exact ⟨hs', hp', hP⟩
+    chaseₛ
   · rintro ⟨hs, hp, hP⟩
     obtain_dep ⟨v, hv⟩ := (kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))).total s p
     exact ⟨v, hv, (hq v).mpr ⟨⟨s, hs, p, hp, hv⟩, s, p, hv, hP⟩⟩
@@ -137,8 +132,7 @@ theoremₛ internal_collection_l {n} (φ : BinarySchema n) (η : Env E n) (A : (
   simp only [BinarySchema.denote_iff] at h ⊢
   classical
   obtain_dep ⟨ρ, hρ⟩ := lift_env_l hZF η
-  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
-  obtain_dep ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ⟨S, htS, hS⟩, hA⟩ := value_name_l A
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   letₛ K := ⟪S × B⟫ using I
   letₛ e := ⟪∅[M]⟫
@@ -240,8 +234,7 @@ local_alias "E" => extension_l M hZF B R z U
 
 theoremₛ internal_power_l (A : (E).Domain) : ∃ P : (E).Domain, ∀ X : (E).Domain,
     X ∈ P ↔ ∀ Y : (E).Domain, Y ∈ X → Y ∈ A := by
-  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
-  obtain_dep ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ⟨S, htS, hS⟩, hA⟩ := value_name_l A
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
   letₛ K := ⟪𝒫((S × B as T))⟫ using I
   have hk s (hs : M.mem s K) : Name_d M B s := by
@@ -345,8 +338,7 @@ theoremₛ internal_pair_l (A C : (E).Domain) : ∃ Q : (E).Domain, ∀ x : (E).
 
 theoremₛ internal_union_l (A) : ∃ Q : (E).Domain, ∀ x : (E).Domain,
     x ∈ Q ↔ ∃ y : (E).Domain, y ∈ A ∧ x ∈ y := by
-  obtain_dep ⟨t, ht, hA⟩ := value_name_l A
-  obtain_dep ⟨S, htS, hS⟩ := ht
+  obtain_dep ⟨t, ⟨S, htS, hS⟩, hA⟩ := value_name_l A
   letₛ q := ⟪v ∈ S ×ₖ B | ∃ s p, kpair0_sat_l(v, s, p) ∧
     ∃ a, source_sat_l(R, t, a, p) ∧ source_sat_l(R, a, s, p)⟫
   obtain_dep ⟨_, _, he, Q, hQ⟩ := weighted_kpair_name_l hZF R z U
@@ -372,8 +364,7 @@ theoremₛ check_val_mem_l {b a t} {x y}
   refine ⟨fun hy => ?_, fun ⟨c, s, hca, hcs, hsy⟩ =>
     (qval_mem_l O hZF hU hv).mpr ⟨s, b, (ce s b).mpr ⟨rfl, c, hca, hcs⟩, hb, hsy⟩⟩
   obtain_dep ⟨s, p, hs, _, hsy⟩ := (qval_mem_l O hZF hU hv).mp hy
-  obtain_dep ⟨_, c, hca, hcs⟩ := (ce s p).mp hs
-  exact ⟨c, s, hca, hcs, hsy⟩
+  balance via [(ce s p).mp hs]
 
 theoremₛ internal_infinity_l : ∃ W : (E).Domain,
     (∃ e : (E).Domain, (∀ x : (E).Domain, ¬ x ∈ e) ∧ e ∈ W) ∧

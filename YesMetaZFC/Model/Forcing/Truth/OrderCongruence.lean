@@ -259,8 +259,7 @@ private theoremₛ mem_congr_l {p s t a b} (hs : Name_d M B s) (ht : Name_d M B 
     (ha : Name_d M B a) (hb : Name_d M B b)
     (h : Eq_force_d M B R z p s a) (k : Eq_force_d M B R z p t b) :
     Mem_force_d M B R z p s t ↔ Mem_force_d M B R z p a b :=
-  congr_iff_l hZF hs ht ha hb h k fun hs ht ha hb h k hm =>
-    mem_force_right_l O hZF ha ht hb k (mem_force_left_l O hZF hs ha ht h hm)
+  by balance [congr_iff_l, mem_force_right_l, mem_force_left_l]
 
 private theoremₛ eq_congr_l .. (hs ht ha hb h k) :
     Eq_force_d M B R z p s t ↔ Eq_force_d M B R z p a b :=

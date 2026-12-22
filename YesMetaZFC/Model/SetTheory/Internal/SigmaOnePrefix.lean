@@ -28,10 +28,9 @@ theoremₛ sg_bind_build_l (Z : M.Models ZF) {ω N F T U p n} (hw : M.IsOmega ω
     (hF : Sfm_d I ω N F) (hU : Ss1_roots_d I F N T U) (pU : M.mem p U) :
     ∃ m G W q V, Sbuild_d I ω N F m G q ∧ Ss1_roots_d I G m T W ∧ M.mem q W ∧ Sg_bind_d I n m G V p q := by
   let k := ZF.modelsKP Z
-  let η : Env M 5 := ⟨fun i => [T,p,F,N,ω].get i, fun _ => F⟩
   let φ : UnarySchema 5 :=
     {code := closedₛ (sg_bind_build_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
-  have sat i : φ.denote η i ↔ Sg_bind_build_d I ω N F p T i := readₛ sg_bind_build_sat_l I Z.1 ..
+  have sat i : φ.denote envₛ[T, p, F, N, ω] i ↔ Sg_bind_build_d I ω N F p T i := readₛ sg_bind_build_sat_l I Z.1 ..
   have ow := hw.isOrdinal k
   have all : ∀ i, M.mem i ω → Sg_bind_build_d I ω N F p T i := by
     intro i iw

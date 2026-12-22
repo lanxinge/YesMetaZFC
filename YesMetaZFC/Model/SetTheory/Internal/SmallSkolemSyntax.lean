@@ -81,8 +81,7 @@ theoremₛ ssat_spaces_l (hZF : M.Models ZF) {ω X R E D V W F n b r f g}
     Ssat_d I X R E F n r f ↔ Ssat_d I X R D F n r g := by
   obtain_dep ⟨H, hH⟩ := seval_exists_l I hZF X R E F hF.2.1.1
   obtain_dep ⟨J, hJ⟩ := seval_exists_l I hZF X R D F hF.2.1.1
-  let ρ : Env M 7 := ⟨Fin.cases b (Fin.cases n (Fin.cases F (Fin.cases D
-    (Fin.cases E (Fin.cases R (fun _ => X)))))), fun _ => X⟩
+  let ρ := envₛ[b, n, F, D, E, R, X]
   let φ : UnarySchema 7 := {
     code := closedₛ Formula.forallMem (.bound 5) (Formula.forallMem (.bound 5)
       (.imp (senv_agree_m (𝒞 := 𝒞) (.bound 3) (.bound 1) .newest)

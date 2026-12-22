@@ -156,10 +156,7 @@ theoremₛ td_tag_join_l {n A U V Y Y' e o f h a b c d q q'}
   · intro iy
     obtain_dep ⟨z,y',iz,iy',zy⟩ := matchAt i ((old.1.2 i).mpr ⟨y,iy⟩)
     exact ⟨z,iz,old.1.1.2 i y' y iy' iy ▸ zy⟩
-  · rintro ⟨z,iz,zy⟩
-    obtain_dep ⟨z',y',iz',iy',zy'⟩ := matchAt i (fq'.bound_l iz).1
-    have eq := tagged.1.1.2 i z' z iz' iz
-    exact ff.1.2 z y' y (eq ▸ zy') zy ▸ iy'
+  · chaseₛ
 
 theoremₛ td_tag_node_l {ω n A U V U' V' Y P' Y' F' S T e o f h a b c d}
     (ff decode)
@@ -283,8 +280,7 @@ theoremₛ tag_graph_decode_l {e U C n c}
       exact ⟨x,(comp.2 i x).mpr ⟨z,iz,(inverse z x).mpr ((read x z).mpr ⟨hx,pair⟩)⟩,pair⟩
     · rintro ⟨x,ix,pair⟩
       obtain_dep ⟨z',iz',zx⟩ := (comp.2 i x).mp ix
-      have eq := (I).unique ((read x z').mp ((inverse z' x).mp zx)).2 pair
-      exact eq ▸ iz'
+      chaseₛ
   refine ⟨a,by balance [fn0_of_function_l] ,graph,?_⟩
   intro onto x hx
   obtain_dep ⟨z,hz,xz⟩ := bij.1.1.2.2 x hx

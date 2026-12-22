@@ -62,10 +62,7 @@ theoremₛ reduct_realizes_m (𝒩 : Structure.{0,0,0,x} signature) :
   function f := nomatch f
   relation r a := by
     cases r
-    cases a with | cons a b =>
-    cases b with | cons b c =>
-    cases c
-    rfl
+    match a with | .cons a (.cons b .nil) => rfl
 
 theoremₛ embed_truth_m (𝒩 φ) :
     (embed_m φ).TrueIn 𝒩 ↔ φ.TrueIn (PureProjectEmbedding.reduct 𝒩) :=
@@ -82,10 +79,7 @@ theoremₛ reduct_expansion_m {ℳ : Structure.{0,0,0,x} ℒ}
       cases s
     · funext s a
       cases s
-      cases a with | cons a b =>
-      cases b with | cons b c =>
-      cases c
-      rfl
+      match a with | .cons a (.cons b .nil) => rfl
 
 theoremₛ translate_embed_m (φ) :
     Derives PureModel.theory [] (.iff (PureRosser.translate (embed_m φ)) φ) := by

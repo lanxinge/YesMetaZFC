@@ -77,8 +77,7 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     obtain_dep ⟨g, fg, decode⟩ := smdl_function_l hZF ny ext d B ⟨f, hf⟩ fn ft domain
     have gr := (rc_graph_native_l Kp ny ext ft fg ⟨f, hf⟩).mpr decode
     have hg := (family g).mpr ⟨fg, f, ff, gr⟩
-    obtain_dep ⟨b, _, hgb⟩ := hp.2.2 g hg
-    balance via []
+    balance via [hp.2.2]
   case unique =>
     intro i _ b c hb hc
     obtain_dep ⟨f, _, g, hg, hif, gr, hgb⟩ := hb
@@ -87,8 +86,7 @@ theoremₛ rc_eval_exists_l {ω Y S D t G p C a}
     have eg := gr.unique_l Kp hZF.1 ft ((family g).mp hg).1 ((family g').mp hg').1 (eq ▸ gr')
     exact hp.1.2 g b c hgb (eg.symm ▸ hgc)
   case bound =>
-    intro i B _ h
-    balance [hp.output_mem_of_pairMember] via [h]
+    chaseₛ
   refine ⟨v, fv, fun i hi => ?_⟩
   obtain_dep ⟨B, _, hiB⟩ := fv.2.2 i hi
   obtain_dep ⟨f, _, g, _, hif, gr, hgB⟩ := ((graph i B).mp hiB).2
@@ -168,8 +166,7 @@ theoremₛ rc_copy_family_l {ω c a X R Y S π D E d e t u G H}
   let I₀ := Kp
   obtainₛ K, fn, spec := ⟪g ∈ G ↦ h ∈ H | h ∈ H ∧ Rc_copy_d(X, R, d, t, Y, S, u, π, g, h)⟫ using I₀
   case unique =>
-    exact fun g _ h k hh hk => unique g h k hh.1 hk.1
-      hh.2 hk.2
+    chaseₛ
   exact ⟨K, fn, spec⟩
 
 /-- 源结构同构时，实际代表复制满到整个目标代表族，逆图读取同一对函数码。 -/
@@ -228,9 +225,8 @@ theoremₛ Rc_copy_d.coordinate_l {ω c a X R Y S π E d e t u g}
   let f₀ : (smdl_structure_l I (R := R) mx.2.1).Domain := ⟨f, map.1.1.input_mem_of_pairMember hff⟩
   let f₁ : (smdl_structure_l I (R := S) my.2.1).Domain := ⟨f', map.1.1.output_mem_of_pairMember hff⟩
   let φ : Formula 1 2 := Formula.forallMem (.bound 1) (rd_entry0_m .newest .newest (.bound 1))
-  let ρ : Env (smdl_structure_l I (R := R) mx.2.1) 2 := ⟨Fin.cases f₀ (fun _ => d₀), fun _ => d₀⟩
   let η : Env (smdl_structure_l I (R := S) my.2.1) 2 := ⟨Fin.cases f₁ (fun _ => d₁), fun _ => d₁⟩
-  have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) ρ η
+  have tr := smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) envₛ[f₀, d₀] η
     (Fin.cases hff (fun _ => hd))
   simp only [schema_read, φ, Formula.satisfies_forallMem_iff, rd_entry0_sat_l ex, rd_entry0_sat_l ey] at tr
   have diagonal := tr.mp (fun x hx => by

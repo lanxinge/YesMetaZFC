@@ -84,11 +84,8 @@ theoremₛ ep_run_l (z) {ω κ β H e δ n}
   obtain_dep ⟨t,ft,comp⟩ := ZF.exists_compositionFunction z I (ff.mono_target_l I sub) en
   have read i x : Rd_entry_d i x t ↔ M.mem i n ∧ ∃ j, M.mem j β ∧ M.IsOrdinalAddition I j δ i ∧ Rd_entry_d j x e := by
     refine (comp i x).trans ⟨?_,?_⟩
-    · rintro ⟨_,j,ij,jx⟩
-      have h := (graph i j).mp ij
-      exact ⟨h.1,j,ff.output_mem_of_pairMember ij,h.2,jx⟩
-    · rintro ⟨hi,j,_,add,jx⟩
-      exact ⟨hi,j,(graph i j).mpr ⟨hi,add⟩,jx⟩
+    · chaseₛ
+    · chaseₛ
   refine ⟨t,⟨fn0_of_function_l kp ft,⟨⟨⟨hw.members_areOrdinals kp n hn,ft.1,ft.2.1⟩,?_⟩,?_⟩⟩,read⟩
   · intro i _ x ix
     obtain_dep ⟨_,j,hj,_,jx⟩ := (read i x).mp ix
@@ -122,9 +119,7 @@ private theoremₛ ep_eq_read_l (z : M.Models ZF) {ω κ c X u o p l w h n k a b
         Ep_eval_d (kp_pair_l (ZF.modelsKP z)) ω c X u o p l w t x := by
   let I := kp_pair_l (ZF.modelsKP z)
   have hk : M.MemberSubset h k := fun i hi => (ZF.ordinalAddition_mem_iff z I no add).mpr (Or.inl hi)
-  have aj : M.IsRestrictionOf I a j h :=
-    ⟨hs.1,fun i x => (hs.2 i x).trans ((and_congr_right fun hi => sj.2 i x).trans
-      ⟨fun q => ⟨q.1,q.2.2⟩,fun q => ⟨q.1,hk i q.1,q.2⟩⟩)⟩
+  have aj : M.IsRestrictionOf I a j h := by chaseₛ
   have unique {q r d j : M.Domain} (hq : M.IsRestrictionOf I q j d) (hr : M.IsRestrictionOf I r j d) :=
     hq.1.eq_of_pairMember_iff z.1 hr.1 (fun i x => (hq.2 i x).trans (hr.2 i x).symm)
   constructor
@@ -218,10 +213,9 @@ theoremₛ ep_shift_l (z)
   obtain_dep ⟨D,hD,ds⟩ := nu_tail_l z ord measure.ultra measure.nonprincipal measure.complete bc
   obtainₛ H', inter := ⟪z ∈ H | z ∈ D⟫
   have hH' := FilterZF.inter_mem_d measure.ultra.1 hH hD inter
-  obtainₛ F, func := ⟪n ⟶ H⟫ using I
-  obtainₛ S, sep := ⟪s ∈ F | Formula.satisfies_isIncreasingOrdinalSequence_iff(s, n)⟫ using I
+  letₛ S := ⟪s ∈ (n ⟶ H as F) | Formula.satisfies_isIncreasingOrdinalSequence_iff(s, n)⟫ using I with sep
   have typed s : M.mem s S ↔ Ep_tuple_d I n H s :=
-    (sep s).trans (and_congr ((func s).trans ⟨fn0_of_function_l kp, fn0_function_l kp⟩) Iff.rfl)
+    (sep s).trans (and_congr ((hF s).trans ⟨fn0_of_function_l kp, fn0_function_l kp⟩) Iff.rfl)
   obtain_dep ⟨R,read⟩ := ep_value_pool_l z (ω := ω) (κ := κ) (c := c) (X := X) (u := u) (o := o) (p := p)
     (l := l) (w := w) (h := h) (n := n) (k := k) (a := a) (S := S)
   have ready ξ (hξ : M.mem ξ H') : ∃ f y, M.mem f S ∧ Rd_entry_d zero ξ f ∧ Rd_entry_d f y R ∧ M.mem y ξ := by

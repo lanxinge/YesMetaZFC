@@ -35,8 +35,7 @@ theoremₛ rs_full_projection_l {ω c X R D₀ D₁ Q₀ Q₁ U V t o₀ o₁ G�
     have left : M.mem B V' ↔ M.mem B V := (vs B).trans ⟨And.right, fun h => ⟨hBP, h⟩⟩
     have right : M.mem A U' ↔ M.mem A U := (us A).trans ⟨And.right, fun h => ⟨ha, h⟩⟩
     exact ⟨B, hBP, hb, left.trans (eq.trans right.symm)⟩
-  obtain_dep ⟨K', j', hk', ks, elem, lift'⟩ := rs_projection_embedding_l hZF hω hX hm theory u₀ u₁
-    hD₀ hD₁ htX hp₀ hp₁ hu hv push hG₀ hG₁ model₀ model₁
+  obtain_dep ⟨K', j', hk', ks, elem, lift'⟩ := fillₛ rs_projection_embedding_l via []
   have ek := hk'.1.1.eq_of_pairMember_iff hZF.1 hK.1.1 (fun f g => (ks f g).trans (spec f g).symm)
   subst K'
   exact rp_lift_unique_l I hZF.1 hM₀.map hM₁.map hK elem.1.1 hj lift' lift ▸ elem

@@ -115,8 +115,7 @@ theoremₛ closure_valid .. (φ) (ρ : Env 𝔹 0)
     intro b
     change 𝔹.le 𝔹.top (𝔹.iInf (fun G : BV_graph.{u, u} B => value 𝔹 φ ((⟨b, ρ.free⟩ : Env 𝔹 n).push G)))
     apply (𝔹.le_iInf_iff _ _).mpr
-    intro G
-    simpa only [SetTheory.Env.push] using h (fin_cases G b)
+    balance [h]
 
 theoremₛ mem_value {b} (t t' : Logic.FirstOrder.Term ℒ b [] SetSort.set)
     (ρ : (name_structure 𝔹).Env 𝔹.toBA_alg b []) :

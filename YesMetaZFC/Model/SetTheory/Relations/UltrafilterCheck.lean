@@ -89,10 +89,7 @@ theoremₛ rt_trace0_iff_l {X D t R B A} (ft : Fn0_d D X t) :
     Rt_trace0_d X D t R B A ↔ Rt_trace_d I D t R B A := by
   constructor
   · rintro ⟨sub,read⟩ s
-    refine ⟨fun sa => ⟨sub s sa,?_⟩,?_⟩
-    · balance via [(read s (sub s sa)).mp sa]
-    · rintro ⟨sd,x,sx,xb⟩
-      exact (read s sd).mpr ⟨x,(ft.bound_l sx).2,sx,xb⟩
+    chaseₛ
   · intro h
     refine ⟨fun s sa => ((h s).mp sa).1,fun s sd => ⟨?_,?_⟩⟩
     · intro sa

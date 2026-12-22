@@ -123,8 +123,7 @@ private theoremₛ ck_graph_pull_l {M : Structure.{u}} {E : Structure.{v}} {F : 
     obtain ⟨a₀,_,rfl⟩ := (kf ω a).mp (real.bound_l ab).1
     obtain ⟨b₀,_,rfl⟩ := (kf ω b).mp (real.bound_l ab).2
     exact ⟨a₀,b₀,rfl,rfl,(edges a₀ b₀).mpr ab⟩
-  · rintro ⟨a₀,b₀,rfl,rfl,ab⟩
-    balance [Iff.mp, edges]
+  · chaseₛ
 
 variable {M : Structure.{u}} {N : Structure.{v}}
 

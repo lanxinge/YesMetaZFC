@@ -39,8 +39,7 @@ theoremₛ witness_pool_l (hZF : M.Models ZF) {n} (φ : UnarySchema n) (ρ : Env
   obtain_dep ⟨A, hA, _, hAE⟩ := name_comp_l M hZF χ δ B S (fun s hs => ((hS s).mp hs).2)
   refine ⟨A, hA, fun s p hsp => (hχ s p).mp (((hAE s p).mp hsp).2.2), ?_⟩
   intro p hp v hv hφ
-  obtain_dep ⟨s, hs, hw⟩ := hS₀ p hp
-  obtain ⟨hsN, hw⟩ := hw
+  obtain_dep ⟨s, hs, hsN, hw⟩ := hS₀ p hp
   exact ⟨s, (hAE s p).mpr ⟨(hS s).mpr ⟨hs, hsN⟩, hp, (hχ s p).mpr (hw v hv hφ)⟩⟩
 
 end YesMetaZFC.Model.Forcing.Internal

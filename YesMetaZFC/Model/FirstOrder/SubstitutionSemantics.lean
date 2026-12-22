@@ -261,11 +261,9 @@ theoremₛ pullback_liftBound {σ : Signature.{u, v, w}}
         | here =>
             rfl
         | there previous =>
-            exact Term.eval_weakenBound env value
-              (boundSubstitution previous)
+            balance [Term.eval_weakenBound]
       · funext sort entry
-        exact Term.eval_weakenBound env value
-          (freeSubstitution entry)
+        balance [Term.eval_weakenBound]
 
 /-- 顶部 free 实例化的拉回环境就是压入见证值。 -/
 @[simp] theoremₛ pullback_instantiateTop
@@ -393,8 +391,7 @@ theoremₛ satisfies_substituteFree {σ : Signature.{u, v, w}}
     (formula : Formula σ bound sourceFree) :
     satisfies env (formula.substituteFree substitution) ↔
       satisfies (env.pullback (Substitution.free_map substitution)) formula := by
-  simpa [Formula.substituteFree] using
-    satisfies_substitute env (Substitution.free_map substitution) formula
+  balance [satisfies_substitute]
 
 /-- fresh 变量实例化的语义等于把见证值压入 free 环境。 -/
 theoremₛ satisfies_instantiateFreeTop {σ : Signature.{u, v, w}}

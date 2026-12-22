@@ -232,8 +232,7 @@ theoremₛ fp_ground_successor_l (stage : Fp_prefix_d hN ω A n C S) (next : Fp_
     · rintro ⟨ht,ready⟩
       obtain_dep ⟨q,s,fq,_,ending⟩ := ((next.conditions t).mp ht).split_l hN hw hn hm succ fa.1 alphabet space
       have hq := (stage.conditions q).mpr fq
-      obtain_dep ⟨old,new⟩ := (read ht hq ending).mp ready
-      exact_pack ⟨ht,q,s,ending,⟨hq,old⟩,(accepted s).mpr new⟩
+      balance via [(read ht hq ending).mp ready]
   obtain_dep ⟨Z,members⟩ := fp_ready_filter_l J hM (k m) F' (k D)
   have same : Fp_follow_d hN ω D e (Em_generic_d e (fun s => M.mem (k s) K)) = (fun q => M.mem (k q) Z) := by
     funext q

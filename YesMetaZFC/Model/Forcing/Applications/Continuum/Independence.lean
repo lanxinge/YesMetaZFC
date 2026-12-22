@@ -24,9 +24,7 @@ theoremₛ ch_extensions_l (M : SetTheory.Structure.{u}) (hZFC : M.Models ZFC)
 
 /-- 原 ZFC 加 CH 与加 ¬CH 都一致；实际两侧模型无需额外模型存在前提。 -/
 theoremₛ ch_consistency_l : Consistent (ZFC_CH kpair_convention_l) ∧ Consistent (ZFC_not_CH kpair_convention_l) := by
-  obtain ⟨M, hM⟩ := ch_model_l
-  obtain ⟨N, hN⟩ := not_ch_model_l
-  exact ⟨FirstOrderSemantics.consistent_l hM, FirstOrderSemantics.consistent_l hN⟩
+  balance [ch_model_l, not_ch_model_l, FirstOrderSemantics.consistent_l] via [ch_model_l, not_ch_model_l]
 
 /-- 在原 Project／纯隶属 Derives 核中，ZFC 既不证明 CH，也不证明其否定。 -/
 theoremₛ ch_independent_l : ¬ Derives ZFC (ch_sentence_l kpair_convention_l) ∧

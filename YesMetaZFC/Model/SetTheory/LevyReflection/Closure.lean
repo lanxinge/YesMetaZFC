@@ -123,8 +123,7 @@ theoremₛ ZF.lr_closed_layer_l (hZF) .. (hω)
       exact ((hs j i Z Y hij hj hi).cover_l I hZF).1
     · have h0 : ∀ x, ¬ M.mem x i := fun x hx => he ⟨x, hx⟩
       exact hQ.1.2 i B Y (hz i h0) hi ▸ ⟨β, hB⟩
-  obtainₛ C, hC := ⟪ranₛ(Q)⟫
-  obtainₛ X, hX := ⟪⋃C⟫
+  letₛ X := ⟪⋃(ranₛ(Q) as C)⟫
   have hu : Cc_union_d I Q X := fun x => (hX x).trans
     ⟨fun ⟨Y, hY, hx⟩ => (hC Y).mp hY |>.elim fun i hi => ⟨i, Y, hi, hx⟩,
       fun ⟨i, Y, hi, hx⟩ => ⟨Y, (hC Y).mpr ⟨i, hi⟩, hx⟩⟩

@@ -78,8 +78,7 @@ theoremₛ ZFC.class_indexed_choice_l (hZFC : M.Models ZFC) {n}
       exact ⟨C, hC⟩
     · intro z hz' x hzx
       have he := hZF.1.eq_of_same_members z o (fun t => iff_of_false (hz' t) (ho t))
-      have hx := hF.1.2 z x a hzx (hz z hz')
-      exact hx.symm ▸ he.symm ▸ ha
+      chaseₛ
     · intro i hi ih j hj y hjy
       obtain_dep ⟨x, _, hix⟩ := hF.2.2 i hi
       have hv := ih x hix

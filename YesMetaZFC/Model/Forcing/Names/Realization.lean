@@ -45,8 +45,7 @@ theoremₛ supp_entry_l {B S s b t} (hS : Supp_d M B S) (ht : M.mem t S)
     (h : Entry_d M s b t) : M.mem s S ∧ M.mem b B := by
   obtain_dep ⟨p, hp, hpt⟩ := h
   obtain_dep ⟨s', b', hp', hs, hb⟩ := hS t ht p hpt
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-  exact ⟨hs, hb⟩
+  chaseₛ
 
 /-- 子名称与标签都来自同一个模型内支撑集和条件集。 -/
 theoremₛ name_entry_l {B s b t} (ht : Name_d M B t) (h) :
@@ -149,8 +148,7 @@ theoremₛ name_adjoin_l (hP hU) {B S t} (hS : Supp_d M B S)
   rcases (hW s).mp hs with hs | rfl
   · obtain_dep ⟨v, b, h, hv, hb⟩ := hS s hs p hp
     exact ⟨v, b, h, (hW v).mpr (Or.inl hv), hb⟩
-  · obtain_dep ⟨v, b, h, hv, hb⟩ := ht p hp
-    exact ⟨v, b, h, (hW v).mpr (Or.inl hv), hb⟩
+  · chaseₛ
 
 theoremₛ name_subset_l (hP hU) {B s t} (ht : Name_d M B t)
     (h : ∀ p, M.mem p s → M.mem p t) : Name_d M B s := by
@@ -201,8 +199,7 @@ theoremₛ name_unfold_l (O : Name_ops_d M) (B t : M.Domain) :
     balance via [hS t ht p hp]
   · intro h
     obtain ⟨T, hT⟩ := O.collection B t (fun p hp => by
-      obtain_dep ⟨s, b, h, hb, S, hs, hS⟩ := h p hp
-      exact_pack ⟨S, s, b, h, hs, hb, hS⟩)
+      balance via [h])
     obtain_dep ⟨F, hF⟩ := O.separation B T
     obtain_dep ⟨S, hS⟩ := O.union F
     have hs : Supp_d M B S := by
@@ -333,8 +330,7 @@ theoremₛ val_mem_l {B t : M.Domain} {U : M.Domain → Prop} {x y : SG_set.{v}}
   constructor
   · intro hy
     obtain ⟨a, ha, rfl⟩ := (Forcing.val_mem_l U G y).mp hy
-    obtain_dep ⟨s, hs, hg⟩ := rep_child_l M hG a
-    exact_pack ⟨s, G.val a G.root, hs, ha, G.at_node a, hg, rfl⟩
+    balance via [rep_child_l M hG a]
   · rintro ⟨s, b, hs, hu, H, hH, rfl⟩
     obtain_dep ⟨ht, c, hr, hf, hb⟩ := hG
     obtain_dep ⟨a, ha, hc, hv⟩ := hb G.root s b (hr ▸ hs)

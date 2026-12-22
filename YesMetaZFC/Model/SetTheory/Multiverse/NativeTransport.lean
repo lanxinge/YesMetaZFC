@@ -33,8 +33,7 @@ theoremₛ gh_sat_image_l {M : FirstOrder.Structure.{0,0,0,u} ℒ} {N : FirstOrd
     · funext t i
       exact nomatch i
     · funext t i
-      cases t
-      exact er _
+      balance [er]
   have read (φ : OpenFormula ℒ (s :: Δ)) (x : M.Carrier s) :
       φ.satisfies (ρ.pushFree x) ↔ φ.satisfies (η.pushFree (e.map s x)) := by
     simpa only [FirstOrder.Env.map_pushFree, map] using e.formula_iff onto φ (ρ.pushFree x)

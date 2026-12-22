@@ -1,5 +1,6 @@
 import YesMetaZFC.SetTheory.Definitional.Project.Order
 import YesMetaZFC.Tactic.DSL.Schema
+import YesMetaZFC.Tactic.Chase
 import YesMetaZFC.SetTheory.Extension
 import YesMetaZFC.Model.SetTheory.OrderSemantics
 /-!
@@ -159,8 +160,7 @@ theorem output_mem_of_pairMember {ℳ : Structure.{u}}
   have hInput := hFunction.input_mem_of_pairMember hPair
   rcases hFunction.2.2 input hInput with
     ⟨selected, hSelectedTarget, hSelectedPair⟩
-  have hOutputEq :=
-    hFunction.1.2 input output selected hPair hSelectedPair
+  have hOutputEq : output = selected := by chaseₛ
   simpa [hOutputEq] using hSelectedTarget
 end IsSetFunctionFromTo
 /-- `restriction` 正好是 `function` 在 `source` 上的限制。 -/
@@ -172,6 +172,9 @@ noncomputable def IsRestrictionOf {ℳ : Structure.{u}}
       PairMember 𝕀 input output restriction ↔
         ℳ.mem input source ∧
           PairMember 𝕀 input output function
+
+attribute [chase_open] MemberSubset IsDomainOf IsRestrictionOf IsSetInjectionFromTo IsSetInjective
+
 namespace IsSetRelation
 /-- 关系集合的成员可由它编码的坐标和纸面关系成员性刻画。 -/
 theorem mem_iff_pairMember {ℳ : Structure.{u}}
@@ -183,9 +186,7 @@ theorem mem_iff_pairMember {ℳ : Structure.{u}}
         𝕀.Codes pair left right ∧
           ℳ.PairMember 𝕀 left right relation := by
   constructor
-  · intro hMember
-    rcases hRelation pair hMember with ⟨left, right, hCode⟩
-    balance via []
+  · balance via [hRelation]
   · rintro ⟨left, right, hCode, encoded, hEncoded, hMember⟩
     have hEq := 𝕀.unique hCode hEncoded
     simpa [hEq] using hMember
@@ -200,11 +201,7 @@ theorem eq_of_pairMember_iff {ℳ : Structure.{u}}
   apply hExt.eq_of_same_members left right
   intro pair
   rw [hLeft.mem_iff_pairMember, hRight.mem_iff_pairMember]
-  constructor
-  · rintro ⟨input, output, hCode, hMember⟩
-    exact ⟨input, output, hCode, by balance [Iff.mp, hPairs]⟩
-  · rintro ⟨input, output, hCode, hMember⟩
-    exact ⟨input, output, hCode, by balance [Iff.mpr, hPairs]⟩
+  chaseₛ
 end IsSetRelation
 namespace IsRestrictionOf
 /-- 单值函数的任意限制仍是单值函数。 -/
@@ -216,10 +213,7 @@ theorem isSetFunction {ℳ : Structure.{u}}
     ℳ.IsSetFunction 𝕀 restriction := by
   constructor
   · exact hRestriction.1
-  · intro input first second hFirst hSecond
-    refine_balance [hFunction.2 input]
-    · exact (hRestriction.2 input first).mp hFirst |>.2
-    · exact (hRestriction.2 input second).mp hSecond |>.2
+  · chaseₛ
 /-- 函数在其定义域子集上的限制以该子集为精确定义域。 -/
 theorem isDomainOf {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -227,16 +221,7 @@ theorem isDomainOf {ℳ : Structure.{u}}
     {restriction function source domain : ℳ.Domain} (hRestriction :
       ℳ.IsRestrictionOf 𝕀 restriction function source) (hDomain : ℳ.IsDomainOf 𝕀 domain function)
     (hSubset : ℳ.MemberSubset source domain) :
-    ℳ.IsDomainOf 𝕀 source restriction := by
-  intro input
-  constructor
-  · intro hInput
-    rcases (hDomain input).mp (hSubset input hInput) with
-      ⟨output, hPair⟩
-    exact
-      ⟨output, (hRestriction.2 input output).mpr ⟨hInput, hPair⟩⟩
-  · rintro ⟨output, hPair⟩
-    exact (hRestriction.2 input output).mp hPair |>.1
+    ℳ.IsDomainOf 𝕀 source restriction := by chaseₛ
 /-- 函数限制到定义域子集后仍取值于原目标集。 -/
 theorem isSetFunctionFromTo {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
@@ -248,20 +233,13 @@ theorem isSetFunctionFromTo {ℳ : Structure.{u}}
     ℳ.IsSetFunctionFromTo 𝕀 restriction source target := by
   refine ⟨hRestriction.isSetFunction hFunction.1,
     hRestriction.isDomainOf hFunction.2.1 hSubset, ?_⟩
-  intro input hInput
-  rcases hFunction.2.2 input (hSubset input hInput) with
-    ⟨output, hOutput, hPair⟩
-  exact ⟨output, hOutput, (hRestriction.2 input output).mpr ⟨hInput, hPair⟩⟩
+  chaseₛ
 /-- 同一函数在同一源集上的两个限制相等。 -/
 theorem eq {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}
     {𝕀 : 𝒞.Interpretation ℳ} (hExt : Extensional ℳ)
     {left right function source : ℳ.Domain} (hLeft : ℳ.IsRestrictionOf 𝕀 left function source) (hRight : ℳ.IsRestrictionOf 𝕀 right function source) :
-    left = right := by
-  apply IsSetRelation.eq_of_pairMember_iff hExt hLeft.1 hRight.1
-  intro input output
-  exact
-    (hLeft.2 input output).trans (hRight.2 input output).symm
+    left = right := by chaseₛ
 /-- 先限制到外层源集、再限制到其子集，等于直接限制原函数。 -/
 theorem trans {ℳ : Structure.{u}}
     {𝒞 : Definitional.Project.OrderedPairConvention}

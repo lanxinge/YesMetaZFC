@@ -83,8 +83,7 @@ theoremₛ ssat_submodel_l (hZF : M.Models ZF) {ω c d X R N S C E D F n k f}
   rcases hF.2.2 r a ha with ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩ | ⟨i, j, hs, hi, hj⟩
   · obtain_dep ⟨x, hx, hix⟩ := ((hD f).mp hf).2.2 i hi
     obtain_dep ⟨y, hy, hjy⟩ := ((hD f).mp hf).2.2 j hj
-    have rel : M.PairMember I x y R ↔ M.PairMember I x y S :=
-      ⟨fun h => (hS.relation x y).mpr ⟨hx, hy, h⟩, fun h => ((hS.relation x y).mp h).2.2⟩
+    have rel : M.PairMember I x y R ↔ M.PairMember I x y S := by chaseₛ [hS]
     exact (ssat_rel_l I hZF hF hH ha hs hE hfE hix hjy).trans
       (rel.trans (ssat_rel_l I hZF hF hJ ha hs hD hf hix hjy).symm)
   · obtain_dep ⟨x, _, hix⟩ := ((hD f).mp hf).2.2 i hi

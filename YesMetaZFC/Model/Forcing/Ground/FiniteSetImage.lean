@@ -32,7 +32,6 @@ theoremₛ image_finite_set_iff_l (Z : M.Models ZF) (W : N.Models ZF) (e : M.Dom
     obtain_dep ⟨x, hx, xz⟩ := bij.2 (e z) (mem.mpr hz)
     obtain_dep ⟨b, hb, rfl⟩ := (full a x).mp hx
     exact ⟨b, hb, (read b z).mpr xz⟩
-  obtain_dep ⟨g, hg⟩ := (show M.Equinumerous I a X from ⟨f, bf⟩).symm Z I
-  exact ⟨a, ha, g, hg.1⟩
+  balance via [(show M.Equinumerous I a X from ⟨f, bf⟩).symm Z I]
 
 end YesMetaZFC.Model.Forcing.Internal

@@ -76,9 +76,7 @@ theoremₛ Rf_hull_d.eval_l {b A U E n L F b' A' U' E' n' L' F'}
   have fixed := h.map.omega_l I hZF hw h.transitive vt h.model h.target hω
   let ρ : Env M 8 := ⟨fun i => [ω,b,A,U,E,n,L,F].get i,fun _ => ω⟩
   let η : Env M 8 := ⟨fun i => [ω,b',A',U',E',n',L',F'].get i,fun _ => ω⟩
-  have images : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) π :=
-    Fin.cases fixed (Fin.cases bb (Fin.cases aa (Fin.cases uu (Fin.cases ee
-      (Fin.cases nn (Fin.cases ll (Fin.cases ff (fun i => Fin.elim0 i))))))))
+  have images : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) π := by rowₛ
   have tr := smap_delta_l I hZF hw h.transitive vt h.model h.target h.map
     (fb_program_m (.bound 0) (.bound 1) (.bound 5) (.bound 6) (.bound 7))
     (by simp -implicitDefEqProofs) (fb_program_delta_l ..) ρ η images
@@ -189,8 +187,7 @@ theoremₛ Rf_hull_d.program_fixed_l (hω : M.mem ω P) {n F} (program : Sfm_d I
     · balance [finish, old]
     · balance [finish, old]
   have fn : M.IsSetFunctionFromTo I F n L := ⟨program.2.1.2.1,program.2.1.2.2,fun r hr => by
-    obtain_dep ⟨a,ra⟩ := (program.2.1.2.2 r).mp hr
-    exact ⟨a,(node ra).1,ra⟩⟩
+    chaseₛ [program.2.1.2]⟩
   have f := fn0_of_function_l (ZF.modelsKP hZF) fn
   have hf := h.finite_closed_l hZF hw hω (h.transitive L hl) program.1 f
   exact ⟨L,hl,f,ll,h.map.fixed_function_l hZF hw h.transitive vt h.model h.target (nat n program.1)
@@ -258,9 +255,7 @@ theoremₛ Smap_d.smem_preimage_l ..
     exact (map.entry_l hZF hw xt yt mx my xx yy uu).trans
       ((target.2 x' y').trans ((and_iff_right hx').trans ((and_iff_right hy').trans
         (map.member_l I hZF hw mx my xx yy).symm)))
-  exact ⟨fun edge => ⟨(source.2.2.2 x y edge).1,(source.2.2.2 x y edge).2,
-    (compare (source.2.2.2 x y edge).1 (source.2.2.2 x y edge).2).mp edge⟩,
-    fun ⟨hx,hy,mem⟩ => (compare hx hy).mpr mem⟩
+  chaseₛ [source.2.2]
 
 /-- 原函数性及完整定义域由像恢复；不要求源壳存在值域集合。 -/
 theoremₛ Smap_d.function_preimage_l {ω c d X R Y S π A B f g}
@@ -309,8 +304,7 @@ theoremₛ Rf_hull_d.restrict_l {ω T α V d S P c R π : M.Domain} {Φ : List L
   have fn : M.IsSetFunctionFromTo I j A B := ⟨initial.1,initial.2.1,fun x hx => by
     obtain_dep ⟨y,_,xy⟩ := initial.2.2 x hx
     exact ⟨y,(h.map.member_l I hZF hw h.model h.target ((cut.2 x y).mp xy).2 aa).mp hx,xy⟩⟩
-  have inj : M.IsSetInjectionFromTo I j A B := ⟨fn,fun x y z xz yz =>
-    h.map.1.2 x y z ((cut.2 x z).mp xz).2 ((cut.2 y z).mp yz).2⟩
+  have inj : M.IsSetInjectionFromTo I j A B := by chaseₛ [h.map]
   obtain_dep ⟨C,codes⟩ := scode_exists_l I hZF hw
   refine ⟨j,⟨inj,C,codes,?_⟩,cut⟩
   intro q f g hq hf hg assign

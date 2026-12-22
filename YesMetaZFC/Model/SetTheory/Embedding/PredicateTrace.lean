@@ -63,6 +63,9 @@ noncomputable def Smap_d (ω c d X Y j : M.Domain) : Prop := M.IsSetInjectionFro
     M.IsSetFunctionFromTo I g ω Y → Smap_assign_d I ω j f g →
       (Satisfies_d I ω c a f ↔ Satisfies_d I ω d a g)
 
+attribute [chase_arrow j] Smap_d
+attribute [chase_project] Smap_d
+
 set_predicate Smap_check_d / smap_m (ω c d X Y j) in M using I satisfies smap_read_l :=
   ⟪Formula.satisfies_isInjectionFromTo_iff(j, X, Y) ∧ (∃ C, scode_sat_l(ω, C) ∧
     (∀ a ∈ C, ∀ f g, Formula.satisfies_isFunctionFromTo_iff(f, ω, X) →
@@ -93,6 +96,8 @@ theoremₛ Smap_d.ssat_l (hE) {ω c d X R Y S E K j n F r f g}
 set_predicate Spred_emb_d / spred_emb_m (ω X A Y B j) in M using I :=
   ⟪∃ c R d S, spred_sat_l(c, X, A, R) ∧ spred_sat_l(d, Y, B, S) ∧ smap_sat_l(ω, c, d, X, Y, j)⟫
 
+
+attribute [chase_arrow j] Spred_emb_d
 
 /-- 同一个完整公式码集合和恒等图给出全内部初等性。 -/
 theoremₛ smap_identity_of_graph_l (ext : Extensional M) {ω X c C j}
@@ -162,19 +167,14 @@ theoremₛ Smap_d.relation_l (hZF) {ω c d X R Y S j x y x' y'}
     M.PairMember I x y R ↔ M.PairMember I x' y' S := by
   exact smap_source_l I hZF hω hm hn hj (n := 2)
     (.mem (.bound (Fin.succ 0)) .newest) ⟨rfl, rfl⟩
-    ⟨Fin.cases ⟨y, hj.1.1.input_mem_of_pairMember hy⟩ (fun _ => ⟨x, hj.1.1.input_mem_of_pairMember hx⟩),
-      fun _ => ⟨x, hj.1.1.input_mem_of_pairMember hx⟩⟩
-    ⟨Fin.cases ⟨y', hj.1.1.output_mem_of_pairMember hy⟩ (fun _ => ⟨x', hj.1.1.output_mem_of_pairMember hx⟩),
-      fun _ => ⟨x', hj.1.1.output_mem_of_pairMember hx⟩⟩ (Fin.cases hy (fun _ => hx))
+    envₛ[⟨y, hj.1.1.input_mem_of_pairMember hy⟩, ⟨x, hj.1.1.input_mem_of_pairMember hx⟩]
+    envₛ[⟨y', hj.1.1.output_mem_of_pairMember hy⟩, ⟨x', hj.1.1.output_mem_of_pairMember hx⟩] (Fin.cases hy (fun _ => hx))
 
 /-- 隶属结构之间的完整初等图反映实际隶属关系。 -/
 theoremₛ Smap_d.member_l (hZF) {ω c d X R Y S j x y x' y'}
     (hω) (hm : Smem_d I c X R) (hn : Smem_d I d Y S) (hj hx hy) : M.mem x y ↔ M.mem x' y' := by
   have tr := hj.relation_l I hZF hω hm.1 hn.1 hx hy
-  exact ⟨fun h => ((hn.2 x' y').mp (tr.mp ((hm.2 x y).mpr
-    ⟨hj.1.1.input_mem_of_pairMember hx, hj.1.1.input_mem_of_pairMember hy, h⟩))).2.2,
-    fun h => ((hm.2 x y).mp (tr.mpr ((hn.2 x' y').mpr
-      ⟨hj.1.1.output_mem_of_pairMember hx, hj.1.1.output_mem_of_pairMember hy, h⟩))).2.2⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -309,6 +309,8 @@ theoremₛ spred_delta_l (hZF) {ω X A Y B j} (hω h) (hX : M.TransitiveSet X) (
     by transferₛ via hY
   exact hr.symm.trans (tr.trans hs)
 
+attribute [transfer_link] spred_delta_l spred_source_l
+
 /-- 全称量词覆盖目标载体中的全部对象，包括不在 j 的像中的有限支撑。 -/
 theoremₛ spred_forall_delta_l (hZF) {ω X A Y B j} (hω h hX hY)
     {n} (φ : Formula 1 (n + 1)) (hf : φ.FreeClosed) (hd : φ.IsDelta0) (ρ η hp) :
@@ -405,6 +407,8 @@ theoremₛ smap_delta_l (hZF : M.Models ZF) {ω c d X R Y S q}
   obtainₛ z, hz := ⟪∅[M]⟫
   exact spred_delta_l I hZF hω ⟨c, R, d, S, hm.empty_pred_l I hz, hn.empty_pred_l I hz, hq⟩ hX hY φ hf hd ρ η hp
 
+attribute [transfer_link] smap_delta_l smap_source_l
+
 theoremₛ Smap_d.omega_l (hZF) {ω c d X R Y S q}
     (hω hX hY hm hn hq)
     (hωX : M.mem ω X) : M.PairMember I ω ω q := by
@@ -419,6 +423,8 @@ theoremₛ Smap_d.omega_l (hZF) {ω c d X R Y S q}
   have eq := hZF.1.eq_of_same_members Ω ω (fun n =>
     ⟨fun hn => KPi.n0_in_inductive_l (ZF.models_kpi_l hZF) hω.1 (hΩ.2 n hn), hω.2 Ω hΩ.1 n⟩)
   exact eq ▸ hωΩ
+
+attribute [chase_point] Smap_d.omega_l
 
 end YesMetaZFC.SetTheory.Internal
 

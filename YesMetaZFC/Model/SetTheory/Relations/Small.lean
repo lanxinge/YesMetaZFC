@@ -71,8 +71,7 @@ theoremₛ rr_capture_l {Y S H Γ k D d Z}
   obtain_dep ⟨A, hA, hAZ⟩ := (image Z).mp (closed d Z hd hZ hDH sub)
   refine ⟨A, hA, hAZ, fun s hs => ?_⟩
   obtain_dep ⟨x, hx, hsx⟩ := fk.1.2.2 s (hΓ A hA s hs)
-  obtain_dep ⟨r, hr, hrx⟩ := (pred D d hDd x).mp (sub x hx ((pred A Z hAZ x).mpr ⟨s, hs, hsx⟩))
-  exact fk.2 r s x hrx hsx ▸ hr
+  chaseₛ
 
 /-- 每个实际坐标子集都是共同低层中的同一个集合，而不只是与之同构。 -/
 theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
@@ -94,11 +93,7 @@ theoremₛ Rt_source_d.recover_l (hZF) {ω c X R c' Y S q H Γ k D d t P}
     constructor
     · intro hs
       obtain_dep ⟨hsD, x, hsx, hxZ⟩ := (trace s).mp hs
-      have sk := ((ht.2 s x).mp hsx).2
-      have hxQ := (cut x (fk.1.output_mem_of_pairMember sk)).mpr
-        ⟨(pred D d hDd x).mpr ⟨s, hsD, sk⟩, hxZ⟩
-      obtain_dep ⟨y, hy, hyx⟩ := (pred A₀ Q hAQ x).mp hxQ
-      exact fk.2 y s x hyx sk ▸ hy
+      chaseₛ
     · intro hs
       obtain_dep ⟨x, hx, sk⟩ := fk.1.2.2 s (hΓ A₀ hA₀ s hs)
       obtain_dep ⟨hxd, hxZ⟩ := (cut x hx).mp ((pred A₀ Q hAQ x).mpr ⟨s, hs, sk⟩)
@@ -117,8 +112,7 @@ theoremₛ Rt_source_d.field_l (hZF) {ω c X R c' Y S q D d t P}
     obtain_dep ⟨_, _, trace⟩ := (hP A).mp hA
     exact fun s hs => ((trace s).mp hs).1
   refine ⟨bounds, (hP D).mpr ⟨d, hd, fun s => ⟨fun hs => ?_, And.left⟩⟩, ?_, ?_⟩
-  · obtain_dep ⟨x, _, hsx⟩ := ft.2.2 s hs
-    exact ⟨hs, x, hsx, domain s x hsx⟩
+  · chaseₛ
   · intro A hA
     obtain_dep ⟨B, hB, trA⟩ := (hP A).mp hA
     obtain_dep ⟨Q, hQ, cut⟩ := sc_cut_raw_l I hZF hω hm theory model hq false hd hB

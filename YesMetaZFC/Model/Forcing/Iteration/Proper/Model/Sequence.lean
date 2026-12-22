@@ -143,8 +143,7 @@ theoremₛ row_model_sequence_l {ω χ H c T d N S β α D V}
       (∀ i X, Entry_d M i X E → Dense_set_d M D V D X) ∧
       (∀ X, M.mem X N → Dense_set_d M D V D X → ∃ i, M.mem i ω ∧ Entry_d M i X E) ∧
       ∀ p, M.mem p N → Row_d M β p → Row_supp_d I true ω p → Row_d M γ p := by
-  obtain_dep ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩ := selem_cofinal_sequence_l I hZF hω
-    (ZF.h_transitive_l I hZF hH) hT hSub hElem hN hβ hβN hαβ hαN
+  obtain_dep ⟨A, γ, F, hA, hγ, hγβ, hF, hc, hα⟩ := fillₛ selem_cofinal_sequence_l via [hZF, ZF.h_transitive_l I hZF hH]
   obtain_dep ⟨E, hE, hd, he⟩ := mstr_dense_sequence_l hZF hN hD L
   refine_pack ⟨A, γ, F, E, hA, hγ, hγβ, hF, hc, hα, hE, hd, he, fun p hp hr hs => ?_⟩
   exact ⟨hr.graph, hr.functional, fun i s his => hγ.2.1 i ((hA i).mpr

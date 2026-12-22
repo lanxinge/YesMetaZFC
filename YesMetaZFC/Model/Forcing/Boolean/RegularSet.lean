@@ -55,15 +55,14 @@ theoremₛ Bv_mem_d.value_l {B R z b τ q V a : M.Domain} (value O) {U : M.Domai
 theoremₛ bv_mem_graph_l (B R z b τ Q : M.Domain) : ∃ P F, M.IsPowerSetOf P B ∧
     M.IsSetFunctionFromTo I F Q P ∧
     ∀ q V, Entry_d M q V F ↔ M.mem q Q ∧ Bv_mem_d B R z b τ q V := by
-  obtainₛ P, power := ⟪𝒫(B)⟫
-  obtainₛ (point) F, fn, values := ⟪q ∈ Q ↦ V ∈ P | Bv_mem_d(B, R, z, b, τ, q, V)⟫ using I
+  letₛ (point) F := ⟪q ∈ Q ↦ V ∈ (𝒫(B) as P) | Bv_mem_d(B, R, z, b, τ, q, V)⟫ using I with fn, values
   case value =>
     intro q _
     obtain_dep ⟨V, hv⟩ := bv_mem_exists_l hZF B R z b τ q
-    refine ⟨V, (power V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
+    refine ⟨V, (hP V).mpr (fun p hp => ((hv p).mp hp).1), hv, ?_⟩
     intro W hw
     exact hZF.1.eq_of_same_members V W (fun p => (hv p).trans (hw p).symm)
-  exact ⟨P,F,power,fn,values⟩
+  exact ⟨P,F,hP,fn,values⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_0_NameValue
@@ -105,10 +104,9 @@ theoremₛ ropen_sat_l {d} (ρ : Env M d) (B R z V : Term d) :
       fun p hp hz dense => closed p hp hz (fun q hq => (dense q hq.1 hq).imp fun r hr => hr.2)⟩
 
 theoremₛ ropen_family_l (B R z : M.Domain) : ∃ K, ∀ V, M.mem V K ↔ Ropen_d B R z V := by
-  obtainₛ P, power := ⟪𝒫(B)⟫
-  obtainₛ K, members := ⟪V ∈ P | ropen_sat_l(B, R, z, V)⟫
+  letₛ K := ⟪V ∈ (𝒫(B) as P) | ropen_sat_l(B, R, z, V)⟫ with members
   refine ⟨K,fun V => (members V).trans ?_⟩
-  exact ⟨And.right,fun h => ⟨(power V).mpr (fun p hp => (h.1 p hp).1),h⟩⟩
+  exact ⟨And.right,fun h => ⟨(hP V).mpr (fun p hp => (h.1 p hp).1),h⟩⟩
 
 theoremₛ ropen_inter_l {B R z A C} (left : Ropen_d B R z A) (right : Ropen_d B R z C) :
     ∃ V, Ropen_d B R z V ∧ ∀ p, M.mem p V ↔ M.mem p A ∧ M.mem p C := by

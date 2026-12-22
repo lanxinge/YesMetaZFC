@@ -211,8 +211,7 @@ private theoremₛ image_sfm_kp_l {ω n F X} (hω : M.IsOmega ω) (hw : N.IsOmeg
 /-- 包含非标准程序的内部公式码全集在成员满嵌入下精确保持。 -/
 theoremₛ image_scode_kp_l (power : ∀ A, ∃ P, M.IsPowerSetOf P A) {ω C} (hω hw)
     (hC : Scode_d I ω C) : Scode_d J (e ω) (e C) := by
-  obtainₛ P, hP := ⟪ω ×ₖ ω⟫
-  obtainₛ Q, hQ := ⟪ω ×ₖ P⟫
+  letₛ Q := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫
   have hP' := image_product_l (hEM := kpM.1) (hPM := KP.exists_pair kpM)
     (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e hi he hP
   have hQ' := image_product_l (hEM := kpM.1) (hPM := KP.exists_pair kpM)

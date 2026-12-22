@@ -81,9 +81,8 @@ theoremₛ det_canonical_image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.
   have eqE := copied.unique_l (kp_pair_l (ZF.modelsKP hN)) hN.1 number'
   let ρ : Env M 6 := ⟨fun i => [ω,B,T,E,V,A].get i,fun _ => ω⟩
   have base := (gs_base_iff_l hM space).mpr ⟨finite,number.function,parity⟩
-  have rawBase := (gs_base_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mp
-    ((delta0_image_l e ei ef (gs_base_delta_l (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)) ρ).mp
-      ((gs_base_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).mpr base))
+  have rawBase : Gs_base_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) (e (ρ.bound 4)) := by
+    transferₛ from base via e
   have raw : Gs_det_d (e ω) (e B) (e T) (e E) (e V) (e A) := by
     transferₛ from ((gs_det_iff_l hM space finite number.function parity).mp det) via e
   rw [eqT,eqE] at raw

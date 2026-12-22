@@ -51,8 +51,7 @@ theoremₛ rt_fc_hull_l {N} (tr : M.TransitiveSet N)
       let B' : U.Domain := ⟨B,mem.2⟩
       obtain_dep ⟨E,_,nE⟩ := fq.2.2 n' hn
       have eL := ih E.val ((rt_entry_l tr nn Z.1 n' E Q).mp nE)
-      have law := step n' m' E B' ((rt_successor_l tr nn Z.1 m' n').mpr nm) nE
-        ((rt_entry_l tr nn Z.1 m' B' Q).mpr hB)
+      haveₛ law := step .. ((rt_successor_l tr nn Z.1 m' n').mpr nm) nE ((rt_entry_l tr nn Z.1 m' B' Q).mpr hB)
       intro x hx
       let x' : U.Domain := ⟨x,tr B mem.2 x hx⟩
       exact ((law x').mp hx).elim (eL x) (fun v => closed x (fc_value_mono_l I eL (value v)))

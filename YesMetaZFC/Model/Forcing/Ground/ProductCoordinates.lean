@@ -90,9 +90,7 @@ theoremₛ Smem_d.product_coordinates_l
     (ordinal (hw.isOrdinal (ZF.modelsKP native))).transitive n.val (member.mp hn)
   have ff : M.IsSetFunction I f := ⟨cut.1,fun i a b ia ib =>
     seq.2.1.2 i a b ((cut.2 i a).mp ia).2 ((cut.2 i b).mp ib).2⟩
-  have dom : M.IsDomainOf I n.val f := fun i =>
-    ⟨fun hi => ((seq.2.2 i).mp (small i hi)).elim fun K edge => ⟨K,(cut.2 i K).mpr ⟨hi,edge⟩⟩,
-      fun ⟨K,edge⟩ => ((cut.2 i K).mp edge).1⟩
+  have dom : M.IsDomainOf I n.val f := by chaseₛ [seq.2, cut]
   have coords i K : Rd_entry_d i K f ↔ M.mem i n.val ∧ Fp_coord_d X P.val G i K :=
     (cut.2 i K).trans ((and_congr_right fun _ => rows i K).trans
       ⟨fun ⟨hi,_,spec⟩ => ⟨hi,spec⟩,fun ⟨hi,spec⟩ => ⟨hi,small i hi,spec⟩⟩)

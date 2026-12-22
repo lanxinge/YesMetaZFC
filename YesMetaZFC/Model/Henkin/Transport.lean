@@ -488,9 +488,7 @@ theoremₛ Formula.eliminatePersistentWitness_emptyFree_of_not_uses
       (persistentImage (σ := σ) (bound := bound) (free := []) witnessSort)
       hNoWitness,
     hFree]
-  exact Formula.substituteMapped_of_renaming
-    (σ := HSignature σ)
-    (VariableRenaming.empty : VariableRenaming [] [witnessSort]) formula
+  balance [Formula.substituteMapped_of_renaming]
 
 /-- 新见证实例消去后正好成为规范打开的量词体。 -/
 @[simp] theoremₛ Formula.eliminatePersistentWitness_witnessInstance
@@ -1047,10 +1045,7 @@ theoremₛ eliminatePersistentWitness_sentences
             rest.map (Formula.weakenFree (σ := HSignature σ) witnessSort)
       rw [Formula.eliminatePersistentWitness_sentence_of_not_uses
           (σ := σ) witnessSort witnessIndex sentence hSentence]
-      exact congrArg
-        (List.cons
-          (Formula.weakenFree (σ := HSignature σ) witnessSort sentence))
-        (by simpa [FreshVariable.extendContext] using ih hRest)
+      balance [congrArg, ih]
 
 /-- 持久见证消去与局部上下文的规范蕴含编译交换。 -/
 @[simp] theoremₛ eliminatePersistentWitness_discharge
@@ -1069,8 +1064,7 @@ theoremₛ eliminatePersistentWitness_sentences
   | nil =>
       rfl
   | cons assumption rest ih =>
-      simpa [Context.discharge] using
-        ih (Formula.imp assumption formula)
+      balance [ih]
 
 end Context
 

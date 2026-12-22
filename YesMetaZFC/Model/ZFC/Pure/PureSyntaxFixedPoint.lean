@@ -79,8 +79,7 @@ theoremₛ equation (hℳ) (kind : Kind) (depth length code : Carrier ℳ) :
       (first := kind) (second := other) (d := depth) (l := length) (c := code)
       (d' := d) (l' := l) (c' := c) hEqual
     exact hCondition
-  · intro hCondition
-    exact_pack ⟨kind,depth,length,code,rfl,hCondition⟩
+  · balance via []
 
 noncomputable def query2Source (kind : Kind) : Formula S [] [s,s,s] :=
     (membership_formula (tupleTerm kind (.fvar (.there .here)) ∅ₘ (.fvar (.there (.there .here)))) (.fvar .here))

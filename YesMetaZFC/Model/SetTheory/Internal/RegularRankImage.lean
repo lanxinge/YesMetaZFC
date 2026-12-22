@@ -25,8 +25,7 @@ theoremₛ _root_.YesMetaZFC.SetTheory.Rr_d.image_l {ω c d X R Y S j A A' E E' 
   obtain_dep ⟨B, hB, coords⟩ := algebra.envelope_l (hj.1.1.input_mem_of_pairMember ff)
   have fn : Fn0_d A B F := fn0_of_function_l (ZF.modelsKP hZF)
     ⟨rank.function, rank.domain, fun a ha => by
-      obtain ⟨δ, hd⟩ := (rank.domain a).mp ha
-      exact ⟨δ, (coords a δ hd).2, hd⟩⟩
+      chaseₛ [rank.domain]⟩
   obtain_dep ⟨B', _, bb⟩ := hj.1.1.2.2 B hB
   have fn' := (hj.function_l hZF hω hX hY hm hn aa bb ff).mp fn
   -- 极限性和下界由同一个有界全称句子保持。

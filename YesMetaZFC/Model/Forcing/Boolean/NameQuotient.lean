@@ -66,8 +66,7 @@ theoremₛ quotient_iteration_l {Q T w τ ν} (O : Cond_order_d M Q T w)
     b₀ b (small.proper b₀ hb₀).1 ⟨pos.1,pos.2,bb₀⟩ force₀
   obtain_dep ⟨W,C,S,_,step,OC⟩ := two_step_l O hZF (qval_name_l value) (qval_name_l relation) (small.proper b hb).1 force
   have compose := two_step_compose_l O hZF small step OC hb value relation generic'
-  have congruence : ∀ x y, E.mem x D → E.mem y D → (Entry_d E x y V ↔ Entry_d E x y J) :=
-    fun x y hx hy => ⟨fun xy => (graph x y).mpr ⟨hx,hy,xy⟩,fun xy => ((graph x y).mp xy).2.2⟩
+  have congruence : ∀ x y, E.mem x D → E.mem y D → (Entry_d E x y V ↔ Entry_d E x y J) := by chaseₛ
   exact_pack ⟨b,W,C,S,J,hb,⟨pos.1,pos.2,bc⟩,step,OC,graph,OJ,hJ,compose.1,compose.2.1,
     by balance [two_step_iso_l]⟩
 
@@ -150,8 +149,7 @@ theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
   have eq : D' = D := hE.eq_of_same_members D' D (fun y => by
     apply (name.value_l hZF h.small small value j checks y).trans
     constructor
-    · rintro ⟨X,a,_,nz,xa,hit,rfl⟩
-      exact (criterion X a xa).mpr ⟨nz,hit⟩
+    · chaseₛ
     · intro hy
       obtain_dep ⟨X,hx,_,rfl,_⟩ := (quotient y).mp hy
       obtain_dep ⟨a,_,xa⟩ := projection.2.2 X hx
@@ -208,8 +206,7 @@ theoremₛ Nh_d.quotient_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
   have b'c := h.small.trans b' c₀ c bound.1 hc₀'.1 (small.proper c hc).1 bound.2.2 c₀c
   have first := ropen_extension_l hZF h.big h.cone h.localFamily h.localOrder h.target.toBoolean_d
     h.localEmpty generic ⟨p,hp,h.point⟩
-  have second := coupling.identification_l hZF small targetGeneric correspondence hb' b'u (small.proper c hc).1 b'c
-    name relation j ji checks step OC compose
+  haveₛ second := coupling.identification_l via [(small.proper c hc).1]
   refine_pack ⟨H,small,original,A,J,sub,⟨u,hu,hitU⟩,cut,algebra,hom,inj,P,projection,adjoint,
     c,hc,j,ji,full,checks,D,quotient,order,criterion,quotientGeneric,Γ,basis,basisGraph,trace,ξ,ν,name,value,checks V ν relation,
     b',W,C',S',J',hb',step,OC,edges,OJ,genericJ,compose,recover,f,fval,fmem,fi,fs,?_⟩

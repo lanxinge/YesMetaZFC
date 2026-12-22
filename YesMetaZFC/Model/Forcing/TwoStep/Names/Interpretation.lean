@@ -66,8 +66,7 @@ private theoremₛ curry_collect_l (hZF B C x)
   obtainₛ (via [hA, h]) D₀, hd := ⟪∀ a ∈ A, ∃ H ∈ D₀, Curry_graph_d(B, C, H) ∧ ∃ t, Entry_d(a, t, H)⟫
   obtainₛ D, hD := ⟪H ∈ D₀ | Curry_graph_d(B, C, H)⟫
   refine ⟨D, fun H hH => ((hD H).mp hH).2, fun a c hac => ?_⟩
-  obtain_dep ⟨H, hH, hφH⟩ := hd a ((hA a).mpr ⟨c, hac⟩)
-  obtain_dep ⟨hH', t, ht⟩ := hφH
+  obtain_dep ⟨H, hH, hH', t, ht⟩ := hd a ((hA a).mpr ⟨c, hac⟩)
   exact ⟨H, t, (hD H).mpr ⟨hH, hH'⟩, ht⟩
 
 theoremₛ curry_exists_l (hZF B C x) : ∃ t, Curry_d M B C x t := by
@@ -172,8 +171,7 @@ theoremₛ curry_val_entry_l (h)
   · rintro ⟨r, hr, hrv⟩
     obtain_dep ⟨a, c, y, p, s, u', q', hac, hc, hcp, hp, hay, hyu, hsq, hr'⟩ :=
       (curry_val_mem_l O hZF hU h ht hv).mp hrv
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l E hr hr'
-    balance via []
+    chaseₛ
   · rintro ⟨a, c, y, p, s, hac, hc, hcp, hp, hay, hyu, hsq⟩
     obtain_dep ⟨r, hr⟩ := (kpair_interpretation_l E (extension_ext_l O hZF hU) (internal_pair_l O hZF hU)).total u q
     exact ⟨r, hr, (curry_val_mem_l O hZF hU h ht hv).mpr ⟨a, c, y, p, s, u, q, hac, hc, hcp, hp, hay, hyu, hsq, hr⟩⟩
@@ -193,8 +191,7 @@ theoremₛ curry_second_name_l (h)
   let ψ : BinarySchema 0 := { code := .truth }
   have hψ u p : ψ.denote δ u p := True.intro
   obtain_dep ⟨Z, hZ, _, hZE⟩ := name_comp_l M hZF ψ δ B D (fun u hu => by
-    obtain_dep ⟨y, _, hyu⟩ := (hD u).mp hu
-    exact name hyu)
+    balance [name] via [(hD u).mp hu])
   obtain_dep ⟨Y, hY⟩ := name_value_l (R := R) (z := z) (U := U) hZ
   have cover {y u} {a : (E).Domain} (hy : M.mem y W₀) (hu : Curry_d M B C y u)
       (ha : Qval_d M B R z U u a) : a ∈ Y := by
@@ -217,8 +214,7 @@ theoremₛ two_step_name_l (h) .. (hx) :
     ∃ t, Curry_d M B C x t ∧ Name_d M B t ∧ (∀ s, Curry_d M B C x s → s = t) ∧
       ∀ V, Generic_d M B R z V → ∀ Q v : (extension_l M hZF B R z V).Domain,
         Qval_d M B R z V A Q → Qval_d M B R z V t v → Name_d (extension_l M hZF B R z V) Q v := by
-  obtain_dep ⟨t, ht, htN, hu⟩ := two_step_curry_l M hZF h x
-  exact ⟨t, ht, htN, hu, fun V hV _ _ hA hv => curry_second_name_l O hZF hV h hx ht hA hv⟩
+  balance [curry_second_name_l] via [two_step_curry_l M hZF h x]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Interpretation

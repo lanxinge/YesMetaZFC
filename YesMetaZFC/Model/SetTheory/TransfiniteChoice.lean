@@ -26,10 +26,8 @@ private theoremₛ tc_prefix_bound_exists_l {α P s} (hs : M.IsTransfiniteSequen
     ∃ X, Tc_prefix_bound_d I α P s X := by
   obtain_dep ⟨i,hi⟩ := hs
   obtainₛ R, hR := ⟪ranₛ(s)⟫ via hi.2
-  obtainₛ B, hB := ⟪⋃R⟫
-  obtainₛ C, hC := ⟪α × B⟫ using I
-  obtainₛ E, hE := ⟪𝒫(C)⟫
-  obtainₛ X, hX := ⟪E ∪ P⟫
+  letₛ C := ⟪α × (⋃R as B)⟫ using I
+  letₛ X := ⟪(𝒫(C) as E) ∪ P⟫
   exact_pack ⟨X,R,B,C,E,hR,hB,hC,hE,hX⟩
 
 include Z in
@@ -87,8 +85,7 @@ theoremₛ ZF.transfinite_choice_layers_l {n} {ω α a} (hw : M.IsOmega ω) (ha 
   refine ⟨Q,hQ.1,fun i Y iY => ?_⟩
   have hi := (hQ.1.2.2 i).mpr ⟨Y,iY⟩
   obtain_dep ⟨s,hs,step⟩ := hQ.2 i hi Y iY
-  obtain_dep ⟨X,hX,hY⟩ := (read s Y).mp step
-  obtain_dep ⟨R,B,C,E,hr,hb,hc,he,hx⟩ := hX
+  obtain_dep ⟨X, ⟨R,B,C,E,hr,hb,hc,he,hx⟩, hY⟩ := (read s Y).mp step
   obtain_dep ⟨⟨β,rank⟩,xY,closed⟩ := hY.cover_l I Z
   have aX : M.mem a X := (hx a).mpr (.inr aP)
   refine ⟨by balance [v_transitive_l] ,fun f fi owned total => ?_⟩

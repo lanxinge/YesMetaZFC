@@ -61,8 +61,7 @@ theoremₛ row_project_name_l (hZF) {ω χ H c J d N S α B R b β E T D V τ p 
   have hxN := selem_restriction_l hZF hω hχ hH hJ hSub hElem hβN hsN hxs
   obtain_dep ⟨u, hxu, hun, _⟩ := zf_check_l M hZF h.base x
   have hσu := hApp r s x v u ⟨hrq.1, hrq.2.1, h.top r hrq.1⟩ hsx hsv hxu heq
-  have huK := mem_force_entry_l h.order hZF hrq.1 hun ha
-    ((hK'.2 u a).mpr ⟨ha, x, hx, hxN, hxs.trans has hαβ, hxu⟩) hra.2.2
+  haveₛ huK := mem_force_entry_l via [h.order, hrq.1, (hK'.2 u a).mpr ⟨ha, x, hx, hxN, hxs.trans has hαβ, hxu⟩, hra.2.2]
   exact ⟨r, hrq, mem_force_left_l h.order hZF hun hσ hK'.1 (eq_force_symm_l hZF hσ hun hσu) huK⟩
 
 end YesMetaZFC.Model.Forcing.Internal

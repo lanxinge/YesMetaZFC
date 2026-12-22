@@ -284,8 +284,7 @@ theoremₛ not_mem_of_negative
       · exact Or.inr hSentence
       · have hNegated : target = .neg sentence := by
           simpa using hTarget
-        subst target
-        exact Or.inl rfl)
+        balance [Or.inl])
   apply hConsistent
   balance [Derives.neg_elim, Derives.assumption, List.mem_cons_self, List.mem_cons_of_mem]
 

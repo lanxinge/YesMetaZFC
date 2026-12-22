@@ -45,14 +45,13 @@ theoremₛ sfm_letter_function_l {M : Structure.{u}} (K : M.Models KP) {ω n F P
 theoremₛ image_sfm_kp_l (K) (L : N.Models KP) {ω n F}
     (hw) (hw' : N.IsOmega (e ω)) :
     Sfm_d (kp_pair_l K) ω n F ↔ Sfm_d (kp_pair_l L) (e ω) (e n) (e F) := by
-  obtainₛ P, product := ⟪ω ×ₖ ω⟫
-  obtainₛ Q, letters := ⟪ω ×ₖ P⟫
-  have product' := image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e inj full product
+  letₛ Q := ⟪ω ×ₖ (ω ×ₖ ω as P)⟫ with letters
+  have product' := image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e inj full hP
   have letters' := image_product_l (hEM := K.1) (hPM := KP.exists_pair K) (hEN := L.1) (hPN := KP.exists_pair L) e inj full letters
   have entry := image_entry_iff_l e inj full (KP.exists_pair K) L.1
   constructor
   · intro h
-    have fn := sfm_letter_function_l K hw h product letters
+    have fn := sfm_letter_function_l K hw h hP letters
     have fn' := image_function_l (hEN := L.1) (hPN := KP.exists_pair L) e inj full fn
     have hn := (image_member_l e inj full).mpr h.1
     refine ⟨hn,⟨hw'.members_areOrdinals L (e n) hn,fn'.1,fn'.2.1⟩,?_⟩
@@ -78,9 +77,8 @@ theoremₛ image_sfm_l {ω n F} (hw hw') :
 /-- 任意目标内部有限程序连同其精确长度回拉，未假定目标程序预先来自源。 -/
 theoremₛ image_sfm_pull_l .. {n F} (hw hw')
     (h : Sfm_d J (e ω) n F) : ∃ m G, Sfm_d I ω m G ∧ e m = n ∧ e G = F := by
-  obtainₛ P, product := ⟪ω × ω⟫ using I
-  obtainₛ Q, letters := ⟪ω × P⟫ using I
-  have product' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full product
+  letₛ Q := ⟪ω × (ω × ω as P)⟫ using I with letters
+  have product' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full hP
   have letters' := image_product_l (hEN := hN.1) (hPN := KP.exists_pair (ZF.modelsKP hN)) e inj full letters
   obtain_dep ⟨m,G,_,_,mn,gF⟩ := image_finite_function_pull_l hM hN e inj full hw hw' h.1
     (sfm_letter_function_l (ZF.modelsKP hN) hw' h product' letters')
@@ -147,8 +145,7 @@ theoremₛ image_finite_space_l {ω b A E} (hw : M.IsOmega ω) (hw' hb) (space :
     obtain ⟨s,hs,rfl⟩ := (full E f).mp hf
     balance [image_function_l, Iff.mp, space]
   · intro ff
-    obtain_dep ⟨k,s,_,fs,kb,sf⟩ := image_finite_function_pull_l hM hN e inj full hw hw'
-      ((image_member_l e inj full).mpr hb) ff
+    obtain_dep ⟨k,s,_,fs,kb,sf⟩ := fillₛ image_finite_function_pull_l via [(image_member_l e inj full).mpr hb, ff]
     have eq := inj kb
     subst k
     exact (full E f).mpr ⟨s,(space s).mpr fs,sf⟩
@@ -174,9 +171,8 @@ theoremₛ image_finite_sat_l {ω A R E F n b r s} (hw hw' program hb bound spac
   have cert' := (image_fv_eval_l e inj full (ZF.modelsKP hM) (ZF.modelsKP hN) b A R E n L F C H).mp cert
   have space' := image_finite_space_l e inj full hM hN hw hw' hb space
   let ρ : Env M 4 := ⟨fun k => [C,H,r,s].get k,fun _ => s⟩
-  have truth := (fv_at_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((delta0_image_l e inj full (fv_at_delta_l ..) ρ).trans
-      (fv_at_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+  have truth : Fv_at_d C H r s ↔ Fv_at_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2)) (e (ρ.bound 3)) := by
+    transferₛ via e
   exact (cert.truth_l hM hw pg space hr).symm.trans
     (truth.trans (cert'.truth_l hN hw' pg' space' ((image_member_l e inj full).mpr hr)))
 
@@ -199,9 +195,8 @@ theoremₛ image_update_l (hM : M.Models KP) (hN : N.Models KP) {ω A f i x g}
     (update : Senv_update_d (kp_pair_l hM) f i x g) : Senv_update_d (kp_pair_l hN) (e f) (e i) (e x) (e g) := by
   let ρ : Env M 6 := ⟨fun k => [ω,A,f,i,x,g].get k,fun _ => f⟩
   have old := (se_update0_l hM (fn0_of_function_l hM fn) hi hx).mpr update
-  have moved := (se_update0_sat_l hN.1 (image_env_l e ρ) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mp
-    ((delta0_image_l e inj full (se_update0_delta_l ..) ρ).mp
-      ((se_update0_sat_l hM.1 ρ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5)).mpr old))
+  have moved : Se_update0_d (e (ρ.bound 0)) (e (ρ.bound 1)) (e (ρ.bound 2))
+      (e (ρ.bound 3)) (e (ρ.bound 4)) (e (ρ.bound 5)) := by transferₛ from old via e
   have fn' := image_function_l (hEN := hN.1) (hPN := KP.exists_pair hN) e inj full fn
   exact (se_update0_l hN (fn0_of_function_l hN fn') ((image_member_l e inj full).mpr hi)
     ((image_member_l e inj full).mpr hx)).mp moved
@@ -230,10 +225,7 @@ theoremₛ image_assignment_l {ω b X} {g}
     fun ⟨hi,h⟩ => ((fill.2 i x).mp h).2.elim And.right (fun h => (h.1 hi).elim)⟩⟩
   have rest' := image_restriction_l hM hN e inj full fn.1.1 rest
   refine ⟨f,fn,fun i x hi => ?_⟩
-  have old : N.PairMember J i x (e s) ↔ N.PairMember J i x g := by
-    rw [ss]
-    exact (cut.2 i x).trans (and_iff_right hi)
-  exact old.symm.trans ((rest'.2 i x).trans (and_iff_right hi))
+  chaseₛ
 
 /-- 旧完整赋值的真值在目标的完整赋值空间中保持。 -/
 theoremₛ image_ssat_l {ω X R E F n r f} {D}

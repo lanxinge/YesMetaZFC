@@ -46,8 +46,7 @@ theoremₛ senv_patch_l (hZF : M.Models ZF) {ω X b f g}
   case bound =>
     exact fun i x _ hx => hx.elim (fun h => hg.output_mem_of_pairMember h.2) (fun h => hf.output_mem_of_pairMember h.2)
   refine ⟨h, hh, fun i x hi => ?_, fun i hi hn x => ?_⟩
-  · exact ⟨fun hx => (spec i x).mpr ⟨hb i hi, (Or.inl ⟨hi, hx⟩)⟩,
-      fun hx => (((spec i x).mp hx).2).elim And.right (fun h => (h.1 hi).elim)⟩
+  · chaseₛ
   · exact ⟨fun hx => (spec i x).mpr ⟨hi, (Or.inr ⟨hn, hx⟩)⟩,
       fun hx => (((spec i x).mp hx).2).elim (fun h => (hn h.1).elim) And.right⟩
 

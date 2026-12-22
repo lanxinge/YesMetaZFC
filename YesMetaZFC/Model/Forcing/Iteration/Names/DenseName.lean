@@ -48,8 +48,7 @@ theoremₛ row_dense_force_l (hZF : M.Models ZF) {ω χ H c J d N S α B R e D V
   obtain_dep ⟨a, v, r₀, haq, hvr, har₀, heq⟩ := hτK.2 q hq
   obtain_dep ⟨hr₀, r, hrD, hrN, hrpre, hrv⟩ := (hK.2 v r₀).mp hvr
   obtain_dep ⟨b, s, s₀, hba, hsN, hsD, hsE, hsr, hs₀, hspre, hbs₀⟩ :=
-    row_dense_prefix_l hZF hω hχ hH hJ hSub hElem hB hR hD hV hE hrN h L k hd hrD hr₀ hrpre hm
-      (below_trans_l h.order hm.1 haq hq) har₀
+    (fillₛ row_dense_prefix_l via [below_trans_l h.order hm.1 haq hq])
   obtain_dep ⟨σ, hsσ, hσ, _⟩ := zf_check_l M hZF h.base s
   have hσK := row_quot_check_l hZF h.order h.base hK hsD hsN hs₀ hspre hsσ hba.1 hbs₀
   have hση := check_mem_force_l h.order hZF h.base hsσ hη hba.1 (h.top b hba.1) hsE

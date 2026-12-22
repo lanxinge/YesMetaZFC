@@ -37,8 +37,7 @@ private set_predicate Check_rel_reflect_raw_d / check_rel_reflect_raw_m
 theoremₛ check_mem_force_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {b x y s t p}
     (hb : M.mem b B) (hs : Check_d M b x s) (ht : Check_d M b y t)
     (hp : M.mem p B) (hpb : Entry_d M p b R) (hxy : M.mem x y) : Mem_force_d M B R z p s t :=
-  mem_force_entry_l O hZF hp (check_ground_name_l hZF hb hs) hb
-    ((check_entry_zf_l hZF ht).mpr ⟨rfl, x, hxy, hs⟩) hpb
+  fillₛ mem_force_entry_l via [check_ground_name_l hZF hb hs, (check_entry_zf_l hZF ht).mpr ⟨rfl, x, hxy, hs⟩]
 
 /-- 规范名称的成员力迫在每个正条件下反射真实旧成员关系。 -/
 theoremₛ check_mem_reflect_l (O hZF) {b x y s t p}
@@ -161,8 +160,7 @@ theoremₛ check_apply_l (O hZF) ..
   have hsn := check_ground_name_l hZF hb hxs
   have hrb := below_trans_l O hb (below_trans_l O hp.1 hrq hq) hp
   have hσt := he r x y s t hrb hxy hxs hyt hτs
-  have hσd := mem_force_left_l O hZF htn hσ hdn (eq_force_symm_l hZF hσ htn hσt)
-    (check_mem_force_l O hZF hb hyt hd hrq.1 hrb.2.2 hy)
+  haveₛ hσd := mem_force_left_l via [eq_force_symm_l hZF hσ htn hσt, check_mem_force_l O hZF hb hyt hd hrq.1 hrb.2.2 hy]
   have hst := check_rel_force_l O hZF hb hF hxs hyt hrb hxy
   have hτσ := (rel_force_congr_l O hZF hFn hsn htn hτ hσ hrq.1 hrq.2.1
     (eq_force_symm_l hZF hτ hsn hτs) (eq_force_symm_l hZF hσ htn hσt)).mp hst

@@ -37,8 +37,7 @@ theoremₛ row_zero_l (M : SetTheory.Structure.{u}) (hZF : M.Models ZF) : ∃ e 
     (∀ x, ¬ M.mem x e) ∧ Row_stage_d M e B R e ∧
       ∀ {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) k ω, M.IsOmega ω →
         ∀ p, M.mem p B → Row_supp_d I k ω p := by
-  obtainₛ e, he := ⟪∅[M]⟫
-  obtainₛ B, hB := ⟪{e, e}⟫
+  letₛ B := ⟪{(∅[M] as e), e}⟫
   have eq {p} (hp : M.mem p B) : p = e := ((hB p).mp hp).elim id id
   have hb := (hB e).mpr (Or.inl rfl)
   obtain_dep ⟨R, hR, O, _⟩ := subset_order_l M hZF B

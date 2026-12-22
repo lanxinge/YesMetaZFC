@@ -120,13 +120,7 @@ theoremₛ row_pr_pick_resolve_l (hE) {F G b α β B R D V x}
     (hx : Row_pr_pick_d (M := M) F G b α x) : ∃ y, KPair_d M x β y ∧ Row_pr_aux_d (M := M) α B R b D V y := by
   obtain_dep ⟨β', B', R', D', V', y, hβ', hB', hR', hD', hV', hxy, hy⟩ := hx
   have hb := hE.eq_of_same_members β' β (fun t => (hβ' t).trans (hβ t).symm)
-  subst β'
-  have hBB := hF α B' B hB' hB
-  have hRR := hG α R' R hR' hR
-  have hDD := hF β D' D hD' hD
-  have hVV := hG β V' V hV' hV
-  subst B'; subst R'; subst D'; subst V'
-  exact ⟨y, hxy, hy⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_Family
@@ -179,8 +173,7 @@ theoremₛ row_pr_prepare_l {ω δ F G b A U} (hω : M.IsOmega ω) (h hU)
       (∀ α β B R D V, M.mem α N → M.SuccessorOf β α → Entry_d M α B F → Entry_d M α R G →
         Entry_d M β D F → Entry_d M β V G → Row_pil_d I α B R b D V N) ∧
       ∀ i, M.mem i ω → Row_pil_stage_d I F G b N i := by
-  obtainₛ A₀, hA₀ := ⟪A ∪ {ω}⟫
-  obtainₛ A₁, hA₁ := ⟪A₀ ∪ {U}⟫
+  letₛ A₁ := ⟪(A ∪ {ω} as A₀) ∪ {U}⟫
   obtain_dep ⟨χ, H, N, w, v, J, hN, hA, hFN, hGN, hδN, hbN, hJN, hLift, hJ, hCheck⟩ :=
     ng_family_ground_l (δ := δ) (b := b) hZFC hω h.conditions.2.1 h.relations.2.1
       (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω ha hA₀) hA₁)

@@ -83,8 +83,7 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
   refine ⟨w₁, z₁, next, fun s fs => ?_⟩
   -- 两次 DC 选择始终约束同一个原目标值和同一个原函数码。
   -- 参数依次为目标列、支撑域、支撑图、原初等图及两侧载体与关系。
-  let ρ : Env M 8 := ⟨Fin.cases s (Fin.cases B (Fin.cases u (Fin.cases j
-    (Fin.cases X (Fin.cases R (Fin.cases Y (fun _ => S))))))), fun _ => s⟩
+  let ρ := envₛ[s, B, u, j, X, R, Y, S]
   let v : Fin 10 → Term 10 := Term.bound
   let φ : BinarySchema 8 := {
     code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[10] ⟪∃ E d b a F,
@@ -98,9 +97,7 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
       Formula.satisfies_mem_iff, rd_entry0_sat_l hZF.1, rf_fun_sat_l I, rf_val_sat_l I,
       Definitional.Term.eval_weaken]; rfl
   obtain_dep ⟨G, fG, select⟩ := dc_uniformize_formula_l hZF φ ρ hω hDC (X := X) (fun n hn => by
-    obtain_dep ⟨E, hE, hnE⟩ := fs.2.1 n hn
-    obtain_dep ⟨b, d, f, a, F, hb, ff, hba, hfF, val⟩ := cover E hE
-    exact ⟨f, ff.mem_l I, (read n f).mpr ⟨E, d, b, a, F, hnE, hb, ff, hba, hfF, val⟩⟩)
+    chaseₛ)
   let v : Fin 11 → Term 11 := Term.bound
   let ψ : BinarySchema 9 := {
     code := closedₛ[by simp -implicitDefEqProofs [v, Definitional.Formula.FreeClosed]] set[11] ⟪∃ E f d a F,
@@ -113,13 +110,10 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       rd_entry0_sat_l hZF.1, rf_fun_sat_l I, rf_val_sat_l I, Definitional.Term.eval_weaken]; rfl
   obtain_dep ⟨b, fb, rows⟩ := dc_uniformize_formula_l hZF ψ (ρ.push G) hω hDC (X := B) (fun n hn => by
-    obtain_dep ⟨f, _, hnf⟩ := fG.2.1 n hn
-    obtain_dep ⟨E, d, b, a, F, hnE, hb, ff, hba, hfF, val⟩ := (read n f).mp (select n f hnf)
-    exact ⟨b, hb, (row n b).mpr ⟨E, f, d, a, F, hnE, hnf, ff, hba, hfF, val⟩⟩)
+    chaseₛ)
   obtainₛ a, fa, comp := ⟪u ∘ b⟫ via (fn0_function_l (ZF.modelsKP hZF) fb), fu
   obtain_dep ⟨A, fA, gA⟩ := capture a (fn0_of_function_l (ZF.modelsKP hZF) fa) (fun n x hnx => by
-    obtain_dep ⟨_, b, _, hbx⟩ := (comp n x).mp hnx
-    exact inside b x hbx)
+    chaseₛ)
   obtain_dep ⟨G₀, fg₀, gg₀⟩ := closed.at_l I (ZF.modelsKP hZF) hω ext old G fG
   obtain_dep ⟨G₁, hG₁, hG⟩ := map.1.1.2.2 G₀ (fg₀.mem_l I)
   have fg₁ := fg₀.map_l I hZF hω mx my map hw hG
@@ -173,8 +167,6 @@ theoremₛ Sc_omega_closed_d.evaluation_l {ω c X R d Y S j B u H w₀ w₁ z₀
     have candidate := (rf_val_native_l I my.2.1 en a' y' f').mpr val
     exact ff.unique_l I ey (ea ▸ ef ▸ candidate) value
   obtain_dep ⟨y, hxy⟩ := fT.value_l I ey hx hxw
-  have atE : Rf_val_d I Y S x E₀ T.val := selected y hxy ▸ hxy
-  exact ⟨fun h => ((fn0_function_l (ZF.modelsKP hZF) fs).1.2 n E E₀ h hnE).symm ▸ atE,
-    fun h => (fT.unique_l I ey h atE).symm ▸ hnE⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

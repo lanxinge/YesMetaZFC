@@ -104,8 +104,7 @@ theoremₛ smap_numeric_model_peer_l
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val j ∧ Rd_entry_d a (σ.bound i).val k := by
     rcases values i with ⟨h,h'⟩ | ⟨a,ha,ha'⟩
     · exact ⟨w₀,h.symm ▸ jl.1,h'.symm ▸ kr.1⟩
-    · obtain_dep ⟨v,_,hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
-      exact ⟨v,jl.2 a v _ hav ha,kr.2 a v _ hav ha'⟩
+    · chaseₛ [root.injection.1.2, source.injection, jl, kr]
   obtain_dep ⟨v,hv⟩ := Classical.axiomOfChoice points
   let α : Env (smdl_structure_l I (R := R) mb.2.1) n :=
     ⟨fun i => ⟨v i,left.1.1.input_mem_of_pairMember (hv i).1⟩,fun _ => ⟨w₀,root.member⟩⟩
@@ -125,8 +124,7 @@ theoremₛ smap_numeric_slice_peer_l
   have points i : ∃ a, Rd_entry_d a (ρ.bound i).val.val j ∧ Rd_entry_d a (σ.bound i).val.val k := by
     rcases values i with ⟨h, h'⟩ | ⟨a, ha, ha'⟩
     · exact ⟨w₀, h.symm ▸ jl.1, h'.symm ▸ kr.1⟩
-    · obtain_dep ⟨v, _, hav⟩ := root.injection.1.2.2 a (source.injection.1.input_mem_of_pairMember ha)
-      exact ⟨v, jl.2 a v _ hav ha, kr.2 a v _ hav ha'⟩
+    · chaseₛ [root.injection.1.2, source.injection, jl, kr]
   obtain_dep ⟨v, hv⟩ := Classical.axiomOfChoice points
   exact smap_slice_peer_l hZF hω mb mx my left right C D ct dt nc nd iC iD φ closed ρ σ v
     (fun i => (hv i).1) (fun i => (hv i).2)

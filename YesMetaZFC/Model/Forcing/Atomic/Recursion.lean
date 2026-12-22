@@ -50,8 +50,7 @@ theoremₛ triple_inj_l {q p s t p' s' t'} (h : Triple_d M q p s t) (k : Triple_
     p = p' ∧ s = s' ∧ t = t' := by
   obtain_dep ⟨a, ha, hq⟩ := h
   obtain_dep ⟨a', ha', hq'⟩ := k
-  obtain ⟨hp, rfl⟩ := kpair_injective_l M hq hq'
-  exact ⟨hp, kpair_injective_l M ha ha'⟩
+  chaseₛ
 
 theoremₛ rel_mono_l {F G} (h : ∀ q, M.mem q F → M.mem q G) {p s t}
     (hF : Rel_d M F p s t) : Rel_d M G p s t :=
@@ -87,8 +86,7 @@ theoremₛ triple_exists_l (hE : Extensional M) (hP : ∀ a b, ∃ p, Pair_d M p
 
 theoremₛ triple_carrier_l (kp : M.Models KP) (B S : M.Domain) :
     ∃ X, Triple_carrier_d M B S X := by
-  obtainₛ T, hT := ⟪S ×ₖ S⟫
-  obtainₛ X, hX := ⟪B ×ₖ T⟫
+  letₛ X := ⟪B ×ₖ (S ×ₖ S as T)⟫
   refine ⟨X, fun q => (hX q).trans ?_⟩
   constructor
   · rintro ⟨p, hp, a, ha, hq⟩
@@ -357,11 +355,9 @@ theoremₛ fb_support_delta_l {n} (B S : Term n) : (fb_support_m B S).IsDelta0 :
 
 theoremₛ fb_support_iff_l {B S} : Fb_support_d M B S ↔ Supp_d M B S :=
   ⟨fun h t ht w hw => by
-    obtain_dep ⟨s,hs,p,hp,e⟩ := h t ht w hw
-    exact ⟨s,p,e,hs,hp⟩,
+    balance via [h],
    fun h t ht w hw => by
-    obtain_dep ⟨s,p,e,hs,hp⟩ := h t ht w hw
-    exact ⟨s,hs,p,hp,e⟩⟩
+    balance via [h]⟩
 
 variable (e : Extensional M) in
 set_predicate Fb_eq_table_d / fb_eq_table_m (B R z S F) in M using e :=

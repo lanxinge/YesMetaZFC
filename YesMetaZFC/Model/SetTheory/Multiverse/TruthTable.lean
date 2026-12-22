@@ -106,10 +106,8 @@ private theoremₛ row_insert_l (Z : H.Models ZF) {k l r S A B n} {i} (hi : i < 
       refine ⟨Q, ?_, Or.inr ⟨Lr.imp fun p h => ⟨h.1, LQ p h.2⟩, Pr.imp fun p h => ⟨h.1, PQ p h.2⟩⟩⟩
       rintro a b ⟨p, hp, mem⟩
       rcases (union p).mp mem with h | h
-      · obtain_dep ⟨j, hj, line⟩ := Lt a b ⟨p, hp, h⟩
-        exact ⟨j, hj, line_weaken_l LQ line⟩
-      · obtain_dep ⟨j, hj, line⟩ := Pt a b ⟨p, hp, h⟩
-        exact ⟨j, hj, line_weaken_l PQ line⟩
+      · balance [line_weaken_l] via [Lt a b ⟨p, hp, h⟩]
+      · balance [line_weaken_l] via [Pt a b ⟨p, hp, h⟩]
   obtain_dep ⟨Q, Qt, children⟩ := base
   obtain_dep ⟨p, hp⟩ := I.total n S
   obtainₛ D, sing := ⟪{p}⟫
@@ -118,8 +116,7 @@ private theoremₛ row_insert_l (Z : H.Models ZF) {k l r S A B n} {i} (hi : i < 
   refine ⟨U, ?_, ⟨p, hp, (union p).mpr (.inr ((sing p).mpr rfl))⟩⟩
   rintro a b ⟨q, hq, mem⟩
   rcases (union q).mp mem with h | h
-  · obtain_dep ⟨j, hj, line⟩ := Qt a b ⟨q, hq, h⟩
-    exact ⟨j, hj, line_weaken_l QU line⟩
+  · balance [line_weaken_l] via [Qt a b ⟨q, hq, h⟩]
   · have eq := (sing q).mp h
     subst q
     obtain ⟨rfl, rfl⟩ := I.injective hq hp

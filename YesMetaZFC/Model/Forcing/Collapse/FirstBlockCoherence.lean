@@ -24,9 +24,7 @@ theoremₛ Prod_d.prefix_reg_l {Q T P R J U n C S D V ω η}
   have nz {p D} (hp : M.mem p D) : p ≠ D := fun e => KP.mem_irrefl_d (ZF.modelsKP Z) D (e ▸ hp)
   have id {p} (hp : M.mem p C) : Entry_d M p p E := (inc p p).mpr ⟨hp,rfl⟩
   refine ⟨F,⟨fun p hp _ => ⟨p,(entries p p).mpr ⟨hp,rfl⟩⟩,?_,?_,?_,?_⟩,entries⟩
-  · intro p q pq
-    obtain_dep ⟨hp,rfl⟩ := (entries p q).mp pq
-    exact ⟨hp,nz hp,move hp,nz (move hp)⟩
+  · chaseₛ
   · intro p q x y px qy pq
     obtain_dep ⟨hp,rfl⟩ := (entries p x).mp px
     obtain_dep ⟨hq,rfl⟩ := (entries q y).mp qy
@@ -92,8 +90,7 @@ theoremₛ Prod_d.prefix_extension_l {Q T P R J U n C S D V ω η W b}
   let K := Pull_generic_d M A F
   have k := reg_generic_l OP OJ Z ar gen ⟨r,s,(ag r s).mpr ⟨hr,rs⟩,gen.upward p s hp hs ps⟩
   obtain_dep ⟨kn,_⟩ := stage.extension_l Z full hw hn heights k
-  obtain_dep ⟨t,ht,tK⟩ := kn.inhabited
-  obtain_dep ⟨v,tv,vF⟩ := tK
+  obtain_dep ⟨t, ht, v, tv, vF⟩ := kn.inhabited
   have hv := (short.pair v).mpr ⟨b,hb,t,ht,((ag t v).mp tv).2⟩
   have hit : ∃ p, Pull_generic_d M E F p := ⟨v,v,(en v v).mpr ⟨hv,rfl⟩,vF⟩
   have same : Pull_generic_d M E F = (fun p => M.mem p D ∧ F p) := funext fun p => propext

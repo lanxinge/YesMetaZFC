@@ -59,8 +59,7 @@ theoremₛ standard_graph (h𝒩) (number : Nat) :
   induction number with
   | zero => exact zero h𝒩
   | succ number ih =>
-    have h := successor h𝒩 (numeral_natural h𝒩 number)
-      (numeral_natural h𝒩 (ObjectNumeralSyntax.value number)) ih
+    haveₛ h := successor via [numeral_natural h𝒩 number, numeral_natural h𝒩 (ObjectNumeralSyntax.value number)]
     have hValue : next 𝒩 (numeral 𝒩 (ObjectNumeralSyntax.value number)) =
         numeral 𝒩 (ObjectNumeralSyntax.value (number + 1)) :=
       node_numerals h𝒩 2 [ObjectNumeralSyntax.successorSymbol, ObjectNumeralSyntax.value number]

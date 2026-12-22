@@ -67,8 +67,7 @@ theoremₛ lt_m (m n : Nat) : lt_l (value_l (ℳ := ℳ) m) (value_l n) ↔ m < 
     by_cases hmn : m < n
     · exact hmn
     · exact False.elim (PA.not_lt_of_le_m (PA.qf_models_m hPA) (le_of_le_m hPA (Nat.le_of_not_gt hmn)) h)
-  · intro h
-    exact le_of_le_m hPA h
+  · balance [le_of_le_m]
 
 /-- 一个标准数码下方的内部点恰好是更早的标准数码。 -/
 theoremₛ lt_value_m {a : num_l ℳ} (k : Nat) :

@@ -74,8 +74,7 @@ private theoremₛ swap_graph_inverse_l {s t : M.Domain} {Row : M.Domain → M.D
     (uniq : ∀ {i y z x}, Row i y z → Row i y x → z = x) :
     M.IsSetRelation I s ∧ ∀ i x, Entry_d M i x s ↔ ∃ y, Entry_d M i y t ∧ Row i y x := by
   refine ⟨fs.1,fun i x => ⟨fun ix => witness i x ix,fun ⟨y,iy,yx⟩ => ?_⟩⟩
-  obtain_dep ⟨z,iz,zy⟩ := (ht i y).mp iy
-  exact (uniq (rev i z y iz zy) yx) ▸ iz
+  chaseₛ
 
 /-- 由对称单值关系图直接构造集合强迫自同构与逆图。 -/
 private theoremₛ aut_of_swap_rel_l {D R F : M.Domain}
@@ -91,8 +90,7 @@ private theoremₛ aut_of_swap_rel_l {D R F : M.Domain}
   have rev {s t} (st : M.PairMember I s t F) : Entry_d M t s F :=
     (edges t s).mpr ⟨fn.output_mem_of_pairMember st,symm (fn.input_mem_of_pairMember st) ((edges s t).mp st).2⟩
   refine ⟨aut_of_bij_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) ⟨⟨fn,?_⟩,?_⟩ ?_ ?_,fun _ _ => rev⟩
-  · intro s t u su tu
-    exact unique ((edges u s).mp (rev su)).2 ((edges u t).mp (rev tu)).2
+  · chaseₛ
   · intro t ht
     obtain_dep ⟨s,hs,ts⟩ := pick t ht
     exact ⟨s,hs,rev ((edges t s).mpr ⟨ht,ts⟩)⟩
@@ -124,9 +122,7 @@ private theoremₛ fp_product_swap_aut_l {ω A P R F} (product : Fp_product_d hZ
     exact uniq su ((edges s t).mp st).2 ▸ fu
   obtain_dep ⟨aut, rev⟩ := aut_of_swap_rel_l hZF S fn edges (fun h k => uniq h k) pick
     (fun hs h => by
-      obtain_dep ⟨_, _, fs⟩ := (product.conditions _).mp hs
-      obtain_dep ⟨t, ft, st⟩ := step fs
-      exact inv fs (uniq st h ▸ ft) h)
+      chaseₛ [product.conditions])
     (fun hs ht hu hv su uv r => (product.order _ _).mpr ⟨ht, hv, by
       obtain_dep ⟨m, _, fs⟩ := (product.conditions _).mp hs
       obtain_dep ⟨t', ft, st'⟩ := step fs
@@ -216,8 +212,7 @@ theoremₛ fseq_swap_l {ω X B R p q} (hw : M.IsOmega ω)
       (∀ n s t, M.IsSetFunctionFromTo I s n X → Entry_d M s t F → M.IsSetFunctionFromTo I t n X) ∧
       ∀ e, (∀ x, ¬ M.mem x e) → Entry_d M e e F := by
   have pfn {s} (hs : M.mem s B) : Pfn_d I ω X s := by
-    obtain_dep ⟨n,hn,fs⟩ := (space s).mp hs
-    exact isSetFn_to_pfn_l hZF hw hn fs
+    balance [isSetFn_to_pfn_l] via [(space s).mp hs]
   have swap := fun {n s} (fs : M.IsSetFunctionFromTo I s n X) =>
     fs_swap_exists_l hZF (pfn hp) (pfn hq) fs
   have pick s (hs : M.mem s B) : ∃ t, M.mem t B ∧ Fs_swap_d p q s t := by
@@ -568,10 +563,7 @@ private theoremₛ ft_row_match_l {s t u v} {R : M.Domain → M.Domain → Prop}
     (act : ∀ {a b}, Ft_active_d n p q i a b → Fs_swap_d a b s t → Fs_swap_d a b u v → R t v)
     (idle : t = s → v = u → R t v) : R t v := by
   rcases h with ⟨a,b,active,swap⟩ | ⟨no,eq⟩ <;> rcases k with ⟨c,d,active',swap'⟩ | ⟨no',eq'⟩
-  · have ec := fp i c a active'.2.1 active.2.1
-    have ed := fq i d b active'.2.2 active.2.2
-    subst c d
-    exact act active swap swap'
+  · chaseₛ [active'.2, active.2]
   · exact (no' ⟨a,b,active⟩).elim
   · exact (no ⟨c,d,active'⟩).elim
   · exact idle eq eq'
@@ -614,8 +606,7 @@ theoremₛ ft_swap_exists_l {m s} (fs : Fp_at_d I ω A m s) : ∃ t, Fp_at_d I �
   have total i (hi : M.mem i m) : ∃ y, ∃ x, Entry_d M i x s ∧ Ft_row_d n p q i x y := by
     obtain_dep ⟨x,ix⟩ := (fs.domain i).mp hi
     obtain_dep ⟨κ,_,iκ,_,fx⟩ := fs.coordinates i x ix
-    obtain_dep ⟨y,_,xy⟩ := ft_row_exists_l hZF hw fa fp fq iκ fx (n := n)
-    exact ⟨y,x,ix,xy⟩
+    balance via [ft_row_exists_l hZF hw fa fp fq iκ fx (n := n)]
   have uniq i (_ : M.mem i m) x y (hx : ∃ a, Entry_d M i a s ∧ Ft_row_d n p q i a x)
       (hy : ∃ b, Entry_d M i b s ∧ Ft_row_d n p q i b y) : x = y := by
     obtain_dep ⟨a,ia,ax⟩ := hx; obtain_dep ⟨b,ib,by₀⟩ := hy
@@ -647,8 +638,7 @@ private theoremₛ ft_inverse_l {ω A n p q l k m s t} (hw : M.IsOmega ω) (fa :
     (fp : Fp_at_d I ω A l p) (fq : Fp_at_d I ω A k q) (fs : Fp_at_d I ω A m s) (ft : Fp_at_d I ω A m t)
     (h) : Ft_swap_d n p q t s := by
   have reverse {i x y} (ix : Entry_d M i x s) (xy : Ft_row_d n p q i x y) : Ft_row_d n p q i y x := by
-    obtain_dep ⟨_, _, iκ, _, fx⟩ := fs.coordinates i x ix
-    exact xy.inverse_l hZF hw fa fp fq iκ fx
+    balance [xy.inverse_l] via [fs.coordinates i x ix]
   exact swap_graph_inverse_l hZF fs.function h.2
     (fun i x ix => by
       obtain_dep ⟨y,iy⟩ := (ft.domain i).mp ((fs.domain i).mpr ⟨x,ix⟩)

@@ -120,8 +120,7 @@ theoremₛ row_pr_thread_l {ω χ H c J d N S δ F G b β D V A Z E x}
       (∀ i y, Entry_d M i y Q → Row_pr_thread_d I F G b D N A i y) ∧
       ∀ i j y z, M.SuccessorOf j i → Entry_d M i y Q → Entry_d M j z Q →
         Row_pr_advance_d I F G b D V N A E i y z := by
-  let ρ : Env M 8 := ⟨Fin.cases F (Fin.cases G (Fin.cases b (Fin.cases D
-    (Fin.cases V (Fin.cases N (Fin.cases A (fun _ => E))))))), fun _ => b⟩
+  let ρ := envₛ[F, G, b, D, V, N, A, E]
   let θ : BinarySchema 8 := {
     code := closedₛ row_pr_thread_m (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 7) (.bound 8) (.bound 1) .newest }
@@ -220,8 +219,7 @@ theoremₛ row_pr_coherent_l {ω δ F G b D V N A Z E X Q}
         subst j
         have hez := hQ.1.2 i x z hx hz
         have heγ := hA.1.2 i γ α hγ hα
-        have her := (kpair_injective_l M (hez.symm ▸ hr) hp).1
-        exact heγ ▸ her ▸ hpre
+        chaseₛ
   intro i j x y α β p τ q σ hx hy hα hβ hp hq hαβ
   have hi := hQ.input_mem_of_pairMember hx
   have hj := hQ.input_mem_of_pairMember hy

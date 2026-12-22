@@ -185,14 +185,7 @@ theoremₛ di_factor_rel_l (hZF) {J L A p T R q C S Y V f}
   obtain_dep ⟨x, hx⟩ := (hq.range B).mp (hg.bound_l hBu).1
   obtain_dep ⟨y, hy⟩ := (hq.range D).mp (hg.bound_l hDv).1
   obtain_dep ⟨i, a, b, ha, hb, hxa, hyb, hab⟩ := (hq.relation x y B D hx hy).mp hBD
-  obtain_dep ⟨u', _, hau⟩ := hf.2.1 a (h.bound x a hxa).2
-  obtain_dep ⟨v', _, hbv⟩ := hf.2.1 b (h.bound y b hyb).2
-  obtain_dep ⟨s, _, hxs⟩ := hf.2.1 x (hq.projection.bound_l hx).1
-  obtain_dep ⟨t, _, hyt⟩ := hf.2.1 y (hq.projection.bound_l hy).1
-  have fn := fn0_function_l (ZF.modelsKP hZF) hg
-  have eu : u' = u := (hc x a s u' hxa hxs hau).symm.trans (fn.1.2 B s u (law x B s hx hxs) hBu)
-  have ev : v' = v := (hc y b t v' hyb hyt hbv).symm.trans (fn.1.2 D t v (law y D t hy hyt) hDv)
-  exact eu ▸ ev ▸ hr a b i u' v' ha hb hau hbv hab
+  chaseₛ [h.bound]
 
 /-- 非空系统的极限自动获得统一满足关系所需的实际结构码。 -/
 theoremₛ di_model_exists_kp_l (K) {J L A p T R}
@@ -492,9 +485,7 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     ⟨((ht a b).mp hab).1, ((ht a b).mp hab).2.1⟩
   refine ⟨T, R, ⟨ho, hp, tb, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ts, rs⟩
   · intro a b i j hai hbj hab
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (hp.bound_l hai).1
-    obtain_dep ⟨y, _, hby⟩ := he.2.1 b (hp.bound_l hbj).1
-    exact ((ts a b i j x y hai hbj hax hby).mp hab).1
+    chaseₛ
   · intro a ha
     obtain_dep ⟨i, hi, hai⟩ := hp.2.1 a ha
     obtain_dep ⟨x, _, hax⟩ := he.2.1 a ha
@@ -510,25 +501,11 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     obtain_dep ⟨hjk, eyz⟩ := (ts b c j k y z hbj hck hby hcz).mp hbc
     exact (ts a c i k x z hai hck hax hcz).mpr ⟨ho.trans i j k hij hjk, exy.trans eyz⟩
   · intro a i j hai hij
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (hp.bound_l hai).1
-    obtain_dep ⟨b, hbj, hbx⟩ := hmono a i j x hai hij hax
-    exact ⟨b, hbj, (ts a b i j x x hai hbj hax hbx).mpr ⟨hij, rfl⟩⟩
+    chaseₛ
   · intro a b c j hbj hcj hab hac
-    obtain_dep ⟨i, _, hai⟩ := hp.2.1 a (tb a b hab).1
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (tb a b hab).1
-    obtain_dep ⟨y, _, hby⟩ := he.2.1 b (tb a b hab).2
-    obtain_dep ⟨z, _, hcz⟩ := he.2.1 c (tb a c hac).2
-    have ey := ((ts a b i j x y hai hbj hax hby).mp hab).2
-    have ez := ((ts a c i j x z hai hcj hax hcz).mp hac).2
-    exact hinj b c j x hbj hcj (ey.symm ▸ hby) (ez.symm ▸ hcz)
+    chaseₛ
   · intro a b c i hai hbi hac hbc
-    obtain_dep ⟨j, _, hcj⟩ := hp.2.1 c (tb a c hac).2
-    obtain_dep ⟨x, _, hax⟩ := he.2.1 a (tb a c hac).1
-    obtain_dep ⟨y, _, hby⟩ := he.2.1 b (tb b c hbc).1
-    obtain_dep ⟨z, _, hcz⟩ := he.2.1 c (tb a c hac).2
-    have ex := ((ts a c i j x z hai hcj hax hcz).mp hac).2
-    have ey := ((ts b c i j y z hbi hcj hby hcz).mp hbc).2
-    exact hinj a b i z hai hbi (ex ▸ hax) (ey ▸ hby)
+    chaseₛ
   · intro a b hab
     balance via [((hr a b).mp hab).2.2]
   · intro a b i c d j hai hbi hcj hdj hac hbd
@@ -538,10 +515,8 @@ theoremₛ di_cone_system_l (hZF : M.Models ZF) {J L A p Y V e : M.Domain}
     obtain_dep ⟨w, _, hdw⟩ := he.2.1 d (hp.bound_l hdj).1
     have ex := ((ts a c i j x z hai hcj hax hcz).mp hac).2
     have ey := ((ts b d i j y w hbi hdj hby hdw).mp hbd).2
-    have h₁ : Rd_entry_d a b R ↔ Rd_entry_d x y V :=
-      (rs a b i i x y hai hbi hax hby).trans ⟨And.right, fun hr => ⟨rfl, hr⟩⟩
-    have h₂ : Rd_entry_d c d R ↔ Rd_entry_d z w V :=
-      (rs c d j j z w hcj hdj hcz hdw).trans ⟨And.right, fun hr => ⟨rfl, hr⟩⟩
+    have h₁ : Rd_entry_d a b R ↔ Rd_entry_d x y V := by chaseₛ
+    have h₂ : Rd_entry_d c d R ↔ Rd_entry_d z w V := by chaseₛ
     exact h₁.trans (by rw [ex, ey]; exact h₂.symm)
 
 /-- 一个覆盖目标的单射相容锥已经实现了直接极限。 -/
@@ -555,9 +530,7 @@ theoremₛ di_cone_limit_l {J L A p T R e Y V}
     (bound : ∀ x y, Rd_entry_d x y V → M.mem x Y ∧ M.mem y Y)
     (graph : ∀ r, M.mem r V → ∃ x y, KPair_d M r x y) : Di_limit_d A p T R e Y V := by
   have val a b x y (hab : Rd_entry_d a b T) (hax : Rd_entry_d a x e) (hby : Rd_entry_d b y e) : x = y := by
-    obtain_dep ⟨i, _, hai⟩ := h.index.2.1 a (h.bound a b hab).1
-    obtain_dep ⟨j, _, hbj⟩ := h.index.2.1 b (h.bound a b hab).2
-    exact ((step a b i j x y hai hbj hax hby).mp hab).2
+    chaseₛ [h.index.2]
   refine_pack ⟨he, range, fun a b x y hax hby => ?_, fun a b x y hax hby => ?_, bound, graph⟩
   · constructor
     · intro eq
@@ -579,10 +552,7 @@ theoremₛ di_cone_limit_l {J L A p T R e Y V}
       exact_pack ⟨i, u, v, hui, hvi, hau, hbv, (rel u v i i z w hui hvi huz hvw).mpr
         ⟨rfl, val a u x z hau hax huz ▸ val b v y w hbv hby hvw ▸ hxy⟩⟩
     · rintro ⟨i, u, v, hui, hvi, hau, hbv, huv⟩
-      obtain_dep ⟨z, _, huz⟩ := he.2.1 u (h.bound a u hau).2
-      obtain_dep ⟨w, _, hvw⟩ := he.2.1 v (h.bound b v hbv).2
-      exact (val a u x z hau hax huz).symm ▸ (val b v y w hbv hby hvw).symm ▸
-        ((rel u v i i z w hui hvi huz hvw).mp huv).2
+      chaseₛ [h.bound]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -619,8 +589,7 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
     fun i j hij => ⟨((ls i j).mp hij).1, ((ls i j).mp hij).2.1⟩, fun i j hi hj => by
       obtain_dep ⟨k, hk, hik, hjk⟩ := hd i j hi hj
       exact ⟨k, hk, (ls i k).mpr ⟨hi, hk, hik⟩, (ls j k).mpr ⟨hj, hk, hjk⟩⟩⟩
-  obtainₛ D, hD := ⟪J × X⟫ using I
-  obtainₛ A, ha := ⟪a ∈ D | ∃ i ∈ J, ∃ x ∈ i, KPair_d(a, i, x)⟫
+  letₛ A := ⟪a ∈ (J × X as D) | ∃ i ∈ J, ∃ x ∈ i, KPair_d(a, i, x)⟫ using I with ha
   have aspec a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ x, M.mem x i ∧ KPair_d M a i x := by
     exact (ha a).trans ⟨And.right,
       fun ⟨i, hi, x, hx, hp⟩ => ⟨(hD a).mpr ⟨i, hi, x, hb i hi x hx, hp⟩, i, hi, x, hx, hp⟩⟩
@@ -629,9 +598,7 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
   obtainₛ (point via [aspec, hb, kpair_injective_l M]) e, he, es :=
     ⟪a ∈ A ↦ x ∈ X | ∃ i, KPair_d(a, i, x)⟫ using I
   have read a i x (hai : Rd_entry_d a i p) (hax : Rd_entry_d a x e) : KPair_d M a i x := by
-    obtain_dep ⟨y, hay⟩ := ((ps a i).mp hai).2
-    obtain_dep ⟨j, haj⟩ := ((es a x).mp hax).2
-    exact (kpair_injective_l M hay haj).2 ▸ hay
+    chaseₛ
   have node i x (hi : M.mem i J) (hx : M.mem x i) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e := by
     obtain_dep ⟨a, hax⟩ := I.total i x
     have ha := (aspec a).mpr ⟨i, hi, x, hx, hax⟩
@@ -647,9 +614,7 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
   obtain_dep ⟨q, C, S, hq⟩ := di_limit_exists_l hZF h
   obtain_dep ⟨g, hg, law, wf⟩ := di_cone_wf_l hZF h hq (fn0_of_function_l (ZF.modelsKP hZF) he) hw
     (fun a b x y hab hax hby => by
-      obtain_dep ⟨i, _, hai⟩ := hp.2.2 a (he.input_mem_of_pairMember hax)
-      obtain_dep ⟨j, _, hbj⟩ := hp.2.2 b (he.input_mem_of_pairMember hby)
-      exact ((ts a b i j x y hai hbj hax hby).mp hab).2)
+      chaseₛ)
     (fun a b i x y hai hbi hax hby hab => ((rs a b i i x y hai hbi hax hby).mp hab).2)
   have wa : Wf_rel_d A R := wf_of_map_l hZF hw (fn0_of_function_l (ZF.modelsKP hZF) he) (by
     intro a b x y hab hax hby
@@ -661,13 +626,9 @@ theoremₛ di_union_l (hZF : M.Models ZF) {J X V}
   · rintro ⟨B, hBx⟩
     obtain_dep ⟨a, haB⟩ := (hq.range B).mp (hg.bound_l hBx).1
     obtain_dep ⟨i, hi, hai⟩ := hp.2.2 a (hq.projection.bound_l haB).1
-    obtain_dep ⟨y, _, hay⟩ := he.2.2 a (hq.projection.bound_l haB).1
-    have eq := (fn0_function_l (ZF.modelsKP hZF) hg).1.2 B y x (law a B y haB hay) hBx
-    exact ⟨i, hi, eq ▸ value a i y hai hay⟩
+    chaseₛ
   · rintro ⟨i, hi, hx⟩
-    obtain_dep ⟨a, hai, hax⟩ := node i x hi hx
-    obtain_dep ⟨B, _, haB⟩ := hq.projection.2.1 a (hp.input_mem_of_pairMember hai)
-    exact ⟨B, law a B x haB hax⟩
+    chaseₛ [hq.projection.2, hp]
 
 /-- 全部内部子集组成的系统是可数定向判据的实际实例，无需另给分量或映射。 -/
 theoremₛ di_power_limit_l (hZF) (ω X : M.Domain) :
@@ -724,9 +685,7 @@ theoremₛ di_projection_l (hZF) {J L A p T R q C V i c X S}
   have eq := hZF.1.eq_of_same_members Y X (fun x => (hy x).trans (stage.2.1 x).symm)
   subst Y
   refine ⟨e, ⟨by balance [fn0_function_l] , inj⟩, spec, fun x y u v hx hy => ?_⟩
-  have read : (M.mem x X ∧ M.mem y X ∧ Rd_entry_d x y R) ↔ Rd_entry_d x y R :=
-    ⟨And.right ∘ And.right, fun hr => ⟨(he.bound_l hx).1, (he.bound_l hy).1, hr⟩⟩
-  exact (stage.2.2 x y).trans (read.trans (rel x y u v hx hy).symm)
+  chaseₛ [stage.2]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -791,8 +750,7 @@ theoremₛ di_row_l (hZF : M.Models ZF) {ω J L A p T R q C V K F n r}
   · obtain_dep ⟨x, u, hax, hxu, hau⟩ := point a ha
     obtain_dep ⟨y, v, hby, hyv, hbv⟩ := point b hb
     have rel : Rd_entry_d x y S ↔ Rd_entry_d u v V := by
-      have read : Rd_entry_d x y S ↔ Rd_entry_d x y R := (stage.2.2 x y).trans
-        ⟨And.right ∘ And.right, fun hr => ⟨ff.output_mem_of_pairMember hax, ff.output_mem_of_pairMember hby, hr⟩⟩
+      have read : Rd_entry_d x y S ↔ Rd_entry_d x y R := by chaseₛ [stage.2, ff]
       exact read.trans ((h.rel_at_l (label x a hax) (label y b hby)
         (h.identity x (h.index.bound_l (label x a hax)).1) (h.identity y (h.index.bound_l (label y b hby)).1)).symm.trans
           (limit.relation x y u v hxu hyv).symm)
@@ -917,8 +875,7 @@ theoremₛ di_finite_cover_l (hZF : M.Models ZF) {ω J L A p T R q C V b f}
       rcases (hs a).mp ha with ha | ha
       · balance [push] via [bound a ha E haE]
       · have ea := hZF.1.eq_of_same_members a n ha
-        have eB := hf.2.2 n hn B hB E (hf.bound_l haE).2 hnB (ea ▸ haE)
-        exact eB ▸ push hxj hjk hxB
+        chaseₛ
   obtain_dep ⟨i, _, h₀i, bound⟩ := (sat b).mp (all b hb)
   obtain_dep ⟨w, hwi, _⟩ := push hx₀i h₀i hx₀
   obtain_dep ⟨c, X, S, stage⟩ := di_stage_exists_l hZF h hwi

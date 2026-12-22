@@ -20,7 +20,6 @@ variable {ℳ : Structure.{0,0,0,x} ℒ}
 
 theoremₛ finite_subset_collection (hℳ : Theory.Models ℳ theory) :
     finite_subset_collection_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  unfold finite_subset_collection_definition_axiom
   refine close_m (fromCollectionStage hℳ) _ rfl fun b a =>
     PureCollectionStage.bounded_specification hℳ .finiteSubsetCollection (.cons a .nil) b
 
@@ -44,7 +43,6 @@ theoremₛ finite_sequence_space (hℳ) :
 
 theoremₛ nonempty_finite_sequence_space (hℳ) :
     nonempty_finite_sequence_space_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
-  unfold nonempty_finite_sequence_space_definition_axiom
   refine close_m (fromSequenceStage hℳ) _ rfl fun b a _ =>
     PureSequenceStage.filter_specification hℳ .nonemptyFiniteSequenceSpace (.cons a .nil) b
 
@@ -108,53 +106,48 @@ theoremₛ minimum_difference (hℳ) :
 theoremₛ natural_addition (hℳ) :
     natural_addition_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_addition_definition_axiom
-  refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
-  rintro ⟨hLeft, hRight⟩
-  change membership ℳ left ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hLeft
-  change membership ℳ right ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hRight
-  rw [PureArithmeticStage.omega_eq] at hLeft hRight
-  exact PureArithmeticSpecifications.specification_correct hℳ .addition hLeft hRight output
+  refine close_m (fromArithmeticStage hℳ) _ rfl fun y b a => ?_
+  let w := (PureArithmeticStage.expansion hℳ).function .omega .nil
+  change membership ℳ a w ∧ membership ℳ b w → _
+  rw [show w = _ from PureArithmeticStage.omega_eq hℳ]
+  exact fun h => PureArithmeticSpecifications.specification_correct hℳ .addition h.1 h.2 y
 
 theoremₛ natural_multiplication (hℳ) :
     natural_multiplication_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_multiplication_definition_axiom
-  refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
-  rintro ⟨hLeft, hRight⟩
-  change membership ℳ left ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hLeft
-  change membership ℳ right ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hRight
-  rw [PureArithmeticStage.omega_eq] at hLeft hRight
-  exact PureArithmeticSpecifications.specification_correct hℳ .multiplication hLeft hRight output
+  refine close_m (fromArithmeticStage hℳ) _ rfl fun y b a => ?_
+  let w := (PureArithmeticStage.expansion hℳ).function .omega .nil
+  change membership ℳ a w ∧ membership ℳ b w → _
+  rw [show w = _ from PureArithmeticStage.omega_eq hℳ]
+  exact fun h => PureArithmeticSpecifications.specification_correct hℳ .multiplication h.1 h.2 y
 
 theoremₛ natural_exponentiation (hℳ) :
     natural_exponentiation_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_exponentiation_definition_axiom
-  refine close_m (fromArithmeticStage hℳ) _ rfl fun output right left => ?_
-  rintro ⟨hLeft, hRight⟩
-  change membership ℳ left ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hLeft
-  change membership ℳ right ((PureArithmeticStage.expansion hℳ).function .omega .nil) at hRight
-  rw [PureArithmeticStage.omega_eq] at hLeft hRight
-  exact PureArithmeticSpecifications.specification_correct hℳ .exponentiation hLeft hRight output
+  refine close_m (fromArithmeticStage hℳ) _ rfl fun y b a => ?_
+  let w := (PureArithmeticStage.expansion hℳ).function .omega .nil
+  change membership ℳ a w ∧ membership ℳ b w → _
+  rw [show w = _ from PureArithmeticStage.omega_eq hℳ]
+  exact fun h => PureArithmeticSpecifications.specification_correct hℳ .exponentiation h.1 h.2 y
 
 theoremₛ natural_difference (hℳ) :
     natural_difference_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold natural_difference_definition_axiom
-  refine close_m (fromNaturalDifferenceStage hℳ) _ rfl fun output right left => ?_
-  rintro ⟨hLeft, hRight⟩
-  change membership ℳ left ((PureNaturalDifferenceStage.expansion hℳ).function .omega .nil) at hLeft
-  change membership ℳ right ((PureNaturalDifferenceStage.expansion hℳ).function .omega .nil) at hRight
-  have hw := ((fromNaturalDifferenceStage hℳ).value .omega rfl .nil).symm.trans (PureFinalArithmetic.omega_final hℳ)
-  rw [hw] at hLeft hRight
-  exact PureNaturalDifferenceStage.difference_specification hℳ hLeft hRight output
+  refine close_m (fromNaturalDifferenceStage hℳ) _ rfl fun y b a => ?_
+  let w := (PureNaturalDifferenceStage.expansion hℳ).function .omega .nil
+  change membership ℳ a w ∧ membership ℳ b w → _
+  rw [show w = _ from
+    ((fromNaturalDifferenceStage hℳ).value .omega rfl .nil).symm.trans (PureFinalArithmetic.omega_final hℳ)]
+  exact fun h => PureNaturalDifferenceStage.difference_specification hℳ h.1 h.2 y
 
 theoremₛ godel_pairing (hℳ) :
     godel_pairing_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by
   unfold godel_pairing_definition_axiom
-  refine close_m (fromSetStage hℳ) _ rfl fun output right left => ?_
-  rintro ⟨hLeft, hRight⟩
-  change membership ℳ left ((PureSetStage.expansion hℳ).function .omega .nil) at hLeft
-  change membership ℳ right ((PureSetStage.expansion hℳ).function .omega .nil) at hRight
-  rw [PureSetStage.omega_eq] at hLeft hRight
-  exact PureSetStage.godel_specification hℳ hLeft hRight output
+  refine close_m (fromSetStage hℳ) _ rfl fun y b a => ?_
+  let w := (PureSetStage.expansion hℳ).function .omega .nil
+  change membership ℳ a w ∧ membership ℳ b w → _
+  rw [show w = _ from PureSetStage.omega_eq hℳ]
+  exact fun h => PureSetStage.godel_specification hℳ h.1 h.2 y
 
 theoremₛ finite_hierarchy (hℳ) :
     finite_hierarchy_definition_axiom.satisfies (Env.empty : Env (E hℳ).model [] []) := by

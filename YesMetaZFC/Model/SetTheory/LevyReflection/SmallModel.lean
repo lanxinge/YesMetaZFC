@@ -62,6 +62,8 @@ structure Lr_map_d (k : M.Models KP) (ω B j : M.Domain) (Φ : List Lr_formula) 
     Smem_d (kp_pair_l k) d V S ∧ Smap_d (kp_pair_l k) ω c d B V j ∧
     ∀ q ∈ Φ, Lr_reflect_d q.2.val V
 
+attribute [chase_arrow j] Lr_map_d
+
 section
 variable (C : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l C
@@ -88,10 +90,8 @@ theoremₛ ZFC.lr_map_of_hull_l {ω δ V d S b Y Q} {Φ : List Lr_formula}
     constructor
     · intro yw
       obtain_dep ⟨u, _, yu⟩ := bij.1.1.2.2 y (tr w wb y yw)
-      have uw := (rel y w u ω yu wj).mp yw
-      exact (bij.1.2 y u u yu (fix u uw)).symm ▸ uw
-    · intro yw
-      exact (rel y w y ω (fix y yw) wj).mpr yw
+      chaseₛ
+    · chaseₛ
   subst w
   let ne : Nonempty {x // M.mem x B} := ⟨⟨ω, wb⟩⟩
   have mdl := mh_collapse_kp_l C hw lim wd hh dst src tr graph

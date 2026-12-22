@@ -149,8 +149,7 @@ theoremₛ observer_saturated_l (B : Mv_bg_m.{u}) (Z : B.model.Models ZFC)
   obtain_dep ⟨t, ht⟩ := (accept (enc φ)).mp ⟨φ, hφ, rfl⟩
   let j := Arithmetic.NatPairing.pair_l (enc φ) t
   have eq : pick j = enc φ := by simp only [pick, j, ht, ite_true, Arithmetic.PrimitiveRecursive.fst_pair_l]
-  have good := all (v j) (ns_above_l K B.natural hd nd ⟨j, num j⟩) (v (pick j))
-    (edge j _ _ (num _) (num _))
+  haveₛ good := all via [ns_above_l K B.natural hd nd ⟨j, num j⟩, edge j _ _ (num _) (num _)]
   rw [eq] at good
   balance [Iff.mp _ good, truth_read_l, B.natural]
 

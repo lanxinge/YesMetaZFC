@@ -100,8 +100,7 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     · intro p hp
       obtain ⟨q,hq,rfl⟩ := lift p hp
       exact ⟨sub q.val hq,fun eq => (generic.proper q hq).2 (inj eq)⟩
-    · obtain_dep ⟨p,hp⟩ := generic.inhabited
-      exact ⟨p.val,hp⟩
+    · balance via [generic.inhabited]
     · intro p q hp hq pq
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       obtain_dep ⟨q₀,hq₀,eq⟩ := (full B q).mp hq
@@ -115,8 +114,7 @@ theoremₛ Smem_d.generic_code_l (hN B T z) (H : M.Domain) :
     · intro p hp D hD hd
       obtain ⟨p₀,hp,rfl⟩ := lift p hp
       let D₀ : (N).Domain := ⟨D,hD⟩
-      obtain_dep ⟨q,hq,qD⟩ := generic.meets p₀ hp D₀ ((density D₀ p₀).mpr hd)
-      exact ⟨q.val,hq,member.mpr qD⟩
+      balance [member.mpr] via [generic.meets p₀ hp D₀ ((density D₀ p₀).mpr hd)]
 
 end YesMetaZFC.SetTheory.Internal
 

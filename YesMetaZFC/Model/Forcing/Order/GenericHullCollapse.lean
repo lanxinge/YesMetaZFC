@@ -42,8 +42,7 @@ theoremₛ gh_step_exists_l (hM : M.Models KP) {c X R H}
   have edge := image_entry_iff_l Subtype.val inj full (KP.exists_pair (ZF.modelsKP native)) hM.1
   have start : ∃ r : N.Domain, M.mem r.val H ∧ Entry_d N r p T ∧ (M.mem a.val H → Entry_d N r a T) := by
     rcases Classical.em (M.mem a.val H) with ha | no
-    · obtain_dep ⟨r,hr,rp,ra⟩ := generic.directed p a hp ha
-      exact ⟨r,hr,rp,fun _ => ra⟩
+    · balance via [generic.directed p a hp ha]
     · exact ⟨p,hp,O.refl p (generic.proper p hp).1,fun ha => (no ha).elim⟩
   obtain_dep ⟨r,hr,rp,ra⟩ := start
   rcases Classical.em (Dense_set_d M Q.val T.val Q.val a.val) with dense | no

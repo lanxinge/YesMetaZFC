@@ -836,8 +836,7 @@ theoremₛ kripke_map_l {B R z a b T w f ω κ} (O : Cond_order_d M B R z)
   obtain_dep ⟨E,enum,retract⟩ := ZF.injection_retract_l I hZF inj (fun _ h => h) ha.1
   have onto : M.IsSetSurjectiveOnto I E κ B := by
     intro q hq
-    obtain_dep ⟨α,hα,qα⟩ := inj.1.2.2 q hq
-    exact ⟨α,hα,retract q α qα⟩
+    chaseₛ
   obtain_dep ⟨F,Γ,tree⟩ := kr_tree_l hZF hZFC O hω hκ ⟨J,inj⟩ name hb ha hT hw enum
   obtain_dep ⟨S,order,source,_⟩ := subset_order_l M hZF F
   letₛ C := ⟪p ∈ B | Below_d(B, R, z, p, a)⟫

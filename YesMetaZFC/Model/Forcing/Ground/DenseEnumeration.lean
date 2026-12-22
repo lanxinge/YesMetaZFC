@@ -36,7 +36,6 @@ theoremₛ Smem_d.dense_enumeration_l {ω c X R}
   obtainₛ k, fk := ⟪j ∘ i⟫ via fi, fj
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fk (fun _ hx => hx) inhabited
   refine ⟨D,family,e,fe,fun E hE => ?_⟩
-  obtain_dep ⟨n,hn,En⟩ := fk.1.2.2 E hE
-  exact ⟨n,hn,back E n En⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

@@ -75,7 +75,6 @@ theoremₛ cohen_zfc_base_l (r) (U : Filter_l cohen_algebra_l.toBA_alg) :
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.emptySet ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.foundation ∧
     (ext_structure_l (cohen_names_l r) U.mem).SatisfiesSentence SetTheory.Axioms.infinity := by
-  obtain_dep ⟨he, hz, hf⟩ := ext_zfc_base_l (cohen_names_l r) U.mem
-  exact ⟨he, hz, hf, ext_zfc_infinity_l _ _ (cohen_ext_omega_l r U)⟩
+  balance [cohen_names_l, ext_zfc_infinity_l, cohen_ext_omega_l] via [ext_zfc_base_l (cohen_names_l r) U.mem]
 
 end YesMetaZFC.Model.Forcing

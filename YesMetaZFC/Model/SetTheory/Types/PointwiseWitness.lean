@@ -499,8 +499,7 @@ theoremₛ pe_ex_step_l {ω F n b t m G r z i j v u σ}
     obtain_dep ⟨B, hfun, hB⟩ := constants x hx
     have hBX := hfun.mem_l I
     obtain_dep ⟨a', ha', _⟩ := senv_update_exists_l I hZF ((hE a).mp ha) hiω hBX
-    exact ⟨B, a', hBX, ha', (body B a' hBX ha').mpr
-      ⟨hfun, (row B x a' f' hfun (hB p hpX hp) ha' hf').mp ht⟩⟩
+    chaseₛ
   · rintro ⟨B, a', hBX, ha', ht⟩
     obtain_dep ⟨hB, hs⟩ := (body B a' hBX ha').mp ht
     obtain_dep ⟨x, hpx⟩ := hB.value_l I ext hpX hp

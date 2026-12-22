@@ -75,8 +75,7 @@ theoremₛ cohen_iteration_ccc_l (hZFC) (κ : M.Domain) {α} (hα : M.IsOrdinal 
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   obtainₛ ω, hω := ⟪ωₛ[M]⟫
   obtainₛ e, he := ⟪∅[M]⟫
-  obtain_dep ⟨F, H, h, hc⟩ := row_iteration_ccc_exists_l hZFC hω he hα
-    (cohen_rule_l hZF hω false ρ) (cohen_rule_ccc_l hZFC ρ)
+  obtain_dep ⟨F, H, h, hc⟩ := fillₛ row_iteration_ccc_exists_l via [cohen_rule_l hZF hω false ρ, cohen_rule_ccc_l hZFC ρ]
   balance via []
 
 end YesMetaZFC.Model.Forcing.Internal

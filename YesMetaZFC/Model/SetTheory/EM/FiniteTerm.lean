@@ -32,8 +32,7 @@ theoremₛ wt_set_l (hKP : M.Models KP) {n} (v : Fin n → M.Domain) :
     obtainₛ B, hB := ⟪A ∪ {v 0}⟫
     refine ⟨B, fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)
-      · obtain_dep ⟨i, hi⟩ := (hA x).mp hx
-        exact ⟨i.succ, hi⟩
+      · balance via [(hA x).mp hx]
       · exact ⟨0, rfl⟩
     · rintro ⟨i, rfl⟩
       exact Fin.cases (Or.inr rfl) (fun j => Or.inl ((hA _).mpr ⟨j, rfl⟩)) i
@@ -84,8 +83,7 @@ theoremₛ Wt_seq_d.function_l (hKP) {n : Nat} {v : Fin n → M.Domain} {s N X}
   · intro k x y hx hy
     obtain ⟨i, hi, rfl⟩ := (h.entries k x).mp hx
     obtain ⟨j, hj, rfl⟩ := (h.entries k y).mp hy
-    have e : i = j := Fin.ext (num_injective_l hKP hi hj)
-    exact congrArg v e
+    balance [congrArg, Fin.ext, num_injective_l]
   · intro k
     constructor
     · intro hk
@@ -183,8 +181,7 @@ theoremₛ wt_eval_unique_l (hE) {T K : M.Domain}
     have e := hs.unique_l I hE hr
     subst r
     have e := I.unique hp hq
-    subst q
-    balance [hK.2]
+    chaseₛ
 
 theoremₛ wt_eval_bound_l {T X D K : M.Domain} (hK : M.IsSetFunctionFromTo I K D X)
     {G : Type v} (v hv)

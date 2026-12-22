@@ -133,8 +133,7 @@ theoremₛ selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he 
   let ρ : Env A 6 := (((((⟨fun _ => ⟨B, hS.subset B hB⟩, fun _ => ⟨B, hS.subset B hB⟩⟩ : Env A 1).push
     ⟨R, hS.subset R hR⟩).push ⟨z, hS.subset z hz⟩).push ⟨s, hS.subset s hsN⟩).push
     ⟨t, hS.subset t htN⟩).push ⟨p, hS.subset p hp⟩
-  let η : Env K 6 := (((((⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩ : Env K 1).push ⟨R, hR⟩).push
-    ⟨z, hz⟩).push ⟨s, hsN⟩).push ⟨t, htN⟩).push ⟨p, hp⟩
+  let η := envₛ[K | p, t, s, z, R, B]
   let θ : BinarySchema 6 := {
     code := closedₛ .conj (entry_m (.bound 1) .newest (.bound 3))
       (.conj (entry_m (.bound 2) .newest (.bound 6))
@@ -151,8 +150,7 @@ theoremₛ selem_wit_pick_l {d N S B R z p s t} (hS : Ssub_d I c d H T N S) (he 
   obtain_dep ⟨a, b, hab, hpb, hea⟩ := hw
   let a' : A.Domain := ⟨a, (trans_entry_l htr (hS.subset t htN) hab).1⟩
   let b' : A.Domain := ⟨b, (trans_entry_l htr (hS.subset t htN) hab).2⟩
-  have hρη : ∀ i, (ρ.bound i).val = (η.bound i).val :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => rfl)))))
+  have hρη : ∀ i, (ρ.bound i).val = (η.bound i).val := by rowₛ
   obtain_dep ⟨aN, bN, habN⟩ := selem_binary_witness_l I hZF hω hS he θ ρ η hρη
     ⟨a', b', (hθ a' b').mpr ⟨hab, hpb, hea⟩⟩
   exact ⟨aN.val, bN.val, aN.property, bN.property, (hθ _ _).mp habN⟩
@@ -174,8 +172,7 @@ theoremₛ ng_member_pick_l {d N S B R z q s t} (O : Cond_order_d M B R z) {U}
       have hr := hU.proper r hrU
       obtain_dep ⟨w, a, b, hwr, hab, hwb, he⟩ := hv.2 r ⟨hr.1, hr.2, hrv⟩
       exact (hn w (below_trans_l O hp.1 hwr ⟨hr.1, hr.2, hrp⟩) ⟨a, b, hab, hwb, he⟩).elim
-  obtain_dep ⟨a, b, haN, hbN, hab, hpb, heq⟩ := selem_wit_pick_l hZFC hω hχ hωχ hH hT
-    hS he hB hR hz hpN hsN htN (qval_name_l hs) (qval_name_l ht) hw
+  obtain_dep ⟨a, b, haN, hbN, hab, hpb, heq⟩ := fillₛ selem_wit_pick_l via [qval_name_l hs, qval_name_l ht]
   have ha := (name_entry_l M (qval_name_l ht) hab).1
   obtain_dep ⟨v, hav⟩ := name_value_l (R := R) (z := z) (U := U) ha
   have hvx := (qval_eq_l O hZF hU hs hav).mp ⟨p, hpU, heq⟩

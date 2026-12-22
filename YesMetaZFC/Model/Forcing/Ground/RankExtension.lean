@@ -65,7 +65,6 @@ theoremₛ rank_extension_l (s : Smem_d I c X R) {ω δ} (hw : M.IsOmega ω) (ab
   · rintro ⟨a,y,rfl,_,ax,_⟩
     exact ⟨a.property,ax⟩
   · rintro ⟨tX,tx⟩
-    obtain_dep ⟨y,ty,out⟩ := eval tX tx
-    exact_pack ⟨⟨t,tX⟩,y,rfl,ty,tx,out⟩
+    balance via [eval tX tx]
 
 end YesMetaZFC.Model.Forcing.Internal

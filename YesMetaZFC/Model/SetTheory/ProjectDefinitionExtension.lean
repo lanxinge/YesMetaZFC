@@ -61,10 +61,7 @@ private theoremₛ reduct_realizes_l (N : FirstOrder.Structure.{0, 0, 0, u} (sig
   function f := nomatch f
   relation r v := by
     cases r
-    cases v with | cons x v =>
-    cases v with | cons y v =>
-    cases v
-    rfl
+    match v with | .cons x (.cons y .nil) => rfl
 
 private theoremₛ reduct_template_l (N)
     {Γ : SortContext ℒ} (v : Values N.Carrier Γ) :

@@ -28,8 +28,7 @@ theoremₛ rc_representatives_l {ω c Y S D t U o G p C T v}
     (model : Rp_model_d I D Y U S o G p C T) (hv : M.IsSetFunctionFromTo I v ω C) :
     ∃ a, M.IsSetFunctionFromTo I a ω Y ∧ Rc_eval_d I ω d.val Y S t p a v := by
   have en := ext.native_l I source.2.1
-  let ρ : Env M 7 := ⟨Fin.cases Y (Fin.cases S (Fin.cases d.val (Fin.cases t
-    (Fin.cases G (Fin.cases p (fun _ => v)))))), fun _ => Y⟩
+  let ρ := envₛ[Y, S, d.val, t, G, p, v]
   let φ : BinarySchema 7 := {
     code := closedₛ .conj (rf_fun_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 3) (.bound 4) .newest)
       (Formula.existsMem (.bound 6) (.existsE (.conj
@@ -47,8 +46,7 @@ theoremₛ rc_representatives_l {ω c Y S D t U o G p C T v}
     exact ⟨f.val, f.property, (read i f.val).mpr ⟨(rf_fun_native_l I source.2.1 en d f).mpr ⟨Q, ff⟩,
       g, hg, B, by balance [Iff.mpr, rc_graph_native_l, source.2.1] , gp, hiB⟩⟩)
   refine ⟨a, ha, fun i hi => ?_⟩
-  obtain_dep ⟨f, _, hif⟩ := ha.2.2 i hi
-  balance via [(read i f).mp (select i f hif)]
+  chaseₛ
 
 theoremₛ rc_pull_assignment_l {ω c X R c' Y S q a}
     (hω : M.IsOmega ω) (hm : Smdl_d I c X R)
@@ -69,8 +67,7 @@ theoremₛ rc_pull_assignment_l {ω c X R c' Y S q a}
     obtain_dep ⟨g, hg⟩ := rf_pull_exists_l hZF hω hm theory model hq ext e d p fp (repr i f hi hif)
     exact ⟨g, hg.1.mem_l I, (read i g).mpr ⟨f, hf, hif, hg⟩⟩)
   refine ⟨b, hb, fun i f g _ hif hig => ?_⟩
-  obtain_dep ⟨f', _, hif', pull⟩ := (read i g).mp (select i g hig)
-  exact ha.1.2 i f' f hif' hif ▸ pull
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -234,8 +231,7 @@ theoremₛ rc_projection_embedding_l {ω c X R c' Y S q D E u v t P Q U V o₀ o
     apply (preimage s).trans
     refine ⟨fun ⟨_, r', hr', hsr'⟩ => ?_, fun ⟨f, hf, val, truth⟩ => ?_⟩
     · have eq := (fn0_function_l (ZF.modelsKP hZF) ht.1).1.2 s r' r hsr' hsr
-      obtain_dep ⟨f, hf, val, truth⟩ := (trace r y hry).mp (eq ▸ hr')
-      exact ⟨f, hf, by balance [Iff.mp, point] , truth⟩
+      chaseₛ
     · exact ⟨hs, r, (trace r y hry).mpr ⟨f, hf, by balance [Iff.mpr, point] , truth⟩, hsr⟩
   have truth {D P U A t : M.Domain} (hU : Rel_ultra_d D P U) (hA : M.mem A P) (ft : Fn0_d D Y t)
       (φ : M.Domain → Prop) (read : ∀ s x, Rd_entry_d s x t → (M.mem s A ↔ φ x)) :

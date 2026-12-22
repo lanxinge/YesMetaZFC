@@ -273,8 +273,7 @@ theoremₛ Bq_image_d.sh30_l (z) {ω κ U H e β cβ c X R B u C P T D K L : M.D
   obtain_dep ⟨s,eq⟩ := std
   have old : Wt_eval_d I K bp_seed_l (St_realize_m I s.val) x :=
     (show Wt_value_d I K bp_seed_l (bq_term_class_l I K s) x from eq.symm ▸ value)
-  obtain_dep ⟨t,support,v⟩ := bp_sh30_l z hw ord lim hβ src tr sub base weak measure hH ind enum step cut
-    early s.val s.property below old
+  obtain_dep ⟨t,support,v⟩ := fillₛ bp_sh30_l via [s.property]
   let t₀ : Bq_term_m I ω B κ T L := ⟨t,support⟩
   exact ⟨t₀,(wt_value_eq_l I z.1 weak.graph.1 bp_seed_l (bq_term_class_l I K t₀) q v value).mpr rfl⟩
 

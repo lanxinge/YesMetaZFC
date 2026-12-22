@@ -39,8 +39,7 @@ theoremₛ small_check_power_l {B R z b β} (O : Cond_order_d M B R z)
   have child {a c} (at₀ : Entry_d M a c t) : M.mem a C := by
     obtain_dep ⟨p,ap,pt⟩ := at₀
     obtain_dep ⟨x,y,hx,cy,pair⟩ := (check_mem_l M Z.1 (check_ind_l M Z) ct p).mp pt
-    have eq := kpair_injective_l M ap pair
-    exact (read a).mpr ⟨x,hx,eq.1.symm ▸ cy⟩
+    chaseₛ
   have cS : M.MemberSubset C S := by
     intro a ha
     obtain_dep ⟨x,hx,ca⟩ := (read a).mp ha
@@ -112,8 +111,7 @@ theoremₛ small_inaccessible_l {ω δ μ B R z b} (hw : M.IsOmega ω) (above : 
   refine ⟨regE,regE.isCardinal,fun a ha Y pow => ?_⟩
   obtain ⟨β,βδ,rfl⟩ := (ef δ a).mp ha
   obtain_dep ⟨ν,νδ,inf,μν,βν⟩ := ZF.common_cardinal_l I Z reg.isCardinal.1 above μδ βδ
-  obtain_dep ⟨C,T,K,cs,prod,kp,ys⟩ := small_check_power_l zC O g gb e ei ef ec pow
-  obtain_dep ⟨i,ii⟩ := cs
+  obtain_dep ⟨C, T, K, ⟨i,ii⟩, prod, kp, ys⟩ := small_check_power_l zC O g gb e ei ef ec pow
   obtain_dep ⟨j,ji⟩ := βν
   obtain_dep ⟨f,fi⟩ := small
   obtain_dep ⟨h,hi⟩ := μν

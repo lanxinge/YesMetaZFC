@@ -84,8 +84,7 @@ theoremₛ wellorder_type_image_l {R D α} (type : M.IsWellOrderType I R D α) :
       obtain_dep ⟨a,ab⟩ := (range b).mp hb
       exact ⟨e a,(edge a b F).mp ab⟩
     · rintro ⟨a,ay⟩
-      obtain_dep ⟨a₀,b,ab,rfl,rfl⟩ := (image_entries_l e full collapse.1.1 a y).mp ay
-      exact mem.mpr ((range b).mpr ⟨a₀,ab⟩)
+      chaseₛ
 
 end YesMetaZFC.SetTheory
 

@@ -39,13 +39,9 @@ theoremₛ nr_pack_l (ext : Extensional M) (sep : Sep0_schema_d M)
     obtain_dep ⟨q,cq,hq⟩ := select i x ix ⟨y,yw,iy⟩
     obtain_dep ⟨j,_,x',_,d,b,_,jb,bx⟩ := (row q).mp hq
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cq d
-    have eq := ref.function.2.2 i iE b (ref.function.bound_l jb).2 c (ref.function.bound_l ic).2 jb ic
-    exact eq ▸ bx
+    chaseₛ [ref]
   refine ⟨f,fn,fun i c x cC ic => ⟨?_,value i c x cC ic⟩⟩
-  intro cx
-  obtain_dep ⟨y,yw,iy⟩ := fn.2.1 i (ew i (ref.function.bound_l ic).1)
-  have cy := value i c y cC ic iy
-  exact table.2.2 c cC y yw x (table.bound_l cx).2 cy cx ▸ iy
+  chaseₛ [ref]
 
 private set_predicate Nr_unpack_pair_d / nr_unpack_pair_m (ω E C k f p) in M :=
   ⟪∃ c ∈ C, ∃ x ∈ ω, kpair0_sat_l(p,c,x) ∧ ∃ i ∈ E,
@@ -67,9 +63,7 @@ theoremₛ nr_unpack_l (ext sep pair)
       M.mem c C ∧ ∃ i, M.mem i E ∧ Rd_entry_d i c k ∧ Rd_entry_d i x f := by
     constructor
     · rintro ⟨p,cp,hp⟩
-      obtain_dep ⟨a,aC,y,_,d,i,iE,ia,iy⟩ := (row p).mp hp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp d
-      exact ⟨aC,i,iE,ia,iy⟩
+      chaseₛ
     · rintro ⟨cC,i,iE,ic,ix⟩
       obtain_dep ⟨p,cp⟩ := pair c x
       exact ⟨p,cp,(row p).mpr ⟨c,cC,x,(fn.bound_l ix).2,cp,i,iE,ic,ix⟩⟩
@@ -83,10 +77,8 @@ theoremₛ nr_unpack_l (ext sep pair)
   refine ⟨V,⟨fun p hp => (product p).mp ((hV p).mp hp).1,?_,?_⟩,read⟩
   · intro c cC
     obtain_dep ⟨i,iE,ic⟩ := ref.onto c (sub c cC)
-    obtain_dep ⟨x,xw,ix⟩ := fn.2.1 i (ew i iE)
-    exact ⟨x,xw,(read i c x cC ic).mpr ix⟩
-  · intro c cC x xw y yw cx cy
-    balance [fn.2.2, ew, Iff.mp, read] via [ref.onto c (sub c cC)]
+    chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 end _merged_0_NumericPacking
@@ -113,11 +105,7 @@ theoremₛ nr_tag_value_unique_l (ext : Extensional M)
   obtain_dep ⟨i,⟨r,rA,c,ir⟩,iv⟩ := hv
   obtain_dep ⟨j,⟨q,_,d,jq⟩,jw⟩ := hw
   have eq := kpair_unique_l M ext c d
-  subst q
-  have ij := ref.injective i (ref.function.bound_l ir).1 j (ref.function.bound_l jq).1 r rA ir jq
-  subst j
-  have iv' := fn.bound_l iv
-  exact fn.2.2 i iv'.1 v iv'.2 w (fn.bound_l jw).2 iv jw
+  chaseₛ [ref]
 
 theoremₛ nr_tag_value_exists_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
     {ω E S A k f t p} (ew : M.MemberSubset E ω) (ref fn)

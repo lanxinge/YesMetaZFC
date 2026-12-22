@@ -26,12 +26,7 @@ noncomputable def binaryUnionSchema : Project.UnarySchema 2 where
 theoremₛ binaryUnionSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env : _root_.YesMetaZFC.SetTheory.Env (Project.FirstOrderSemantics.reduct ℳ) 2) (element : Carrier ℳ) :
     binaryUnionSchema.denote env element ↔
-      binaryUnionMember ℳ (env.bound 0) (env.bound 1) element := by
-  apply (Project.UnarySchema.denote_iff binaryUnionSchema env element).trans
-  simp only [ClosedFormula.erase_of_open, binaryUnionSchema,
-    Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_mem_iff]
-  rfl
+      binaryUnionMember ℳ (env.bound 0) (env.bound 1) element := by balance [Project.UnarySchema.denote_iff]
 
 noncomputable def binaryUnionGraph : Formula ℒ [] (Project.fo_bound_context 3) := setGraph binaryUnionSchema
 
@@ -54,13 +49,7 @@ theoremₛ symmetricDifferenceSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env element) :
     symmetricDifferenceSchema.denote env element ↔
       symmetricDifferenceMember ℳ (env.bound 0) (env.bound 1) element := by
-  apply (Project.UnarySchema.denote_iff symmetricDifferenceSchema env element).trans
-  simp only [ClosedFormula.erase_of_open, symmetricDifferenceSchema,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_disj_iff,
-    Project.Formula.satisfies_neg_iff,
-    Project.Formula.satisfies_mem_iff]
-  rfl
+  balance [Project.UnarySchema.denote_iff]
 
 noncomputable def symmetricDifferenceGraph : Formula ℒ [] (Project.fo_bound_context 3) := setGraph symmetricDifferenceSchema
 
@@ -225,17 +214,7 @@ noncomputable def inductiveCoreSchema : Project.UnarySchema 1 where
 theoremₛ inductiveCoreSchema_correct (_hℳ : Theory.Models ℳ theory)
     (env element) :
     inductiveCoreSchema.denote env element ↔
-      inductiveCoreMember ℳ (env.bound 0) element := by
-  apply (Project.UnarySchema.denote_iff inductiveCoreSchema env element).trans
-  simp only [ClosedFormula.erase_of_open, inductiveCoreSchema,
-    Project.Formula.satisfies_forall_iff,
-    Project.Formula.satisfies_conj_iff,
-    Project.Formula.satisfies_imp_iff,
-    Project.Formula.satisfies_mem_iff,
-    Project.Formula.satisfies_isInductive_iff,
-    Project.Term.eval_bound_zero_push,
-    Project.Term.eval_bound_one_push]
-  rfl
+      inductiveCoreMember ℳ (env.bound 0) element := by balance [Project.UnarySchema.denote_iff]
 
 noncomputable def inductiveCoreGraph : Formula ℒ [] (Project.fo_bound_context 2) := setGraph inductiveCoreSchema
 

@@ -66,8 +66,7 @@ theoremₛ ss1_witness_close_l (Z) {ω a n F r i} (hw)
   rw [ssk_wit_decode_l I Z.1 bw fn fill upd, satisfies_decode_l I Z.1 hs.1 form hE,
     ssat_exists_l I Z build.program hJ hp op ((hE g).mpr gg)]
   constructor
-  · rintro ⟨x, v, xC, uv, h⟩
-    exact ⟨x, xC, (read uv).mp h⟩
+  · chaseₛ
   · rintro ⟨x, xC, hx⟩
     obtain_dep ⟨v, uv, _⟩ := senv_update_exists_l I Z gg hi xC
     exact ⟨x, v, xC, uv, (read uv).mpr hx⟩

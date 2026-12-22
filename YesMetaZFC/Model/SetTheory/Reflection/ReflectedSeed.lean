@@ -355,8 +355,7 @@ theoremₛ Rf_hull_d.game_number_l {ω Z α V d S P c R π : M.Domain} {Φ : Lis
     (fn0_of_function_l (ZF.modelsKP hZF) number.function.1)
   have fixedE := h.map.fixed_function_l hZF hw h.transitive vt h.model h.target fixedT points hω
     (h.map.1.1.input_mem_of_pairMember ee) fn (fun _ a edge => nat a (fn.bound_l edge).2)
-  have eE : E = E' := h.map.1.1.1.2 _ _ _ fixedE ee
-  simpa only [eT,eE] using number
+  chaseₛ [h.map.1.1.1]
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -411,8 +410,7 @@ theoremₛ rg_graph_sat_l (hE : Extensional M) .. (φ) (ρ : Env M n) (A f : M.D
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M code pair
       exact ⟨hx,hy,(rule x hx y hy).mp ⟨p,pair,hp⟩⟩
     · balance [Iff.mpr, rule] via []
-  · rintro ⟨shape,rule⟩
-    exact ⟨shape,fun a ha b hb => (rule a b).trans ((and_iff_right ha).trans (and_iff_right hb))⟩
+  · chaseₛ
 
 /-- 壳对自身参数定义的有界关系图封闭；构造由下面的反射定理给出。 -/
 noncomputable def Rg_closed_d (J : kpair_convention_l.Interpretation M) (P : M.Domain) : Prop :=

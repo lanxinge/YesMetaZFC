@@ -104,8 +104,7 @@ theoremₛ gh_coded_ssy_l (B) (ns : ¬ Omega_std_d B.omega)
     · rintro ⟨y,_,iy,ya⟩
       refine ⟨t,nt,?_⟩
       change B.model.PairMember I x a.val K.rel
-      rw [hg.1.2 i x y ix iy]
-      exact ya
+      chaseₛ
     · rintro ⟨y,ny,ya⟩
       have e : y = t := num_unique_l Z.1 ny nt
       change B.model.PairMember I y.val a.val K.rel at ya

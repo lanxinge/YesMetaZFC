@@ -119,8 +119,7 @@ theoremₛ rp_full_constant_l {ω D X U R c d G p C T j}
   refine ⟨fun ht => los.mpr ⟨D, hU.1.2.1, fun v hv => ⟨f, (vs v f).mpr ⟨hv, rfl⟩, ht⟩⟩, fun ht => ?_⟩
   obtain_dep ⟨B, hB, hb⟩ := los.mp ht
   obtain_dep ⟨v, hv⟩ := hU.2.1 B hB
-  obtain_dep ⟨g, hvg, ht⟩ := hb v hv
-  exact ((vs v g).mp hvg).2 ▸ ht
+  chaseₛ
 
 /-- 完整代表族的常值初等嵌入及其精确图。 -/
 theoremₛ rp_full_diagonal_l ..
@@ -191,12 +190,8 @@ theoremₛ rp_full_embedding_l
   obtain_dep ⟨B', _, pull, measure⟩ := ht.2 B ((hP B).mpr fun v hv => ((read v).mp hv).1)
   have read' v : M.mem v B' ↔ M.mem v E ∧ ∃ f, Rd_entry_d v f W' ∧ Satisfies_d I ω s z f := by
     refine (pull v).trans ⟨?_, ?_⟩
-    · rintro ⟨hv, u, hu, hvu⟩
-      obtain_dep ⟨_, f, huf, hf⟩ := (read u).mp hu
-      exact ⟨hv, f, (comp v f).mpr ⟨hv, u, hvu, huf⟩, hf⟩
-    · rintro ⟨hv, f, hvf, hf⟩
-      obtain_dep ⟨_, u, hvu, huf⟩ := (comp v f).mp hvf
-      exact ⟨hv, u, (read u).mpr ⟨(ht.1.bound_l hvu).2, f, huf, hf⟩, hvu⟩
+    · chaseₛ
+    · chaseₛ
   have truth {D U B : M.Domain} (hU : Maximal_d (ℳ := M) D U) (ψ : M.Domain → Prop)
       (read : ∀ v, M.mem v B ↔ M.mem v D ∧ ψ v) :
       M.mem B U ↔ ∃ Z, M.mem Z U ∧ ∀ v, M.mem v Z → ψ v := by

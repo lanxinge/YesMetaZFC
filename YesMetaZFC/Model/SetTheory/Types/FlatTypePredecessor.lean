@@ -134,14 +134,11 @@ theoremₛ sc_flat_local_sat_l {d} (ρ : Env M d) (U w z G n r : Term d)
     (hG : M.mem (G.eval ρ) Z) (hn : M.mem (n.eval ρ) Z) (hr : M.mem (r.eval ρ) Z) :
     Formula.satisfies ρ (sc_flat_local_m U w z G n r) ↔
       Sc_flat_d I K ω (z.eval ρ) (G.eval ρ) (n.eval ρ) (r.eval ρ) := by
-  let η : Env N 5 := ⟨Fin.cases ⟨r.eval ρ, hr⟩ (Fin.cases ⟨n.eval ρ, hn⟩
-    (Fin.cases ⟨G.eval ρ, hG⟩ (Fin.cases ⟨z.eval ρ, hz⟩ (fun _ => ⟨ω, hωZ⟩)))), fun _ => ⟨ω, hωZ⟩⟩
+  let η := envₛ[N | r.eval ρ, n.eval ρ, G.eval ρ, z.eval ρ, ω]
   let φ := sc_flat_m (.bound 4) (.bound 3) (.bound 2) (.bound 1) (.newest : Term 5)
   exact (sc_relative_sat_l T nz φ (sc_flat_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
     η ρ U (Surface.sp_cons r (Surface.sp_cons n (Surface.sp_cons G
-      (Surface.sp_cons z (Surface.sp_cons w (Surface.sp_nil_m d)))))) hU
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases hw (fun i => Fin.elim0 i))))))).trans
+      (Surface.sp_cons z (Surface.sp_cons w (Surface.sp_nil_m d)))))) hU (by rowₛ)).trans
     ((sc_flat_sat_l J L (rt_model_ext_l hZF.1 T nz) η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).trans
       (rt_sc_flat_l hZF hω hδ hV hωZ ..))
 
@@ -232,8 +229,7 @@ theoremₛ sc_lower_source_l {d} (ρ : Env N d) (w C A z g : Term d) (hw : w.eva
   have env : (Definitional.Env.substitute ρ (Fin.cases g (Fin.cases z (Fin.cases A (Fin.cases C (fun _ => w)))))).bound =
       (⟨Fin.cases (g.eval ρ) (Fin.cases (z.eval ρ) (Fin.cases (A.eval ρ)
         (Fin.cases (C.eval ρ) (fun _ => ⟨ω, hωY⟩)))), fun _ => g.eval ρ⟩ : Env N 5).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
+    rowₛ
   exact (Formula.satisfies_bind _ _ _).trans ((Formula.closed_env_l sc_lower_s.code.erase sc_lower_s.code.closed env).trans
     (sc_lower_values_l hZF hω hY hωY (C.eval ρ) (A.eval ρ) (z.eval ρ) (g.eval ρ) hC hξ hωξ hA hων hz hm hf hg agree))
 
@@ -377,9 +373,7 @@ theoremₛ tf_query_source_l {d} (ρ : Env N d) (w A B n h δ p : Term d) (hw : 
   have env : (Definitional.Env.substitute ρ (Fin.cases p (Fin.cases δ (Fin.cases h (Fin.cases n
       (Fin.cases B (Fin.cases A (fun _ => w)))))))).bound =
       (η.push (p.eval ρ)).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))))) i
+    rowₛ
   apply (Formula.satisfies_bind _ _ _).trans
   apply (Formula.closed_env_l tf_query_s.code.erase tf_query_s.code.closed (η := η.push (p.eval ρ)) env).trans
   apply (UnarySchema.denote_iff tf_query_s η (p.eval ρ)).symm.trans
@@ -482,8 +476,7 @@ theoremₛ tf_prev_source_l {d} (ρ : Env N d) (w δ n h p : Term d) (hw : w.eva
         fun _ => h.eval ρ⟩
   have env : (Definitional.Env.substitute ρ (Fin.cases p (Fin.cases h (Fin.cases n (Fin.cases δ (fun _ => w)))))).bound =
       (η.push (p.eval ρ)).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
+    rowₛ
   apply (Formula.satisfies_bind _ _ _).trans
   apply (Formula.closed_env_l tf_prev_s.code.erase tf_prev_s.code.closed (η := η.push (p.eval ρ)) env).trans
   apply (UnarySchema.denote_iff tf_prev_s η (p.eval ρ)).symm.trans

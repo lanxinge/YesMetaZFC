@@ -23,13 +23,7 @@ theoremₛ Smap_d.index_image_l {ω c d X R Y S j A B μ f}
   let K := ZF.modelsKP Z
   obtain_dep ⟨g,hg,fg⟩ := map.1.1.2.2 f hf
   have fn := (map.function_l Z hω tx ty mx my ab fix fg).mp (fn0_of_function_l K inj.1)
-  let φ : Formula 1 3 := sc_index_m (.bound 2) (.bound 1) .newest
-  let ρ (U h : M.Domain) : Env M 3 := ⟨Fin.cases h (Fin.cases U (fun _ => μ)),fun _ => h⟩
-  have read U h : Formula.satisfies (ρ U h) φ ↔ Sc_index_d μ U h := sc_index_sat_l K (ρ U h) _ _ _
-  have move := smap_delta_l I Z hω tx ty mx my map φ
-    (by simp -implicitDefEqProofs [φ]) (sc_index_delta_l ..) (ρ A f) (ρ B g)
-    (Fin.cases fg (Fin.cases ab (fun _ => fix)))
-  have idx := (read B g).mp (move.mp ((read A f).mpr (Sc_index_d.of_injection_l K oμ inj)))
+  have idx : Sc_index_d μ B g := by transferₛ from (Sc_index_d.of_injection_l K oμ inj) along j
   refine ⟨g,hg,fg,⟨fn0_function_l K fn,fun a b n an bn => ?_⟩,?_⟩
   · exact idx.injective a (fn.bound_l an).1 b (fn.bound_l bn).1 n (fn.bound_l an).2 an bn
   · intro b

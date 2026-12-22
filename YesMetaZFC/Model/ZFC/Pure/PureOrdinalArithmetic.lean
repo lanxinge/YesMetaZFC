@@ -55,9 +55,7 @@ theoremₛ ordinal_correct (hℳ operation output left right) :
       (.cons output (.cons right (.cons left .nil))) output = ((env left output).push right).push output := by
     rw [_root_.YesMetaZFC.SetTheory.Env.mk.injEq]
     constructor
-    · funext entry
-      exact Fin.cases rfl (fun entry => Fin.cases rfl
-        (fun entry => Fin.cases rfl (fun impossible => Fin.elim0 impossible) entry) entry) entry
+    · rowₛ
     · rfl
   rw [hEnv]
   exact (Project.BinarySchema.denote_iff (schema operation) (env left output) right output).symm.trans

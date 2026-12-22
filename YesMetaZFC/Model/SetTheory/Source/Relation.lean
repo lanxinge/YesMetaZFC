@@ -40,8 +40,7 @@ theoremₛ sc_apply_on_l {ω c X R D A f x}
     simp only [φ, schema_eval, Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_mem_iff, Formula.satisfies_existsMem_iff, rd_entry0_sat_l hZF.1,
       Formula.satisfies_neg_iff, Formula.satisfies_extensionalEq_iff_eq hZF.1]; rfl
-  have params : ∀ i, M.mem (ρ.bound i) X :=
-    Fin.cases hf (Fin.cases hx (Fin.cases hA (Fin.cases hB (Fin.cases hP (Fin.cases hD (fun i => Fin.elim0 i))))))
+  have params : ∀ i, M.mem (ρ.bound i) X := by rowₛ
   obtain_dep ⟨g, hg, fg, choose⟩ := sc_uniform_source_l hZF hω hX model theory φ
     (by
       simp only [schema_read, φ]
@@ -50,14 +49,11 @@ theoremₛ sc_apply_on_l {ω c X R D A f x}
     ρ params hD hQ (fun s _ => by
       classical
       by_cases hs : M.mem s A
-      · obtain_dep ⟨t, z, y, hst, hsz, hzy⟩ := total s hs
-        exact ⟨y, (insert y).mpr (Or.inl (inside t z y (bound s t hst).2 hzy)),
-          (read s y).mpr (Or.inl ⟨hs, t, (bound s t hst).2, z, (boundX s z hsz).2, hst, hsz, hzy⟩)⟩
+      · chaseₛ
       · exact ⟨D, (insert D).mpr (Or.inr rfl), (read s D).mpr (Or.inr ⟨hs, rfl⟩)⟩)
   refine ⟨g, hg, fg.mono_target_l (hX Q hQ), fun s t z y hs hst hsz hsy => ?_⟩
   rcases (read s y).mp (choose s y hsy) with ⟨_, t', _, z', _, hst', hsz', hzy⟩ | ⟨no, _⟩
-  · exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 s t' t hst' hst ▸
-      (fn0_function_l (ZF.modelsKP hZF) fx).1.2 s z' z hsz' hsz ▸ hzy
+  · chaseₛ
   · exact (no hs).elim
 
 end YesMetaZFC.SetTheory.Internal
@@ -130,9 +126,7 @@ theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
         obtain_dep ⟨m, hm, hs⟩ := hω.exists_predecessor_of_mem_of_nonempty hZF hiω ne
         exact ⟨m, hωκ m hm, Or.inl ⟨hm, hs⟩⟩
       · exact ⟨i, hi, Or.inr ⟨hiω, rfl⟩⟩
-    obtain_dep ⟨m, hm, hs⟩ := prev
-    obtain_dep ⟨y, hy, hmy⟩ := bij.1.1.2.2 m hm
-    exact ⟨y, (insert y).mpr (Or.inl hy), (read i y).mpr (Or.inr ⟨m, hm, hmy, hs⟩)⟩
+    chaseₛ
   obtain_dep ⟨g, hg, fn, select⟩ := sc_uniform_source_l hZF hω hZ hm theory φ
     (by
       simp only [schema_read, φ]
@@ -155,9 +149,7 @@ theoremₛ sc_insert_enumeration_l {ω c Z R κ A f x} (hω : M.IsOmega ω)
           exact ⟨i, hωκ i hiω, (read i y).mpr (Or.inr ⟨m, hm, hmy, Or.inl ⟨hmω, hs⟩⟩)⟩
         · exact ⟨m, hm, (read m y).mpr (Or.inr ⟨m, hm, hmy, Or.inr ⟨hmω, rfl⟩⟩)⟩
       · exact ⟨z, hωκ z hzω, (read z y).mpr (Or.inl ⟨rfl, rfl⟩)⟩
-    obtain_dep ⟨i, hi, val⟩ := pre
-    obtain_dep ⟨v, _, hiv⟩ := fn.2.1 i hi
-    exact ⟨i, hi, unique i v y (select i v hiv) val ▸ hiv⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -220,9 +212,7 @@ theoremₛ sc_inverse_mem_l {ω c X R A B f g} (hω hX hm theory hA) (hB : M.mem
   obtain_dep ⟨G, hG, shape, gs⟩ := sc_relation_source_l hZF hω hX hm theory φ (by
     simp only [schema_read, φ]
     exact rd_entry0_delta_l ..) ρ (fun _ => hf) hB hA
-  have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.1.eq_of_pairMember_iff hZF.1 shape (fun b a =>
-    ⟨fun h => (gs b a).mpr ⟨(fn.bound_l h).1, (fn.bound_l h).2, (sat b a).mpr ((inverse b a).mp h)⟩,
-      fun h => (inverse b a).mpr ((sat b a).mp ((gs b a).mp h).2.2)⟩)
+  have eq : g = G := by chaseₛ
   exact eq.symm ▸ hG
 
 end YesMetaZFC.SetTheory.Internal
@@ -330,8 +320,7 @@ theoremₛ sc_relation_relative_l {ω c X R B} (hω : M.IsOmega ω)
     obtain_dep ⟨ea, eb⟩ := kpair_injective_l M pair code
     have eax : a = x := Subtype.ext ea
     have eby : b = y := Subtype.ext eb
-    subst a b
-    exact ⟨ha, hb, val⟩
+    chaseₛ
   · rintro ⟨hx, hy, val⟩
     obtain_dep ⟨q, code⟩ := (I).total x.val y.val
     have hq : M.mem q P := (product q).mpr ⟨x.val, hx, y.val, hy, code⟩

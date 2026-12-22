@@ -42,13 +42,7 @@ theoremₛ kp_omega_image_eq_l {ω ω'} (hm : M.IsOmega ω) (hn : N.IsOmega ω')
 
 theoremₛ kp_code_image_l {p a b} :
     (kp_pair_l L).Codes (e p) (e a) (e b) ↔ (kp_pair_l K).Codes p a b := by
-  let ρ := (⟨fun _ => p, fun _ => p⟩ : Env M 1).push a |>.push b
-  have pair := (kpair0_sat_l L.1 (image_env_l e ρ) (.bound 2) (.bound 1) .newest).symm.trans
-      ((delta0_image_l e hi he (kpair0_delta_l (.bound 2) (.bound 1) .newest) ρ).symm.trans
-        (kpair0_sat_l K.1 ρ (.bound 2) (.bound 1) .newest))
-  rw [eval_image_env_l, eval_image_env_l, eval_image_env_l] at pair
-  change KPair_d N (e p) (e a) (e b) ↔ KPair_d M p a b at pair
-  exact pair
+  transferₛ via e reading kpair0_sat_l
 
 theoremₛ kp_edge_image_l {F a b} (ab : M.PairMember (kp_pair_l K) a b F) :
     N.PairMember (kp_pair_l L) (e a) (e b) (e F) := by
@@ -79,14 +73,10 @@ theoremₛ kp_function_from_to_image_l {F A B} (f : M.IsSetFunctionFromTo (kp_pa
     N.IsSetFunctionFromTo (kp_pair_l L) (e F) (e A) (e B) := by
   have image {x y} (xy : M.PairMember (kp_pair_l K) x y F) := kp_edge_image_l K L e hi he xy
   refine ⟨kp_function_image_l K L e hi he f.1, fun a => ⟨fun aa => ?_, fun ⟨b, ab⟩ => ?_⟩, fun a aa => ?_⟩
-  · obtain ⟨x, xa, rfl⟩ := (he A a).mp aa
-    obtain ⟨y, _, xy⟩ := f.2.2 x xa
-    exact ⟨e y, image xy⟩
+  · chaseₛ
   · obtain ⟨x, _, rfl, _, xy⟩ := kp_edge_reflect_l K L e hi he f.1.1 ab
     balance [Iff.mpr, kp_mem_image_l, f.input_mem_of_pairMember]
-  · obtain ⟨x, xa, rfl⟩ := (he A a).mp aa
-    obtain ⟨y, yb, xy⟩ := f.2.2 x xa
-    exact ⟨e y, (kp_mem_image_l e hi he).mpr yb, image xy⟩
+  · chaseₛ
 
 theoremₛ kp_injection_image_l {F A B} (f : M.IsSetInjectionFromTo (kp_pair_l K) F A B) :
     N.IsSetInjectionFromTo (kp_pair_l L) (e F) (e A) (e B) := by

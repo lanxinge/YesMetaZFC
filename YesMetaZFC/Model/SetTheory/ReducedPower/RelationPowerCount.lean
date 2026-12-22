@@ -34,8 +34,7 @@ theoremₛ Rp_model_d.power_count_l {Ω c Y S D t U G o p C T A B}
   let N := smdl_structure_l I (R := S) source.2.1
   have hN := ZF.modelsKP native
   have codes := (rc_family_native_l I source.2.1 hN.1 d ft).mp family
-  obtain_dep ⟨F,K,space,inputs,countK⟩ := rr_power_function_count_l hZF source.2.1 native
-    ω δ d P hω hδ small power carrier count
+  obtain_dep ⟨F,K,space,inputs,countK⟩ := fillₛ rr_power_function_count_l via [hω]
   obtainₛ H, members := ⟪x ∈ C | rd_entry0_sat_l(x, A, T)⟫
   have function f (hf : M.mem f K) : Fn0_d d P (⟨f,((inputs f).mp hf).1⟩ : N.Domain) :=
     fn0_of_function_l hN ((space _).mp ((inputs f).mp hf).2)

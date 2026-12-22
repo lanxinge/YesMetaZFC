@@ -37,8 +37,7 @@ theoremₛ mapping_ext (hℳ : Theory.Models ℳ theory)
   exact extensionality hℳ first second (fun pair =>
     ⟨by balance [hSubset] ,
       hSubset hSecond (fun input hInput => by
-        obtain_dep ⟨value, hFirstValue, hSecondValue⟩ := hValues input hInput
-        exact ⟨value, hSecondValue, hFirstValue⟩) pair⟩)
+        balance via [hValues]) pair⟩)
 
 /-- 坐标落在同一母集内时，其 Kuratowski 编码属于母集的二重幂集。 -/
 theoremₛ code_mem_double_power (ambient power doublePower pair left right : Carrier ℳ)
@@ -77,8 +76,7 @@ theoremₛ cartesian_spec (output left right union power doublePower : Carrier �
       ∃ rightValue, membership ℳ rightValue right ∧ PureKuratowski.Code ℳ pair leftValue rightValue) →
       membership ℳ pair doublePower := by
     rintro pair ⟨leftValue, hLeft, rightValue, hRight, hCode⟩
-    exact code_mem_double_power union power doublePower pair leftValue rightValue hPower hDoublePower
-      ((hUnion leftValue).mpr (Or.inl hLeft)) ((hUnion rightValue).mpr (Or.inr hRight)) hCode
+    exact fillₛ code_mem_double_power via [(hUnion leftValue).mpr (Or.inl hLeft), (hUnion rightValue).mpr (Or.inr hRight)]
   constructor
   · intro hOutput pair
     exact (hOutput pair).trans ⟨fun h => ⟨hBound pair h, h⟩, And.right⟩

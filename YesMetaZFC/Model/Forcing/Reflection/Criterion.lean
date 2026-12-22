@@ -41,15 +41,8 @@ theoremₛ countable_forcing_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n
   have tr {k} (φ : Formula 1 k) (hφ : φ.FreeClosed) (δ : Env N k) :=
     FirstOrderSemantics.submodel_formula_l A hA hZF.1 hE φ hφ δ
   have hn (s : N.Domain) : Name_d N B' s ↔ Name_d M B s.val := by
-    let δ := (⟨fun _ => B', fun _ => B'⟩ : Env N 1).push s
-    exact (name_sat_l N hN.1 δ (.bound 1) .newest).symm.trans
-      ((tr _ (name_m_freeClosed _ _ rfl rfl) δ).trans
-        (name_sat_l M hZF.1 (FirstOrderSemantics.submodel_env_l A δ) (.bound 1) .newest))
-  let δ := ((⟨fun _ => B', fun _ => B'⟩ : Env N 1).push R').push z'
-  have hO : Cond_order_d N B' R' z' :=
-    (cond_order_sat_l hN.1 δ (.bound 2) (.bound 1) .newest).mp
-      ((tr _ (cond_order_m_freeClosed _ _ _ rfl rfl rfl) δ).mpr
-        ((cond_order_sat_l hZF.1 (FirstOrderSemantics.submodel_env_l A δ) _ _ _).mpr O))
+    transferₛ via tr
+  have hO : Cond_order_d N B' R' z' := by transferₛ from O via tr
   obtainₛ t, ht := ⟪∅[N]⟫
   have htN := name_empty_l N (KP.exists_pair (ZF.modelsKP hN)) B' t ht
   let η : Env N n := ⟨fun i => a (param_shift_l i), fun _ => t⟩

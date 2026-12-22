@@ -34,9 +34,7 @@ theoremₛ er_height_l (z : M.Models ZF) {C X k κ α H e}
     have eY := en.mono_target_l I (fun x hx => (yr x).mpr (cover x hx))
     obtainₛ g, gf, gs := ⟪j ∘ e⟫ via eY, jb.1.1
     have into i a (ia : Rd_entry_d i a g) : M.mem a α := by
-      obtain_dep ⟨_,x,ix,xa⟩ := (gs i a).mp ia
-      have ax := (js x a).mp xa
-      exact (cutC a).mpr ⟨kf.1.input_mem_of_pairMember ax,(ord a x ax).mpr (oκ.mem (sub x (en.output_mem_of_pairMember ix)))⟩
+      chaseₛ
     have g₀ : M.IsSetFunctionFromTo I g κ α := ⟨gf.1,gf.2.1,fun i hi =>
       (gf.2.2 i hi).imp fun a ha => ⟨into i a ha.2,ha.2⟩⟩
     have up i j a b (ij : M.mem i j) (ia : Rd_entry_d i a g) (jb : Rd_entry_d j b g) : M.mem a b := by
@@ -88,8 +86,7 @@ theoremₛ er_height_from_order_l (z) {C X k α O δ g}
   obtainₛ f, fs := ⟪k ↾ α⟫ using I
   have ff := fs.isSetFunctionFromTo kf.1 (fun a ha => ((cut a).mp ha).1)
   have f₀ : M.IsSetFunctionFromTo I f α O := ⟨ff.1,ff.2.1,fun a ha => (ff.2.2 a ha).imp fun x hx => by
-    have ax := ((fs.2 a x).mp hx.2).2
-    exact ⟨(range x).mpr ⟨(ord a x ax).mp ((cut a).mp ha).2,a,ax⟩,hx.2⟩⟩
+    chaseₛ⟩
   obtainₛ j, jf, js := ⟪g ∘ f⟫ via f₀, gb.1.1
   have read a ξ : Rd_entry_d a ξ j ↔ M.mem a α ∧ ∃ x, Rd_entry_d a x k ∧ Rd_entry_d x ξ g :=
     (js a ξ).trans ⟨fun ⟨ha,x,ax,h⟩ => ⟨ha,x,((fs.2 a x).mp ax).2,h⟩,
@@ -99,13 +96,8 @@ theoremₛ er_height_from_order_l (z) {C X k α O δ g}
     obtain_dep ⟨_,y,by₀,yη⟩ := (read b η).mp bη
     exact (km a b x y ax by₀).trans (gm x y ξ η xξ yη)
   have jb : M.IsSetBijectionFromTo I j α δ := ⟨⟨jf,fun a b ξ aξ bξ => by
-    obtain_dep ⟨_,x,ax,xξ⟩ := (read a ξ).mp aξ
-    obtain_dep ⟨_,y,by₀,yξ⟩ := (read b ξ).mp bξ
-    exact kf.2 a b x ax ((gb.1.2 x y ξ xξ yξ).symm ▸ by₀)⟩,fun ξ hξ => by
-    obtain_dep ⟨x,hx,xξ⟩ := gb.2 ξ hξ
-    obtain_dep ⟨ox,a,ax⟩ := (range x).mp hx
-    have ha := (cut a).mpr ⟨kf.1.input_mem_of_pairMember ax,(ord a x ax).mpr ox⟩
-    exact ⟨a,ha,(read a ξ).mpr ⟨ha,x,ax,xξ⟩⟩⟩
+    chaseₛ⟩,fun ξ hξ => by
+    chaseₛ⟩
   obtainₛ l, lf, ls := ⟪invₛ(j)⟫ via jb
   have down := nm_no_drop_l I z od lf.1.1 (fun i j a b ij ia jb =>
     (jmem a b i j ((ls i a).mp ia) ((ls j b).mp jb)).mpr ij)
@@ -142,12 +134,7 @@ theoremₛ er_relative_cut_l (z) {C X S k : M.Domain}
   obtain_dep ⟨α,Y,oa,cutC,lev,iff⟩ := ja_transitive_recognition_l z trC nc zC s
   have eq : Y = C := iff.mpr (fun x => by
     obtain_dep ⟨y,hy,xy⟩ := kf.2.2 x.val x.property
-    let σ : Env U 2 := ⟨Fin.cases s (fun _ => x),fun _ => s⟩
-    let τ : Env N 2 := ⟨Fin.cases t (fun _ => ⟨y,hy⟩),fun _ => t⟩
-    let φ := la_m (.bound (0 : Fin 2)) (.bound 1)
-    exact (la_sat_l (ZF.modelsKP zC) σ (.bound 0) (.bound 1)).mp
-      ((elem φ (la_m_freeClosed _ _ rfl rfl) σ τ (Fin.cases fix (fun _ => xy))).mpr
-        ((la_sat_l (ZF.modelsKP zX) τ (.bound 0) (.bound 1)).mpr (all ⟨y,hy⟩))))
+    transferₛ from (all ⟨y,hy⟩) via elem)
   exact ⟨α,oa,cutC,eq ▸ lev⟩
 
 variable (z : M.Models ZF)
@@ -188,8 +175,7 @@ theoremₛ Ep_height_d.relative_collapse_l
   have sub : M.MemberSubset L H := fun x hx =>
     ((init x).mp hx).elim fun i hi => en.output_mem_of_pairMember hi.2
   have lκ : M.MemberSubset L κ := fun x hx => hH x (sub x hx)
-  obtain_dep ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := bq_collapse_l z hw oκ source tr ord reals
-    weak family bp ind sub lκ ωX zX space code standard flat seeds quo
+  obtain_dep ⟨C,f,k,iso,kf,chart,range,km,nc,zC,elem⟩ := fillₛ bq_collapse_l via [space]
   have fixed := er_real_seed_l z tc hw realFn tr iso.transitive ωX weak.point zX space kf km elem standard
     (fun x hx => (range x).mpr (flat.seed_l z hw source tr ((seeds x).mpr (Or.inl hx))))
   have fix := fixed.1
@@ -197,10 +183,8 @@ theoremₛ Ep_height_d.relative_collapse_l
     obtain_dep ⟨x,hx,ax⟩ := kf.1.2.2 a ha
     have bb := fixed.2 B tc.2.1
     let φ := Formula.subset (.bound (0 : Fin 2)) (.bound 1)
-    let ξ : Env (rt_model_l C nc) 2 :=
-      ⟨Fin.cases ⟨a,ha⟩ (fun _ => ⟨B,kf.1.input_mem_of_pairMember bb⟩),fun _ => ⟨a,ha⟩⟩
-    let η : Env (rt_model_l X nx) 2 :=
-      ⟨Fin.cases ⟨x,hx⟩ (fun _ => ⟨B,weak.point⟩),fun _ => ⟨x,hx⟩⟩
+    let ξ := envₛ[(rt_model_l C nc) | a, B]
+    let η := envₛ[(rt_model_l X nx) | x, B]
     have test := elem φ (by simp [φ,Formula.subset,Definitional.Formula.FreeClosed]) ξ η (Fin.cases ax (fun _ => bb))
     have left := (rt_model_delta_l iso.transitive nc (φ := φ) (.atom ..) ξ).trans
       (Formula.satisfies_subset_iff _ (.bound 0) (.bound 1))
@@ -223,23 +207,13 @@ theoremₛ Ep_height_d.relative_collapse_l
   obtain_dep ⟨ad,ordGraph⟩ := er_height_from_order_l z kf km erord oa normal.1.1.1.1 cut oRange gb gm
   have enum i a : Rd_entry_d i a j ↔ M.mem i δ ∧ ∃ x, Rd_entry_d i x e ∧ Rd_entry_d a x k := by
     constructor
-    · intro ia
-      obtain_dep ⟨x,ix,xa⟩ := (js i a).mp ia
-      have ia' := (res.2 i x).mp ix
-      obtain_dep ⟨ox,b,bx⟩ := (oRange x).mp (gb.1.1.input_mem_of_pairMember xa)
-      have ba := gb.1.1.1.2 x b a (ordGraph b x bx ((erord b x bx).mpr ox)) xa
-      exact ⟨ia'.1,x,ia'.2,ba ▸ bx⟩
-    · rintro ⟨hi,x,ix,ax⟩
-      exact (js i a).mpr ⟨x,(res.2 i x).mpr ⟨hi,ix⟩,ordGraph a x ax
-        ((erord a x ax).mpr (oκ.mem (hH x (en.output_mem_of_pairMember ix))))⟩
+    · chaseₛ
+    · chaseₛ
   obtain ⟨u₀⟩ := (rt_model_l C nc).nonempty
   obtain_dep ⟨c',R',struct,mem⟩ := smdl_membership_l (M := M) I z ⟨u₀.val,u₀.property⟩
   have bp' := bp_elementary_rebase_l z ⟨struct,mem⟩ source iso.transitive tr elem kf km hw standard
     (fixed.2 B tc.2.1) (fun x hx => fixed.2 x (tc.1 B tc.2.1 x hx)) oκ hH bp ind family jb.1.1 normal.1 ωδ (by
-      intro a ha
-      obtain_dep ⟨i,_,ia⟩ := jb.2 a ha
-      obtain_dep ⟨_,x,ix,ax⟩ := (enum i a).mp ia
-      exact ⟨x,en.output_mem_of_pairMember ix,ax⟩)
+      chaseₛ)
   refine_pack ⟨L,V,C₀,T₁,P₀,A₀,f₀,E₀,q,Q₀,v,R₀,C,f,k,j,init,flat,quo,iso,ad ▸ lev,kf,chart,?_,jb,normal,club,enum,c',R',⟨struct,mem⟩,bp'.1,bp'.2,fix_real_set⟩
   intro a
   constructor
@@ -248,7 +222,6 @@ theoremₛ Ep_height_d.relative_collapse_l
     obtain_dep ⟨t,tx⟩ := (range x).mp ⟨a,ax⟩
     obtain_dep ⟨s,sx⟩ := bq_reverse_l z hw source tr weak flat (fun y hy => (seeds y).mp hy) lκ standard tx
     exact ⟨x,s,ax,sx⟩
-  · rintro ⟨x,_,ax,_⟩
-    exact kf.1.input_mem_of_pairMember ax
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

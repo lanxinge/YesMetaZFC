@@ -48,11 +48,7 @@ theoremₛ Ep_task_d.unique_l {j d h n k l w d' h' n' k' l' w' : M.Domain}
     d = d' ∧ h = h' ∧ n = n' ∧ k = k' ∧ l = l' ∧ w = w' := by
   obtain_dep ⟨q,r,s,t,jq,qr,rs,st,tv⟩ := a.code
   obtain_dep ⟨q',r',s',t',jq',qr',rs',st',tv'⟩ := b.code
-  obtain ⟨eq,rfl⟩ := kpair_injective_l M jq jq'
-  obtain ⟨eh,rfl⟩ := kpair_injective_l M qr qr'
-  obtain ⟨en,rfl⟩ := kpair_injective_l M rs rs'
-  obtain ⟨ek,rfl⟩ := kpair_injective_l M st st'
-  exact ⟨eq,eh,en,ek,kpair_injective_l M tv tv'⟩
+  chaseₛ
 
 variable (I : kpair_convention_l.Interpretation M) in
 set_predicate Ep_test_d / ep_test_m (ω κ c X u o p j s) in M using I :=
@@ -95,19 +91,15 @@ private theoremₛ ep_task_pool_l (z : M.Models ZF) {ω T W μ}
       ∀ d h n k l w, M.mem d ω → M.mem h ω → M.mem n ω → M.mem k ω → M.mem l T → M.mem w W →
         ∃ j, M.mem j J ∧ Ep_task_d j d h n k l w := by
   let I := kp_pair_l (ZF.modelsKP z)
-  obtainₛ V, hV := ⟪T × W⟫ using I
-  obtainₛ D₀, p₀ := ⟪ω × V⟫ using I
-  obtainₛ D₁, p₁ := ⟪ω × D₀⟫ using I
-  obtainₛ D₂, p₂ := ⟪ω × D₁⟫ using I
-  obtainₛ J, p₃ := ⟪ω × D₂⟫ using I
+  letₛ J := ⟪ω × (ω × (ω × (ω × (T × W as V) as D₀) as D₁) as D₂)⟫ using I with p₃
   have small {Y D : M.Domain} (prod : M.IsCartesianProduct I D ω Y) (h : M.CardinalLessOrEqual I Y μ) :=
     ZF.infinite_product_l I z hw hm hm.2 h prod
   refine ⟨J,by balance [small, ZF.infinite_product_l] ,?_,?_⟩
   · intro j hj
     obtain_dep ⟨d,hd,a,ha,ja⟩ := (p₃ j).mp hj
-    obtain_dep ⟨h,hh,b,hb,ab⟩ := (p₂ a).mp ha
-    obtain_dep ⟨n,hn,c,hc,bc⟩ := (p₁ b).mp hb
-    obtain_dep ⟨k,hk,e,he,ce⟩ := (p₀ c).mp hc
+    obtain_dep ⟨h,hh,b,hb,ab⟩ := (hD₂ a).mp ha
+    obtain_dep ⟨n,hn,c,hc,bc⟩ := (hD₁ b).mp hb
+    obtain_dep ⟨k,hk,e,he,ce⟩ := (hD₀ c).mp hc
     obtain_dep ⟨l,hl,w,hw,ew⟩ := (hV e).mp he
     exact_pack ⟨d,h,n,k,l,w,hd,hh,hn,hk,hl,hw,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
   · intro d h n k l w hd hh hn hk hl hw
@@ -116,8 +108,8 @@ private theoremₛ ep_task_pool_l (z : M.Models ZF) {ω T W μ}
     obtain_dep ⟨b,bc⟩ := I.total n c
     obtain_dep ⟨a,ab⟩ := I.total h b
     obtain_dep ⟨j,ja⟩ := I.total d a
-    exact ⟨j,(p₃ j).mpr ⟨d,hd,a,(p₂ a).mpr ⟨h,hh,b,(p₁ b).mpr ⟨n,hn,c,
-      (p₀ c).mpr ⟨k,hk,e,(hV e).mpr ⟨l,hl,w,hw,ew⟩,ce⟩,bc⟩,ab⟩,ja⟩,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
+    exact ⟨j,(p₃ j).mpr ⟨d,hd,a,(hD₂ a).mpr ⟨h,hh,b,(hD₁ b).mpr ⟨n,hn,c,
+      (hD₀ c).mpr ⟨k,hk,e,(hV e).mpr ⟨l,hl,w,hw,ew⟩,ce⟩,bc⟩,ab⟩,ja⟩,⟨a,b,c,e,ja,ab,bc,ce,ew⟩⟩
 
 /-- 真实小模板池同时产生两类着色。可以在原不可分辨集内部选取齐化集。 -/
 theoremₛ ep_homogeneous_l (z) {ω κ c X B u U H₀ μ T C}

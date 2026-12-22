@@ -64,8 +64,7 @@ private theoremₛ idf_equal_l {s t u v} (su : M.PairMember I s u f) (tv : M.Pai
   · obtain_dep ⟨r,rx,rv⟩ := onto x (tr v (fn.output_mem_of_pairMember tv) x xv)
     exact (edge rv su).mp ((eq r rx).mpr ((edge rv tv).mpr xv))
   · rintro rfl r rx
-    obtain_dep ⟨_,_,rw⟩ := fn.2.2 r rx
-    exact (edge rw su).trans (edge rw tv).symm
+    chaseₛ
 
 private theoremₛ idf_edge_l {p q u v} (pu : Idf_cut_d I b.X f H p u) (qv : Idf_cut_d I b.X f H q v) :
     Idf_edge_d b.X D H p q ↔ M.mem u v := by
@@ -98,8 +97,7 @@ private theoremₛ idf_edge_l {p q u v} (pu : Idf_cut_d I b.X f H p u) (qv : Idf
     exact ⟨s,sx,eq ▸ sy,qs⟩
   · rintro ⟨s,sx,su,qs⟩
     refine ⟨s,sx,qs,fun r rx => ?_⟩
-    obtain_dep ⟨x,_,rv⟩ := fn.2.2 r rx
-    exact (edge rv su).trans (value r x rv).symm
+    chaseₛ
 
 /-- 在地模型内同时分离全部截面，取实际值域，并编出下一次可以调用的程序。 -/
 theoremₛ idf_range_l (d : b.test D) (h : b.test H) :
@@ -109,13 +107,12 @@ theoremₛ idf_range_l (d : b.test D) (h : b.test H) :
   obtain_dep ⟨Q,defQ,_,hq⟩ := Idf_base_m.defines.relation_l Z
     (P := Idf_edge_d b.X D H) (idf_edge_test_l Z d h)
   let X := b.X
-  obtainₛ P,pow := ⟪𝒫(B)⟫
-  obtainₛ (point) g,gn,row := ⟪p ∈ X ↦ y ∈ P | ∀ x, x ∈ y ↔ x ∈ B ∧
-    ∃ s ∈ X, st_entry(s,x,f) ∧ st_entry(p,s,L)⟫ using I
+  letₛ (point) g := ⟪p ∈ X ↦ y ∈ (𝒫(B) as P) |
+    ∀ x, x ∈ y ↔ x ∈ B ∧ ∃ s ∈ X, st_entry(s,x,f) ∧ st_entry(p,s,L)⟫ using I with gn, row
   case value =>
     intro p _
     obtainₛ y,read := ⟪x ∈ B | ∃ s ∈ X, st_entry(s,x,f) ∧ st_entry(p,s,L)⟫ using I
-    exact ⟨y,(pow y).mpr (fun x xy => ((read x).mp xy).1),read,
+    exact ⟨y,(hP y).mpr (fun x xy => ((read x).mp xy).1),read,
       fun z hz => Z.1.eq_of_same_members y z fun x => (read x).trans (hz x).symm⟩
   have cut p y (py : M.PairMember I p y g) : Idf_cut_d I X f H p y := by
     obtain ⟨px,val⟩ := (row p y).mp py

@@ -72,16 +72,13 @@ theoremₛ two_step_embed_l (O : Cond_order_d M B R z) (hZF : M.Models ZF)
       fun e => KP.mem_irrefl_d (ZF.modelsKP hZF) C (e ▸ hxC)⟩
   · intro p x y hx hy
     exact kpair_unique_l M hZF.1 ((hF p x).mp hx).2 ((hF p y).mp hy).2
-  · intro p q x hp hq
-    exact (kpair_injective_l M ((hF p x).mp hp).2 ((hF q x).mp hq).2).1
+  · chaseₛ
   · intro p q x y hpx hqy
     obtain ⟨hp, hx⟩ := (hF p x).mp hpx
     obtain ⟨hq, hy⟩ := (hF q y).mp hqy
     refine (two_step_le_l h (mem hp hx) (mem hq hy) hx hy).trans ⟨fun h => h.1.2.2, fun hpq => ?_⟩
     exact ⟨⟨hp.1, hp.2.1, hpq⟩, (top hp).2 t htN (top hp).1⟩
-  · intro p q x y hpx hqy
-    have hp := (hF p x).mp hpx
-    balance [cmp, mem, hp.1, hp.2]
+  · chaseₛ
   · intro x hx _
     obtain_dep ⟨p, s, hxp, _, hp, _⟩ := (h.conditions x).mp hx
     refine ⟨p, (hP p).mpr hp, hp.2.1, fun q y hqy hqp => ?_⟩

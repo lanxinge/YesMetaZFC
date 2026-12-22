@@ -489,10 +489,7 @@ theoremₛ exists_mem_iff (result)
       ∃ term : OpenTerm (HSignature σ) [] sort,
         result.candidate (body.instantiateTop term) := by
   constructor
-  · intro hExists
-    rcases result.witnessed sort body hExists with
-      ⟨index, hWitness⟩
-    exact ⟨witnessTerm (σ := σ) sort index, hWitness⟩
+  · balance via [result.witnessed]
   · rintro ⟨term, hInstance⟩
     exact result.contains_of_derives
       (Γ := [body.instantiateTop term])

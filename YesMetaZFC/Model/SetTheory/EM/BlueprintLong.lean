@@ -94,16 +94,10 @@ private theoremₛ bl_uses_countable_l {ω A p w n S} (hw : M.IsOmega ω)
   obtainₛ D, atD := ⟪i ∈ n | ∃ x, ∃ a, Rd_entry_d(i, a, w) ∧ KPair_d(a, p, x)⟫
   obtainₛ (via [support]) f, ff, read := ⟪i ∈ D ↦ x ∈ S | ∃ a, Rd_entry_d(i, a, w) ∧ KPair_d(a, p, x)⟫ using I
   case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨a,ia,ap⟩ := hx
-    obtain_dep ⟨b,ib,bp⟩ := hy
-    obtain rfl := word.1.2 i a b ia ib
-    exact (kpair_injective_l M ap bp).2
+    chaseₛ
   have onto x (hx : M.mem x S) : ∃ i, M.mem i D ∧ Rd_entry_d i x f := by
     obtain_dep ⟨i,a,ia,ap⟩ := (support x).mp hx
-    have s : ∃ a, Rd_entry_d i a w ∧ KPair_d M a p x := ⟨a,ia,ap⟩
-    have iD := (atD i).mpr ⟨word.input_mem_of_pairMember ia,x,s⟩
-    exact ⟨i,iD,(read i x).mpr ⟨iD,s⟩⟩
+    chaseₛ
   obtain_dep ⟨g,gg⟩ := ZFC.surjection_bound_l I zC ff onto
   obtainₛ q, qq := ⟪D ↪ ω⟫ using I via (fun i hi =>
     hw.transitive (ZF.modelsKP Z) n hn i ((atD i).mp hi).1)
@@ -120,8 +114,7 @@ theoremₛ bl_eval_exists_l (z) {ω α B A o p c X u C S T D K H f Q l w n}
   let J := kp_pair_l (ZF.modelsKP z)
   obtain_dep ⟨s,sf,inst⟩ := Ep_inst_d.exists_l z abc subB word (ff.mono_target_l J subH)
     (fun i a j ia aj => by
-      obtain_dep ⟨x,jx⟩ := cover j ⟨i,a,ia,aj⟩
-      exact ff.input_mem_of_pairMember jx)
+      balance [ff.input_mem_of_pairMember] via [cover j ⟨i,a,ia,aj⟩])
   obtain_dep ⟨a,pair⟩ := J.total l s
   have ha := (weak.domain a).mpr ⟨l,lT,s,(weak.params s).mpr ⟨n,hn,sf⟩,pair⟩
   obtain_dep ⟨x,hx,ax⟩ := weak.graph.2.2 a ha

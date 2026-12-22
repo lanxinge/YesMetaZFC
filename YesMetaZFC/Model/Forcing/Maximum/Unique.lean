@@ -34,8 +34,7 @@ theoremₛ unique_maximum_l (O : Cond_order_d M B R z) (hZF : M.Models ZF) {n}
   have ex p hp hz := (forces_env_l hZF.1 (.existsE φ.code.erase)
     (by simpa only [Definitional.Formula.FreeClosed] using φ.code.closed) ρ η (fun _ => rfl) p).mp (hEx p hp hz)
   have un p hp hz := (forces_env_l hZF.1 _ (unique_closed_l φ) ρ η (fun _ => rfl) p).mp (hUn p hp hz)
-  obtain_dep ⟨A, hA, hSound, hPool⟩ := witness_pool_l (B := B) (R := R) (z := z) hZF φ η
-  obtain_dep ⟨W, hAW, hW⟩ := hA
+  obtain_dep ⟨A, ⟨W, hAW, hW⟩, hSound, hPool⟩ := witness_pool_l (B := B) (R := R) (z := z) hZF φ η
   let δ := ((η.push B).push R).push z
   let es : Fin n → Term (n+5) := fun i => .bound ⟨i.val+5, by omega⟩
   have hδ a b : (⟨fun i => (es i).eval ((δ.push a).push b), ((δ.push a).push b).free⟩ : Env M n) = η := by

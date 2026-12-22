@@ -30,8 +30,7 @@ set_predicate Td_letter_check_d / td_letter_m (S z) in M using side satisfies td
 theoremₛ td_letter_sat_l (hE : Extensional M) {d} (ρ : Env M d) (side : Bool) (S z : Term d) :
     Formula.satisfies ρ (td_letter_m side S z) ↔ Td_letter_d side (S.eval ρ) (z.eval ρ) := by
   simp (disch := assumption) only [td_letter_read_l (side := side), Td_letter_check_d, Td_letter_d]
-  exact ⟨fun ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩ => ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩,
-      fun ⟨q,i,p,x,a,b,t,hq,hi,hp,ht,eq⟩ => ⟨q,hq,i,p,x,a,b,t,hi,hp,ht,eq⟩⟩
+  balance via []
 
 theoremₛ Td_letter_d.mem_l {side} {S z X}
     (h : Td_letter_d side S z) (trans : M.TransitiveSet X) (hS : M.mem S X) : M.mem z X := by
@@ -316,8 +315,7 @@ theoremₛ Td_tree_d.space_l {ω X S} (tree : Td_tree_d I ω X S) (hω : M.IsOme
     ∃ A B P Y F, Td_alphabet_d S A B ∧ M.IsCartesianProduct I P A B ∧
       M.IsCartesianProduct I Y X P ∧ Fseq_space_d I ω Y F ∧ Tree_d F S := by
   obtain_dep ⟨A,B,alph⟩ := td_alphabet_exists_l hZF S
-  obtainₛ P, pair := ⟪A × B⟫ using I
-  obtainₛ Y, triple := ⟪X × P⟫ using I
+  letₛ Y := ⟪X × (A × B as P)⟫ using I with triple
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hω Y
   have members q (hq : M.mem q S) : M.mem q F := by
     obtain_dep ⟨n,hn,graph,triples⟩ := tree.nodes q hq
@@ -325,10 +323,10 @@ theoremₛ Td_tree_d.space_l {ω X S} (tree : Td_tree_d I ω X S) (hω : M.IsOme
       obtain_dep ⟨x,a,b,t,hx,hp,ht⟩ := triples i p ip
       have aA := (alph.1 a).mpr ⟨q,i,p,x,a,b,t,hq,ip,hp,ht,rfl⟩
       have bB := (alph.2 b).mpr ⟨q,i,p,x,a,b,t,hq,ip,hp,ht,rfl⟩
-      exact (triple p).mpr ⟨x,hx,t,(pair t).mpr ⟨a,aA,b,bB,ht⟩,hp⟩
+      exact (triple p).mpr ⟨x,hx,t,(hP t).mpr ⟨a,aA,b,bB,ht⟩,hp⟩
     exact (space q).mpr ⟨n,hn,graph.1,graph.2,
       fun i hi => ((graph.2 i).mp hi).imp fun p hp => ⟨bound i p hp,hp⟩⟩
-  refine_pack ⟨A,B,P,Y,F,alph,pair,triple,space,members,?_⟩
+  refine_pack ⟨A,B,P,Y,F,alph,hP,triple,space,members,?_⟩
   intro q hq t ht sub
   obtain_dep ⟨n,hn,fn⟩ := (space t).mp ht
   exact tree.restriction q t n hq hn ⟨fn.1,fn.2.1⟩ sub
@@ -404,8 +402,7 @@ theoremₛ tt_demand_pending_query_l {ω A e n j U D k} (hω)
   let slots : Fin 5 → M.Domain := fun i => [σ 0,σ 1,σ 2,e,j].get i
   have bounded : ∀ i, M.mem (slots i) b := Fin.cases (bound 0) (Fin.cases (bound 1)
     (Fin.cases (bound 2) (Fin.cases (nb e he) (Fin.cases (nb j hj) (fun i => Fin.elim0 i)))))
-  obtain_dep ⟨m,G,u,build,compile⟩ := source_compile_core_l I hZF hω (source_core_l φ)
-    (source_core_closed_l φ closed) slots hb bounded base
+  obtain_dep ⟨m,G,u,build,compile⟩ := fillₛ source_compile_core_l via [source_core_closed_l φ closed]
   obtain_dep ⟨f,formCode⟩ := (I).total G u
   have form : Sformula_d I ω f m G u := ⟨formCode,build.program,build.root⟩
   obtain_dep ⟨z,code⟩ := sc_num_exists_l I hZF hω form
@@ -483,8 +480,7 @@ noncomputable def td_pending_query_m {d} (ω A e n j U D k q : Term d) : Formula
     (hD : D.freeSupport = []) (hk : k.freeSupport = []) (hq : q.freeSupport = []) :
     (td_pending_query_m ω A e n j U D k q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr td_pending_query0_closed_l
-  exact Fin.cases hω (Fin.cases hA (Fin.cases he (Fin.cases hn (Fin.cases hj
-    (Fin.cases hU (Fin.cases hD (Fin.cases hk (Fin.cases hq (fun i => Fin.elim0 i)))))))))
+  rowₛ
 
 theoremₛ td_pending_query_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
     (ω A e n j U D k q) :

@@ -62,8 +62,7 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
   have mapped := elementary z v v' hz hv hv' transport
   obtainₛ E, hE := ⟪ω ⟶ Y⟫ using I
   have ha := (hE a).mpr fa
-  have los := rc_satisfies_l hZF hω source ext theory
-    d uniform ft domain hP hU hG model hE hZ ha hv eval hz
+  haveₛ los := rc_satisfies_l via []
   have point e (he : M.mem e E) s x (hsx : Rd_entry_d s x t) (assign : Pe_assign_d I ω d.val Y S a e x)
       (η : Env (smdl_structure_l I (R := S) source.2.1) n)
       (hη : ∀ i, Rd_entry_d s (η.bound i).val (g i)) :
@@ -75,8 +74,7 @@ theoremₛ rc_formula_image_l {ω c' Y S D t P U o G p C T b V W j}
   · rintro ⟨A, hA, holds⟩
     refine ⟨A, hA, fun s hs η hη => ?_⟩
     obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (hU.base.bounds A hA s hs)
-    obtain_dep ⟨e, he, assign, truth⟩ := holds s x hs hsx
-    balance [Iff.mp _ truth, point]
+    chaseₛ
   · rintro ⟨A, hA, holds⟩
     refine ⟨A, hA, fun s x hs hsx => ?_⟩
     obtain_dep ⟨e, he, assign⟩ := pe_value_exists_l I hZF ext hE ha (fun _ h => h)

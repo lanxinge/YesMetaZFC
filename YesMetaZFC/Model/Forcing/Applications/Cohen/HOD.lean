@@ -102,9 +102,7 @@ theoremₛ cohen_od_recovery_l .. {U}
   let O := cohen_cond_order_l hZF h
   obtain_dep ⟨b, hb⟩ := hU.inhabited
   obtain_dep ⟨e, hv, he, hi, ho⟩ := check_map_ordinals_l O hZF hU hb
-  obtain_dep ⟨hB, hR⟩ := cohen_presentation_od_l hZF hκ h
-  exact ⟨e, hi, he, ho, fun _ hX hOrd =>
-    whom_od_ordinal_subset_l O hZF hU hb e hv he hi (cohen_whom_l hZF h) hB hR hB hX hOrd⟩
+  balance [whom_od_ordinal_subset_l, cohen_whom_l] via [cohen_presentation_od_l hZF hκ h]
 
 end YesMetaZFC.Model.Forcing.Internal
 end _merged_1_OrdinalSubsets

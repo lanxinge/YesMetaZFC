@@ -51,8 +51,7 @@ theoremₛ curry_check_l (h : Two_step_d M B R z b A T W C S)
     apply (entries y a).trans
     constructor
     · rintro ⟨k,v,kv,eq,va⟩
-      obtain_dep ⟨hk,kv⟩ := (graph k v).mp kv
-      exact ⟨k, by balance via [kv]⟩
+      balance via [(graph k v).mp kv]
     · rintro ⟨k,t,v,hk,kt,tv,eq,va⟩
       exact ⟨k,v,(graph k v).mpr ⟨hk,⟨t,kt,tv⟩⟩,eq,va⟩
   refine ⟨G,⟨rel,?_⟩,(edges (j x) a).mpr ⟨x,t,v,hX.2.1,check,curry,rfl,va⟩⟩

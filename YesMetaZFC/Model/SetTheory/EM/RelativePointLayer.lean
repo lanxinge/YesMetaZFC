@@ -57,12 +57,7 @@ theoremₛ er_point_layer_l (z : M.Models ZF) {S C X k a b Y : M.Domain}
   obtain ⟨w,hw⟩ := ja_value_exists_l s (ZF.models_kpi_l zC) α
   obtain_dep ⟨v,hv,wv⟩ := kf.2.2 w.val w.property
   let y : N.Domain := ⟨v,hv⟩
-  let ρ : Env U 3 := ⟨Fin.cases s (Fin.cases α fun _ => w),fun _ => s⟩
-  let τ : Env N 3 := ⟨Fin.cases t (Fin.cases β fun _ => y),fun _ => t⟩
-  let φ := ja_value_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-  have vy : Ja_value_d t β y := (ja_value_sat_l τ (.bound 0) (.bound 1) (.bound 2)).mp
-    ((elem φ (ja_value_m_freeClosed _ _ _ rfl rfl rfl) ρ τ (Fin.cases fix (Fin.cases ab fun _ => wv))).mp
-      ((ja_value_sat_l ρ (.bound 0) (.bound 1) (.bound 2)).mpr hw))
+  have vy : Ja_value_d t β y := by transferₛ from hw via elem
   have up {D : M.Domain} (tr : M.TransitiveSet D) (nd : Nonempty {x // M.mem x D})
       {s a p : (rt_model_l D nd).Domain} (cert : Ja_value_d s a p) : Ja_value_d s.val a.val p.val := by
     let e : (rt_model_l D nd).Domain → M.Domain := Subtype.val

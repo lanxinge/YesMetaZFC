@@ -160,8 +160,7 @@ theoremₛ check_powerset_name_l (kp sep power wf)
   have member Y : Y ∈ W ↔ ∃ s, M.mem s H ∧ Val_d M B U s Y := by
     refine (val_mem_l M w).trans ⟨?_,?_⟩
     · rintro ⟨s,r,⟨p,c,hp⟩,gr,vs⟩
-      obtain_dep ⟨s',hs,r',_,c'⟩ := (ht p).mp hp
-      exact ⟨s,(kpair_injective_l M c c').1.symm ▸ hs,vs⟩
+      chaseₛ
     · rintro ⟨s,hs,vs⟩
       obtain_dep ⟨p,c⟩ := (kp_pair_l kp).total s b
       exact ⟨s,b,⟨p,c,(ht p).mpr ⟨s,hs,b,(hJ b).mpr rfl,c⟩⟩,gb,vs⟩

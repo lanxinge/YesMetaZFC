@@ -22,8 +22,7 @@ set_predicate Pr_base_d / pr_base_m (ω B R z X C) in M using I :=
 /-- 原 properness 自动产生供所有初等子模型共同使用的实际 club 见证。 -/
 theoremₛ pr_base_exists_l (hZF : M.Models ZF) {ω B R z} (h : Proper_d I ω B R z) :
     ∃ X C, Pr_base_d I ω B R z X C := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ X, hX := ⟪B ∪ P⟫
+  letₛ X := ⟪B ∪ (𝒫(B) as P)⟫
   obtain_dep ⟨C, hC, hc⟩ := h X (fun x hx => (hX x).mpr (Or.inl hx))
   exact ⟨X, C, fun x => (hX x).trans (or_congr Iff.rfl (hP x)), hC, hc⟩
 

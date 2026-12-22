@@ -245,8 +245,7 @@ private theoremₛ bounded_m {φ} (hφ : Bounded_m φ) (b : Params_m Γ P) (f : 
     refine ⟨congr_m (all_bound_m t a) (fun η => (Internal.all_m η t _).symm),
       congr_m (ex_bound_m t na) (fun η => ?_)⟩
     refine Iff.trans ?_ (not_congr (Internal.all_m η t _)).symm
-    refine Iff.trans ?_ Classical.not_forall.symm
-    exact exists_congr (fun _ => Classical.not_imp.symm)
+    balance [Iff.trans, exists_congr, Classical.not_forall.symm, Classical.not_imp.symm]
   | ex t _ ih =>
     obtain_dep ⟨a, na⟩ := ih (lift_m b) (wk_m f)
     refine ⟨congr_m (ex_bound_m t a) (fun η => (Internal.ex_m η t _).symm),

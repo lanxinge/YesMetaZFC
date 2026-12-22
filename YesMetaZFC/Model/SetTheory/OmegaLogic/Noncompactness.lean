@@ -91,9 +91,8 @@ private theoremₛ ol_event_fragment_refute_l {ω T S a} (hω)
   have force := valid B R z hB α ord p hp hz top fq
   have conclusion := (ol_force_truth_l O hZF gen rfl j checks ol_sentence_body_m ol_sentence_body_closed_l ω α a).mp
     ⟨p, rfl, force⟩
-  let σ : Env M 3 := ⟨fun i => [a, α, ω].get i, fun _ => a⟩
   apply refutes
-  transferₛ from conclusion via (formula_image_l j onto mem _ σ) reading ol_sentence_sat_l
+  transferₛ from conclusion via (formula_image_l j onto mem _ envₛ[a, α, ω]) reading ol_sentence_sat_l
 
 private theoremₛ ol_noncompact_countable_l (enumerate onto)
     .. (hω) : Ol_noncompact_d Q ω := by

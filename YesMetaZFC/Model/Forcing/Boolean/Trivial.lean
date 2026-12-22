@@ -16,11 +16,9 @@ theoremₛ trivial_cba_l (hZF : M.Models ZF) : ∃ B R z p,
     M.mem p B ∧ p ≠ z ∧ ∀ q, M.mem q B → q ≠ z → q = p := by
   let hKP := ZF.modelsKP hZF
   let I := kp_pair_l hKP
-  obtainₛ e, he := ⟪∅[M]⟫
-  obtainₛ a, ha := ⟪{e}⟫
+  letₛ a := ⟪{(∅[M] as e)}⟫
   have nea : a ≠ e := fun h => he e (h ▸ (ha e).mpr rfl)
-  obtainₛ P, hP := ⟪{a}⟫
-  obtainₛ R, hR := ⟪P ×ₖ P⟫
+  letₛ R := ⟪({a} as P) ×ₖ P⟫
   have O : Cond_order_d M P R e := {
     refl := fun q hq => by
       obtain_dep ⟨b, hb⟩ := I.total q q
@@ -97,9 +95,7 @@ theoremₛ trivial_check_onto_l {B R z p} (O hZF)
         have eb : b = p := hb
         subst b
         have aS := (supp_entry_l M support uS au).1
-        obtain_dep ⟨k, _, ak⟩ := eval.function.2.1 a aS
-        have edge := (edges.read a u).mpr ⟨aS, uS, p, (hH p).mpr rfl, au⟩
-        exact ⟨k, (graph k).mpr ⟨a, aS, edge, ak⟩, (same au aS ak aw).symm⟩
+        chaseₛ [eval, edges.read, hH, graph]
       · rintro ⟨k, hk, rfl⟩
         obtain_dep ⟨a, aS, edge, ak⟩ := (graph k).mp hk
         obtain_dep ⟨_, _, b, hb, au⟩ := (edges.read a u).mp edge

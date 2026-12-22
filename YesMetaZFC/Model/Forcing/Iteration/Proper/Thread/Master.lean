@@ -126,16 +126,14 @@ theoremₛ row_pr_master_l {k ω δ F G b β D V γ P T F' G' N A E X Q q}
   obtain_dep ⟨huD, huN, _, _, huρ, _, hσρ⟩ := hDec'
   have hρn := check_name_l M (check_range_l M hZF) a.base huρ
   have hζn := check_name_l M (check_range_l M hZF) a.base hζ
-  have hρζ := mem_force_left_l a.order hZF hσ hρn hζn hσρ
-    ((regular_mem_l a.order σ ζ).1 p c hσK.1 hcp hσζ)
+  haveₛ hρζ := mem_force_left_l via [a.order, (regular_mem_l a.order σ ζ).1 p c hσK.1 hcp hσζ]
   have huU := check_mem_reflect_l a.order hZF a.base huρ hζ ⟨hcp.1, hcp.2.1, a.top c hcp.1⟩ hρζ
   -- 同一决定前缀分别拼入原加强与融合；最大下界性质把后者的尾部比较传给前者。
   obtain_dep ⟨w, hw⟩ := row_splice_exists_l M hZF α c r
   obtain_dep ⟨w', hw'⟩ := row_splice_exists_l M hZF α c q
   obtain_dep ⟨hwD, hwr, hwc⟩ := k.splice r v c w hr.1 hvr hcv.1 hcv.2.2 hw
   have hw'D := (k.splice q p c w' hqD hpq hcp.1 hcp.2.2 hw').1
-  have hww' := k.splice_glb q p c w' w hqD hpq hcp.1 hcp.2.2 hw' hwD
-    (s.order.trans w r q hwD hr.1 hqD hwr hr.2.2) hwc
+  haveₛ hww' := k.splice_glb via [hcp.1, hcp.2.2, s.order.trans w r q hwD hr.1 hqD hwr hr.2.2]
   exact_pack ⟨u, huU, huN, w, ⟨hwD, nz hwD, hwr⟩,
     s.order.trans w w' u hwD hw'D huD hww' (lower u v' ρ c hDec hcp w' hw')⟩
 

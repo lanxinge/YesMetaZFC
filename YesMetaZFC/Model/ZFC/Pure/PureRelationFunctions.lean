@@ -99,20 +99,18 @@ theoremₛ functional .. (hℳ)
       exact totalized_functional hℳ rightBody _ (fun first second hFirst hSecond =>
         PureKuratowski.right_unique ((right_correct first input).mp hFirst) ((right_correct second input).mp hSecond))
   | application =>
-      cases args with | cons function tail =>
-      cases tail with | cons input tail =>
-      cases tail
-      exact totalized_functional hℳ applicationBody _ (fun first second hFirst hSecond =>
-        PureKuratowski.application_unique ((application_correct first function input).mp hFirst)
-          ((application_correct second function input).mp hSecond))
+      match args with
+      | .cons function (.cons input .nil) =>
+        exact totalized_functional hℳ applicationBody _ (fun first second hFirst hSecond =>
+          PureKuratowski.application_unique ((application_correct first function input).mp hFirst)
+            ((application_correct second function input).mp hSecond))
 
 /-- 合法有序对上左投影精确返回左坐标。 -/
 theoremₛ left_value {ℳ : Structure.{0, 0, 0, x} ℒ} {pair left right : Carrier ℳ}
     (hCode : PureKuratowski.Code ℳ pair left right) (output) :
     (graph .leftProjection).satisfies (templateEnv (.cons output (.cons pair .nil))) ↔ output = left := by
   have hLeft : PureKuratowski.Left ℳ left pair := ⟨right, hCode⟩
-  have hAgrees := totalized_agrees leftBody (.cons pair .nil)
-    ⟨left, (left_correct left pair).mpr hLeft⟩ output
+  haveₛ hAgrees := totalized_agrees .. ⟨left, (left_correct left pair).mpr hLeft⟩ output
   exact hAgrees.trans ((left_correct output pair).trans
     ⟨fun h => PureKuratowski.left_unique h hLeft, fun h => h ▸ hLeft⟩)
 

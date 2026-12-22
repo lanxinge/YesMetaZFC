@@ -45,9 +45,7 @@ theoremₛ flip_l (r : Fs_good_d k κ H R) : Good (fun x y => Rd_entry_d y x R) 
 theoremₛ neg_l .. (r) : Good (fun x y => ¬ Rd_entry_d x y R) := by
   obtain_dep ⟨C, c, hold⟩ := r
   obtainₛ B, _rb, read := ⟪x,y ∈ X | ¬ rd_entry0_sat_l(x,y,R)⟫ using I
-  apply sys.form_l Z c read
-  intro i j f g x y u v ic jc s fg xu yv
-  exact not_congr (hold i ic j jc f g s fg x y u v xu yv)
+  balance [sys.form_l, not_congr, hold]
 
 end Fs_system_d
 end
@@ -81,8 +79,7 @@ theoremₛ inter_l .. (r t) : Given (fun x y => Rd_entry_d x y R ∧ Rd_entry_d 
   obtain_dep ⟨C, c, left, right⟩ := align_l A hw wk reg r t
   obtainₛ B, _rb, read := ⟪x,y ∈ X | rd_entry0_sat_l(x,y,R) ∧ rd_entry0_sat_l(x,y,T)⟫ using J
   apply sys.form_l z c read
-  intro i j f g x y u v ic jc s fg xu yv
-  exact and_congr (left i ic j jc f g s fg x y u v xu yv) (right i ic j jc f g s fg x y u v xu yv)
+  balance [and_congr, left, right]
 
 theoremₛ comp_l .. (r t) :
     Given (fun x y => ∃ z, M.mem z X ∧ Rd_entry_d x z R ∧ Rd_entry_d z y T) := by

@@ -42,8 +42,7 @@ theoremₛ Ts_program_d.rebound_l {ω n b a z η Y c R s δ U N E D t}
     (names : Tn_names_d n U N) (hωU : M.mem ω U) (hωsub : M.MemberSubset ω U) : Ts_rebound_d ω n b z U N E D t σ := by
   intro κ hκU ξ hξU τ hτU m hm w hw ⟨hκ, hξ, hτ, hτκ, hτξ⟩ C _ col C' _ col' q _ q' _ pair pair'
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
-  obtainₛ p, hp := ⟪{τ, τ}⟫
-  obtainₛ V, hV := ⟪B ∪ p⟫
+  letₛ V := ⟪B ∪ ({τ, τ} as p)⟫
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ :=
     (hV x).trans (or_congr Iff.rfl ((hp x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨Q, pool⟩ := tt_pool_exists_l I hZF hω m V
@@ -130,9 +129,7 @@ theoremₛ Smap_d.rebound_l {ω c d X R Y S j n b z U N E D t U' N' E' D' t' : M
     dsimp only [φ]
     rw [ts_rebound_sat_l (ZF.modelsKP hZF)]
     have eq : (fun i => (slots i).eval (ρ U N E D t)) = σ := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))) i
+      rowₛ
     exact eq ▸ Iff.rfl
   exact (read U N E D t).symm.trans (tr.trans (read U' N' E' D' t'))
 

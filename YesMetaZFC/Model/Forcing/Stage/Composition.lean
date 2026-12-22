@@ -47,8 +47,7 @@ theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
     ∃ H, (∀ p x, Entry_d M p x H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G) ∧
       Reg_embed_d M P R z T V v H := by
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ A, hA := ⟪P ∪ T⟫
-  obtainₛ H, hGraph, hH' := ⟪p, x ∈ A | ∃ q, Entry_d(p, q, F) ∧ Entry_d(q, x, G)⟫ using I
+  letₛ H := ⟪p, x ∈ (P ∪ T as A) | ∃ q, Entry_d(p, q, F) ∧ Entry_d(q, x, G)⟫ using I with hGraph, hH'
   have hH p x : Entry_d M p x H ↔ ∃ q, Entry_d M p q F ∧ Entry_d M q x G := by
     refine (hH' p x).trans ?_
     exact ⟨fun h => h.2.2, fun ⟨q, hpq, hqx⟩ =>
@@ -61,9 +60,7 @@ theoremₛ reg_embed_comp_l (hZF) (L : Cond_order_d M T V v)
     obtain ⟨q, hpq⟩ := h.total p hp hz
     obtain ⟨x, hqx⟩ := k.total q (h.domain p q hpq).2.2.1 (h.domain p q hpq).2.2.2
     exact ⟨x, (hH p x).mpr ⟨q, hpq, hqx⟩⟩
-  · intro p x hpx
-    obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
-    exact ⟨(h.domain p q hpq).1, (h.domain p q hpq).2.1, (k.domain q x hqx).2.2⟩
+  · chaseₛ [h.domain, k.domain]
   · intro p x y hpx hpy
     obtain_dep ⟨q, hpq, hqx⟩ := (hH p x).mp hpx
     obtain_dep ⟨r, hpr, hry⟩ := (hH p y).mp hpy

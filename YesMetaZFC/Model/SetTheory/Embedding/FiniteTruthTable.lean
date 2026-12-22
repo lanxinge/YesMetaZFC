@@ -197,11 +197,7 @@ theoremₛ sft_table_l (ω X R C J : M.Domain) :
   obtainₛ T, hT := ⟪p ∈ P | ∃ a s, KPair_d(p, a, s) ∧ Sft_query_d(ω, X, R, a, s)⟫ using I
   refine ⟨T, fun p hp => (prod p).mp ((hT p).mp hp).1, fun a s => ⟨?_, ?_⟩⟩
   · rintro ⟨p, c, hp⟩
-    obtain_dep ⟨hp, b', t', d', f⟩ := (hT p).mp hp
-    obtain_dep ⟨b, hb, t, ht, d⟩ := (prod p).mp hp
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M c d
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M c d'
-    exact ⟨hb, ht, f⟩
+    chaseₛ
   · rintro ⟨ha, hs, f⟩
     obtain_dep ⟨p, c⟩ := (I).total a s
     exact ⟨p, c, (hT p).mpr ⟨(prod p).mpr ⟨a, ha, s, hs, c⟩, a, s, c, f⟩⟩

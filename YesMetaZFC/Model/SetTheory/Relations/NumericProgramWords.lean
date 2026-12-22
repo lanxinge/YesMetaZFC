@@ -32,8 +32,7 @@ theoremₛ nr_program_words_l (ext : Extensional M) (sep : Sep0_schema_d M)
   refine ⟨B,sub,pass,fun f ff hf => ?_⟩
   obtain_dep ⟨D,R,dw,hD,hR,edge⟩ := nr_program_atoms_l (f := f) (dt := dt) (rt := rt) (one := one) ext sep ref grid
   refine_pack ⟨D,R,dw,hD,hR,fun e p ep => ?_⟩
-  have truth := nr_program_read_l ext pair ew ref ωA ff grid hd rows keys dtw rtw φ t c height tw
-    ((pass f ff).mp hf) e ep
+  haveₛ truth := nr_program_read_l via [(pass f ff).mp hf]
   exact truth.trans (Nr_formula.denote_congr_l (fun x xw => ⟨fun h => (hD x).mpr ⟨xw,h⟩,
     fun h => ((hD x).mp h).2⟩) (fun x y xw yw => (edge x y xw yw).symm) φ _ fun i => (e i.castSucc).property)
 

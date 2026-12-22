@@ -55,8 +55,7 @@ set_predicate Sc_rows_d / sc_rows_m (ω n F G) in M using I :=
 
 theoremₛ sc_rows_exists_l (hZF) {ω n F} (hω) (hf : Sfm_d I ω n F) :
     ∃ G, Sc_rows_d I ω n F G := by
-  obtainₛ P, hP := ⟪ω × ω⟫ using I
-  obtainₛ Q, hQ := ⟪ω × P⟫ using I
+  letₛ Q := ⟪ω × (ω × ω as P)⟫ using I
   have total i (hi : M.mem i n) c (hic : M.PairMember I i c F) : ∃ z, M.mem z ω ∧ Sc_node_d I c z :=
     sc_node_exists_l I hZF hω hP hQ (sfm_node_mem_l I hZF hω hP hQ
       (hω.transitive (ZF.modelsKP hZF) n hf.1 i hi) (hf.2.2 i c hic))
@@ -159,8 +158,6 @@ theoremₛ sc_num_tables_l (hZF) .. (hω) : ∃ C N E D,
   refine_pack ⟨C, N, E, D, hC, fun z hz => ?_, bij, hd, graph, fun z a => (inv z a).trans (graph a z), ?_⟩
   · obtain_dep ⟨a, _, hz⟩ := (hN z).mp hz
     balance [sc_num_natural_l, hz]
-  · intro z
-    exact (hN z).trans ⟨fun ⟨a, _, h⟩ => ⟨a, h⟩,
-      fun ⟨a, h⟩ => ⟨a, source h, h⟩⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

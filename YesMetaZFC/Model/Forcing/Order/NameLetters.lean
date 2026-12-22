@@ -48,11 +48,9 @@ theoremₛ jt_cols_sat_l {n} (ρ : Env M n) (a b c d l r q t z s p v w : Term n)
   exact ⟨fun ⟨a,b,c,d,e,f⟩ => ⟨a,b,c,d,e,f⟩,fun h => ⟨h.qt,h.qz,h.ts,h.tp,h.zv,h.zw⟩⟩
 
 theoremₛ jt_letters_l (ω A B : M.Domain) : ∃ Z W Y a b c d l r, Jt_letters_d hZF ω A B Z W Y a b c d l r := by
-  obtainₛ Z, pair₁ := ⟪A × B⟫ using I
-  obtainₛ W, pair₂ := ⟪ω × ω⟫ using I
-  obtainₛ Y, pair₃ := ⟪Z × W⟫ using I
-  obtain_dep ⟨c,d,fc,fd,read₁⟩ := cl_pair_maps_l hZF pair₁
-  obtain_dep ⟨l,r,fl,fr,read₂⟩ := cl_pair_maps_l hZF pair₂
+  letₛ Y := ⟪(A × B as Z) × (ω × ω as W)⟫ using I with pair₃
+  obtain_dep ⟨c,d,fc,fd,read₁⟩ := cl_pair_maps_l hZF hZ
+  obtain_dep ⟨l,r,fl,fr,read₂⟩ := cl_pair_maps_l hZF hW
   obtain_dep ⟨a,b,fa,fb,read₃⟩ := cl_pair_maps_l hZF pair₃
   balance via []
 

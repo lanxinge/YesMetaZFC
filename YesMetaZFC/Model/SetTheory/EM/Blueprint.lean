@@ -84,8 +84,7 @@ theoremₛ bp_measurable_exists_l {𝒞 : OrderedPairConvention} (K : 𝒞.Inter
       Bp_set_d I ω c X B u H J D := by
   obtain_dep ⟨U, H, hU, nonprincipal, complete, normal, hH, ind⟩ :=
     mc_measurable_indiscernibles_l hM K hω hm hμκ hμ c X B u bound
-  obtain_dep ⟨e, he, increasing⟩ := nm_large_enumeration_l I (ZFDC.models_zf_l hM) hm.1.1
-    hU nonprincipal complete hH
+  obtain_dep ⟨e, he, increasing⟩ := fillₛ nm_large_enumeration_l via [I, ZFDC.models_zf_l hM, hm.1.1]
   obtain_dep ⟨C, Q, S, P, T, J, A, F, family⟩ := mc_family_exists_l (ZFDC.models_zf_l hM) hω κ c X B u
   obtain_dep ⟨D, blueprint⟩ := bp_exists_l I (ZFDC.models_zf_l hM) ω c X B u H J
   balance via []

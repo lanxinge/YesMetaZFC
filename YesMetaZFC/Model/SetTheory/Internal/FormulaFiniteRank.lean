@@ -18,11 +18,10 @@ theoremₛ sformula_finite_rank_l {ω V a n F k} (hw : M.IsOmega ω)
     obtain_dep ⟨j,s,jw⟩ := hw.1.2 i iw
     exact ⟨j,jw,s.predecessor_mem⟩⟩
   have num {i} (iw : M.mem i ω) : M.mem i V := ZF.v_ordinal_mem_l I z rank iw
-  obtainₛ P, pair := ⟪ω × ω⟫ using I
-  obtainₛ Q, triple := ⟪ω × P⟫ using I
+  letₛ Q := ⟪ω × (ω × ω as P)⟫ using I with triple
   have sub q (hq : M.mem q Q) : M.mem q V := by
     obtain_dep ⟨i,iw,p,hp,ip⟩ := (triple q).mp hq
-    obtain_dep ⟨j,jw,l,lw,jl⟩ := (pair p).mp hp
+    obtain_dep ⟨j,jw,l,lw,jl⟩ := (hP p).mp hp
     exact ZF.v_kpair_mem_l z lim rank (num iw) (ZF.v_kpair_mem_l z lim rank (num jw) (num lw) jl) ip
   obtain_dep ⟨aF,hF,hk⟩ := ha
   have fn : M.IsSetFunctionFromTo I F n V := ⟨hF.2.1.2.1,hF.2.1.2.2,fun i hi => by

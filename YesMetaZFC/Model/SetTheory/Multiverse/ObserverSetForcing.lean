@@ -216,9 +216,7 @@ theoremₛ mv_set_atom_read_l (M e) (b : Bool)
     let v : Fin 6 → M.native_l.Domain := sp_cons t (sp_cons s (sp_cons p (sp_cons z (sp_cons R (sp_cons D Fin.elim0)))))
     have row : (fun i => (v i).val) =
         sp_cons t.val (sp_cons s.val (sp_cons p.val (sp_cons z.val (sp_cons R.val (sp_cons D.val Fin.elim0))))) := by
-      funext i
-      refine Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun k => k.elim0)))))) i
+      rowₛ
     have h := mv_rel_formula_read_l I M (mv_atom_code_m b) t v
     rw [row] at h
     refine h.trans ?_

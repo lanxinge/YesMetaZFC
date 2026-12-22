@@ -181,8 +181,7 @@ theoremₛ bp_real_member_query_l (t) (ht : Bp_supported_d I H t)
   obtain ⟨t₁,lift⟩ := wt_parameters_cons_l b r t₀
   let s₁ : Wt_term_m (Fin (b.length + (r.length + 1))) (St_label_m I ω T) :=
     .gen (Fin.natAdd b.length (0 : Fin (r.length + 1)))
-  obtain_dep ⟨a,l,F,k,v,ha,hv,compile⟩ := source_compile_l I hZF hω
-    (bp_template_m I true s₁ t₁) (bp_template_closed_l I true s₁ t₁)
+  obtain_dep ⟨a,l,F,k,v,ha,hv,compile⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I true s₁ t₁]
   obtain_dep ⟨n,hn⟩ := num_exists_l kp b.length
   obtain_dep ⟨m,hm⟩ := num_exists_l kp (r.length + 1)
   have nω := num_mem_l hZF.1 hω hn
@@ -217,8 +216,7 @@ theoremₛ bp_atom_iff_l (member s t)
     obtain_dep ⟨b, r, inc, cover, bases, s₀, t₀, es, et⟩ := wt_common_parameters_l hZF.1 hκ s t
     obtain_dep ⟨N, hN⟩ := num_exists_l (ZF.modelsKP hZF) b.length
     obtain_dep ⟨p, hp⟩ := wt_seq_exists_l I (ZF.modelsKP hZF) (fun i => (r.get i).val)
-    obtain_dep ⟨a, l, F, k, v, ha, hv, compile⟩ := source_compile_l I hZF hω
-      (bp_template_m I member s₀ t₀) (bp_template_closed_l I member s₀ t₀)
+    obtain_dep ⟨a, l, F, k, v, ha, hv, compile⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
     obtain_dep ⟨m, hm⟩ := num_exists_l (ZF.modelsKP hZF) r.length
     have fp := hp.function_l I (ZF.modelsKP hZF) hm (fun i => (r.get i).property)
     obtain_dep ⟨j, hj, task, _⟩ := family.index_l hZF ((family.codes a).mpr ⟨l, F, k, ha⟩)
@@ -328,8 +326,7 @@ theoremₛ bl_assigned_l (member : Bool) (s t : Γ)
     obtain_dep ⟨n,hn⟩ := num_exists_l kp b.length
     obtain_dep ⟨m,hm⟩ := num_exists_l kp r.length
     obtain_dep ⟨p,rp⟩ := wt_seq_exists_l I kp (fun i => (r.get i).val)
-    obtain_dep ⟨q,L,F,k,v,hq,hv,hc⟩ := source_compile_l I z hw (bp_template_m I member s₀ t₀)
-      (bp_template_closed_l I member s₀ t₀)
+    obtain_dep ⟨q,L,F,k,v,hq,hv,hc⟩ := fillₛ source_compile_l via [I, bp_template_closed_l I member s₀ t₀]
     obtain_dep ⟨j,jJ,task,_⟩ := family.index_l z ((family.codes q).mpr ⟨L,F,k,hq⟩)
       (num_mem_l z.1 hw hn) ((family.params p).mpr ⟨m,num_mem_l z.1 hw hm,rp.function_l I kp hm (fun i => (r.get i).property)⟩)
     exact_pack ⟨b,r,s₀,t₀,order,cover,rs,hs,ht,n,p,q,L,F,k,v,j,hn,rp,hq,hv,hc,task,

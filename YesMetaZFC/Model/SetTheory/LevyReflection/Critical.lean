@@ -27,12 +27,8 @@ theoremₛ index_l {A B' a b}
     ∃ f, M.mem f B ∧ M.IsSetInjectionFromTo I f a A := by
   let x : N.Domain := ⟨a, h.src_l ab⟩
   let m : N.Domain := ⟨A, h.src_l mv⟩
-  let ρ : Env N 2 := ⟨Fin.cases x (fun _ => m), fun _ => x⟩
-  let η : Env M 2 := ⟨Fin.cases b (fun _ => B'), fun _ => b⟩
-  have eq := h.sat_l Z hw mem ρ η (Fin.cases ab (fun _ => mv))
-  have low : N.CardinalLessOrEqual (kp_pair_l l) x m :=
-    (Formula.satisfies_cardinalLessOrEqual_iff (kp_pair_l l) l.1 ρ .newest (.bound 1)).mp
-      (eq.mpr ((Formula.satisfies_cardinalLessOrEqual_iff I Z.1 η .newest (.bound 1)).mpr size))
+  have low : N.CardinalLessOrEqual (kp_pair_l l) x m := by
+    transferₛ from size via h reading Formula.satisfies_cardinalLessOrEqual_iff
   obtain_dep ⟨f, ff⟩ := low
   exact ⟨f.val, f.property, KP.kp_injection_image_l l k Subtype.val (fun _ _ h => Subtype.ext h)
     (rt_model_full_l h.trans h.ne_l) ff⟩

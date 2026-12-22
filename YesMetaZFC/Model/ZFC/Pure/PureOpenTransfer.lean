@@ -110,10 +110,7 @@ theoremₛ embed_canonical_m ..
       · intro symbol; cases symbol
       · intro symbol args
         cases symbol
-        cases args with | cons a rest =>
-        cases rest with | cons b rest =>
-        cases rest
-        rfl
+        match args with | .cons a (.cons b .nil) => rfl
     have h := formula_correct E hE (sourceEnv_m hℳ env)
       (fun {s} (v : Variable [] s) => nomatch v) (fun v => .fvar (sourceVariable_m v)) φ
     have hEnv : sourceEnv E (sourceEnv_m hℳ env)

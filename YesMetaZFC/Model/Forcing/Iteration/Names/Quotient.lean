@@ -68,8 +68,7 @@ theoremₛ row_quot_check_l (hZF) {I} {α B R b D N K r a v p}
     (hr : M.mem r D) (hrN : M.mem r N) (ha : M.mem a B) (har : M.IsRestrictionOf I a r α)
     (hv : Check_d M b r v) (hp : M.mem p B) (hpa : Entry_d M p a R) :
     Mem_force_d M B R B p v K :=
-  mem_force_entry_l O hZF hp (check_name_l M (check_range_l M hZF) hb hv) ha
-    ((hK.2 v a).mpr ⟨ha, r, hr, hrN, har, hv⟩) hpa
+  fillₛ mem_force_entry_l via [check_name_l M (check_range_l M hZF) hb hv, (hK.2 v a).mpr ⟨ha, r, hr, hrN, har, hv⟩]
 
 /-- 商条件名称被迫取值于每个包含 D∩N 的旧集合。 -/
 theoremₛ row_quot_subset_l (hZF) {I} {α B R b D N K X ν τ p}
@@ -112,7 +111,6 @@ theoremₛ row_repr_decode_l (hZF) {α B R e A T t W C S D V r a s}
   have hh := (two_step_mem_l hStep hxa).mp hx
   obtain_dep ⟨he, hs⟩ := row_append_injective_l hZF.1 (KP.mem_irrefl_d (ZF.modelsKP hZF) α)
     (h.rows a ha) (h.rows a' hh.2.1.1) har har'
-  subst a' s'
-  exact ⟨hh.1, hh.2.2, x, hx, hxa⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal

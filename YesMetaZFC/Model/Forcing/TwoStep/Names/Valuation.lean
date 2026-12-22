@@ -63,9 +63,7 @@ theoremₛ curry_value_mem_l (h)
   constructor
   · intro hw
     obtain_dep ⟨a, q, haq, hq, haw⟩ := (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mp hw
-    obtain_dep ⟨s, c, u, p, d, hsc, hc, hcp, hp, hsu, hua, hdq⟩ :=
-      (curry_val_entry_l O hZF hU h ht hy).mp haq
-    balance via []
+    balance via [(curry_val_entry_l O hZF hU h ht hy).mp haq]
   · rintro ⟨s, c, hsc, ⟨hc, p, d, q, hcp, hp, hdq, hq⟩, u, a, hsu, hua, haw⟩
     exact (qval_mem_l L (preserves_zf_l O hZF hU) hH hv).mpr ⟨a, q,
       (curry_val_entry_l O hZF hU h ht hy).mpr ⟨s, c, u, p, d, hsc, hc, hcp, hp, hsu, hua, hdq⟩, hq, haw⟩

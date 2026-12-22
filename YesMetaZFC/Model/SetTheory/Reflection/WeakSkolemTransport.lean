@@ -122,10 +122,7 @@ theoremₛ Smap_d.wsk_unique_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
         ((ssk_wit_decode_l I hZF.1 hn ht hg hw).mp hT))
   · intro H
     refine ⟨h.1.1.input_mem_of_pairMember hx, (wit hx).mpr H.2.1, ?_⟩
-    intro z hz hT
-    obtain_dep ⟨w, hw, hzw⟩ := h.1.1.2.2 z hz
-    have he := H.2.2 w hw ((wit hzw).mp hT)
-    exact h.1.2 z x y (he ▸ hzw) hx
+    chaseₛ [h.1.1.2, H.2, h.1]
 
 /-- 即使目标的唯一值起初未知属于像，存在量词也将它拉回源结构。 -/
 theoremₛ Smap_d.wsk_unique_exists_l (hZF) ..
@@ -160,10 +157,8 @@ theoremₛ Smap_d.wsk_value_l (hZF) {ω c d X R Y S j a i n F r l s t u v x y}
     (hω) (h : Smap_d I ω c d X Y j)
     (hX hY ha hi hn hs ht hst hu hx) :
     Wsk_value_d I ω c X u a i s x ↔ Wsk_value_d I ω d Y v a i t y := by
-  have eq : x = u ↔ y = v := ⟨fun he => h.1.1.1.2 u y v (he ▸ hx) hu,
-    fun he => h.1.2 x u v (he ▸ hx) hu⟩
-  exact or_congr (h.wsk_unique_l I hZF hω hX hY ha hi hn hs ht hst hu hx)
-    (and_congr (not_congr (h.wsk_unique_exists_l I hZF hω hX hY ha hi hn hs ht hst hu)) eq)
+  have eq : x = u ↔ y = v := by chaseₛ
+  balance [or_congr, h.wsk_unique_l, and_congr, not_congr, h.wsk_unique_exists_l]
 
 /-- 两张实际弱 Skolem 函数图的取值方程；输入域条件从代码及参数图自动推出。 -/
 theoremₛ Wsk_d.map_l (hZF)

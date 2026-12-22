@@ -12,12 +12,7 @@ theoremₛ satisfies_weakenBound_m {σ : Signature.{u,v,w}} {ℳ : Structure.{u,
     {bound free : SortContext σ} {introduced : σ.SortSymbol}
     (env : Env ℳ bound free) (value : ℳ.Carrier introduced) (φ : Formula σ bound free) :
     (φ.weakenBound introduced).satisfies (env.pushBound value) ↔ φ.satisfies env := by
-  have h := satisfies_rename (env.pushBound value) (Renaming.weakenBound introduced) φ
-  have he : (env.pushBound value).pullbackRenaming (Renaming.weakenBound introduced) = env := by
-    apply Env.ext
-    · intro s entry; rfl
-    · intro s entry; rfl
-  rwa [he] at h
+  balance [Env.ext, satisfies_rename, env.pushBound, Renaming.weakenBound]
 
 /-- 大公式的语义外壳在抽象参数上核验，避免内核展开具体正文。 -/
 theoremₛ satisfies_exists_m .. {ℳ}

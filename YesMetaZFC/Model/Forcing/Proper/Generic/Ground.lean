@@ -68,8 +68,7 @@ theoremₛ ng_ground_trace_l (hZFC) {ω χ H c T d N S B R z b q P J t}
   have ht := he P t ⟨J, hJ, hPt⟩
   constructor
   · rintro ⟨⟨s, hsN, hs⟩, hx⟩
-    obtain_dep ⟨a, k, haN, _, hak, _, ha⟩ := ng_member_pick_l hZFC hω hχ hωχ hH hRel O hU
-      hSub hElem hBN hRN hzN hsN htN hm hq hs ht hx
+    obtain_dep ⟨a, k, haN, _, hak, _, ha⟩ := fillₛ ng_member_pick_l via []
     obtain_dep ⟨r, hr, hrt⟩ := hak
     obtain_dep ⟨p, a', hpP, hpa, hr'⟩ := ((hJ.2 P t hPt).2 r).mp hrt
     have hea := (kpair_injective_l M hr hr').1

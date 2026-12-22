@@ -235,8 +235,7 @@ theoremₛ mv_val_read_l (N : Mv_code_m I) {G j v} :
     · exact Subtype.ext (u a.val a.property x.val x.property y.val y.property hx hy)
     · obtain_dep ⟨t,ht,hn,hv⟩ := o y.val y.property
       exact ⟨⟨t,ht⟩,(mv_name_read_l P hM ⟨t,ht⟩).mp hn,hv⟩
-    · exact c p.val p.property a.val a.property t.val t.property y.val y.property hp
-        ((mv_check_at_read_l I M hM p a t).mpr ht) hj
+    · exact fillₛ c via [p.property, a.property, t.property, y.property, (mv_check_at_read_l I M hM p a t).mpr ht]
     · refine (r t.val t.property x.val x.property y.val y.property ((mv_name_read_l P hM t).mpr ht) hv).trans ⟨?_,?_⟩
       · rintro ⟨s,hs,p,hp,e,hg,hv⟩
         exact ⟨⟨s,hs⟩,⟨p,hp⟩,(mv_entry_at_read_l I M hM _ _ t).mp e,hg,hv⟩

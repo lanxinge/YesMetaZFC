@@ -43,15 +43,9 @@ theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExp
       (PureSyntaxStage.realizes hℳ).relation ?_ ?_
     · rfl
     · intro args
-      cases args with | cons a0 tail0 =>
-      cases tail0 with | cons a1 tail1 =>
-      cases tail1 with | cons a2 tail2 =>
-      cases tail2 with | cons a3 tail3 =>
-      cases tail3 with | cons a4 tail4 =>
-      cases tail4 with | cons a5 tail5 =>
-      cases tail5 with | cons a6 tail6 =>
-      cases tail6
-      balance [graph_correct]
+      match args with
+      | .cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))) =>
+        balance [graph_correct]
 
 theoremₛ local_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
@@ -85,11 +79,7 @@ theoremₛ local_realizes (hℳ : Theory.Models ℳ theory) : Realizes (localExp
       (PureSyntaxStage.realizes hℳ).relation ?_ ?_
     · rfl
     · intro args
-      cases args with | cons a0 tail0 =>
-      cases tail0 with | cons a1 tail1 =>
-      cases tail1 with | cons a2 tail2 =>
-      cases tail2
-      balance [graph_correct]
+      match args with | .cons a0 (.cons a1 (.cons a2 .nil)) => balance [graph_correct]
 
 theoremₛ local_definition (hℳ) (a0 a1 a2 : Carrier ℳ) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
@@ -156,11 +146,10 @@ theoremₛ syntaxTransform_translation .. (body)
 theoremₛ syntaxTransform_definition (hℳ) (a0 a1 a2 a3 a4 a5 a6 : Carrier ℳ) :
     (FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil))))))) : Env (expansion hℳ).model [] [s,s,s,s,s,s,s]) := by
-  let sentence : Formula S [] [s,s,s,s,s,s,s] := FormalSystem.syntax_transform_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here))) (.fvar (.there (.there (.there .here)))) (.fvar (.there (.there (.there (.there .here))))) (.fvar (.there (.there (.there (.there (.there .here)))))) (.fvar (.there (.there (.there (.there (.there (.there .here)))))))
-  have hOld := (openFormula_correct (PureSyntaxTransform.localExpansion hℳ) (PureSyntaxTransform.local_realizes hℳ) sentence (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))))).mpr (PureSyntaxTransform.local_definition hℳ a0 a1 a2 a3 a4 a5 a6)
-  apply (openFormula_correct (expansion hℳ) (realizes hℳ) sentence (.cons a0 (.cons a1 (.cons a2 (.cons a3 (.cons a4 (.cons a5 (.cons a6 .nil)))))))).mp
-  rw [syntaxTransform_translation sentence rfl]
-  exact hOld
+  refine (transfer_regraph PureSyntaxTransform.localInterpretation interpretation.function interpretation.relation
+    _ (PureSyntaxTransform.local_realizes hℳ) _ (realizes hℳ) _ ?_ _).mp
+      (PureSyntaxTransform.local_definition hℳ a0 a1 a2 a3 a4 a5 a6)
+  exact syntaxTransform_translation _ (by decide +kernel)
 
 theoremₛ syntaxTransform_dependencies : formulaCovered functionCovered relationCovered PureSyntaxTransform.condition = true := rfl
 
@@ -179,11 +168,10 @@ theoremₛ freeVariableOccurs_translation .. (body)
 theoremₛ freeVariableOccurs_definition (hℳ a0 a1 a2) :
     (FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))).satisfies
       (templateEnv (.cons a0 (.cons a1 (.cons a2 .nil))) : Env (expansion hℳ).model [] [s,s,s]) := by
-  let sentence : Formula S [] [s,s,s] := FormalSystem.free_variable_occurs_definition_instance (.fvar .here) (.fvar (.there .here)) (.fvar (.there (.there .here)))
-  have hOld := (openFormula_correct (PureFreeVariableOccurs.localExpansion hℳ) (PureFreeVariableOccurs.local_realizes hℳ) sentence (.cons a0 (.cons a1 (.cons a2 .nil)))).mpr (PureFreeVariableOccurs.local_definition hℳ a0 a1 a2)
-  apply (openFormula_correct (expansion hℳ) (realizes hℳ) sentence (.cons a0 (.cons a1 (.cons a2 .nil)))).mp
-  rw [freeVariableOccurs_translation sentence rfl]
-  exact hOld
+  refine (transfer_regraph PureFreeVariableOccurs.localInterpretation interpretation.function interpretation.relation
+    _ (PureFreeVariableOccurs.local_realizes hℳ) _ (realizes hℳ) _ ?_ _).mp
+      (PureFreeVariableOccurs.local_definition hℳ a0 a1 a2)
+  exact freeVariableOccurs_translation _ (by decide +kernel)
 
 theoremₛ freeVariableOccurs_dependencies : formulaCovered functionCovered relationCovered PureFreeVariableOccurs.condition = true := rfl
 end PureTransformStage

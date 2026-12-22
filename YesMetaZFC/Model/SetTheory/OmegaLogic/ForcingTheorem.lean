@@ -115,9 +115,8 @@ private theoremₛ ol_from_forces_countable_l (d : Nat → M.Domain) (onto : Fun
       ol_cut_body_m ol_cut_body_closed_l (lr_rel_delta_l ..) _ _
       (Fin.cases (fix a sa) (Fin.cases (fix T sT) (Fin.cases (fix ω sω) (Fin.cases cX (fun i => i.elim0)))))).mp raw
   obtain_dep ⟨dE,ontoE⟩ := extension_countable_l Z (B := P) (R := U) (z := P) (G := G) d onto
-  have failE := ol_local_counterexample_up_l CE dE ontoE hω' above reg str rX'
-    (((fix T sT).member_l Z order g quot iso cX).mp (Jmem.mp tX))
-    (((fix a sa).member_l Z order g quot iso cX).mp (Jmem.mp aX)) moved
+  haveₛ failE := ol_local_counterexample_up_l via [((fix T sT).member_l Z order g quot iso cX).mp (Jmem.mp tX),
+    ((fix a sa).member_l Z order g quot iso cX).mp (Jmem.mp aX)]
   -- 塔扩张是先取原偏序泛型再取商泛型得到的同一个扩张。
   obtain_dep ⟨H',h',ph',b',hb',j',jc',Q',D',K',O',g',comparison⟩ := part hp nz
   let Z' := preserves_zf_l O Z h'

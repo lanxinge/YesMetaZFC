@@ -50,8 +50,6 @@ theoremₛ row_pr_omega_thread_l {ω δ F G b U χ H N w v α B R D V p τ K}
       row_pr_limit_thread_l hZFC h hN hFN hGN hωN (hω.isLimitOrdinal (ZF.modelsKP hZF)) hωN
         (fun ξ _ hξ => hNat ξ hξ) hD hV hαω (hωsub α hαω) hB hR hK hτ hτK hp
   have heγ := hZFC.1.eq_of_same_members γ ω (fun ξ => ⟨hγω ξ, fun hξ => hNγ ξ (hωsub ξ hξ) hξ⟩)
-  subst γ
-  exact_pack ⟨A, E, X, Q, x, p₀, α₀, B₀, R₀, hA, hc, ha, hE, hd, he, hQ, hx, hα₀, hB₀, hR₀, hxp₀, hpp₀,
-    hLow, hv, hs, hcoh, hbs, hOrig⟩
+  chaseₛ
 
 end YesMetaZFC.Model.Forcing.Internal

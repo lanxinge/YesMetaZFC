@@ -69,8 +69,7 @@ theoremₛ di_copy_l (Z : M.Models ZF) {J L A p H R q C S A' p' H' R' q' C' S' f
     obtain_dep ⟨v, yf, vq⟩ := route.mp yv
     have ui := idx x u i xi xf
     have vi := idx y v i yi yf
-    have same : x = y ↔ u = v := ⟨fun e => f_inj.1.1.2 x u v xf (e.symm ▸ yf),
-      fun e => f_inj.2 x y v (e ▸ xf) yf⟩
+    have same : x = y ↔ u = v := by chaseₛ
     exact ⟨same.trans (((l'.kernel u v U V uq vq).trans (t.eq_at_l ui vi)).symm),
       (atom x y i u v xi yi xf yf).trans (((l'.relation u v U V uq vq).trans
         (t.rel_at_l ui vi (t.identity u (t.index.bound_l ui).1) (t.identity v (t.index.bound_l vi).1))).symm)⟩

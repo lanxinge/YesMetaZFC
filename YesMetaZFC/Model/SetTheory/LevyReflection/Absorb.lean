@@ -39,18 +39,17 @@ private theoremₛ fc_absorb_step_l {i} (im : M.mem i μ) (seq : M.IsSequenceOfL
     intro y yv
     obtain_dep ⟨x,xb,yx⟩ := (un y).mp yv
     exact tr x (ux x (bu x xb)) y yx
-  obtainₛ H,add := ⟪A ∪ U⟫
-  obtainₛ E,put := ⟪H ∪ V⟫
+  letₛ E := ⟪(A ∪ U as H) ∪ V⟫ with put
   have om := reg.isCardinal.1
-  have em := (small.union_l I Z hw om wm um add).union_l I Z hw om wm vm put
+  have em := (small.union_l I Z hw om wm um hH).union_l I Z hw om wm vm put
   have ex : M.MemberSubset E X := fun x h => ((put x).mp h).elim
-    (fun xh => ((add x).mp xh).elim (ax x) (ux x)) (vx x)
+    (fun xh => ((hH x).mp xh).elim (ax x) (ux x)) (vx x)
   obtain_dep ⟨Y,ey,yx,ym,closed⟩ := ZFC.fc_small_hull_l I C hw fn tm ex em
   have hy : M.MemberSubset H Y := fun y yh => ey y ((put y).mpr (.inl yh))
-  refine ⟨Y,yx,fun x xa => hy x ((add x).mpr (.inl xa)),ym,closed,?_⟩
+  refine ⟨Y,yx,fun x xa => hy x ((hH x).mpr (.inl xa)),ym,closed,?_⟩
   intro x hx
   have xu := (seen x).mpr hx
-  exact ⟨hy x ((add x).mpr (.inr xu)),fun sm y yx =>
+  exact ⟨hy x ((hH x).mpr (.inr xu)),fun sm y yx =>
     ey y ((put y).mpr (.inr ((un y).mpr ⟨x,(cut x).mpr ⟨xu,sm⟩,yx⟩)))⟩
 
 /-- 并壳内的每个小集合都逐点属于并壳。 -/

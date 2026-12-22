@@ -106,13 +106,12 @@ theoremₛ small_strong_limit_l (hκ : M.IsStrongLimitCardinal I κ) : (E).IsStr
   obtain_dep ⟨ν,νκ,inf,μν,αν⟩ := ZF.common_cardinal_l I hZF hκ.1.1 hωκ hμκ ακ
   obtain_dep ⟨f,ff⟩ := hB
   obtain_dep ⟨g,gg⟩ := μν
-  obtainₛ D, d := ⟪α × B⟫ using I
-  obtainₛ Q, hQ := ⟪𝒫(D)⟫
+  letₛ Q := ⟪𝒫((α × B as D))⟫ using I
   obtainₛ T, hT := ⟪𝒫(ν)⟫
-  obtain_dep ⟨F,hF⟩ := ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) d
+  obtain_dep ⟨F,hF⟩ := ZF.infinite_product_l I hZF hω inf αν (ZF.exists_compositionInjection hZF I ff gg) hD
   obtain_dep ⟨F',hF'⟩ := ZF.power_injection_l I hZF hQ hT hF
   obtain_dep ⟨σ,σκ,qσ,hqσ⟩ := ZF.ordinal_small_bound_l I hZF hκ.1.1 (hκ.2 ν νκ T hT)
-  obtain_dep ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv d hQ
+  obtain_dep ⟨P',pow',j,hj⟩ := sm_power_bound_l hZFC O hU hb (e := e) hi he hv hD hQ
   have eq : P' = P := ZE.1.eq_of_same_members _ _ (fun x => (pow' x).trans (pow x).symm)
   subst P'
   obtainₛ m, hm := ⟪qσ ∘ F'⟫ via hF', hqσ

@@ -46,10 +46,7 @@ theoremₛ dmap_at_sat_l (hE : Extensional M) {n} (ρ : Env M n) (P R z Q S w F 
 theoremₛ Dmap_at_d.image_l {N : Structure.{v}} (hM : Extensional M) (hN : Extensional N)
     (e : M.Domain → N.Domain) (elem : Pe_d e) {P R z Q S w F a : M.Domain}
     (h : Dmap_at_d P R z Q S w F a) : Dmap_at_d (e P) (e R) (e z) (e Q) (e S) (e w) (e F) (e a) := by
-  let ρ : Env M 8 := ⟨fun i => [P,R,z,Q,S,w,F,a].get i,fun _ => a⟩
-  let φ := dmap_at_m (.bound 0 : Term 8) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7)
-  exact (dmap_at_sat_l hN (image_env_l e ρ) _ _ _ _ _ _ _ _).mp
-    ((elem φ (by simp -implicitDefEqProofs [φ]) ρ).mp ((dmap_at_sat_l hM ρ _ _ _ _ _ _ _ _).mpr h))
+  transferₛ from h via elem
 
 /-- 在指定源条件以下提升目标加强；共同加强来自实际相容性反射。 -/
 theoremₛ Dmap_at_d.lower_l {P R z Q S w F a p x y} (h)

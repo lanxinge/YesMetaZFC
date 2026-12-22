@@ -39,8 +39,7 @@ theoremₛ two_step_master_second_value_l {ω χ H c J d N K v q t} (hω : M.IsO
     KP.mem_irrefl_d (ZF.modelsKP (preserves_zf_l O hZF hU)) Q (he ▸ hx)
   refine ⟨ha, ne ha, fun Y hYN hY r hr => ?_⟩
   obtain_dep ⟨F, hFN, hF⟩ := (hZ Y).mp hYN
-  obtain_dep ⟨D, hDN, hD⟩ := selem_step_dec_l hZFC hω hχ hωχ hH hJ hSub hElem
-    hB hR hz hC hS hFN h (qval_name_l hF)
+  obtain_dep ⟨D, hDN, hD⟩ := fillₛ selem_step_dec_l via [qval_name_l hF]
   obtain_dep ⟨x, p, s, hx, hp, hxp, hs⟩ := (two_step_fiber_l O hZF hU h hb hA r).mp hr.1
   have hrr := (rel_force_truth_l O hZF hU hs hs hT).mp
     ⟨p, hp, ((two_step_le_l h hx hx hxp hxp).mp (L.refl x hx)).2⟩

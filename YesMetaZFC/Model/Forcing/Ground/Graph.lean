@@ -52,11 +52,9 @@ theoremₛ ground_rep_eq_l {x} {G H : WF_graph.{v}}
   intro a b hab
   constructor
   · intro a' ha
-    obtain_dep ⟨b', hb', he⟩ := kb b (c a') (hab ▸ hf a' a ha)
-    exact ⟨b', hb', he.symm⟩
+    balance via [kb b (c a') (hab ▸ hf a' a ha)]
   · intro b' hb'
-    obtain_dep ⟨a', ha, he⟩ := hb a (d b') (hab.symm ▸ kf b' b hb')
-    exact ⟨a', ha, he⟩
+    balance via [hb a (d b') (hab.symm ▸ kf b' b hb')]
 
 noncomputable def Ground_d (x : M.Domain) (y : SG_set.{v}) : Prop :=
   ∃ G : WF_graph.{v}, Ground_rep_d M x G ∧ SG_set.mk G = y

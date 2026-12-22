@@ -28,8 +28,7 @@ theoremₛ Mc_task_d.unique_l {j a n p b m q} (h : Mc_task_d I j a n p)
   obtain_dep ⟨t, ht, hj⟩ := h
   obtain_dep ⟨v, hv, hg⟩ := g
   obtain ⟨rfl, rfl⟩ := I.injective hj hg
-  obtain ⟨rfl, rfl⟩ := I.injective ht hv
-  exact ⟨rfl, rfl, rfl⟩
+  balance via [I.injective]
 
 /-- 拼接序数输入与基集参数后，完整赋值下的实际真值。 -/
 set_predicate Mc_truth_d / mc_truth_m (ω c X B u n a p s) in M using I :=
@@ -78,8 +77,7 @@ theoremₛ mc_join_unique_l (hZF) {n m k X s p q r}
       obtain_dep ⟨_, l, hlj, hlx⟩ := (hpr.2 j x).mp hjx
       obtain_dep ⟨_, _, unique⟩ := ZF.ordinalAddition_existsUnique hZF I n (hm.mem hj)
       exact ((unique l hlj).trans (unique i hij).symm) ▸ hlx
-  exact hq.1.1.eq_of_pairMember_iff hZF.1 hr.1.1
-    (fun i x => ⟨by balance [sub] , by balance [sub]⟩)
+  chaseₛ
 
 /-- 存在式真值不依赖中间拼接图：任何给定的实际拼接与补全都精确计算该真值。 -/
 theoremₛ mc_truth_decode_l (hZF) {ω c X B u n a p s m k q f}
@@ -144,13 +142,11 @@ theoremₛ mc_family_exists_l {ω} (hω : M.IsOmega ω) (κ c X B u : M.Domain) 
   obtain_dep ⟨Q, hQ⟩ := ZF.fseq_space_exists_l I hZF hω B
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω κ
   obtainₛ P, hP := ⟪𝒫(S)⟫
-  obtainₛ T, hT := ⟪C × ω⟫ using I
-  obtainₛ J, hJ := ⟪T × Q⟫ using I
+  letₛ J := ⟪(C × ω as T) × Q⟫ using I
   have task j (hj : M.mem j J) : ∃ a n p,
       M.mem a C ∧ M.mem n ω ∧ M.mem p Q ∧ Mc_task_d I j a n p := by
     obtain_dep ⟨t, ht, p, hp, hj⟩ := (hJ j).mp hj
-    obtain_dep ⟨a, ha, n, hn, ht⟩ := (hT t).mp ht
-    balance via []
+    balance via [(hT t).mp ht]
   let I₀ := I
   obtainₛ (point via [task, Mc_task_d.unique_l I]) A, hA, eA := ⟪j ∈ J ↦ n ∈ ω | Mc_arity_d(j, n)⟫ using I₀
   obtainₛ F, hF, eF := ⟪j ∈ J ↦ D ∈ P | Mc_color_d(ω, κ, c, X, B, u, S, j, D)⟫ using I₀

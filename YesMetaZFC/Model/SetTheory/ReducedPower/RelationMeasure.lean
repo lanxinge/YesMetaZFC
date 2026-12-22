@@ -49,8 +49,7 @@ theoremₛ Rt_source_d.pull_l {ω c X R c' Y S q D E u v t P Q A}
           fun h => ⟨y', h, xy⟩⟩))
     apply (trB.value_l I (fn0_function_l (ZF.modelsKP hZF) fv) hsx).trans
       (read.trans ((trA.value_l I (fn0_function_l (ZF.modelsKP hZF) fu) hry).symm.trans ?_))
-    exact ⟨fun h => ⟨hs, r, h, hsr⟩, fun ⟨_, r', h, hsr'⟩ =>
-      (fn0_function_l (ZF.modelsKP hZF) ft).1.2 s r' r hsr' hsr ▸ h⟩
+    chaseₛ
   · exact iff_of_false (fun h => hs ((trB s).mp h).1) (fun h => hs h.1)
 
 end YesMetaZFC.SetTheory.Internal

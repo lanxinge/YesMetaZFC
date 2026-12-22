@@ -120,8 +120,7 @@ theoremₛ sc_rel_collect_of_kp_l (wf) {ω c X R}
           · simp only [e,ite_eq_right ej,ite_eq_left ei]; rfl
           · simp only [e,ite_eq_right ej,ite_eq_right ei]
             change (ρ.bound k.castSucc).val = a k
-            exact congrArg (fun s : L.Domain => s.val)
-              (Fin.lastCases_castSucc (motive := fun _ => L.Domain) (last := p₀) (cast := a₀) k)
+            balance [congrArg, Fin.lastCases_castSucc]
       obtain_dep ⟨g,ge,value,edges⟩ := sc_rel_updates_l Z sp fe hi hj xu yu v a (fun k => (values k).2)
       let nu : Nonempty {z // M.mem z U.val} := ⟨⟨x.val,xu⟩⟩
       exact value.trans ((read U.val S E c g sm.1 (rf_ext_mem_l I Z.1 tu sm) sp ge ξ

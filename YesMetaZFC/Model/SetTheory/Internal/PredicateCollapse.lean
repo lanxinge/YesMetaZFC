@@ -92,7 +92,6 @@ theoremₛ spred_selem_collapse_l (Z) {ω c d U A R X S} (hw)
   obtain ⟨C, hc, cut⟩ := spred_sub_l I (ZF.modelsKP Z) hm hs
   obtain_dep ⟨D, e, T, j, hd, hj, bij, inv, hD⟩ := mc_spred_inverse_l Z hw hc hf
   refine ⟨B, D, F, j, hb, hf, ⟨e, T, c, R, hd, hm, hj.target_sub_l I Z.1 hs he⟩, bij, inv, fun y => ?_⟩
-  exact (hD y).trans (exists_congr fun x => ⟨fun ⟨hx, hxy⟩ => ⟨((cut x).mp hx).2, hxy⟩,
-    fun ⟨hx, hxy⟩ => ⟨(cut x).mpr ⟨(hf.function.bound_l hxy).1, hx⟩, hxy⟩⟩)
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal

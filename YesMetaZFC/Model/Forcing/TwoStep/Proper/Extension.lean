@@ -35,19 +35,17 @@ theoremₛ two_step_countable_master_l (e : Nat → M.Domain) (he : Function.Sur
   have hA : Name_d M B A := ⟨W, h.root, h.closed⟩
   -- 把两个偏序参数和旧第二坐标加入同一可数种子。
   obtainₛ E₁, h₁ := ⟪E ∪ {B}⟫
-  obtainₛ E₂, h₂ := ⟪E₁ ∪ {R}⟫
-  obtainₛ E₃, h₃ := ⟪E₂ ∪ {z}⟫
-  obtainₛ E₄, h₄ := ⟪E₃ ∪ {s}⟫
+  letₛ E₄ := ⟪((E₁ ∪ {R} as E₂) ∪ {z} as E₃) ∪ {s}⟫ with h₄
   have hc := ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω
-    (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hE h₁) h₂) h₃) h₄
+    (ZF.countable_insert_l I hZF hω (ZF.countable_insert_l I hZF hω hE h₁) hE₂) hE₃) h₄
   obtain_dep ⟨χ, H, c, J, N, d, K, q, hχ, hωχ, hH, hJ, hSub, hElem, hEN, hN, hqp, hm, hg⟩ :=
     ng_next_master_l O hZFC hω hP hc hp.1 hp.2.1 hA hT hNext
   have hE₃N a ha := hEN a ((h₄ a).mpr (Or.inl ha))
-  have hE₂N a ha := hE₃N a ((h₃ a).mpr (Or.inl ha))
-  have hE₁N a ha := hE₂N a ((h₂ a).mpr (Or.inl ha))
+  have hE₂N a ha := hE₃N a ((hE₃ a).mpr (Or.inl ha))
+  have hE₁N a ha := hE₂N a ((hE₂ a).mpr (Or.inl ha))
   have hBN := hE₁N B ((h₁ B).mpr (Or.inr rfl))
-  have hRN := hE₂N R ((h₂ R).mpr (Or.inr rfl))
-  have hzN := hE₃N z ((h₃ z).mpr (Or.inr rfl))
+  have hRN := hE₂N R ((hE₂ R).mpr (Or.inr rfl))
+  have hzN := hE₃N z ((hE₃ z).mpr (Or.inr rfl))
   have hsN' := hEN s ((h₄ s).mpr (Or.inr rfl))
   obtain ⟨μ, hμ⟩ := ng_name_exists_l M hZF B N
   let ρ := mstr_env_l A T μ s

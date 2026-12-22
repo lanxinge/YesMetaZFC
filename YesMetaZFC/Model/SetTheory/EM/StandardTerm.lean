@@ -55,8 +55,7 @@ theoremₛ st_bind_sat_l {N : Structure.{u}} {a d n : Nat} (ρ : Env N d)
         exact h.trans (eq ▸ Iff.rfl))
     constructor
     · rintro ⟨x, hx⟩
-      obtain_dep ⟨w, hw⟩ := (step x).mp hx
-      exact ⟨Fin.cases x w, hw⟩
+      balance via [(step x).mp hx]
     · rintro ⟨w, hw⟩
       apply Exists.intro (w 0)
       apply (step (w 0)).mpr

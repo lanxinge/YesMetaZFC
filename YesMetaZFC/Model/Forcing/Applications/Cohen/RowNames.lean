@@ -53,8 +53,7 @@ theoremₛ cr_family_name_l (hb) (κ : M.Domain) :
     ⟪i ∈ κ ↦ t | cr_name_sat_l(B, b, ω, l, i, t)⟫
   have hs t : M.mem t S ↔ ∃ i, M.mem i κ ∧ Cr_name_d M B b ω l i t :=
     hS t
-  let η : Env M 1 := ⟨fun _ => b, fun _ => b⟩
-  obtain_dep ⟨A, hA, _, ha⟩ := name_comp_l M hZF BinarySchema.constantValue η B S
+  obtain_dep ⟨A, hA, _, ha⟩ := name_comp_l M hZF BinarySchema.constantValue envₛ[b] B S
     (fun t ht => ((hs t).mp ht).elim fun _ h => h.2.1)
   refine ⟨A, hA, fun t p => (ha t p).trans ?_⟩
   rw [Formula.denote_constantValue_iff hZF.1, hs]

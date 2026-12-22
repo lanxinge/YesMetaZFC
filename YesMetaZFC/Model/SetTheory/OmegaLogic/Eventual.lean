@@ -29,9 +29,8 @@ private theoremₛ ol_tail_build_l (hZF : M.Models ZF) {ω n}
     (hω : M.IsOmega ω) (hn : M.mem n ω) : Ol_tail_build_d I ω n := by
   let K := ZF.modelsKP hZF
   let w := hω.isOrdinal K
-  let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
   let φ : UnarySchema 1 := { code := closedₛ ol_tail_build_m 𝒞 (.bound 1) .newest }
-  have read k : φ.denote ρ k ↔ Ol_tail_build_d I ω k := readₛ ol_tail_build_sat_l I hZF.1 ..
+  have read k : φ.denote envₛ[ω] k ↔ Ol_tail_build_d I ω k := readₛ ol_tail_build_sat_l I hZF.1 ..
   apply (read n).mp
   refine_balance [hω.induction, ZF.separation_exists_d]
   · intro e he
@@ -221,8 +220,7 @@ private theoremₛ ol_stage_last_l .. (I hZF)
   rcases (suc d).mp (ZF.v_ordinal_height_l hZF rank lim.1 hd) with db | eq
   · exact stage.2.2.1 d db lim
   · have e := hZF.1.eq_of_same_members d b eq
-    subst d
-    exact stage.2.2.2 lim
+    chaseₛ [stage.2.2]
 
 section
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (K : M.Models KP)

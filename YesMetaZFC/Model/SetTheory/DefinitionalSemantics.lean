@@ -307,12 +307,7 @@ theorem satisfies_forallClosure_iff {σ : AtomSignature.{u}} (interpretation : I
       · intro h bound value
         let extended : Fin (depth + 1) → ℳ.Domain :=
           fin_cases value bound
-        have hBody := h extended
-        have hEnv : ({ bound := bound, free := free } :
-                SetTheory.Env ℳ depth).push value = ({ bound := extended, free := free } :
-                SetTheory.Env ℳ (depth + 1)) := by
-          rfl
-        simpa only [hEnv] using hBody
+        balance [h, bound, free, extended]
 end Semantics
 /--
 定义原子核。

@@ -68,8 +68,7 @@ theoremₛ gh_nu_copy_l (V : Mv_bg_m.{u}) (K : V.world_m) (Z : K.native_l.Models
     constructor
     · rintro ⟨ht,C,hC,hf⟩
       let g : K.native_l.Domain := ⟨t,ht⟩
-      obtain_dep ⟨f,dom⟩ := (gh_rep_bound_l Z D g).mp ⟨⟨C,hC⟩,(fn ⟨C,hC⟩ g).mpr hf⟩
-      exact ⟨⟨g,f,dom⟩,rfl⟩
+      balance via [(gh_rep_bound_l Z D g).mp ⟨⟨C,hC⟩,(fn ⟨C,hC⟩ g).mpr hf⟩]
     · rintro ⟨f,rfl⟩
       obtain_dep ⟨C,hC⟩ := (gh_rep_bound_l Z D f.graph).mpr ⟨f.function,f.domain⟩
       exact ⟨f.graph.property,C.val,C.property,(fn C f.graph).mp hC⟩

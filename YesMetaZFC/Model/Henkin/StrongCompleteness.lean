@@ -120,8 +120,7 @@ theoremₛ exists_countermodel_of_not_derives
     ∃ M : Structure.{u, max u v, w, max v w} (HSignature σ),
       Theory.Models M T ∧ ¬ sentence.TrueIn M := by
   let result :=
-    Construction.refutation_result
-      background schedule sentence hNotDerives
+    (fillₛ Construction.refutation_result via [schedule])
   have hModels :
       Theory.Models (CanonicalModel.model result) T :=
     CanonicalModel.models_background result
@@ -133,8 +132,7 @@ theoremₛ exists_countermodel_of_not_derives
     (CanonicalModel.truth_lemma result (.neg sentence)).mpr hNegCandidate
   exact
     ⟨CanonicalModel.model result, hModels, by
-      simpa [Formula.TrueIn, CanonicalModel.canonical_env,
-        Formula.satisfies] using hNegSatisfies⟩
+      balance [hNegSatisfies]⟩
 
 /-- 无见证背景理论的强完备性。 -/
 theoremₛ strong_completeness {σ : Signature.{u, v, w}}
@@ -155,8 +153,7 @@ theoremₛ strong_completeness {σ : Signature.{u, v, w}}
     balance [hNotDerives, Derives.falsum_elim]
   let background : Background T :=
     ⟨hConsistent, hAvoids⟩
-  rcases exists_countermodel_of_not_derives
-      background schedule sentence hNotDerives with
+  rcases (fillₛ exists_countermodel_of_not_derives via [schedule]) with
     ⟨M, hModels, hRefutes⟩
   balance [hRefutes, hEntails]
 
@@ -242,8 +239,7 @@ theoremₛ consistent_iff_exists_model
       ∃ M : Structure.{u, v, w, max v w} σ, Theory.Models M T := by
   constructor
   · intro hConsistent
-    obtain_dep ⟨M, hM, _⟩ := enumerated_model_m schedule hConsistent
-    exact ⟨M, hM⟩
+    balance via [enumerated_model_m schedule hConsistent]
   · rintro ⟨M, hModels⟩ hFalse
     have hSatisfiesFalse :=
       hFalse.sound hModels Env.empty (by

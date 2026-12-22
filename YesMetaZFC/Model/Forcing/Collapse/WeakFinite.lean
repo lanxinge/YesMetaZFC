@@ -67,8 +67,7 @@ theoremₛ wfc_fill_l {n m X p x} (fn : Fn0_d n X p)
     (fun i _ => by
       classical
       by_cases hi : M.mem i n
-      · obtain_dep ⟨y, _, e⟩ := fn.2.1 i hi
-        exact ⟨y, (read i y).mpr (.inl e)⟩
+      · chaseₛ
       · exact ⟨x, (read i x).mpr (.inr ⟨hi, rfl⟩)⟩)
     (fun i _ y z iy iz => by
       rcases (read i y).mp iy with a | ⟨hn, ey⟩ <;> rcases (read i z).mp iz with b | ⟨hn', ez⟩
@@ -179,9 +178,7 @@ theoremₛ image_finite_function_weak_pull_l {N : Structure.{v}} (ext) (wf : Wel
           exact (fn0_function_l kp fr).1.2 i x z (fill i s.predecessor_mem (KP.mem_irrefl_d kp i)) jz ▸ iy
   obtain_dep ⟨p,pp,read⟩ := pull n hn f (fun j hj => fn.2.1 (e j) (mem.mpr hj))
   exact ⟨p,pp,(image_fn0_weak_l kp ext e ei full pp).ext_l ext fn (fun a ha => by
-    obtain ⟨j,ji,rfl⟩ := (full n a).mp ha
-    obtain_dep ⟨x,_,jx⟩ := pp.2.1 j ji
-    exact ⟨e x,lift jx,read j x jx⟩)⟩
+    chaseₛ)⟩
 
 /-- 有限初段条件的规范像包含目标中的全部有限序列。沿旧 ω 的外部基础逐个取回前缀，
     地面只需 KP，目标只需外延性。逐坐标读取目标原函数图即可。 -/

@@ -40,9 +40,7 @@ theoremₛ rp_holds_conj_l {D U V Z T B} (hU : FilterZF.Base_d (ℳ := M) D U) (
   rintro ⟨⟨A, hAU, hA⟩, ⟨C, hCU, hC⟩⟩
   obtain_dep ⟨E, hEU, hEA, hEC⟩ := hU.meet A C hAU hCU
   refine ⟨E, hEU, fun d hd => ?_⟩
-  obtain_dep ⟨v, hv, hvZ⟩ := hA d (hEA d hd)
-  obtain_dep ⟨w, hw, hwT⟩ := hC d (hEC d hd)
-  exact ⟨v, hv, (hB v).mpr ⟨hvZ, hV.2 d w v hw hv ▸ hwT⟩⟩
+  chaseₛ
 
 theoremₛ rp_holds_relative_not_l {D E P U V Z T A B} (hU : FilterZF.Rel_ultra_d (ℳ := M) D P U)
     (hV : M.IsSetFunctionFromTo I V D E) (hT : ∀ v, M.mem v T ↔ M.mem v E ∧ ¬ M.mem v Z)
@@ -169,8 +167,7 @@ theoremₛ rp_column_exists_l (hZF : M.Models ZF) {ω D Q E V i} (hE : M.IsFunct
     exact fun d x _ hx => hx.elim fun v hv =>
       ((hE v).mp (hV.output_mem_of_pairMember hv.1)).output_mem_of_pairMember hv.2
   refine ⟨f, by balance [fn0_of_function_l] , fun d hd v hv x => ?_⟩
-  refine (spec d x).trans ?_
-  exact ⟨fun ⟨_, w, hw, hx⟩ => hV.1.2 d w v hw hv ▸ hx, fun hx => ⟨hd, v, hv, hx⟩⟩
+  chaseₛ
 
 theoremₛ rp_column_unique_l (hE : Extensional M) {D Q E V i f g} (hV)
     (hf : Fn0_d D Q f) (hg : Fn0_d D Q g) (hF : Rp_column_d I D V i f) (hG : Rp_column_d I D V i g) : f = g := by
@@ -202,8 +199,7 @@ theoremₛ rp_eval_exists_l (hZF) {ω D Q E U G p C V} (hp : Rp_map_d I D Q U G 
     exact hp.projection.1.2 f B A hfp (eq.symm ▸ hgp)
   case bound => exact fun i B _ hB => hB.elim fun _ hf => hp.projection.output_mem_of_pairMember hf.2.1
   refine ⟨e, he, fun i hi => ?_⟩
-  obtain_dep ⟨B, _, hb⟩ := he.2.2 i hi
-  balance via [((spec i B).mp hb).2]
+  chaseₛ
 
 theoremₛ Rp_eval_d.update_l {ω D Q E p V e i f B W e'} (h : Rp_eval_d I ω D p V e)
     (hf) (hp : M.PairMember I f B p) (hW : Rp_update_d I D E V i f W)
@@ -365,8 +361,7 @@ theoremₛ rp_quantifier_row_l (hZFC) {ω D Q R E U V F n H r c i j Z B}
     snode_decode_l I (ZF.modelsKP hZF) 3 hs)
   refine row.trans ⟨?_, ?_⟩
   · rintro ⟨hv, Z', hZ', x, w, hx, he, hw⟩
-    have eq := hH.1.2.1.2 j Z' Z hZ' hZ
-    exact_pack ⟨hv, x, hx, w, eq ▸ hw, he⟩
+    chaseₛ [hH.1.2.1]
   · rintro ⟨hv, x, hx, w, hw, he⟩
     exact_pack ⟨hv, Z, hZ, x, w, hx, he, hw⟩
 
@@ -394,8 +389,7 @@ theoremₛ rp_los_l (hZFC : M.Models ZFC) {ω D Q U R c G p C T E K F n H r}
     obtain_dep ⟨f, hf⟩ := (hM.map.range B).mp hB
     obtain_dep ⟨d, hd⟩ := hU.2.1 D hU.1.2.1
     exact ((hM.map.functions f (hM.map.projection.input_mem_of_pairMember hf)).2.1 d hd).imp fun _ hx => hx.1
-  let ρ : Env M 11 := ⟨Fin.cases n (Fin.cases F (Fin.cases K (Fin.cases T (Fin.cases C (Fin.cases H
-    (Fin.cases E (Fin.cases p (Fin.cases U (Fin.cases D (fun _ => ω)))))))))), fun _ => ω⟩
+  let ρ := envₛ[n, F, K, T, C, H, E, p, U, D, ω]
   let φ : UnarySchema 11 := {
     code := closedₛ rp_los_m (𝒞 := 𝒞) (.bound 11) (.bound 10) (.bound 9) (.bound 8)
       (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
@@ -473,8 +467,6 @@ theoremₛ rp_los_assignment_l (hZFC) ..
       ∀ a, M.mem a A → (Satisfies_d I ω c a e ↔ ∃ B, M.mem B U ∧ ∀ d, M.mem d B →
         ∃ v, M.PairMember I d v V ∧ Satisfies_d I ω s a v) := by
   let hZF := ZFC.models_zf_l hZFC
-  obtain_dep ⟨e, he, hv⟩ := rp_eval_exists_l I hZF hM.map hG hE hV
-  obtain_dep ⟨A, hA⟩ := scode_exists_l I hZF hω
-  exact_pack ⟨e, A, he, hv, hA, fun _ ha => rp_satisfies_l I hZFC hU hM hG hs hA hE hV he hv ha⟩
+  balance [rp_satisfies_l] via [rp_eval_exists_l I hZF hM.map hG hE hV, scode_exists_l I hZF hω]
 
 end YesMetaZFC.SetTheory.Internal

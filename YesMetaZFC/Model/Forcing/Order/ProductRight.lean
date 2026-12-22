@@ -28,28 +28,20 @@ theoremₛ Prod_d.components_l {Q T P U C R c q p} (h : Prod_d hZF Q T P U C R)
   exact ⟨hq,hp⟩
 
 theoremₛ Prod_d.pair_order_l {Q T P U C R c d q p r s} (h hc) (hd : M.mem d C) (cp : KPair_d M c q p) (ds : KPair_d M d r s) :
-    Entry_d M c d R ↔ Entry_d M q r T ∧ Entry_d M p s U := by
-  constructor
-  · intro cd
-    obtain_dep ⟨_,_,q',p',r',s',cp',ds',qr,ps⟩ := (h.order c d).mp cd
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp' cp
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ds' ds
-    exact ⟨qr,ps⟩
-  · exact fun h' => (h.order c d).mpr ⟨hc,hd,q,p,r,s,cp,ds,h'⟩
+    Entry_d M c d R ↔ Entry_d M q r T ∧ Entry_d M p s U := by chaseₛ [h.order]
 
 theoremₛ product_order_l {Q T P U}
     (O : Cond_order_d M Q T Q) (L : Cond_order_d M P U P) :
     ∃ C R, Prod_d hZF Q T P U C R ∧ Cond_order_d M C R C := by
-  obtainₛ C, pair := ⟪Q × P⟫ using I
-  obtainₛ R, _rel, order := ⟪c, d ∈ C |
-    ∃ q p r s, KPair_d(c, q, p) ∧ KPair_d(d, r, s) ∧ Entry_d(q, r, T) ∧ Entry_d(p, s, U)⟫ using I
+  letₛ R := ⟪c, d ∈ (Q × P as C) |
+    ∃ q p r s, KPair_d(c, q, p) ∧ KPair_d(d, r, s) ∧ Entry_d(q, r, T) ∧ Entry_d(p, s, U)⟫ using I with _rel, order
   have coeff {c q p} (hc : M.mem c C) (cp : KPair_d M c q p) : M.mem q Q ∧ M.mem p P := by
-    obtain_dep ⟨q',hq,p',hp,cp'⟩ := (pair c).mp hc
+    obtain_dep ⟨q',hq,p',hp,cp'⟩ := (hC c).mp hc
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cp cp'
     exact ⟨hq,hp⟩
-  refine ⟨C,R,⟨pair,order⟩,⟨?_,?_,?_⟩⟩
+  refine ⟨C,R,⟨hC,order⟩,⟨?_,?_,?_⟩⟩
   · intro c hc
-    obtain_dep ⟨q,hq,p,hp,cp⟩ := (pair c).mp hc
+    obtain_dep ⟨q,hq,p,hp,cp⟩ := (hC c).mp hc
     exact (order c c).mpr ⟨hc,hc,q,p,q,p,cp,cp,O.refl q hq,L.refl p hp⟩
   · intro c d e hc hd he cd de
     obtain_dep ⟨_,_,q,p,r,s,cp,dr,qr,ps⟩ := (order c d).mp cd

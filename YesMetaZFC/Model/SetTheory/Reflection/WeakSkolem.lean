@@ -81,15 +81,13 @@ theoremₛ wsk_exists_l (hZF : M.Models ZF) {ω X u} (hω : M.IsOmega ω)
     (c : M.Domain) (hu) : ∃ C S T D K, Wsk_d I ω c X u C S T D K := by
   obtain_dep ⟨C, hC⟩ := scode_exists_l I hZF hω
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω X
-  obtainₛ T, hT := ⟪C × ω⟫ using I
-  obtainₛ D, hD := ⟪T × S⟫ using I
-  obtainₛ (via [wsk_choice_unique_l I]) K, hK, spec := ⟪p ∈ D ↦ x ∈ X | Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
+  letₛ (via [wsk_choice_unique_l I]) K := ⟪p ∈ ((C × ω as T) × S as D) ↦ x ∈ X |
+    Wsk_choice_d(ω, c, X, u, p, x)⟫ using I
   case total =>
     intro p hp
     obtain_dep ⟨t, ht, s, _, hps⟩ := (hD p).mp hp
     obtain_dep ⟨a, _, i, _, hti⟩ := (hT t).mp ht
-    obtain_dep ⟨x, _, hx⟩ := wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu
-    exact ⟨x, ⟨a, i, t, s, hti, hps, hx⟩⟩
+    balance via [wsk_value_total_l I (ω := ω) (c := c) (a := a) (i := i) (s := s) hu]
   case bound =>
     intro p x _ hx
     obtain_dep ⟨_, _, _, _, _, _, hx⟩ := hx

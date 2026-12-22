@@ -20,22 +20,7 @@ theoremₛ rr_trace_transport_l {T Γ Y S k D i t a A B}
     (rt : M.IsRestrictionOf I t k D) (ha : M.PairMember I a A k) :
     Rt_trace_d I D i T a B ↔ Rt_trace_d I D t S A B := by
   apply forall_congr'
-  intro s
-  apply iff_congr Iff.rfl
-  apply and_congr_right
-  intro hs
-  obtain_dep ⟨x, _, hsx⟩ := ft.2.2 s hs
-  have atoms : M.PairMember I s a T ↔ M.PairMember I x A S := by
-    refine ⟨fun h => (pred a A ha x).mpr ⟨s, h, ((rt.2 s x).mp hsx).2⟩, ?_⟩
-    rintro h
-    obtain_dep ⟨r, hr, hrx⟩ := (pred a A ha x).mp h
-    exact fk.2 r s x hrx ((rt.2 s x).mp hsx).2 ▸ hr
-  have left : (∃ y, M.PairMember I s y i ∧ M.PairMember I y a T) ↔ M.PairMember I s a T :=
-    ⟨fun ⟨y, hsy, hy⟩ => ((id s y).mp hsy).2.symm ▸ hy,
-      fun h => ⟨s, (id s s).mpr ⟨hs, rfl⟩, h⟩⟩
-  have right : (∃ y, M.PairMember I s y t ∧ M.PairMember I y A S) ↔ M.PairMember I x A S :=
-    ⟨fun ⟨y, hsy, hy⟩ => ft.1.2 s y x hsy hsx ▸ hy, fun h => ⟨x, hsx, h⟩⟩
-  exact left.trans (atoms.trans right.symm)
+  chaseₛ
 
 /-- 施加源中的集合迹，精确读取所属模型中同一集合对象的测度成员资格。 -/
 theoremₛ rr_measure_read_l {N T Γ Y S k D i t A B V}
@@ -49,11 +34,8 @@ theoremₛ rr_measure_read_l {N T Γ Y S k D i t A B V}
       M.PairMember I b.val u.val T → (smdl_structure_l I (R := T) nx).MemberSubset b d)
     (spec : ∀ C, M.mem C V ↔ ∃ b, M.mem b N ∧ M.PairMember I b u.val T ∧ Rt_trace_d I D i T b C)
     (trace : Rt_trace_d I D t S A B) : M.mem B V ↔ M.PairMember I a.val u.val T := by
-  apply rt_measure_read_l I nx ext d u a fi ?_ sub
-    ((rr_trace_transport_l I fk pred ft id rt ha).mpr trace) bounded spec
-  intro x hx hxd
-  have hD := (dc x).mpr ⟨hx, hxd⟩
-  exact ⟨x, hD, (id x x).mpr ⟨hD, rfl⟩⟩
+  refine_balance [rt_measure_read_l, (rr_trace_transport_l I fk pred ft id rt ha).mpr trace]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -111,9 +93,7 @@ theoremₛ rr_cross_measure_l {ω c X R c' Y S q N T Γ H k}
   have dom s x (hsx : Rd_entry_d s x t) : Rd_entry_d x b S :=
     (pred d.val b hdb x).mpr ⟨s, ((dc s).mp ((rt.2 s x).mp hsx).1).2, ((rt.2 s x).mp hsx).2⟩
   have onto x (hx : Rd_entry_d x b S) : ∃ s, M.mem s D ∧ Rd_entry_d s x t := by
-    obtain_dep ⟨s, hs, hsx⟩ := (pred d.val b hdb x).mp hx
-    have hsD := (dc s).mpr ⟨((carrier s).mp (fk.1.input_mem_of_pairMember hsx)).1, hs⟩
-    exact ⟨s, hsD, (rt.2 s x).mpr ⟨hsD, hsx⟩⟩
+    chaseₛ
   have traces a a' (ha : Rd_entry_d a a' k) A : Rt_trace_d I D t₀ T a A ↔ Rt_trace_d I D t S a' A :=
     rr_trace_transport_l I fk pred ft id rt ha
   obtain_dep ⟨P, source⟩ := rt_source_exists_l I hZF N T D t₀

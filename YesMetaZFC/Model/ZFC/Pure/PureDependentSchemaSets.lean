@@ -52,22 +52,16 @@ theoremₛ constructor_bounded (hℳ : Theory.Models ℳ theory) (kind : Kind)
 theoremₛ constructor_witness (𝒩 : Structure.{0,0,0,x} S) (kind) (code : 𝒩.Carrier s)
     (h : (condition kind).satisfies (templateEnv (.cons code .nil) : Env 𝒩 [] [s])) :
     ∃ args : Values 𝒩.Carrier (parameters kind), code = (constructor kind).eval (templateEnv args) := by
-  cases kind
-  case specialization =>
-    change (∃ body replacement result, _ ∧ (_ ∧ code =
-      (constructor .specialization).eval (templateEnv (.cons body (.cons result .nil)) : Env 𝒩 [] [s,s]))) at h
-    obtain_dep ⟨body,_,result,_,_,rfl⟩ := h
-    exact ⟨.cons body (.cons result .nil),rfl⟩
-  case vacuousQuantifier =>
-    change (∃ antecedent variableIndex body, _ ∧ (_ ∧ code =
-      (constructor .vacuousQuantifier).eval (templateEnv (.cons antecedent (.cons body .nil)) : Env 𝒩 [] [s,s]))) at h
-    obtain_dep ⟨antecedent,_,body,_,_,rfl⟩ := h
-    exact ⟨.cons antecedent (.cons body .nil),rfl⟩
-  case equalitySubstitution =>
-    change (∃ variableIndex replacement body result, _ ∧ code =
-      (constructor .equalitySubstitution).eval (templateEnv (.cons variableIndex (.cons replacement (.cons body (.cons result .nil)))) : Env 𝒩 [] [s,s,s,s])) at h
-    obtain_dep ⟨variableIndex,replacement,body,result,_,rfl⟩ := h
-    exact ⟨.cons variableIndex (.cons replacement (.cons body (.cons result .nil))),rfl⟩
+  cases kind with
+  | specialization =>
+    obtain_dep ⟨b, _, r, _, _, e⟩ := h
+    exact ⟨.cons b (.cons r .nil), e⟩
+  | vacuousQuantifier =>
+    obtain_dep ⟨a, _, b, _, _, e⟩ := h
+    exact ⟨.cons a (.cons b .nil), e⟩
+  | equalitySubstitution =>
+    obtain_dep ⟨i, t, b, r, _, e⟩ := h
+    exact ⟨.cons i (.cons t (.cons b (.cons r .nil))), e⟩
 
 theoremₛ condition_bounded (hℳ kind) (code : Carrier ℳ)
     (h : (condition kind).satisfies (templateEnv (.cons code .nil) : Env (E hℳ).model [] [s])) :

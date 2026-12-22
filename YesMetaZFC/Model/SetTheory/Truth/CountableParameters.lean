@@ -39,24 +39,13 @@ theoremₛ sc_countable_params_l {ω A U} {n} (hw : M.IsOmega ω)
     exact ⟨y,(read x y).mpr xy⟩
   have has i : ∃ y, M.mem y B ∧ Rd_entry_d y (v i) j := by
     have h := cx (v i) ((join (v i)).mpr (.inr ((cols (v i)).mpr ⟨i,rfl⟩)))
-    obtain_dep ⟨y,yB,xy⟩ := iso.function.2.1 (v i) h
-    exact ⟨y,yB,(read (v i) y).mpr xy⟩
+    chaseₛ [iso, iso.function]
   obtain_dep ⟨w,entry⟩ := Classical.axiomOfChoice has
   have edge x y a b (xa : Rd_entry_d x a j) (yb : Rd_entry_d y b j) := map.member_l I Z hw src mem xa yb
   obtain_dep ⟨sub,fix⟩ := mem_embedding_fixed_l Z trB map.1 edge trA cover
   refine_pack ⟨B,j,w,trB,sizeB,sub,fun i => (entry i).1,fun i h => ?_,map.1,edge,fix,fun i => (entry i).2,?_⟩
   · exact map.1.2 (w i) (v i) (v i) (entry i).2 (fix (v i) h)
   · intro φ closed delta
-    obtain_dep ⟨b,bB⟩ := src.1.2.1
-    let ρ : Env (smdl_structure_l I (R := T) src.1.2.1) n :=
-      ⟨fun i => ⟨w i,(entry i).1⟩,fun _ => ⟨b,bB⟩⟩
-    obtain_dep ⟨s,sU⟩ := neU
-    let η : Env (smdl_structure_l I (R := R) model.2.1) n :=
-      ⟨fun i => ⟨v i,vU i⟩,fun _ => ⟨s,sU⟩⟩
-    have small : Formula.satisfies ρ φ ↔ Formula.satisfies (⟨w,fun _ => ω⟩ : Env M n) φ :=
-      by transferₛ via src
-    have large : Formula.satisfies η φ ↔ Formula.satisfies (⟨v,fun _ => ω⟩ : Env M n) φ :=
-      by transferₛ via mem
-    transferₛ via map using [src.1]
+    transferₛ via map
 
 end YesMetaZFC.SetTheory.Internal

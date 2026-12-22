@@ -26,8 +26,7 @@ theoremₛ fp_ground_extend_l {ω A n m q t} {F F'}
   have entry := image_entry_iff_l e inj full (KP.exists_pair (ZF.modelsKP hN)) hM.1
   obtain_dep ⟨s,ns⟩ := (ft.domain n).mp succ.predecessor_mem
   obtain_dep ⟨κ,k,nκ,hk,fs⟩ := ft.coordinates n s ns
-  obtain_dep ⟨r,fr,ending⟩ := fq.snoc_l hN hw hn succ nκ ⟨k,hk,fs⟩
-  obtain_dep ⟨m₀,n₀,last⟩ := ending
+  obtain_dep ⟨r, fr, m₀, n₀, last⟩ := fq.snoc_l hN hw hn succ nκ ⟨k,hk,fs⟩
   have en := last.prefix_sequence.2.2.2.eq hN.1 fq.domain
   have em := last.source.2.2.2.eq hN.1 fr.domain
   subst n₀ m₀

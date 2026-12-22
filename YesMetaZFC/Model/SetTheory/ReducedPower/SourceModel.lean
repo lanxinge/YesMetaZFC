@@ -52,10 +52,7 @@ theoremₛ Rp_eq_d.trans_l {D Q U f g h} (hU) (hg : Fn0_d D Q g)
   obtain_dep ⟨B, hBU, hB⟩ := hgh
   obtain_dep ⟨C, hCU, hCA, hCB⟩ := hU.meet A B hAU hBU
   refine ⟨C, hCU, fun i hi => ?_⟩
-  obtain_dep ⟨x, hx, hxf, hxg⟩ := hA i (hCA i hi)
-  obtain_dep ⟨y, hy, hyg, hyh⟩ := hB i (hCB i hi)
-  have eq := hg.2.2 i (hg.bound_l hxg).1 y hy x hx hyg hxg
-  exact ⟨x, hx, hxf, eq ▸ hyh⟩
+  chaseₛ
 
 set_predicate Rp_rel_d / rp_rel_m (Q U R f g) in M using I :=
   ⟪∃ A ∈ U, ∀ i ∈ A, ∃ x ∈ Q, ∃ y ∈ Q, rd_entry0_sat_l(i, x, f) ∧ rd_entry0_sat_l(i, y, g) ∧
@@ -70,12 +67,7 @@ theoremₛ rp_rel_transport_l {D Q U R f g f' g'} (hU hf hg) (he : Rp_eq_d Q U f
   obtain_dep ⟨E, hEU, hEA, hEB⟩ := hU.meet A B hAU hBU
   obtain_dep ⟨T, hTU, hTE, hTC⟩ := hU.meet E C hEU hCU
   refine ⟨T, hTU, fun i hi => ?_⟩
-  obtain_dep ⟨x, hx, hxf, hxf'⟩ := hA i (hEA i (hTE i hi))
-  obtain_dep ⟨y, hy, z, hz, hyf, hzg, hyz⟩ := hB i (hEB i (hTE i hi))
-  obtain_dep ⟨w, hw, hwg, hwg'⟩ := hC i (hTC i hi)
-  have ey := hf.2.2 i (hf.bound_l hxf).1 y hy x hx hyf hxf
-  have ez := hg.2.2 i (hg.bound_l hwg).1 z hz w hw hzg hwg
-  exact_pack ⟨x, hx, w, hw, hxf', hwg', ey ▸ ez ▸ hyz⟩
+  chaseₛ
 
 theoremₛ rp_rel_congr_l {D Q U R f g f' g'} (hU hf hg) (hf' : Fn0_d D Q f') (hg' : Fn0_d D Q g')
     (he hk) : Rp_rel_d I Q U R f g ↔ Rp_rel_d I Q U R f' g' :=
@@ -248,8 +240,7 @@ theoremₛ rp_family_model_l (hZF) {D Q U B f} (hU)
 /-- 同一实际代表族决定唯一的类、投影和结构码。 -/
 theoremₛ Rp_model_d.unique_l (hE) {D Q U R G c p C T d q N S}
     (h : Rp_model_d I D Q U R c G p C T) (g : Rp_model_d I D Q U R d G q N S) : c = d := by
-  have ep := g.map.projection.1.1.eq_of_pairMember_iff hE h.map.projection.1.1
-    (fun f B => (g.map.classes f B).trans (h.map.classes f B).symm)
+  have ep : q = p := by chaseₛ [g.map, h.map]
   subst q
   have ec := hE.eq_of_same_members N C (fun B => (g.map.range B).trans (h.map.range B).symm)
   subst N
@@ -294,9 +285,7 @@ theoremₛ rp_lift_exists_l (hZF : M.Models ZF) {D E X Y U V F G p q C N K}
   case total =>
     intro B hB
     obtain_dep ⟨f, hfp⟩ := (hp.range B).mp hB
-    obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f (hp.projection.input_mem_of_pairMember hfp)
-    obtain_dep ⟨A, _, hgq⟩ := hq.projection.2.2 g hg
-    exact ⟨A, ⟨f, hK.input_mem_of_pairMember hfg, g, hg, hfp, hfg, hgq⟩⟩
+    chaseₛ [hK.2, hp.projection, hq.projection.2]
   case unique => exact fun B _ A Z hA hZ => (equal B B A Z hA hZ).mp rfl
   case bound =>
     exact fun B A _ hA => hA.elim fun _ hf => hf.2.elim fun _ hg => hq.projection.output_mem_of_pairMember hg.2.2.2
@@ -314,15 +303,7 @@ theoremₛ rp_lift_unique_l (hE : Extensional M) {D E X Y U V F G p q C N K j k}
     obtain_dep ⟨g, hg, hfg⟩ := hK.2.2 f (hp.projection.input_mem_of_pairMember hfp)
     obtain_dep ⟨A, _, hgq⟩ := hq.projection.2.2 g hg
     exact ⟨A, by balance [lj] , by balance [lk]⟩
-  apply hj.1.1.eq_of_pairMember_iff hE hk.1.1
-  intro B A
-  constructor
-  · intro ha
-    obtain_dep ⟨A', hbj, hbk⟩ := common B (hj.input_mem_of_pairMember ha)
-    exact hj.1.2 B A' A hbj ha ▸ hbk
-  · intro ha
-    obtain_dep ⟨A', hbj, hbk⟩ := common B (hk.input_mem_of_pairMember ha)
-    exact hk.1.2 B A' A hbk ha ▸ hbj
+  chaseₛ
 
 /-- 只提升给定内部有限坐标界，界外使用一个实际代表；无需可数选择。 -/
 theoremₛ rp_finite_representatives_l (hZF) {ω b D X U F p C e}
@@ -343,8 +324,7 @@ theoremₛ rp_finite_representatives_l (hZF) {ω b D X U F p C e}
     rcases ((fill.2 i f).mp hif).2 with ⟨_, h⟩ | ⟨h, _⟩
     · exact h
     · exact (h hi).elim
-  obtain_dep ⟨C, _, hiC⟩ := he.2.2 i (bω i hi)
-  exact hp.projection.1.2 f C B (comm i f C hit ((hs.2 i C).mpr ⟨hi, hiC⟩)) hfB ▸ hiC
+  chaseₛ [he.2, hp.projection.1, hs]
 
 /-- 对任意实际商赋值，原对象选择公理给出一张内部代表赋值图。 -/
 theoremₛ rp_representatives_l (hZFC : M.Models ZFC) {ω D X U F p C e}
@@ -363,8 +343,7 @@ theoremₛ rp_representatives_l (hZFC : M.Models ZFC) {ω D X U F p C e}
     obtain_dep ⟨f, hfB⟩ := (hp.range B).mp hB
     exact ⟨f, hp.projection.input_mem_of_pairMember hfB, (sat i f).mpr ⟨B, hiB, hfB⟩⟩)
   refine ⟨a, ha, fun i _ f B hif hfB => ?_⟩
-  obtain_dep ⟨C, hiC, hfC⟩ := (sat i f).mp (select i f hif)
-  exact hp.projection.1.2 f C B hfC hfB ▸ hiC
+  chaseₛ [hp.projection.1]
 
 end YesMetaZFC.SetTheory.Internal
 

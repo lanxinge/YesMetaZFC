@@ -47,8 +47,7 @@ theoremₛ fp_ready_snoc_l (hE : Extensional M) {n m F F' q t p K}
     · obtain_dep ⟨J,iJ,sJ⟩ := ready i s hi ((cut.2 i s).mpr ⟨hi,is⟩)
       exact ⟨J,((keep.2 i J).mp iJ).2,sJ⟩
     · have eq := hE.eq_of_same_members i n eq
-      subst i
-      exact ⟨K,new,ft.2 n p s last is ▸ pK⟩
+      chaseₛ
 
 /-- 任务的下一坐标由实际滤子完成，整个新前缀序列也在背景中构造。 -/
 theoremₛ fp_ready_append_l (hZF : M.Models ZF) {ω n H d p K} (hw : M.IsOmega ω)

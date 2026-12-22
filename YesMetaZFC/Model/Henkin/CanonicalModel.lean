@@ -341,8 +341,7 @@ theoremₛ eval_eq_classOf (result)
       change funcInterp (σ := σ) result function
           (Arguments.eval (canonical_env (σ := σ) result) arguments) =
         classOf (σ := σ) result (.app function arguments)
-      exact Quotient.sound (app_mem_congr result function
-        (eval_arguments_equivalent result arguments))
+      exact Quotient.sound (fillₛ app_mem_congr .. (eval_arguments_equivalent result arguments))
 
 /-- 闭项实参求值后，固定代表与原实参逐项候选等价。 -/
 theoremₛ eval_arguments_equivalent (result)

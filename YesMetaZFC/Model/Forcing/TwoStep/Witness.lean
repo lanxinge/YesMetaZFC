@@ -44,8 +44,7 @@ theoremₛ two_step_lower_name_l (O hZF h hW)
     ∃ a y, M.mem a W ∧ KPair_d M y p a ∧ M.mem y C ∧ Entry_d M y x S ∧ Eq_force_d M B R z p a v := by
   obtain_dep ⟨hs, hq, _⟩ := (two_step_mem_l h hxq).mp hx
   have hsN : Name_d M B s := ⟨W, hs, h.closed⟩
-  obtain_dep ⟨a, y, ha, hyp, hy, he⟩ := two_step_represent_l O hZF h hW hv
-    (below_trans_l O h.base hp hq) hm
+  obtain_dep ⟨a, y, ha, hyp, hy, he⟩ := fillₛ two_step_represent_l via [below_trans_l O h.base hp hq]
   have haN : Name_d M B a := ⟨W, ha, h.closed⟩
   let ρ := ord_env_l M s T
   let φ : UnarySchema 2 := { code := closedₛ rel_at_m .newest (.bound 1) (.bound 2) }

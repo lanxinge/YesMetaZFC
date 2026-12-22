@@ -197,8 +197,7 @@ theoremₛ Nh_d.complete_l {B R z b p Q T w 𝒟 τ K S e C L V d F}
   have raw : Formula.satisfies ρ α := by balance [Iff.mpr, nh_sat_l]
   have result := FirstOrderSemantics.countable_consequence_l (Γ := ZF) α β hα hβ (fun N hN f onto η raw => by
     have data := (nh_sat_l hN η _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _).mp raw
-    balance [Iff.mpr, BooleanZF.cbh_sat_l, hN.1, KP.exists_pair, ZF.modelsKP,
-      data.countable_complete_l]) hZF ρ raw
+    balance [Iff.mpr, BooleanZF.cbh_sat_l, hN.1, data.countable_complete_l]) hZF ρ raw
   balance [Iff.mp _ result, BooleanZF.cbh_sat_l, hZF.1]
 
 /-- 从原名字的实际小泛型值出发，自动取得局部条件和完全同态；旧幂集在内部构造。 -/

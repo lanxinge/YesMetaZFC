@@ -117,8 +117,7 @@ theoremₛ image_jt_tree_l {ω X Q C Ys Yg Zg Fs As Fg Ag ds dg hg lg Z W Y a b 
       by balance [image_fseq_recode_l, tree.gn_pair] ,by balance [image_fseq_recode_l, tree.gn_cond] ,
       by balance [Iff.mp, image_rg_at_l, ZF.modelsKP, hN.1] ,by balance [Iff.mp, image_rg_at_l, ZF.modelsKP, hN.1]⟩
   · rintro ⟨n,t,z,s,p,v,w,e,g,f,hn,fq,cols,hs,hp,se,pe,pg,gf,reg,params⟩
-    obtain_dep ⟨k,q₀,hk,fq₀,rfl,rfl⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
-      (fn0_function_l (ZF.modelsKP hN) fq)
+    obtain_dep ⟨k,q₀,hk,fq₀,rfl,rfl⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l (ZF.modelsKP hN) fq]
     obtain_dep ⟨t₀,z₀,s₀,p₀,v₀,w₀,cols₀⟩ := tree.letters.columns_l hM fq₀
     obtain_dep ⟨et,ez,es,ep,ev,ew⟩ := (image_jt_cols_l hM hN j inj full tree.letters fq₀ cols₀).unique_l hN cols
     subst t z s p v w
@@ -261,15 +260,13 @@ theoremₛ image_nr_at_l (hM : M.Models KP) (hN : Extensional N) {ω X Q T n e f
       fun i k a b hi hk ia kb => inj (check.name_index (j i) (j k) (j a) (j b)
         (member.mpr hi) (member.mpr hk) ((edge i a w).mp ia) ((edge k b w).mp kb)),?_,?_⟩
     · intro o a b p h τ ho ha hb hz oa ob ah bτ op
-      obtain_dep ⟨hQ,ph,base⟩ := check.root (j o) (j a) (j b) (j p) (j h) (j τ)
-        (member.mpr ho) (member.mpr ha) (member.mpr hb) ((empty o).mp hz)
+      obtain_dep ⟨hQ,ph,base⟩ := fillₛ check.root .. (member.mpr ho) (member.mpr ha) (member.mpr hb) ((empty o).mp hz)
         ((edge o a v).mp oa) ((edge o b w).mp ob) ((edge a h e).mp ah) ((edge b τ e).mp bτ) ((edge o p f).mp op)
       exact ⟨member.mp hQ,(edge p h T).mpr ph,(image_nr_base_l j inj full).mpr base⟩
     · intro i k a b y p h τ hi hk ha hb iy ik kp ia ib ah bτ
-      exact (image_nr_edge_l j inj full).mpr (check.digits (j i) (j k) (j a) (j b) (j y) (j p) (j h) (j τ)
-        (member.mpr hi) (member.mpr hk) (member.mpr ha) (member.mpr hb)
-        ((edge i y x).mp iy) ((edge i k u).mp ik) ((edge k p f).mp kp)
-        ((edge i a v).mp ia) ((edge i b w).mp ib) ((edge a h e).mp ah) ((edge b τ e).mp bτ))
+      exact (image_nr_edge_l j inj full).mpr (fillₛ check.digits .. (member.mpr hi) (member.mpr hk) (member.mpr ha)
+        (member.mpr hb) ((edge i y x).mp iy) ((edge i k u).mp ik) ((edge k p f).mp kp) ((edge i a v).mp ia)
+        ((edge i b w).mp ib) ((edge a h e).mp ah) ((edge b τ e).mp bτ))
 
 end YesMetaZFC.Model.Forcing.Internal
 

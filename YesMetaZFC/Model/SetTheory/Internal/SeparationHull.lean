@@ -169,9 +169,7 @@ theoremₛ v_separation_hull_l (hZFC : M.Models ZFC) {ω δ Y A} (hω : M.IsOmeg
   obtain_dep ⟨X, e, T, B, F, j, d, S, _, hAX, _, _, hB, hf, hb, hp, hs, hj⟩ :=
     selem_hull_collapse_l hZFC hω hYt ⟨hm, hR⟩ hA hc
   refine_pack ⟨B, c, R, d, S, j, hB, hb, ⟨hm, hR⟩, hs, hj, ?_, ?_⟩
-  · intro x hx
-    obtain_dep ⟨b, hb, hf⟩ := hf.function.2.1 x (hAX x hx)
-    exact ⟨b, hb, (hp x b).mpr hf⟩
+  · chaseₛ [hf.function.2]
   · intro E F n r i f D hE hF hr hi hf hD
     obtain_dep ⟨D', hDY, hDD⟩ := hj.1.1.2.2 D hD
     obtainₛ P, hP := ⟪𝒫(D')⟫

@@ -69,9 +69,7 @@ theoremₛ ccc_mstr_l (O hZFC hω hc)
       (KP.exists_pair (ZF.modelsKP (ZFC.models_zf_l hZFC)))) N ω ∧
     ∀ p, M.mem p B → p ≠ z → Mstr_d M B R z N p := by
   let hZF := ZFC.models_zf_l hZFC
-  obtainₛ P, _hP := ⟪𝒫(B)⟫
-  obtainₛ Y, hY := ⟪B ∪ P⟫
-  obtainₛ X, hX := ⟪Y ∪ A⟫
+  letₛ X := ⟪(B ∪ 𝒫(B) as Y) ∪ A⟫
   obtain_dep ⟨N, hAN, _, hn, hm⟩ := ccc_mstr_hull_l O hZFC hω hc
     (fun p hp => (hX p).mpr (Or.inl ((hY p).mpr (Or.inl hp))))
     (fun a ha => (hX a).mpr (Or.inr ha)) hA

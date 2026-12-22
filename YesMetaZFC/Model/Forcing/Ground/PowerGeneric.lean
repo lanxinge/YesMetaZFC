@@ -40,8 +40,7 @@ theoremₛ Pc_count_d.enumeration_l {Ω c X R}
   have hv' : M.mem v.val A.val := ((source.2 v.val A.val).mp hv).2.2
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fa (fun _ hx => hx) hv'
   refine ⟨e,fe,fun y hy => ?_⟩
-  obtain_dep ⟨n,hn,yn⟩ := fa.1.2.2 y hy
-  exact ⟨n,hn,back y n yn⟩
+  chaseₛ
 
 theoremₛ Pc_count_d.generic_l .. (hw : M.IsOmega Ω) (dc : Dc_d I Ω)
     (source trans native)

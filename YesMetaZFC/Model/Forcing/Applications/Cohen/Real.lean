@@ -133,8 +133,7 @@ noncomputable def cohen_names_l (r : Nat → Nat → Prop) : Name_domain_l.{0, 0
   name_span_l cohen_algebra_l.toBA_alg (fun G => ∃ i, cohen_family_l r i = G)
 
 theoremₛ cohen_ext_old_l (r U n) : Ext_l (cohen_names_l r) U.mem (real_set_l (r n)) :=
-  ext_check_l cohen_algebra_l.toBA_alg _ U (real_graph_l (r n))
-    (name_span_mem_l _ ⟨n+3, rfl⟩)
+  fillₛ ext_check_l .. U (real_graph_l (r n)) (name_span_mem_l _ ⟨n+3, rfl⟩)
 
 theoremₛ cohen_ext_omega_l (r U) :
     Ext_l (cohen_names_l r) U.mem SG_set.omega :=

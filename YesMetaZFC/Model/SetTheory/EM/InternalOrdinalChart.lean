@@ -82,8 +82,7 @@ theoremₛ ep_ordinal_windows_l {ω κ δ e c X B u C T O E g j L}
   have hb : M.IsSetBijectionFromTo J h P a := ⟨⟨hr,fun y v ξ hy hv =>
     gb.1.2 y v ξ ((hs.2 y ξ).mp hy).2 ((hs.2 v ξ).mp hv).2⟩,fun ξ hξ => by
       obtain_dep ⟨y,hy,yξ⟩ := gb.2 ξ (od.transitive a (gb.1.1.output_mem_of_pairMember ba) ξ hξ)
-      have q := (ps y).mpr ⟨hy,(gm y b ξ a yξ ba).mpr hξ⟩
-      exact ⟨y,q,(hs.2 y ξ).mpr ⟨q,yξ⟩⟩⟩
+      chaseₛ⟩
   refine_pack ⟨b,P,h,ie,fun x => ?_,hb,fun x y ξ ζ hx hy => gm x y ξ ζ ((hs.2 x ξ).mp hx).2 ((hs.2 y ζ).mp hy).2⟩
   have seed := Et_flat_d.seed_eval_l z flat (x := x)
   refine (ps x).trans ⟨?_,?_⟩

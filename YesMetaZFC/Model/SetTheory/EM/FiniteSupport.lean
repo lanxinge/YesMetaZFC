@@ -194,8 +194,7 @@ theoremₛ wt_common_support_l (hE) {α : M.Domain} (hα)
   obtain_dep ⟨b, hb, cover⟩ := wt_ordinal_sort_l hE hα (s.ord_support ++ t.ord_support)
   have members x : x ∈ b ↔ x ∈ s.ord_support ∨ x ∈ t.ord_support := (cover x).trans List.mem_append
   obtain ⟨s₀, hs⟩ := fs_reindex_l b s (fun x hx => (members x).mpr (Or.inl hx))
-  obtain ⟨t₀, ht⟩ := fs_reindex_l b t (fun x hx => (members x).mpr (Or.inr hx))
-  balance via []
+  balance via [fs_reindex_l b t (fun x hx => (members x).mpr (Or.inr hx))]
 
 /-- 两个项共同重索引为纯有限槽：序数在前，基集参数在后，与内部真值编码一致。 -/
 theoremₛ wt_common_parameters_l (hE) {α : M.Domain} (hα)
@@ -243,8 +242,7 @@ theoremₛ wt_increasing_sequence_l (hKP : M.Models KP) {ω α} (hω : M.IsOmega
   have fn := hs.function_l I hKP hN sub
   refine_pack ⟨N, s, hN, hs, fn, ⟨⟨hω.members_areOrdinals hKP N (num_mem_l hKP.1 hω hN),
     fn.1, fn.2.1⟩, ?_⟩, ?_⟩
-  · intro i _ x hx
-    exact hα.mem (fn.output_mem_of_pairMember hx)
+  · balance [hα.mem, fn.output_mem_of_pairMember]
   · intro i _ j _ hij x y hx hy
     obtain ⟨p, hp, rfl⟩ := (hs.entries i x).mp hx
     obtain ⟨q, hq, rfl⟩ := (hs.entries j y).mp hy
@@ -263,17 +261,13 @@ theoremₛ wt_expand_eval_l (hE) {T K} (hK : M.IsSetFunction I K)
     {A O} (b) (ρ : A ⊕ O → M.Domain)
     (t : Wt_term_m (A ⊕ Fin b.length) {l // M.mem l T}) (x : M.Domain) :
     Wt_eval_d I K ρ (wt_expand_l b t) x ↔
-      Wt_eval_d I K (fun a => ρ (Sum.map id b.get a)) t x :=
-  wt_eval_subst_l I hE hK (fun a => ρ (Sum.map id b.get a)) ρ
-    (fun a => .gen (Sum.map id b.get a)) t (fun _ _ => rfl) x
+      Wt_eval_d I K (fun a => ρ (Sum.map id b.get a)) t x := fillₛ wt_eval_subst_l via [fun _ _ => rfl, x]
 
 /-- 纯有限槽规范项的值，恰为原项在同一序数列和基集参数列上的值。 -/
 theoremₛ wt_parameters_eval_l (hE) {T K} (hK)
     {A O} (b r ρ)
     (t : Wt_term_m (Fin (b.length + r.length)) {l // M.mem l T}) (x) :
     Wt_eval_d I K ρ (wt_parameters_expand_l b r t) x ↔
-      Wt_eval_d I K (fun i => ρ (wt_parameter_gen_l b r i)) t x :=
-  wt_eval_subst_l I hE hK (fun i => ρ (wt_parameter_gen_l b r i)) ρ
-    (fun i => .gen (wt_parameter_gen_l b r i)) t (fun _ _ => rfl) x
+      Wt_eval_d I K (fun i => ρ (wt_parameter_gen_l b r i)) t x := fillₛ wt_eval_subst_l via [fun _ _ => rfl, x]
 
 end YesMetaZFC.SetTheory.Internal

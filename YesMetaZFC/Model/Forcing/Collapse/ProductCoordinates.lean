@@ -133,8 +133,7 @@ private theoremₛ fp_at_fseq_block_l {ω A n p Z S}
   obtain_dep ⟨s,is⟩ := (fp.domain i).mp hi
   obtain_dep ⟨κ,m,ia,hm,row⟩ := fp.coordinates i s is
   refine ⟨s,(rows s).mpr ⟨m,hm,row.1,row.2.1,fun j hj => ?_⟩,is⟩
-  obtain_dep ⟨a,ha,ja⟩ := row.2.2 j hj
-  exact ⟨a,bound i κ ia a ha,ja⟩
+  chaseₛ
 
 /-- 空集作为零长序列映射到任意目标字母表。 -/
 private theoremₛ fp_empty_seq_l {o κ : M.Domain} (empty : ∀ x, ¬ M.mem x o) :
@@ -331,8 +330,7 @@ theoremₛ Fp_prefix_d.top_l {ω A n C S U} (stage : Fp_prefix_d hZF ω A n C S)
     (hw hn) (fa : M.IsSetFunctionFromTo I A ω U) :
     ∃ b, M.mem b C ∧ ∀ p, M.mem p C → Entry_d M p b S := by
   obtain_dep ⟨o,empty,ho⟩ := hw.1.1
-  letₛ O := ⟪{o, o}⟫
-  letₛ b := ⟪n ↦ o ∈ O⟫ using I via ((hO o).mpr (Or.inl rfl)) with fb, entries
+  letₛ b := ⟪n ↦ o ∈ ({o, o} as O)⟫ using I via ((hO o).mpr (Or.inl rfl)) with fb, entries
   have typed : Fp_at_d I ω A n b := by
     refine ⟨fb.1,fb.2.1,?_⟩
     intro i s is
@@ -469,8 +467,7 @@ private theoremₛ fp_project_generic_l {ω A n C S D V} {G}
       have rs := fp_splice_lower_l hZF cut ((small.order b a).mp ba.2.2).2.2 entries
       have rD := saturated m r s fr fs hs.1
       exact ⟨r,⟨rD,fp_ne_mem_l hZF rD,(order r s).mpr ⟨rD,hs.1,rs⟩⟩,(members r).mpr ⟨rD,b,bB,ba.1,rb⟩⟩)
-    obtain_dep ⟨_,b,bB,bC,rb⟩ := (members r).mp rE
-    exact ⟨b,⟨bC,r,hr,rb⟩,bB⟩
+    balance via [(members r).mp rE]
 
 private theoremₛ fp_project_cut_l {ω A n m C S D p} (small : Fp_prefix_d hZF ω A n C S)
     (hp : M.mem p D) (fp : Fp_at_d J ω A m p) (sub : M.MemberSubset n m) :
@@ -651,8 +648,7 @@ theoremₛ Fp_at_d.join_l {ω A n m b q t} (tail : Fp_at_d I ω A m t)
     (front : Fp_at_d I ω A n q) (base : M.IsDomainOf I n b) (cut : M.IsRestrictionOf I b t n) :
     ∃ p, Fp_at_d I ω A m p ∧ Ft_join_d n q t p := by
   have sub : M.MemberSubset n m := fun i hi => by
-    obtain_dep ⟨s,is⟩ := (base i).mp hi
-    exact (tail.domain i).mpr ⟨s,((cut.2 i s).mp is).2⟩
+    chaseₛ [tail.domain]
   obtain_dep ⟨p,fp,_,_,entries⟩ := tail.splice_l hZF front sub
   exact ⟨p,fp,fp.function.1,entries⟩
 
@@ -733,8 +729,7 @@ theoremₛ Fp_product_d.task_l {ω A P R n C S D κ} (h : Fp_product_d hZF ω A 
       (hE s).mpr ⟨hs,d,dD,cut,(fd.domain n).mp nm⟩⟩
   obtain_dep ⟨p,hp⟩ := generic.inhabited
   obtain_dep ⟨q,hq,qE⟩ := generic.meets p hp E (fun s hs => by
-    obtain_dep ⟨t,ht,ts,tE⟩ := meet s hs.1
-    exact ⟨t,⟨ht,fp_ne_mem_l hZF ht,ts⟩,tE⟩)
+    balance [fp_ne_mem_l] via [meet s hs.1])
   obtain_dep ⟨_,d,dD,cut,row⟩ := (hE q).mp qE
   obtain_dep ⟨m,hm,fd⟩ := (h.conditions d).mp (dense.1 d dD).1
   exact_pack ⟨m,d,q,hm,(fd.domain n).mpr row,dD,fd,cut,hq⟩

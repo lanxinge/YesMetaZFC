@@ -26,9 +26,7 @@ theoremₛ Rg_at_d.prefix_l {X n m e f v e' f' v'} (h : Rg_at_d m e f v)
   have sub : M.MemberSubset n m := fun i hi => (fn.2.1 i hi).elim fun _ h => (fe.bound_l (move ee h.2)).1
   intro i k x hi hk ik ix
   have kx := h i k x (sub i hi) (sub k hk) (move vv ik) (move ff ix)
-  obtain_dep ⟨y,hy,ky⟩ := fn.2.1 k hk
-  have eq := fe.2.2 k (sub k hk) y hy x (fe.bound_l kx).2 (move ee ky) kx
-  exact eq ▸ ky
+  chaseₛ
 
 theoremₛ Rg_d.range_l {ω X N e f v : M.Domain} (h : Rg_d e f v)
     (fe : Fn0_d ω N e) (ff : Fn0_d ω X f) (fv : Fn0_d ω ω v) : Fn0_d ω N f := by

@@ -199,7 +199,6 @@ theoremₛ mh_h_kp_l .. (hw lim wθ hK src) :
         (mem v w).mpr bw⟩
   | separation φ =>
     apply (Formula.satisfies_forallClosure_iff ρ (Axioms.Schema.separationCore φ.toUnarySchema)).mpr
-    intro b
     balance [Iff.mpr, Axioms.Schema.separation_sat_iff_d, mh_h_separation_l]
   | collection φ =>
     apply (Formula.satisfies_forallClosure_iff ρ (Axioms.Schema.collectionCore φ.toBinarySchema)).mpr

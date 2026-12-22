@@ -24,8 +24,7 @@ theoremₛ rc_class_sat_l (ext : Extensional M) {n} (ρ : Env M n) (X R d t Y S 
       Rc_class_d I (X.eval ρ) (R.eval ρ) (d.eval ρ) (t.eval ρ) (Y.eval ρ) (S.eval ρ)
         (u.eval ρ) (π.eval ρ) (B.eval ρ) (C.eval ρ) := by
   simp (disch := assumption) only [rc_class_read_l (M := M) (I := I), Rc_class_check_d, Rc_class_d]
-  exact ⟨fun ⟨f, hf, g, hg, copy⟩ => ⟨f, g, hf, hg, copy⟩,
-    fun ⟨f, g, hf, hg, copy⟩ => ⟨f, hf, g, hg, copy⟩⟩
+  balance via []
 
 /-- 实际商提升恰好读取类复制，并同时给出任意源代表的目标代表。 -/
 theoremₛ rc_copy_class_l (ext)

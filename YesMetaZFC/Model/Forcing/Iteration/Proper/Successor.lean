@@ -81,8 +81,7 @@ theoremₛ row_step_master_l {B R e A T W p μ v}
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hμ.1 (Fin.cases hT (fun _ => hA))
   have hsM := (forces_name_congr_l h.order hZF φ ρ hρ hv hsN hm.1 hm.2.1
     (eq_force_symm_l hZF hsN hv hsv)).mp hvM
-  have hxM := two_step_master_l h.order hZFC hω hχ hωχ hH hJ hSub hElem hB hR hB hStep
-    (row_repr_order_l hZF hStep h.rows k L) hT hx hxp hm hμ hsM
+  haveₛ hxM := two_step_master_l via [h.order, hSub, row_repr_order_l hZF hStep h.rows k L, hsM]
   obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hsN, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,
@@ -111,8 +110,7 @@ theoremₛ row_step_lower_master_l {B R e A T W r a u p μ}
   obtain_dep ⟨s, y, hs, hyp, hy, hsF⟩ := two_step_witness_l h.order hZFC mstr_lower_s ρ 3 hρ hStep hPool
     ⟨hm.1, hm.2.1, h.top p hm.1⟩ hex
   obtain_dep ⟨hsu, hsM⟩ := force_mstr_lower_l hZF.1 hsF
-  have hyM := two_step_master_l h.order hZFC hω hχ hωχ hH hJ hSub hElem hB hR hB hStep
-    (row_repr_order_l hZF hStep h.rows k L) hT hy hyp hm hμ hsM
+  haveₛ hyM := two_step_master_l via [h.order, row_repr_order_l hZF hStep h.rows k L]
   obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hyq : Row_code_d M α t y q := ⟨p, s, hyp, hq⟩
   have hyx := (two_step_le_l hStep hy hx hyp hxa).mpr ⟨⟨hm.1, hm.2.1, hpa⟩, hsu⟩
@@ -176,16 +174,14 @@ theoremₛ row_step_proper_name_l {ω χ H c J' d N K δ F G e w v α B R A T t 
       ((hμ.2 s a).mpr ⟨hsN, hs, haq.1⟩) (h.order.refl a haq.1)
     exact ⟨a, haq, mem_force_left_l h.order hZF hs hu hμ.1 (eq_force_symm_l hZF hu hs he) hsm⟩
   have hPr' := pr_name_lower_l h.order hZF h.base hPr ⟨hm.1, hm.2.1, h.top p hm.1⟩
-  have hex := hlift_master_exists_l h.order hZFC hLift hα hαN hiB hiR h.base hm
-    (h.top p hm.1) hPr' hwN hJN hμ hu huN huA
+  haveₛ hex := hlift_master_exists_l via [h.order, h.base, h.top p hm.1]
   let ρ := mstr_env_l A T μ u
   have hρ : ∀ i, Name_d M B (ρ.bound i) := Fin.cases hu (Fin.cases hμ.1 (Fin.cases hPr.2.1 (fun _ => hPr.1)))
   obtain_dep ⟨s, x, hsW, hxp, hx, hsF⟩ := two_step_witness_l h.order hZFC mstr_lower_s ρ 3 hρ hStep hPool
     ⟨hm.1, hm.2.1, h.top p hm.1⟩ hex
   obtain_dep ⟨hsu, hsM⟩ := force_mstr_lower_l hZF.1 hsF
   have hs : Name_d M B s := ⟨W, hsW, hStep.closed⟩
-  have hxM := two_step_master_l h.order hZFC hω hχ hωχ hH hRel hSub hElem hBN hRN hBN hStep
-    (row_repr_order_l hZF hStep h.rows k L) hPr.2.1 hx hxp hm hμ hsM
+  haveₛ hxM := two_step_master_l via [h.order, row_repr_order_l hZF hStep h.rows k L, hPr.2.1]
   obtain_dep ⟨q, hq⟩ := row_append_exists_l M (ZF.modelsKP hZF) α t p s
   have hxq : Row_code_d M α t x q := ⟨p, s, hxp, hq⟩
   exact_pack ⟨s, q, hs, hq, (k.conditions q).mpr ⟨x, hx, hxq⟩,

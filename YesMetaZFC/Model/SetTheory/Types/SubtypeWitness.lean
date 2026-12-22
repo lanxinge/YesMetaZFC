@@ -50,14 +50,10 @@ theoremₛ tp_permute_l {ω m A π g} (hω : M.IsOmega ω) (hm : M.mem m ω)
     obtain_dep ⟨j, hj, hij⟩ := hp.1.1.2.2 i hi
     balance via [hg.2.2 j (hω.transitive (ZF.modelsKP hZF) m hm j hj)]
   case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨j, hij, hjx⟩ := hx
-    obtain_dep ⟨k, hik, hky⟩ := hy
-    exact hg.1.2 j x y hjx (hp.1.1.1.2 i k j hik hij ▸ hky)
+    chaseₛ
   case bound => exact fun i x _ hx => by obtain_dep ⟨j, _, hjx⟩ := hx; exact hg.output_mem_of_pairMember hjx
   refine ⟨h, fn, fun i hi x _ => (graph i x).trans ((and_iff_right hi).trans (?_))⟩
-  exact ⟨fun ⟨j, hij, hjx⟩ => ⟨j, hp.1.1.output_mem_of_pairMember hij, hij, hjx⟩,
-    fun ⟨j, _, hij, hjx⟩ => ⟨j, hij, hjx⟩⟩
+  chaseₛ
 
 /-- 自然数域上的原排列图属于 Vω，因而属于每个包含 ω 的外层。 -/
 theoremₛ tp_permutation_rank_l {ω η Y m π} (hω) (hY : V_d Q η Y)
@@ -122,8 +118,7 @@ noncomputable def ts_below_m {d} (ω κ τ n m δ w p : Term d) : Formula 1 d :=
     (hw : ω.freeSupport = []) (hk : κ.freeSupport = []) (ht : τ.freeSupport = []) (hn : n.freeSupport = [])
     (hm : m.freeSupport = []) (hd : δ.freeSupport = []) (hu : w.freeSupport = []) (hp : p.freeSupport = []) :
     (ts_below_m ω κ τ n m δ w p).FreeClosed :=
-  pred_m_freeClosed ts_below_s _ _ (Fin.cases hu (Fin.cases hd (Fin.cases hm
-    (Fin.cases hn (Fin.cases ht (Fin.cases hk (fun _ => hw))))))) hp
+  pred_m_freeClosed ts_below_s _ _ (by rowₛ) hp
 
 variable (hZF : M.Models ZF) {ω η Y : M.Domain} (hω : M.IsOmega ω)
   (hY : V_d (kp_pair_l (ZF.modelsKP hZF)) η Y) (hωY : M.mem ω Y)
@@ -214,9 +209,7 @@ theoremₛ ts_below_source_l {d} (ρ : Env N d) (v κ τ n m δ w p : Term d) (h
       (Fin.cases κ (fun _ => v))))))))).bound =
       (⟨Fin.cases (p.eval ρ) (Fin.cases (w.eval ρ) (Fin.cases (δ.eval ρ) (Fin.cases (m.eval ρ) (Fin.cases (n.eval ρ)
         (Fin.cases (τ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))))))), fun _ => p.eval ρ⟩ : Env N 8).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hv))))))) i
+    rowₛ
   apply (Formula.satisfies_bind ρ _ ts_below_s.code.erase).trans
   apply (Formula.closed_env_l ts_below_s.code.erase ts_below_s.code.closed env).trans
   balance [ts_below_values_l]

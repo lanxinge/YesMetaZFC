@@ -154,8 +154,7 @@ theoremₛ Ts_program_d.closure_l {ω n b a z ν μ X Y c R d S s δ U N E D u}
   intro C _ column ⟨e, _, codeω, edgeω⟩ p hp r _ pair tm hr
   have fc := fn0_function_l (ZF.modelsKP hZF) column
   have hz := sc_num_natural_l Q hZF hω prog.code
-  obtain_dep ⟨t, assign, ft⟩ := tn_assign_exists_l hZF (hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite)
-    tuple point constants names column
+  obtain_dep ⟨t, assign, ft⟩ := fillₛ tn_assign_exists_l via [hω.members_areOrdinals (ZF.modelsKP hZF) n prog.finite]
   obtain_dep ⟨f, fill, ff⟩ := senv_fill_exists_l Q hZF (fn0_function_l (ZF.modelsKP hZF) ft) point
   have restrict := tm.sat_l hZF hω lower upper (v_transitive_l Q hY)
     (sr_top_power_l (ZF.v_successor_l Q hZF hX hY hs)) pair hz prog.length fc.2.1 assign fill

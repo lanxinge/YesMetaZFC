@@ -120,10 +120,7 @@ theoremₛ cp_matrix_lift {n} (s) (φ : Project.BinarySchema (n+1)) (r : V.{u})
       | there j => cases j with
         | here => exact V.eq_symm (cp_proofs_lift s)
         | there _ => exact V.eq_refl _
-  · intro t j
-    cases j with
-    | here => exact V.eq_refl _
-    | there j => nomatch j
+  · balance [V.eq_refl]
 
 /-- 检查集与收集容器都在高层重新构造，结果仍是旧容器的升层像。 -/
 theoremₛ cp_collect_rebuild .. (s φ)

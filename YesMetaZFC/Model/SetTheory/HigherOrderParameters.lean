@@ -27,8 +27,7 @@ theoremₛ pred_def_on_iff_trace_l (sep : Sep_schema_d M) {A} {P} :
     exact ⟨B, fun x => (hB x).trans (and_congr_right (h x))⟩
   · rintro ⟨B, h⟩
     let φ : UnarySchema 1 := { code := .mem 0 1 }
-    let ρ : Env M 1 := ⟨fun _ => B, fun _ => B⟩
-    refine ⟨1, φ, ρ, fun x hx => ?_⟩
+    refine ⟨1, φ, envₛ[B], fun x hx => ?_⟩
     exact (h x).trans ⟨And.right, fun hp => ⟨hx, hp⟩⟩
 
 /-- 在内部定义域 A 上，外部函数的逐点等式有一阶定义。 -/

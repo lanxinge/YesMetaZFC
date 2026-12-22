@@ -80,4 +80,7 @@ theoremₛ sat_l .. {φ} {hc} (mem : (⟨n, φ, hc⟩ : Lr_formula) ∈ Φ)
   transferₛ via [(smem_formula_l I a h.ne_l φ ρ), f,
     (lr_model_l I b.1 b.2 tv φ hc (refl ⟨n, φ, hc⟩ mem) η τ (fun _ => rfl))]
 
+attribute [chase_point] src_l value_l unique_l inj_l omega_l
+attribute [transfer_link] sat_l delta_l
+
 end YesMetaZFC.SetTheory.Lr_map_d

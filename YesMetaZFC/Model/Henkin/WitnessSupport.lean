@@ -126,9 +126,7 @@ noncomputable def withoutWitness [DecidableEq σ.SortSymbol]
 theoremₛ withoutWitness_eq_self_of_not_mem [DecidableEq σ.SortSymbol]
     {witness : WitnessRef σ} {support : List (WitnessRef σ)}
     (hNotMem : witness ∉ support) :
-    withoutWitness witness support = support := by
-  simpa [withoutWitness] using
-    (List.filter_bne_eq_self_of_not_mem hNotMem)
+    withoutWitness witness support = support := by balance [List.filter_bne_eq_self_of_not_mem]
 
 /-- 按给定次序从有限支持中删除一列见证。 -/
 noncomputable def withoutWitnesses [DecidableEq σ.SortSymbol] :

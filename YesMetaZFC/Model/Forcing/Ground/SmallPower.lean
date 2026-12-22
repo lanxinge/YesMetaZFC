@@ -85,8 +85,7 @@ theoremₛ sm_power_bound_l (O : Cond_order_d M B R z) (gen : Generic_d M B R z 
       have edge := image_entry_iff_l e ei ef (KP.exists_pair kp) ZE.1
       obtain_dep ⟨r,ar,ra⟩ := (edge a p₀ A).mpr xp
       obtain_dep ⟨a',p',ap,hit⟩ := ((read r).mp ra).2
-      obtain_dep ⟨ea,ep⟩ := kpair_injective_l M ap ar
-      exact (trace a).mpr ⟨p₀,hp,ea ▸ ep ▸ hit⟩
+      chaseₛ
   exact ⟨Q,pow,ZFC.surjection_bound_l J CE ff onto⟩
 
 end YesMetaZFC.Model.Forcing.Internal

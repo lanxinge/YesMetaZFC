@@ -845,8 +845,7 @@ theoremₛ Formula.eliminateWitness_instantiateTop
         freeSubstitution)
       (Term.weakenBound (σ := HSignature σ) sort image) body).substituteMapped
       (VariableSubstitution.instantiateTop
-        (Term.eliminateWitness witnessSort witnessIndex
-          boundSubstitution freeSubstitution image replacement))
+        (fillₛ Term.eliminateWitness .. witnessIndex boundSubstitution freeSubstitution image replacement))
       VariableSubstitution.freeId
   rw [Formula.eliminateWitness_substituteMapped_source,
     Formula.eliminateWitness_substituteMapped]
@@ -857,19 +856,16 @@ theoremₛ Formula.eliminateWitness_instantiateTop
     | there previous =>
         exact (Term.instantiateTop_weakenBound
           (σ := HSignature σ)
-          (Term.eliminateWitness witnessSort witnessIndex
-            boundSubstitution freeSubstitution image replacement)
+          (fillₛ Term.eliminateWitness .. witnessIndex boundSubstitution freeSubstitution image replacement)
           (boundSubstitution previous)).symm
   · funext resultSort entry
     exact (Term.instantiateTop_weakenBound
       (σ := HSignature σ)
-      (Term.eliminateWitness witnessSort witnessIndex
-        boundSubstitution freeSubstitution image replacement)
+      (fillₛ Term.eliminateWitness .. witnessIndex boundSubstitution freeSubstitution image replacement)
       (freeSubstitution entry)).symm
   · exact (Term.instantiateTop_weakenBound
       (σ := HSignature σ)
-      (Term.eliminateWitness witnessSort witnessIndex
-        boundSubstitution freeSubstitution image replacement)
+      (fillₛ Term.eliminateWitness .. witnessIndex boundSubstitution freeSubstitution image replacement)
       image).symm
 
 end

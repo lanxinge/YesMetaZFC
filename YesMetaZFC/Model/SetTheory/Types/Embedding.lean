@@ -322,14 +322,11 @@ theoremₛ tg_column_values_l {ω n b l k κ e Y X s δ a f}
   · rintro ⟨small, hδ, hκ⟩ i y hi he
     rcases (hl i).mp hi with hi | hi
     · rcases (hb i).mp hi with hi | hi
-      · obtain_dep ⟨x, hx, hix⟩ := small.2.1 i hi
-        exact fn.1.2 i y x he (old i x hix) ▸ hx
+      · chaseₛ
       · have eq := hZF.1.eq_of_same_members i n hi
-        subst i
-        exact fn.1.2 n y δ he point ▸ hδ
+        chaseₛ
     · have eq := hZF.1.eq_of_same_members i b hi
-      subst i
-      exact fn.1.2 b y κ he constant ▸ hκ
+      chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -383,8 +380,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 theoremₛ tt_constants_exists_l {θ X κ} (hX : V_d I θ X) (hθ : M.IsLimitOrdinal θ)
     (hκ : M.mem κ θ) : ∃ B U, V_d I κ B ∧ M.mem U X ∧ ∀ x, M.mem x U ↔ M.mem x B ∨ x = κ := by
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF (hθ.1.mem hκ)
-  obtainₛ a, ha := ⟪{κ, κ}⟫
-  obtainₛ U, hU := ⟪B ∪ a⟫
+  letₛ U := ⟪B ∪ ({κ, κ} as a)⟫
   have spec x : M.mem x U ↔ M.mem x B ∨ x = κ := (hU x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun hh => hh.elim id id, Or.inl⟩))
   obtainₛ P, hP := ⟪𝒫(B)⟫
@@ -667,8 +663,7 @@ noncomputable def tt_realized_m {d} (ω c X R n s δ U D t : Term d) : Formula 1
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (ht : t.freeSupport = []) :
     (tt_realized_m ω c X R n s δ U D t).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tt_realized0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, hc, hX, hR, hn, hs, hδ, hU, hD, ht, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tt_realized_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω c X R n s δ U D t) :
     Formula.satisfies ρ (tt_realized_m ω c X R n s δ U D t) ↔

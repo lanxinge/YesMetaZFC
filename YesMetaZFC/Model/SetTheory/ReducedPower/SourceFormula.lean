@@ -45,8 +45,7 @@ theoremₛ rs_formula_l {ω c X R D P U o G p C T f g B H}
   have ab i : Rd_entry_d (a i) (b i) p := Fin.cases hg (fun _ => hf) i
   have ek i : Rd_entry_d (k i) (b i) e := by
     obtain_dep ⟨u, V, hku, _, huV, hkV⟩ := ev (k i) (kω i)
-    have eu := tf.1.2 (k i) u (a i) hku (tk i)
-    exact model.map.projection.1.2 (a i) V (b i) (eu ▸ huV) (ab i) ▸ hkV
+    chaseₛ [tf.1, model.map.projection.1]
   obtainₛ E₁, he₁ := ⟪ω ⟶ C⟫ using I
   have de := (satisfies_decode_l I hZF.1 model.code code he₁).trans
     (read C T model.code.2.1 E₁ he₁ e ((he₁ e).mpr ee)
@@ -111,10 +110,8 @@ theoremₛ rs_formula_relation_l {ω c X R D U o G p C T Q f g B H}
     obtain_dep ⟨v, hv⟩ := hU.proper B hB
     obtain_dep ⟨x, y, hx, hy, hn⟩ := spec v (ba v hv)
     obtain_dep ⟨x', hx', y', hy', hfx, hgy, hxy⟩ := point v (be v hv)
-    have ex := (fn0_function_l (ZF.modelsKP hZF) (model.map.functions f
-      (model.map.projection.input_mem_of_pairMember hf))).1.2 v x' x.val hfx hx
-    have ey := (fn0_function_l (ZF.modelsKP hZF) (model.map.functions g
-      (model.map.projection.input_mem_of_pairMember hg))).1.2 v y' y.val hgy hy
+    have ex : x' = x.1 := by chaseₛ [model.map]
+    have ey : y' = y.1 := by chaseₛ [model.map]
     exact (Formula.satisfies_neg_iff ..).mp hn ((rel x y).mp (ex ▸ ey ▸ hxy))
 
 end YesMetaZFC.SetTheory.Internal

@@ -30,13 +30,9 @@ theoremₛ sc_compose_l {ω c X R A B t f} (hω : M.IsOmega ω)
       simp only [schema_read, φ]
       exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..))) ρ (Fin.cases hfX (Fin.cases htX (fun _ => hB))) hA hC
     (fun v hv => by
-      obtain_dep ⟨w, hw, hvw⟩ := ht.2.1 v hv
-      obtain_dep ⟨x, _, hwx⟩ := hf.2.1 w hw
-      exact ⟨x, (bound w x hwx).2, (sat v x).mpr ⟨w, hw, hvw, hwx⟩⟩)
+      chaseₛ)
   refine ⟨g, ⟨hg, C, hC, hgf⟩, hgf.mono_target_l (hX C hC), fun v hv => ?_⟩
-  obtain_dep ⟨x, hx, hvx⟩ := hgf.2.1 v hv
-  obtain_dep ⟨w, hw, hvw, hwx⟩ := (sat v x).mp (hs v x hvx)
-  exact_pack ⟨w, hw, x, hX C hC x hx, hvw, hwx, hvx⟩
+  chaseₛ
 
 theoremₛ rs_pullback_family_l {ω c X R A B t F G} (hω hX hm theory hA hB htX ht)
     (hF : ∀ f, M.mem f F ↔ M.mem f X ∧ Fn0_d B X f)

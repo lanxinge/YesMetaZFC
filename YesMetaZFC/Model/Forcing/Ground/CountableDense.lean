@@ -34,8 +34,7 @@ theoremₛ gg_countable_dense_l (K : M.Models KP) (ZN : N.Models ZF)
   obtain_dep ⟨d, hd, retract⟩ := ZF.injection_retract_l J ZN hi (fun _ h => h) (em.mpr aD)
   have onto : N.IsSetSurjectiveOnto J d (e ω) (e D) := by
     intro x hx
-    obtain_dep ⟨n, hn, xn⟩ := hi.1.2.2 x hx
-    exact ⟨n,hn,retract x n xn⟩
+    chaseₛ
   have pos x : N.mem x (e A) ↔ N.mem x (e Q) ∧ x ≠ e z := by
     constructor
     · rintro h

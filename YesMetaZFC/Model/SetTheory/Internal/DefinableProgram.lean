@@ -160,9 +160,7 @@ private theoremₛ load_l (b : Idf_base_m I) {n F t u p}
       (read _ _ _ g y x b.space ge ((upd.2 _ _).mpr (.inl ⟨rfl,rfl⟩)) ((upd.2 _ _).mpr (.inr ⟨ne,px⟩)))
       (eq.sat_l I Z hf ht _ _ _ g).symm)
   constructor
-  · rintro ⟨y,g,yx,upd,h⟩
-    obtain ⟨rfl,tg⟩ := (test yx upd).mp h
-    exact ⟨g,upd,tg⟩
+  · chaseₛ
   · rintro ⟨g,upd,tg⟩
     have xx := fn.output_mem_of_pairMember px
     exact ⟨x,g,xx,upd,(test xx upd).mpr ⟨rfl,tg⟩⟩

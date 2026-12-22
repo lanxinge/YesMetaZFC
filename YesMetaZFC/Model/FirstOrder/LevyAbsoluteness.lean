@@ -185,8 +185,7 @@ theoremₛ delta0_absolute
       intro env
       balance [not_congr, ih]
   | conj hLeft hRight ihLeft ihRight =>
-      intro env
-      exact and_congr (ihLeft env) (ihRight env)
+      balance [and_congr, ihLeft, ihRight]
   | disj hLeft hRight ihLeft ihRight =>
       intro env
       balance [or_congr, ihLeft, ihRight]
@@ -207,8 +206,7 @@ theoremₛ delta0_absolute
               embedding.map ℬ.sort (Term.eval env set) :=
           (embedding.toFn_map.term_eval_eq env set).symm
         rw [hSet] at hTargetBound
-        rcases embedding.bounded_preimage
-            (Term.eval env set) targetValue hTargetBound with
+        rcases (fillₛ embedding.bounded_preimage via []) with
           ⟨sourceValue, hValue⟩
         subst targetValue
         rw [← Env.map_pushBound]
@@ -243,8 +241,7 @@ theoremₛ delta0_absolute
               embedding.map ℬ.sort (Term.eval env set) :=
           (embedding.toFn_map.term_eval_eq env set).symm
         rw [hSet] at hTargetBound
-        rcases embedding.bounded_preimage
-            (Term.eval env set) targetValue hTargetBound with
+        rcases (fillₛ embedding.bounded_preimage via []) with
           ⟨sourceValue, hValue⟩
         subst targetValue
         refine ⟨sourceValue,
@@ -348,8 +345,7 @@ theoremₛ level1_absolute
             embedding.map ℬ.sort (Term.eval env set) :=
           (embedding.toFn_map.term_eval_eq env set).symm
         rw [hSet] at hTargetBound
-        rcases embedding.bounded_preimage
-            (Term.eval env set) targetValue hTargetBound with
+        rcases (fillₛ embedding.bounded_preimage via []) with
           ⟨sourceValue, hValue⟩
         subst targetValue
         rw [← Env.map_pushBound]
@@ -389,8 +385,7 @@ theoremₛ level1_absolute
             embedding.map ℬ.sort (Term.eval env set) :=
           (embedding.toFn_map.term_eval_eq env set).symm
         rw [hSet] at hTargetBound
-        rcases embedding.bounded_preimage
-            (Term.eval env set) targetValue hTargetBound with
+        rcases (fillₛ embedding.bounded_preimage via []) with
           ⟨sourceValue, hValue⟩
         subst targetValue
         refine ⟨sourceValue,

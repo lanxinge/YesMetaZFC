@@ -63,8 +63,7 @@ theoremₛ h_collect_function_l (hZFC : M.Models ZFC) {ω χ H R E F n r i j f D
     (hh : Scollect_d I H R E F n r i j f D H) : ∃ C q, M.mem C H ∧ M.IsSetFunctionFromTo I q D C ∧
       ∀ x y, M.PairMember I x y q → Sbin_d I H R E F n r i j f x y := by
   let hZF := ZFC.models_zf_l hZFC
-  let ρ : Env M 9 := ⟨Fin.cases f (Fin.cases j (Fin.cases i (Fin.cases r (Fin.cases n
-    (Fin.cases F (Fin.cases E (Fin.cases R (fun _ => H)))))))), fun _ => H⟩
+  let ρ := envₛ[f, j, i, r, n, F, E, R, H]
   let φ : BinarySchema 9 := {
     code := closedₛ sbin_m (𝒞 := 𝒞) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }

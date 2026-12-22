@@ -111,8 +111,7 @@ theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
       obtain_dep ⟨F, _, hyF⟩ := hK.2.2 y hy
       have code := ((codes y F).mp hyF).2
       exact_pack ⟨F, y, (assign i F).mpr ⟨hi, y, hiy, hyF⟩, code.1, code.2 x hx hxd, hiy⟩
-    have los := rc_satisfies_l hZF hω source ext theory d uniform ft domain hP hU hG model
-      hE hZ ((hE a).mpr ha) hv eval hz
+    haveₛ los := rc_satisfies_l via [(hE a).mpr ha]
     refine ⟨fun truth => los.mpr ⟨D, hU.base.top, fun s x _ hsx =>
       ⟨f, (hE f).mpr hf, point x (ft.bound_l hsx).2 (domain s x hsx), truth⟩⟩, fun truth => ?_⟩
     obtain_dep ⟨A, hA, truth⟩ := los.mp truth
@@ -124,8 +123,7 @@ theoremₛ rc_constant_embedding_l {ω c' Y S D t P U o G p C T}
       (fun i x => ⟨fun h => (agree i x (((hE g).mp hg).input_mem_of_pairMember h)).mp h,
         fun h => (agree i x (hf.input_mem_of_pairMember h)).mpr h⟩)
     exact eq ▸ truth
-  · exact ⟨fun ⟨f, hxf, hfp⟩ => ⟨f, hL.output_mem_of_pairMember hxf, constant x f hxf, hfp⟩,
-      fun ⟨f, hf, hc, hfp⟩ => ⟨f, (constants x f).mpr ⟨hx, ⟨hf, hc⟩⟩, hfp⟩⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Internal
 
@@ -173,22 +171,19 @@ theoremₛ rc_successor_l {ω c X R c' Y S q D t P U U'}
   obtain_dep ⟨b, r, C, T, next⟩ := rp_model_exists_l I hZF measure (fun g hg => ((spec g).mp hg).1) ⟨g, hg⟩ S
   have restricted := rc_restrict_model_l hZF hω ex hm theory source hq d ft domain hP measure upward restriction
     (fun g hg => by obtain_dep ⟨_, _, f, _, decode⟩ := (spec g).mp hg; exact ⟨f, decode⟩) next
-  obtain_dep ⟨j, embed, constants⟩ := rc_constant_embedding_l hZF hω source ext current
-    d uniform ft domain hP ultra spec restricted
+  obtain_dep ⟨j, embed, constants⟩ := fillₛ rc_constant_embedding_l via []
   obtain_dep ⟨q', composite, square⟩ := smap_comp_l I hZF hq embed
   refine_pack ⟨G, b, r, C, T, j, q', next, restricted, spec, embed, composite, square, constants,
     fun a A E hA edge => (rc_bounded_representative_l hZF hω source ext current d ft domain
       measure proper spec next ((constants a A).mp hA) edge).imp
         (fun _ h => ⟨h.1,h.2.1,h.2.2.1⟩),
     fun E Z a v z hE codes ha hv eval hz => ?_⟩
-  have los := rc_satisfies_l hZF hω source ext current d uniform ft domain hP ultra
-    spec restricted hE codes ha hv eval hz
+  haveₛ los := rc_satisfies_l via []
   apply los.trans
   refine ⟨fun ⟨A, hA, truth⟩ => ⟨A, ((restriction A).mp hA).2, truth⟩, ?_⟩
   rintro ⟨A, hA, truth⟩
   obtain_dep ⟨n, F, s, code⟩ := (codes z).mp hz
-  obtain_dep ⟨Q, hQ, read⟩ := rc_full_trace_l hZF hω source ext current d.property ft domain hP hE code ha
-    (eval.repr_l I ((hE a).mp ha).1)
+  obtain_dep ⟨Q, hQ, read⟩ := fillₛ rc_full_trace_l via [d.property, eval.repr_l I ((hE a).mp ha).1]
   have large := upward A Q hA hQ (fun s hs => by
     obtain_dep ⟨x, _, hsx⟩ := ft.2.1 s (measure.bounds A hA s hs)
     balance [Iff.mpr, read, truth])

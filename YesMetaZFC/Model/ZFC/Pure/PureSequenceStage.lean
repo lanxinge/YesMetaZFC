@@ -91,11 +91,7 @@ theoremₛ functional .. (hℳ) :
     (filter_functional hℳ) ?_ ?_
   · rfl
   · intro args
-    cases args with | cons source tail =>
-    cases tail with | cons seed tail =>
-    cases tail with | cons recursion tail =>
-    cases tail
-    balance [omega_functional]
+    match args with | .cons source (.cons seed (.cons recursion .nil)) => balance [omega_functional]
 
 noncomputable def expansion {ℳ : Structure.{0,0,0,x} ℒ} (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)

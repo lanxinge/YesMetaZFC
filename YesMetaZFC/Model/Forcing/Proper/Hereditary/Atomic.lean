@@ -47,8 +47,7 @@ theoremₛ h_support_l {B s t} (hs : Name_d M B s) (ht : Name_d M B t) (hsH : M.
 /-- 有界三元关系只占据 B×(S×S)；这是其遗传小性的精确集合界。 -/
 theoremₛ h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
     (hF : ∀ v, M.mem v F → ∃ p s t, M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Triple_d M v p s t) : M.mem F H := by
-  obtainₛ P, hP := ⟪S × S⟫ using I
-  obtainₛ Q, hQ := ⟪B × P⟫ using I
+  letₛ Q := ⟪B × (S × S as P)⟫ using I
   apply ZF.h_subsets_l I hZF lim hH
     (ZF.h_product_limit_l hZF hω lim hωχ hH hB (ZF.h_product_limit_l hZF hω lim hωχ hH hS hS hP) hQ) F
   intro v hv
@@ -59,9 +58,8 @@ theoremₛ h_triple_relation_l {B S F} (hB : M.mem B H) (hS : M.mem S H)
 theoremₛ h_eq_witness_l {B R z p s t} (hB hs ht hsH htH) (h : Eq_force_d M B R z p s t) :
     ∃ F, M.mem F H ∧ Bisim_d M B R z F ∧ Rel_d M F p s t := by
   obtain_dep ⟨S, hsS, htS, hS, hSH⟩ := h_support_l hZFC hω lim hωχ hH hs ht hsH htH
-  let ρ : Env M 3 := ((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z
   let φ : BinarySchema 4 := { code := closedₛ eq_force_m (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  obtain_dep ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ ρ B S
+  obtain_dep ⟨F, hBound, hF⟩ := rel_separation_bound_l hZF φ envₛ[z, R, B] B S
   have hf p s t : Rel_d M F p s t ↔ M.mem p B ∧ M.mem s S ∧ M.mem t S ∧ Eq_force_d M B R z p s t := by
     simpa only [schema_eval, φ, eq_force_sat_l M hZF.1] using! hF p s t
   refine ⟨F, by balance [h_triple_relation_l] , ?_,

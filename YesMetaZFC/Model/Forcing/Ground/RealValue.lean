@@ -51,9 +51,7 @@ theoremₛ real_values_background_l
     let η : Env N 8 := ⟨fun i => [B,T,B,b,τ,a,d,q].get i,fun _ => τ⟩
     exact (lr_rel_decode_l I source.1 source.2 trans nentry0_m nentry0_closed_l η
       (((ρ.push a.val).push d.val).push q.val) (.bound 3)
-      (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i)) rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))))).trans
+      (fun i => .bound (([4,5,6,7,8,2,1,0] : List (Fin 10)).get i)) rfl (by rowₛ)).trans
       (nentry_sat_l native.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7))
   have truth (a d : N.Domain) : φ.denote ρ a.val d.val ↔ Entry_d E (j a) (j d) y := by
     apply Iff.trans ?_ (nentry_truth_l native O g hb value j checks a d)

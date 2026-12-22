@@ -208,8 +208,7 @@ theoremₛ Sr_state_d.correct_l (hZF : M.Models ZF) {ω b F n m G T X R Y S H E 
     Sr_row_d I b X R Y S H E D F n m G r u := by
   obtain_dep ⟨V, hV⟩ := seval_exists_l I hZF X R E F hF.2.1.1
   obtain_dep ⟨W, hW⟩ := seval_exists_l I hZF Y S D G h.program.2.1.1
-  let ρ : Env M 13 := ⟨Fin.cases H (Fin.cases T (Fin.cases G (Fin.cases m (Fin.cases n (Fin.cases F (Fin.cases D
-    (Fin.cases E (Fin.cases S (Fin.cases Y (Fin.cases R (Fin.cases X (fun _ => b)))))))))))), fun _ => X⟩
+  let ρ := envₛ[H, T, G, m, n, F, D, E, S, Y, R, X, b]
   let φ : UnarySchema 13 := { code := closedₛ .forallE (.imp
     (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 3))
     (sr_row_m (𝒞 := 𝒞) (.bound 14) (.bound 13) (.bound 12) (.bound 11) (.bound 10) (.bound 2) (.bound 9) (.bound 8)

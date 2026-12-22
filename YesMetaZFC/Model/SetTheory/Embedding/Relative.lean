@@ -83,22 +83,12 @@ theoremₛ Smap_d.layer_map_l {ω b B R u U S π C V H K f g}
     have hb := (hj.relation_l I hZF hω mb mu hab hHK).mp ((left.image a).mpr ⟨x, hx, hxa⟩)
     balance via [right.image]
   case unique =>
-    intro x _ y z hy hz
-    obtain_dep ⟨a, b, ha, hab, hb⟩ := hy
-    obtain_dep ⟨a', b', ha', hab', hb'⟩ := hz
-    have ea := left.injection.1.1.2 x a a' ha ha'
-    have eb := hj.1.1.1.2 a b b' hab (ea.symm ▸ hab')
-    exact right.injection.2 y z b hb (eb.symm ▸ hb')
+    chaseₛ [left.injection.1.1, hj.1.1.1, right.injection]
   case bound =>
     exact fun x y _ hy =>
       hy.elim fun a ha => ha.elim fun b hb => right.injection.1.input_mem_of_pairMember hb.2.2
   refine ⟨t, ⟨fn, ?_⟩, spec⟩
-  intro x y z hx hy
-  obtain_dep ⟨a, b, ha, hab, hb⟩ := ((spec x z).mp hx).2
-  obtain_dep ⟨a', b', ha', hab', hb'⟩ := ((spec y z).mp hy).2
-  have eb := right.injection.1.1.2 z b b' hb hb'
-  have ea := hj.1.2 a a' b hab (eb.symm ▸ hab')
-  exact left.injection.2 x y a ha (ea.symm ▸ ha')
+  chaseₛ [right.injection.1.1, hj.1, left.injection]
 
 /-- 原关系边把完整低层记录传到下一实际低层；两侧高模型都无需传递。 -/
 theoremₛ Smap_d.relative_image_l {ω b B R u U S π C V H K f g}

@@ -253,8 +253,7 @@ theoremₛ gh_branches_l {ω c X R a C L T E K W D J Y d h F A H B Z Y' d' h' l 
   obtain ⟨ι,fi⟩ := small
   obtain_dep ⟨e,fe,back⟩ := ZF.injection_retract_l I hZF fi (fun _ h => h) point
   have onto : M.IsSetSurjectiveOnto I e ω N := fun x hx => by
-    obtain_dep ⟨i,hi,xi⟩ := fi.1.2.2 x hx
-    exact ⟨i,hi,back x i xi⟩
+    chaseₛ
   have fen := fn0_of_function_l (ZF.modelsKP hZF) fe
   obtain_dep ⟨f,v,ff,fv,kept,register,zero,rounds,cofinal⟩ := compatible.run_l hZF hw (ZFC.dc_l I hZFC hw) fe onto point hp₀
   -- 范围约束来自原泛型的正条件性；不扩大条件列的源模型。
@@ -376,8 +375,7 @@ theoremₛ jt_model_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg hg 
   obtain_dep ⟨i,iP⟩ := params.conditions
   obtain_dep ⟨j,jV⟩ := params.order
   have onto : M.IsSetSurjectiveOnto I e ω N := fun x hx => ((range x).mp hx).imp fun i ix => ⟨(fe.bound_l ix).1,ix⟩
-  obtain_dep ⟨H,hull,members,accepted⟩ := gr_model_l hZF hw source trans native model elem P V O
-    (fc.bound_l iP).2 (fc.bound_l jV).2 fe onto fq' fn fu run
+  obtain_dep ⟨H,hull,members,accepted⟩ := fillₛ gr_model_l via [(fc.bound_l iP).2, (fc.bound_l jV).2]
   exact_pack ⟨N,cN,RN,H,t,z,s,p,v,w,e,g,f,hull,count,fe,range,fn,cols,se,pe,pg,gf,members,accepted,fun i x ix => (fc.bound_l ix).2,closed⟩
 
 end YesMetaZFC.Model.Forcing.Internal
@@ -428,8 +426,7 @@ theoremₛ jt_complete_l {ω c X R u S L T E K Wₛ D J Ys ds hs Fs As Zg Yg dg 
   have sub' : M.MemberSubset B' X := fun x hx => ((union x).mp hx).elim (sub x)
     (fun hx => ((range x).mp hx).elim fun _ h => (params.function.bound_l h).2)
   obtain_dep ⟨N,cN,RN,e,s,p,g,f,u₀,v,inside,small,hull,fe,onto,fn,fv,fs,bs,se,fp,bp,pe,pg,gf,_,kept,reg,zero,cofinal⟩ :=
-    gh_branches_l hZFC hw source trans native P V p₀ O generic sh gn sub'
-      (ZF.countable_union_two_l I hZF hw count ⟨ι,fi⟩ union) hp₀
+    (fillₛ gh_branches_l via [ZF.countable_union_two_l I hZF hw count ⟨ι,fi⟩ union])
   have fcN := params.function.retarget_l (fun i x ix => inside x ((union x).mpr (Or.inr ((range x).mpr ⟨i,ix⟩))))
   obtain_dep ⟨w,fw,constants⟩ := rg_lift_l hZF hw fe onto fcN
   obtain_dep ⟨q,t,z,fq,branch,cols⟩ := joint.of_data_l hZF fs bs fp bp fv fw se pe pg gf reg constants
@@ -480,10 +477,9 @@ include hZF
 theoremₛ nr_deadline_l {ω X Q T b τ x f} (hw : M.IsOmega ω)
     (total : ∀ i, M.mem i ω → ∃ k, M.mem k ω ∧ Nr_hit_d X Q T b τ x f i k) :
     ∃ u, Fn0_d ω ω u ∧ ∀ i k, Rd_entry_d i k u → Nr_hit_d X Q T b τ x f i k := by
-  let ρ : Env M 8 := ⟨fun i => [ω,X,Q,T,b,τ,x,f].get i,fun _ => ω⟩
   let hit : BinarySchema 8 := {
     code := closedₛ nr_hit_m (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) (.bound 1) .newest }
-  have read i k : hit.denote ρ i k ↔ Nr_hit_d X Q T b τ x f i k := readₛ nr_hit_sat_l hZF.1 ..
+  have read i k : hit.denote envₛ[ω, X, Q, T, b, τ, x, f] i k ↔ Nr_hit_d X Q T b τ x f i k := readₛ nr_hit_sat_l hZF.1 ..
   have ordinal := hw.isOrdinal (ZF.modelsKP hZF)
   obtainₛ u, fu, entries := ⟪i ∈ ω ↦ k ∈ ω |
     k ∈ ω ∧ Nr_hit_d(X, Q, T, b, τ, x, f, i, k) ∧ ∀ l ∈ k, ¬ Nr_hit_d(X, Q, T, b, τ, x, f, i, l)⟫ using I
@@ -534,12 +530,7 @@ theoremₛ nr_run_l {ω X Q T N e f x b τ p} (hw)
   · exact fun i j a b _ _ ia jb => ((cv i a).mp ia).2.trans ((cv j b).mp jb).2.symm
   · exact fun i j a b _ _ ia jb => ((cw i a).mp ia).2.trans ((cw j b).mp jb).2.symm
   · intro o a' c' p' b' τ' _ _ _ empty oa oc ab' cτ' op
-    have ea := ((cv o a').mp oa).2
-    have ec := ((cw o c').mp oc).2
-    have eb := ef.1.2 a b' b (ea ▸ ab') ab
-    have et := ef.1.2 c τ' τ (ec ▸ cτ') cτ
-    have ep := pf.1.2 o p' p op (zero o empty)
-    exact eb.symm ▸ et.symm ▸ ep.symm ▸ root
+    chaseₛ
   · intro i k a' c' y p' b' τ' _ _ _ _ iy ik kp ia ic ab' cτ'
     have eb := ef.1.2 a b' b (((cv i a').mp ia).2 ▸ ab') ab
     have et := ef.1.2 c τ' τ (((cw i c').mp ic).2 ▸ cτ') cτ

@@ -139,12 +139,10 @@ theoremₛ name_pool_exists_l (hZF : M.Models ZF) {B s t}
     (hs : Name_d M B s) (ht : Name_d M B t) : ∃ W, Name_pool_d M B s t W := by
   obtain_dep ⟨S, hS⟩ := name_hull_exists_l M hZF hs ht
   let I := kpair_interpretation_l M hZF.1 (KP.exists_pair (ZF.modelsKP hZF))
-  obtainₛ X, hX := ⟪S × B⟫ using I
-  obtainₛ W, hW := ⟪𝒫(X)⟫
+  letₛ W := ⟪𝒫((S × B as X))⟫ using I
   refine ⟨W, S, hS, fun a => (hW a).trans ?_⟩
   exact ⟨fun h v hv => by
-    obtain_dep ⟨s, hs, b, hb, hp⟩ := (hX v).mp (h v hv)
-    exact ⟨s, b, hp, hs, hb⟩, fun h v hv => by
+    balance via [(hX v).mp (h v hv)], fun h v hv => by
     obtain_dep ⟨s, b, hp, hs, hb⟩ := h v hv
     exact (hX v).mpr ⟨s, hs, b, hb, hp⟩⟩
 
@@ -183,8 +181,7 @@ theoremₛ Name_pool_d.mem_of_entries (h) {q}
   obtain_dep ⟨a, d, hvad, _, hd⟩ := hV q hqV v hv
   obtain_dep ⟨r, b, hr, w, hwa, hw⟩ := hb a d ⟨v, hvad, hv⟩
   obtain_dep ⟨a', b', hw', ha, _⟩ := (hW r).mp hr w hw
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hwa hw'
-  exact ⟨a, d, hvad, ha, hd⟩
+  chaseₛ
 
 /-- 给定实际公式的相容选择族，其混合名称不离开已装配的名称库。 -/
 theoremₛ name_pool_mix_l {R z} (O : Cond_order_d M B R z) (hZF h) {n} (φ : BinarySchema n) (ρ : Env M n)
@@ -215,8 +212,7 @@ theoremₛ name_pool_represent_l {R z v} (O hZF h) (hv : Name_d M B v) :
   obtain_dep ⟨r, b, c, hr, hbc, _, he⟩ := hp.2 q hq
   have hb := (supp_entry_l M h.closed h.left hbc).1
   have he' := eq_force_symm_l hZF hv (hn b hb) he
-  exact ⟨r, hr, eq_force_trans_l O hZF (hn a ha) (hn b hb) hv
-    (hm r b hr.1 hb ((hφ b r).mpr he')) he'⟩
+  exact ⟨r, hr, (fillₛ eq_force_trans_l via [hn a ha, hn b hb, hm r b hr.1 hb ((hφ b r).mpr he')])⟩
 
 end YesMetaZFC.Model.Forcing.Internal
 

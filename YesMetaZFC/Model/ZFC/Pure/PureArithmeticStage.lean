@@ -39,10 +39,7 @@ theoremₛ functional (hℳ : Theory.Models ℳ theory) : Functional interpretat
   · rfl
   · refine ⟨?_, ?_, ?_⟩ <;> intro args
     all_goals
-      cases args with | cons left tail =>
-      cases tail with | cons right tail =>
-      cases tail
-      balance [PureOrdinalArithmetic.functional]
+      match args with | .cons left (.cons right .nil) => balance [PureOrdinalArithmetic.functional]
 
 noncomputable def expansion (hℳ : Theory.Models ℳ theory) : Expansion interpretation ℳ :=
   _root_.YesMetaZFC.Automation.RelationalTranslation.expansion (functional hℳ)

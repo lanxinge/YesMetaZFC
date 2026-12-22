@@ -25,10 +25,9 @@ theoremₛ rt_trace_exists_l (hZF : M.Models ZF) (D t R B : M.Domain) : ∃ A, R
   exact ⟨A, spec⟩
 
 theoremₛ rt_source_exists_l (hZF) (X R D t : M.Domain) : ∃ P, Rt_source_d I X R D t P := by
-  obtainₛ Q, power := ⟪𝒫(D)⟫
-  obtainₛ P, spec := ⟪A ∈ Q | ∃ B ∈ X, Rt_trace_d(D, t, R, B, A)⟫ using I
+  letₛ P := ⟪A ∈ (𝒫(D) as Q) | ∃ B ∈ X, Rt_trace_d(D, t, R, B, A)⟫ using I with spec
   refine ⟨P, fun A => (spec A).trans ?_⟩
-  exact ⟨fun h => h.2, fun h => ⟨(power A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
+  exact ⟨fun h => h.2, fun h => ⟨(hQ A).mpr (fun s hs => h.elim fun _ hb => ((hb.2 s).mp hs).1),
     h⟩⟩
 
 theoremₛ Rt_trace_d.value_l {X R D t B A s x} (trace : Rt_trace_d I D t R B A)
@@ -65,10 +64,9 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 /-- 内部滤子成员的全部实际坐标迹由一次背景分离构造。 -/
 theoremₛ rt_measure_exists_l (hZF : M.Models ZF) (X R D t U : M.Domain) :
     ∃ V, ∀ A, M.mem A V ↔ ∃ B, M.mem B X ∧ M.PairMember I B U R ∧ Rt_trace_d I D t R B A := by
-  obtainₛ Q, power := ⟪𝒫(D)⟫
-  obtainₛ V, spec := ⟪A ∈ Q | ∃ B ∈ X, ⟨B, U⟩[_] ∈ R ∧ Rt_trace_d(D, t, R, B, A)⟫ using I
+  letₛ V := ⟪A ∈ (𝒫(D) as Q) | ∃ B ∈ X, ⟨B, U⟩[_] ∈ R ∧ Rt_trace_d(D, t, R, B, A)⟫ using I with spec
   refine ⟨V, fun A => (spec A).trans ?_⟩
-  exact ⟨fun h => h.2, fun h => ⟨(power A).mpr
+  exact ⟨fun h => h.2, fun h => ⟨(hQ A).mpr
     (fun s hs => h.elim fun _ h => ((h.2.2 s).mp hs).1), h⟩⟩
 
 /-- 原滤基的全部坐标迹仍是滤基；所属结构无需满足任何集合论公理。 -/
@@ -80,8 +78,7 @@ theoremₛ rt_base_l (hZF) {X R D t V}
     (spec : ∀ A, M.mem A V ↔ ∃ B, M.mem B X ∧ M.PairMember I B u.val R ∧ Rt_trace_d I D t R B A) :
     Base_d D V := by
   have top : Rt_trace_d I D t R d.val D := fun s => ⟨fun hs => by
-    obtain_dep ⟨x, _, hsx⟩ := ft.2.2 s hs
-    exact ⟨hs, x, hsx, domain s x hsx⟩, And.left⟩
+    chaseₛ, And.left⟩
   have bounds A (hA : M.mem A V) : M.MemberSubset A D := by
     obtain_dep ⟨_, _, _, tr⟩ := (spec A).mp hA
     exact fun s hs => ((tr s).mp hs).1
@@ -122,8 +119,7 @@ theoremₛ rt_predicate_ultra_l (hZF) {X R D t P V}
     obtain_dep ⟨_, _, trace⟩ := (source A).mp hA
     exact fun s hs => ((trace s).mp hs).1
   have top : Rt_trace_d I D t R d.val D := fun s => ⟨fun hs => by
-    obtain_dep ⟨x, _, hsx⟩ := ft.2.2 s hs
-    exact ⟨hs, x, hsx, domain s x hsx⟩, And.left⟩
+    chaseₛ, And.left⟩
   -- 任意坐标迹先在原模型内截到 d，随后才作子集比较。
   have normalize A (hA : M.mem A P) : ∃ a : N.Domain, N.MemberSubset a d ∧ Rt_trace_d I D t R a.val A := by
     obtain_dep ⟨B, hB, trace⟩ := (source A).mp hA

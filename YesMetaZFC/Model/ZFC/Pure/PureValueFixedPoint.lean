@@ -39,8 +39,7 @@ theoremₛ equation (hℳ) (kind : Kind) (carrier interpretation symbols assignm
   · rintro ⟨other,l,c,r,hEqual,hCondition⟩
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := tuple_injective hℳ hEqual
     exact hCondition
-  · intro h
-    exact_pack ⟨kind,length,code,result,rfl,h⟩
+  · balance via []
 
 noncomputable def termQuerySource : Formula S [] [s,s,s] :=
   membership_formula (PureSyntaxOperator.tupleTerm .term empty_set_term (.fvar (.there .here)) (.fvar (.there (.there .here)))) (.fvar .here)

@@ -44,8 +44,7 @@ theoremₛ ts_query_source_l {d} (ρ : Env N d) (ω n κ τ m U w b z q : Term d
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at h₀ h₁ h₂ h₃ h₄ h₅ h₆
   simp only [Definitional.Term.eval_weaken] at old
   refine_pack ⟨constants, A.val, C.val, _, names, fn, ?_,
-    Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃ (Fin.cases h₄
-      (Fin.cases h₅ (Fin.cases h₆ (fun i => Fin.elim0 i))))))), values, pair⟩
+    (by rowₛ), values, pair⟩
   intro i hi
   have own := entry _ _ _ _ (old ⟨i, hX (n.eval ρ).val (n.eval ρ).property i hi⟩ hi)
   change Rd_entry_d i i C.val at own

@@ -125,10 +125,7 @@ private theoremₛ row_cl_coherent_l {ω δ F G b β f A X Q}
       · exact (ih ξ r hjξ hjr hij).comp_l hrq ((hA.1.1.mem hξβ).transitive.memberSubset
           (hA.isIncreasing.2 i (hAF.input_mem_of_pairMember hiα) j hj hij α ξ hiα hjξ))
       · have he := hZF.1.eq_of_same_members i j he
-        subst j
-        have heα := hAF.1.2 i ξ α hjξ hiα
-        have hep := hQ.1.2 i r p hjr hip
-        exact heα ▸ hep ▸ hrq
+        chaseₛ
   intro i j α γ p q hiα hjγ hip hjq hαγ
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (hQ.input_mem_of_pairMember hip)
       j (hQ.input_mem_of_pairMember hjq) with he | hij | hji

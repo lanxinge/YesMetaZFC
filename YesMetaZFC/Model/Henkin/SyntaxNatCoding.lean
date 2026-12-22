@@ -154,8 +154,7 @@ private theoremₛ term_encode_eq_core (coding : SymbolCoding σ)
       rcases NatPairing.pair_eq_pair_iff.mp hPayload with
         ⟨hFunction, hArguments⟩
       cases coding.function.injective hFunction
-      cases arguments_encode_eq_core coding leftArguments
-        rightArguments hArguments
+      cases (fillₛ arguments_encode_eq_core via [])
       rfl
 
 private theoremₛ arguments_encode_eq_core (coding : SymbolCoding σ)

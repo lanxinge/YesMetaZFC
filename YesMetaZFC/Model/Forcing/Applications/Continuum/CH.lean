@@ -66,7 +66,6 @@ theoremₛ ch_forcing_l (hZFC : M.Models ZFC) :
   rcases hs with hs | rfl
   · balance [hE.2]
   · rw [SetTheory.Structure.satisfiesSentence_iff]
-    intro f
     balance [Iff.mpr, ch_sat_l, hE.1]
 
 /-- 从任意可数地模型自动构造偏序、泛型滤子及 ZFC＋CH 扩张。 -/

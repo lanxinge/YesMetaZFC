@@ -72,8 +72,7 @@ theoremₛ bounded_m (h : Theory.Models L ParamInd.theory_m) (φ) (hφ : Bounded
         (Z2.lt_l n K → ∃ y : D, Z2.lt_l y c ∧ φ.satisfies ((η.pushBound n).pushBound y)) := by
       by_cases hk : Z2.lt_l n K
       · obtain_dep ⟨y, hy⟩ := hit n hk
-        obtain_dep ⟨c, bc, yc⟩ := Internal.bound_m hO b y
-        exact ⟨c, bc, fun _ => ⟨y, yc, hy⟩⟩
+        balance via [Internal.bound_m hO b y]
       · exact ⟨b, PA.le_refl_m (Fragment.robinson_m hO) b, fun hn => (hk hn).elim⟩
     refine ⟨c, fun i hi ik => ?_⟩
     rcases Internal.succ_cases_m hO hi with rfl | lt

@@ -11,19 +11,19 @@ universe u
 variable {M : Structure.{u}}
 
 variable (k : M.Models KP) in
-private set_predicate Sg_bind0_d / sg_bind0_m (U n l m F V p q) in M using k, k.1 :=
+set_predicate Sg_bind0_d / sg_bind0_m (U n l m F V p q) in M using k, k.1 :=
   ⟪KP.succ0_sat_l(l, n) ∧ fn0_sat_l(l, m, V) ∧ rd_entry0_sat_l(n, q, V) ∧
     (∃ z ∈ l, num0_sat_l[0] (z) ∧ rd_entry0_sat_l(z, p, V)) ∧
     (∀ i ∈ n, ∃ j ∈ l, KP.succ0_sat_l(j, i) ∧ ∃ a ∈ m, ∃ b ∈ m, rd_entry0_sat_l(i, a, V) ∧
       rd_entry0_sat_l(j, b, V) ∧ Sb_at0_d[3] (U, F, b, i, a))⟫
 
-private theoremₛ sg_bind0_delta_l {d} (U n l m F V p q : Term d) : (sg_bind0_m U n l m F V p q).IsDelta0 :=
+theoremₛ sg_bind0_delta_l {d} (U n l m F V p q : Term d) : (sg_bind0_m U n l m F V p q).IsDelta0 :=
   .conj (KP.succ0_delta_l ..) <| .conj (fn0_delta_l ..) <| .conj (rd_entry0_delta_l ..) <|
     .conj (.existsMem _ (.conj (num0_delta_l ..) (rd_entry0_delta_l ..)))
       (.forallMem _ (.existsMem _ (.conj (KP.succ0_delta_l ..) (.existsMem _ (.existsMem _
         (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (sb_at0_delta_l ..))))))))
 
-private theoremₛ sg_bind0_read_l {k} {U n l m F V p q}
+theoremₛ sg_bind0_read_l {k} {U n l m F V p q}
     (tr : M.TransitiveSet U) (fU : M.mem F U) (nl : M.SuccessorOf l n) :
     Sg_bind0_d k U n l m F V p q ↔ Sg_bind_d (kp_pair_l k) n m F V p q := by
   simp only [Sg_bind0_d, sb_at0_read_l tr fU]
@@ -35,8 +35,7 @@ private theoremₛ sg_bind0_read_l {k} {U n l m F V p q}
     have eq := Structure.SuccessorOf.eq k.1 nl' nl
     subst l'
     refine ⟨nl,fn0_of_function_l k fn,nq,⟨z,fn.input_mem_of_pairMember zp,ze,zp⟩,fun i hi => ?_⟩
-    obtain_dep ⟨j,jl,ij,a,b,ia,jb,h⟩ := rows i hi
-    exact ⟨j,jl,ij,a,fn.output_mem_of_pairMember ia,b,fn.output_mem_of_pairMember jb,ia,jb,h⟩
+    chaseₛ
 
 variable (k : M.Models KP) in
 set_predicate Sg_query0_d / sg_query0_m (U D t n m F V W j u k₀ r q) in M using k, k.1 :=

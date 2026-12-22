@@ -155,8 +155,7 @@ theoremₛ Et_flat_d.limit_ordinal_cut_l
     obtain_dep ⟨k,hk,ky⟩ := (initial y).mp (((union y).mp (fn.output_mem_of_pairMember iy)).resolve_left nB)
     exact (en.1.2 j k y jy ky).symm ▸ hk
   · rintro ⟨xb,t,tx⟩
-    obtain_dep ⟨l,_,r,_,s,rs,rx,good⟩ := terms.sh30_internal_l z hw lim blim βκ measure large
-      alphabet words hom seeds en inc edge initial xb tx
+    obtain_dep ⟨l,_,r,_,s,rs,rx,good⟩ := fillₛ terms.sh30_internal_l via []
     exact ⟨lim.1.transitive b bκ x xb,r,(read r x).mpr ⟨rx,l,s,rs,fun i y iy => (union y).mpr (good i y iy)⟩⟩
 
 end YesMetaZFC.SetTheory.Internal
