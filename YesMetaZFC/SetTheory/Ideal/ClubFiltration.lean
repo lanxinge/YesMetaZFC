@@ -98,17 +98,7 @@ theoremₛ oc_filtration_agree_l (Z) {ω κ X Y F G}
     have eu := ff.1.2 j U U' ju ju'
     have ev := gg.1.2 j V V' jv jv'
     subst U' V'
-    have ki := closed j k ji jk
-    exact ⟨fun x xv => ff.2.2.2.1 k i A' A ki ka ia x (vA x xv),
-      fun x xu xy => gg.2.2.2.1 k i B' B ki kb ib x (uB x xu xy)⟩
-  constructor
-  · intro xb
-    obtain ⟨j,ji,V,jv,xv⟩ := (gg.2.2.2.2.1 i B lim ib x).mp xb
-    obtain ⟨U,ju⟩ := (ff.2.1 j).mp (ko.transitive i ik j ji)
-    exact ⟨(cross ji ju jv).1 x xv,(gg.2.2.1 i B ib).1 x xb⟩
-  · rintro ⟨xa,xy⟩
-    obtain ⟨j,ji,U,ju,xu⟩ := (ff.2.2.2.2.1 i A lim ia x).mp xa
-    obtain ⟨V,jv⟩ := (gg.2.1 j).mp (ko.transitive i ik j ji)
-    exact (cross ji ju jv).2 x xu xy
+    chaseₛ [ff.2.2.2, gg.2.2.2]
+  chaseₛ [gg.2.2.2.2, ff.2, ff.2.2.2.2, gg.2]
 
 end YesMetaZFC.SetTheory.Ideal

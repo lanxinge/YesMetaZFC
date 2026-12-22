@@ -50,8 +50,7 @@ theoremₛ increasing_finite_cover_l (hZF : M.Models ZF) {ω V F Z k s}
         rcases (succ i).mp hi with hi | eq
         · exact yu v (bound i hi v iv)
         · have eq := hZF.1.eq_of_same_members i n eq
-          subst i
-          exact seq.2.2 n active x hx v (seq.bound_l iv).2 nx iv ▸ tu x xt
+          chaseₛ
       · refine ⟨m, hm, Y, my, fun i hi x ix => ?_⟩
         rcases (succ i).mp hi with hi | eq
         · exact bound i hi x ix

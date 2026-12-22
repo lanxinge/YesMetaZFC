@@ -41,8 +41,7 @@ theoremₛ ZFC.fc_club_hull_l (hZFC : M.Models ZFC) {ω X S T D K C A} (hω : M.
   have inc := ZF.cc_increasing_of_successor_l I hZF hω hQ (fun i j B E hj hi he => by
     obtain_dep ⟨V, hv, hV⟩ := step hj hi he
     exact fun x hx => hV x ((hv x).mpr (Or.inl hx)))
-  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
-  obtainₛ N, hN := ⟪⋃Y⟫
+  letₛ N := ⟪⋃(ranₛ(Q) as Y)⟫
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hY B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hY B).mpr ⟨i, hi⟩, hx⟩⟩

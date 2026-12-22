@@ -72,10 +72,9 @@ theoremₛ bl_selector_max_l (Z : M.Models ZFC) {ω P C D L} (hC)
     obtain ⟨bf, sub, _⟩ := bl_selector_bij_l I hC hf hr
     refine ⟨sub, fun ⟨n, hn, r, hr⟩ => hi ?_⟩
     exact ⟨n, hn, ZF.exists_compositionInjection h I bf.1 hr⟩
-  obtainₛ P', hP := ⟪𝒫(ω)⟫
-  obtainₛ X, hX := ⟪W ∈ P' | Bl_ad_select_d(ω, C, D, L, W)⟫ using I
+  letₛ X := ⟪W ∈ (𝒫(ω) as P') | Bl_ad_select_d(ω, C, D, L, W)⟫ using I
   have sel W : M.mem W X ↔ Bl_ad_select_d I ω C D L W := by
-    exact (hX W).trans ((and_congr (hP W) Iff.rfl).trans ⟨And.right, fun hx => ⟨(infinite W hx.1).1, hx⟩⟩)
+    exact (hX W).trans ((and_congr (hP' W) Iff.rfl).trans ⟨And.right, fun hx => ⟨(infinite W hx.1).1, hx⟩⟩)
   obtainₛ Q, ad := ⟪A ∈ 𝒫(X) | Fe_ad_d(ω, A)⟫ using I
   obtain ⟨R, hr, max⟩ := ZFC.ch_max_subset_l I Z (X := X) (Q := Q)
     (fun A B hb sub => (ad A).mpr ⟨fun x hx => ((ad B).mp hb).1 x (sub x hx),

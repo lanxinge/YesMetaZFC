@@ -30,8 +30,7 @@ private theoremₛ os_complement_family_l (Z : M.Models ZFC) {θ S D}
   let ρ : Env M 1 := ⟨fun _ => S,fun _ => S⟩
   have sat A V : φ.denote ρ A V ↔ Os_compl_of_d S A V := readₛ os_compl_of_sat_l ..
   obtain ⟨_,G,g,view⟩ := ZFC.collect_choice_l I Z φ ρ D (by
-    intro A _
-    exact (KP.difference_exists_d (ZF.modelsKP h) A S).imp fun V v => (sat A V).mpr v)
+    balance [KP.difference_exists_d, ZF.modelsKP, sat])
   obtainₛ E, r := ⟪ranₛ(G)⟫
   have view' V : M.mem V E ↔ ∃ A, M.mem A D ∧ Os_compl_of_d S A V := by
     refine (r V).trans ⟨fun ⟨A,av⟩ => ⟨A,g.input_mem_of_pairMember av,(sat A V).mp (view A V av)⟩,?_⟩

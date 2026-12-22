@@ -78,8 +78,7 @@ theoremₛ ct_height_l {ω δ V P R} (hw : M.IsOmega ω)
     obtain_dep ⟨α,hα,h⟩ := (ef δ (π a)).mp ah
     have oα := reg.isCardinal.1.mem hα
     obtain_dep ⟨s,B,F,v,_,_,be,iv,count,_,_⟩ :=
-      ct_seed_collapse_l CM hw woodin rank carrier order generic e ei ef ground π pi pf copies
-        (ZF.v_ordinal_mem_l I Z rank hα) oα.transitive
+      (fillₛ ct_seed_collapse_l via [copies, ZF.v_ordinal_mem_l I Z rank hα, oα.transitive])
     have au := pi (h.symm.trans be.symm)
     have vu := (ft_image_eq_l Z order generic points iv iu).mpr rfl
     exact au ▸ vu ▸ count

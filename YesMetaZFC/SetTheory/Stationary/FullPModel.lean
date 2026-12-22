@@ -47,8 +47,7 @@ theoremₛ Fe_collapse_d.equality_l {p r x y}
   constructor
   · intro eq
     have bd := (pB.equality_l hZF order generic quot rD).mp eq
-    exact iso.function.2.2 D (iso.function.bound_l Dy).1 x (iso.function.bound_l Bx).2
-      y (iso.function.bound_l Dy).2 (bd ▸ Bx) Dy
+    chaseₛ [iso]
   · intro eq
     exact (pB.equality_l hZF order generic quot rD).mpr
       (iso.injective B (iso.function.bound_l Bx).1 D (iso.function.bound_l Dy).1 y
@@ -76,8 +75,7 @@ theoremₛ Fe_collapse_d.predecessors_l ..
     E.mem y x ↔ ∃ r, (N).mem r p ∧ Fe_collapse_d hZF order generic e V q f r y := by
   constructor
   · intro yx
-    obtain_dep ⟨r,_,ry⟩ := fe_collapse_backward_l hZF order generic quot iso carrier image
-      (iso.transitive x (h.target_l hZF order generic iso) y yx)
+    obtain_dep ⟨r,_,ry⟩ := fillₛ fe_collapse_backward_l via [iso.transitive x (h.target_l hZF order generic iso) y yx]
     exact ⟨r,by balance [Iff.mpr, ry.member_l] ,ry⟩
   · rintro ⟨r,rp,ry⟩
     balance [Iff.mp, ry.member_l]

@@ -37,8 +37,7 @@ theoremₛ ZF.mem_hull_l (hZF : M.Models ZF) {C : OrderedPairConvention}
   have ho : M.IsClassFunctionOnTransfiniteSequences I (φ.denote ρ) := by
     rintro F ⟨a, ha⟩
     obtainₛ R, hR := ⟪ranₛ(F)⟫ via ha.2
-    obtainₛ S, hS := ⟪⋃R⟫
-    obtainₛ T, hT := ⟪⋃S⟫
+    letₛ T := ⟪⋃(⋃R as S)⟫
     obtainₛ v, hv := ⟪T ∪ {x}⟫
     have h : Hull_step_d M I x F v := by
       intro z

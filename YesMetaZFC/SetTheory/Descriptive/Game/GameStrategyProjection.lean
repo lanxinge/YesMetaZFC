@@ -188,24 +188,8 @@ theoremₛ Gm_strategy_d.to_cg_win_l
       have hsO : M.mem s O := (turnsO s).mpr
         ⟨hsF, ⟨n, hn, by balance [fn0_of_function_l] , hown⟩⟩
       have hτ : Rd_entry_d s v τ := hg n hn hodd s cut v point
-      rcases (spec s v).mp hτ with ⟨_, hσ | hdefault⟩
-      · exact hσ.2
-      · exact (hdefault.1 hsO).elim
-    · intro hc n hn hodd s cut v point
-      have finite := cut.isSetFunctionFromTo
-        (fn0_function_l (ZF.modelsKP hZF) input)
-        (hw.transitive (ZF.modelsKP hZF) n hn)
-      have hsF := (space s).mpr ⟨n, hn, finite⟩
-      have hodd' : ¬ M.mem n J := by
-        simpa only [Bool.false_eq_true, ↓reduceIte] using hodd
-      have own : Gm_turn_d (kp_pair_l (ZF.modelsKP hZF)) false ω n := by
-        change ¬ Gm_even_d (kp_pair_l (ZF.modelsKP hZF)) ω n
-        intro even
-        exact hodd' ((turns n).mpr ⟨hn, even⟩)
-      have hsO : M.mem s O := (turnsO s).mpr
-        ⟨hsF, ⟨n, hn, by balance [fn0_of_function_l] , own⟩⟩
-      have hσ : Rd_entry_d s v σ := by balance [hc n]
-      exact (spec s v).mpr ⟨hsF, Or.inl ⟨hsO, hσ⟩⟩
+      chaseₛ
+    · chaseₛ
   intro hW
   exact (produce f input (follow_eq.mp follows)) ((payoff f).mp hW).2
 

@@ -41,8 +41,7 @@ theoremₛ ft_constant_refine_l (hZFC : M.Models ZFC) {ω δ V A X f q}
   obtain ⟨condition, belowT⟩ := ft_stationary_refine_l I hZF hω hV
     ⟨hqV, Y, S, hY, stationary⟩ hY subT hT
   have values z (hz : M.mem z T) : ∃ a, M.mem a A ∧ Sp_inter_d X z a ∧ M.PairMember I a x f := by
-    obtain_dep ⟨_, a, hza, hax⟩ := (comp z x).mp ((fiber z).mp hz).2
-    exact ⟨a, hg.output_mem_of_pairMember hza, ((graph z a).mp hza).2, hax⟩
+    chaseₛ
   obtain ⟨z, hz⟩ := hT.2.2.1
   obtain_dep ⟨a, _, _, hax⟩ := values z hz
   exact_pack ⟨T, condition, subT, belowT, x, hf.output_mem_of_pairMember hax, values⟩

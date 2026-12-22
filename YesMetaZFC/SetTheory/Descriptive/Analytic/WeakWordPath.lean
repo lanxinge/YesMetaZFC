@@ -77,8 +77,7 @@ theoremₛ aw_path_length_l (ext sep)
       · rcases (ij k).mp kji with lt | eq
         · exact fun p hp => st p (facts.2 k lt u uT ku p hp)
         · have e := ext.eq_of_same_members k i eq
-          subst k
-          exact (path.2.2 i iw s sT u uT is ku) ▸ st
+          chaseₛ
   intro j t jt
   have jT := path.bound_l jt
   obtain_dep ⟨a,b⟩ := all j jT.1 t jT.2 jt

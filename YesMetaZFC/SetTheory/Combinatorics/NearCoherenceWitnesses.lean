@@ -123,8 +123,7 @@ theoremₛ ev_near_witnesses_l (Z : M.Models ZFC) {ω P N d D} (hw hP) (hN : M.I
   obtain ⟨z, hz, zw⟩ := hw.1.1
   obtain ⟨o, zo, ow⟩ := hw.1.2 z zw
   have zo' : z ≠ o := fun e => hz z (e.symm ▸ zo.predecessor_mem)
-  obtainₛ B, hB := ⟪{z, o}⟫
-  obtainₛ E, hE := ⟪D × B⟫ using I
+  letₛ E := ⟪D × ({z, o} as B)⟫ using I
   have eSize := ZF.infinite_product_l I h hw di ds (by
     obtain ⟨g, hg⟩ := di.2
     obtainₛ u, hu := ⟪B ↪ ω⟫ using I via

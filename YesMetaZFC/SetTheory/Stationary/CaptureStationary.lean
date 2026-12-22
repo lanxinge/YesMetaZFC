@@ -141,10 +141,9 @@ theoremₛ sh14_closed_point_l {b S F} (condition : Ct_cond_d 𝕀 ω V b)
 theoremₛ sh14_below_stationary_l .. (condition) :
     ∃ S A, Cs_stationary_d 𝕀 ω U S A ∧
       ∀ X, M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-  obtainₛ P, power := ⟪𝒫(U)⟫
-  obtainₛ A, sep := ⟪X ∈ P | Sh14_d(ω, η, U, X) ∧ b ∈ X ∧ ∃ t ∈ b, Ch_hit_d(b, X, t)⟫ using 𝕀
+  letₛ A := ⟪X ∈ (𝒫(U) as P) | Sh14_d(ω, η, U, X) ∧ b ∈ X ∧ ∃ t ∈ b, Ch_hit_d(b, X, t)⟫ using 𝕀 with sep
   have read X : M.mem X A ↔ Sh14_d 𝕀 ω η U X ∧ M.mem b X ∧ ∃ t, M.mem t b ∧ Ch_hit_d b X t := by
-    exact (sep X).trans ((and_congr (power X) Iff.rfl).trans
+    exact (sep X).trans ((and_congr (hP X) Iff.rfl).trans
       ⟨And.right,fun h => ⟨h.1.1.subset_l 𝕀,h⟩⟩)
   obtain_dep ⟨S,space⟩ := ZF.fseq_space_exists_l 𝕀 Z₀ hω U
   have meet F (test : M.IsSetFunctionFromTo 𝕀 F S U) : ∃ X, M.mem X A ∧ Fs_closed_d 𝕀 ω F X := by

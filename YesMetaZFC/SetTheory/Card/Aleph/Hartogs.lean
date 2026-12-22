@@ -166,9 +166,7 @@ theorem exists_hartogsNumber
     subst firstOrdinal
     subst secondOrdinal
     balance [Structure.SuccessorOf.eq, hZF.1]
-  rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.hartogsSuccessorValue 𝒞)
-      sourceEnv wellOrderCodes
-      hSuccessorTotal hSuccessorUnique with
+  rcases (fillₛ exists_functionalImageOn via [hSuccessorTotal]) with
     ⟨successors, hSuccessors⟩
   rcases KP.exists_union (modelsKP hZF) successors with
     ⟨hartogs, hHartogsUnion⟩
@@ -193,8 +191,7 @@ theorem exists_hartogsNumber
           ℳ.mem α hartogs := by
     intro α hα hαSource
     rcases hαSource with ⟨function, hInjection⟩
-    rcases exists_wellOrderRealization_of_ordinalInjection
-        hZF 𝕀 hα hInjection with
+    rcases (fillₛ exists_wellOrderRealization_of_ordinalInjection via []) with
       ⟨carrier, relation, hCarrierSubset,
         hRelationOn, hOrder, hType⟩
     have hRelationSubsetProduct :
@@ -255,8 +252,7 @@ theorem exists_hartogsNumber
       ⟨carrierToSource, hCarrierToSource⟩
     rcases hOrdinalCarrier with
       ⟨ordinalToCarrier, hOrdinalToCarrier⟩
-    rcases exists_compositionInjection hZF 𝕀
-        hOrdinalToCarrier hCarrierToSource with
+    rcases (fillₛ exists_compositionInjection via [hCarrierToSource]) with
       ⟨ordinalToSource, hOrdinalToSource⟩
     rcases (hSuccessor α).mp hαSuccessor with
       hαOrdinal | hSame
@@ -264,8 +260,7 @@ theorem exists_hartogsNumber
         hOrdinal.transitive α hαOrdinal
       rcases exists_inclusionInjection hZF 𝕀 hαSubsetOrdinal with
         ⟨αToOrdinal, hαToOrdinal⟩
-      rcases exists_compositionInjection hZF 𝕀
-          hαToOrdinal hOrdinalToSource with
+      rcases (fillₛ exists_compositionInjection via [hOrdinalToSource]) with
         ⟨αToSource, hαToSource⟩
       exact ⟨αToSource, hαToSource⟩
     · have hαEq :=
@@ -299,8 +294,7 @@ theorem isCardinal
     ⟨αToSource, hαToSource⟩
   rcases hEquinumerous.symm hZF 𝕀 with
     ⟨hartogsToα, hHartogsToα⟩
-  rcases ZF.exists_compositionInjection hZF 𝕀
-      hHartogsToα.1 hαToSource with
+  rcases (fillₛ ZF.exists_compositionInjection via [hHartogsToα.1]) with
     ⟨hartogsToSource, hHartogsToSource⟩
   exact hHartogs.not_cardinalLessOrEqual (ZF.modelsKP hZF) ⟨hartogsToSource, hHartogsToSource⟩
 end Structure.IsHartogsNumber

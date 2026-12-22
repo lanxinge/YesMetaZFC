@@ -34,9 +34,8 @@ theoremₛ pseq_sat_l (hE : Extensional M) {d} (ρ : Env M d) (ω B J C H : Term
 
 theoremₛ pseq_exists_l (hZF : M.Models ZF) {ω B J C} (hω : M.IsOmega ω) (hC : M.MemberSubset C B) :
     ∃ H, Pseq_d I ω B J C H := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ (via [pstep_exists_l I hZF B J, pstep_unique_l I hZF.1]) F, hF, he :=
-    ⟪D ∈ P ↦ E ∈ P | Pstep_d(B, J, D, E)⟫ using I
+  letₛ (via [pstep_exists_l I hZF B J, pstep_unique_l I hZF.1]) F := ⟪D ∈ (𝒫(B) as P) ↦ E ∈ P |
+    Pstep_d(B, J, D, E)⟫ using I with hF, he
   case bound => exact fun D E _ h => (hP E).mpr (h.elim fun _ h => fun x hx => ((h.2 x).mp hx).1)
   obtain_dep ⟨H, hH, hz, hs⟩ := ZFC.iterate_l I hZF hω hF ((hP C).mpr hC)
   exact_pack ⟨H, hH.1, hH.2.1, fun n D h => (hP D).mp (hH.output_mem_of_pairMember h), hz,
@@ -63,8 +62,7 @@ theoremₛ pval_exists_unique_l (hZF) {ω B J n C} (hω)
     (hn : M.mem n ω) (hC) :
     ∃ D, Pval_d I ω B J n C D ∧ ∀ E, Pval_d I ω B J n C E → E = D := by
   obtain_dep ⟨H, hH⟩ := pseq_exists_l I hZF (J := J) hω hC
-  obtain_dep ⟨D, hD⟩ := (hH.dom n).mp hn
-  exact ⟨D, ⟨H, hH, hD⟩, fun E ⟨G, hG, hE⟩ => pseq_agree_l I hZF hω hG hH n hn E D hE hD⟩
+  balance [pseq_agree_l] via [(hH.dom n).mp hn]
 
 theoremₛ pval_unique_l (hZF) {ω B J n C D E} (hω)
     (h : Pval_d I ω B J n C D) (k : Pval_d I ω B J n C E) : D = E := by

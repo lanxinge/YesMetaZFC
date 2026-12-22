@@ -191,8 +191,7 @@ theoremₛ ns_normal_l .. (I hZFC) (hω hωκ hκ hJ) :
   obtain_dep ⟨α, hαS, hαD⟩ := ((ns_pos_iff_stationary_l hJ S).mp hS).2 D hD
   obtain_dep ⟨β, _, hαβ⟩ := hr.2.1 α hαS
   have hβα := hreg α β hαS hαβ
-  have hακ := hS.1 α hαS
-  have hβκ := hκ.isCardinal.1.transitive α hακ β hβα
+  have hβκ : M.mem β κ := by chaseₛ
   obtain_dep ⟨Cβ, _, hβCβ⟩ := hG0.2.1 β hβκ
   obtain_dep ⟨_, hav⟩ := (hφ β Cβ).mp (hGsat β Cβ hβCβ)
   balance [hav, (((specD α).mp hαD).2 β Cβ hβα hβCβ)]

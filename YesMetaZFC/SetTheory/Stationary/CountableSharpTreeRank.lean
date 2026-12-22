@@ -120,9 +120,7 @@ theoremₛ Cr_force_cover_d.truth_l {P Q w Y F T S}
     exact ((ground _).unique_l O Z g ⟨b,τ i,hb,check i,vy⟩).symm ▸ vy
   have sat := (forcing_closed_truth_l Z O g cr_tree_total_m cr_tree_total_m_freeClosed ξ η value).mp ⟨b,hb,force⟩
   have read := (cr_tree_total_sat_l (preserves_zf_l O Z g) η).mp sat
-  have eq : η.bound = (fun i => [j w,j Y,j F,j T,j S].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))
-  exact eq ▸ read
+  balance via []
 
 /-- 可数背景中，传递源的任何正条件都强迫原树覆盖。
     若某条件失败，先在源中加强至否定，再让背景泛型实际接受该加强。 -/
@@ -149,8 +147,7 @@ theoremₛ cr_force_cover_countable_pull_l {c X R}
   let h := g.ground_pull_l (ZF.modelsKP ZN) Z.1 Subtype.val ni nf
   obtain_dep ⟨j,jc,jf,ji⟩ := check_map_l O Z g gq
   have ground t := (gval_check_map_l O Z g gq j jc t (j t)).mpr rfl
-  obtain_dep ⟨k,kg,covered⟩ := cr_tree_local_extension_l CM src tr CN w P Q H Y F T S
-    hw pair space pos neg O O₀ g j ji jf ground (cover.truth_l CM O g j ground)
+  obtain_dep ⟨k,kg,covered⟩ := fillₛ cr_tree_local_extension_l via [cover.truth_l CM O g j ground]
   have gb : (G ∘ Subtype.val) b := h.upward q b gq hb hq.2.2
   let L := extension_l N ZN P Q P (G ∘ Subtype.val)
   let η : Env L 5 := ⟨fun i => k ([w,Y,F,T,S].get i),fun _ => k b⟩

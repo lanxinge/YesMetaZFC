@@ -216,8 +216,7 @@ theorem exists_setRelationOn_of_denote
       subst selectedLeft
       subst selectedRight
       balance via []
-    · rintro ⟨left, hLeft, right, hRight, hCode, hValue⟩
-      balance via []
+    · chaseₛ
   have hSetRelation : ℳ.IsSetRelation 𝕀 relation := by
     intro pair hPair
     rcases (hRelationMember pair).mp hPair with
@@ -286,8 +285,7 @@ theorem exists_restriction {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     rcases 𝕀.injective hCode hSelectedCode with
       ⟨hInputEq, hOutputEq⟩
     subst selectedInput
-    subst selectedOutput
-    exact ⟨hSelectedInput, pair, hCode, hPairRelation⟩
+    balance via []
   · rintro ⟨hInput, pair, hCode, hPair⟩
     exact
       ⟨pair, hCode, (hRestrictionSemantic pair).mpr
@@ -348,9 +346,7 @@ theorem exists_setFunctionFromTo_of_denote
         ⟨graphOutput, hValue, hGraphCode⟩
       rcases 𝕀.injective hPairCode hGraphCode with
         ⟨hInputEq, hOutputEq⟩
-      subst sourceInput
-      subst graphOutput
-      exact ⟨hSourceInput, hValue⟩
+      chaseₛ
     · rintro ⟨hInput, hValue⟩
       rcases 𝕀.total input output with ⟨pair, hPairCode⟩
       refine ⟨pair, hPairCode, (hFunctionMembers pair).mpr ?_⟩
@@ -372,11 +368,8 @@ theorem exists_setFunctionFromTo_of_denote
   have hDomain : ℳ.IsDomainOf 𝕀 source function := by
     intro input
     constructor
-    · intro hInput
-      rcases hTotal input hInput with ⟨output, hOutput⟩
-      exact ⟨output, (hPairMember input output).mpr ⟨hInput, hOutput⟩⟩
-    · rintro ⟨output, hOutput⟩
-      exact ((hPairMember input output).mp hOutput).1
+    · chaseₛ
+    · chaseₛ
   have hIntoTarget :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output target ∧
@@ -447,16 +440,7 @@ theorem exists_compositionInjection
   rcases exists_compositionFunction hZF 𝕀 hFirst.1 hSecond.1 with
     ⟨composition, hComposition, hPairs⟩
   refine ⟨composition, hComposition, ?_⟩
-  intro firstInput secondInput output hFirstPair hSecondPair
-  rcases (hPairs firstInput output).mp hFirstPair with
-    ⟨_, firstMiddle, hFirstInput, hFirstOutput⟩
-  rcases (hPairs secondInput output).mp hSecondPair with
-    ⟨_, secondMiddle, hSecondInput, hSecondOutput⟩
-  have hMiddleEq :=
-    hSecond.2 firstMiddle secondMiddle output
-      hFirstOutput hSecondOutput
-  subst secondMiddle
-  balance [hFirst.2]
+  chaseₛ
 /-- 可定义值关系若还满足输入单射性，就生成模型内部单射。 -/
 theorem exists_setInjectionFromTo_of_denote
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -477,13 +461,10 @@ theorem exists_setInjectionFromTo_of_denote
       first = second) :
     ∃ function,
       ℳ.IsSetInjectionFromTo 𝕀 function source target := by
-  rcases exists_setFunctionFromTo_of_denote
-      hZF 𝕀 schema env hTotal hUnique hTarget with
+  rcases (fillₛ exists_setFunctionFromTo_of_denote via [𝕀]) with
     ⟨function, hFunction, hPairMember⟩
   refine ⟨function, hFunction, ?_⟩
-  intro first second output hFirst hSecond
-  exact hInjective first second output ((hPairMember first output).mp hFirst).1 ((hPairMember second output).mp hSecond).1
-    ((hPairMember first output).mp hFirst).2 ((hPairMember second output).mp hSecond).2
+  chaseₛ
 /-- 可定义值关系若在目标上满射，就生成模型内部双射。 -/
 theorem exists_setBijectionFromTo_of_denote
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -506,16 +487,12 @@ theorem exists_setBijectionFromTo_of_denote
         schema.denote env input output) :
     ∃ function,
       ℳ.IsSetBijectionFromTo 𝕀 function source target := by
-  rcases exists_setFunctionFromTo_of_denote
-      hZF 𝕀 schema env hTotal hUnique hTarget with
+  rcases (fillₛ exists_setFunctionFromTo_of_denote via [𝕀]) with
     ⟨function, hFunction, hPairMember⟩
   refine ⟨function, ⟨hFunction, ?_⟩, ?_⟩
-  · intro first second output hFirst hSecond
-    exact hInjective first second output ((hPairMember first output).mp hFirst).1 ((hPairMember second output).mp hSecond).1
-      ((hPairMember first output).mp hFirst).2 ((hPairMember second output).mp hSecond).2
+  · chaseₛ
   · intro output hOutput
-    rcases hSurjective output hOutput with ⟨input, hInput, hValue⟩
-    exact ⟨input, hInput, (hPairMember input output).mpr ⟨hInput, hValue⟩⟩
+    chaseₛ
 /-- 任意集合上的恒等关系可收集为模型内部双射。 -/
 theorem exists_identityBijection
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -526,8 +503,7 @@ theorem exists_identityBijection
     bound := Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setBijectionFromTo_of_denote
-      hZF 𝕀 Definitional.Project.BinarySchema.identityValue env
+  refine_balance [exists_setBijectionFromTo_of_denote, Definitional.Project.BinarySchema.identityValue]
   · intro input _
     exact ⟨input, (Definitional.Project.Formula.denote_identityValue_iff
         hZF.1 env input input).mpr rfl⟩
@@ -556,10 +532,7 @@ theorem exists_inclusionInjection
     ⟨function, hIdentity⟩
   refine ⟨function, ⟨⟨hIdentity.1.1.1, hIdentity.1.1.2.1, ?_⟩,
     hIdentity.1.2⟩⟩
-  intro input hInput
-  rcases hIdentity.1.1.2.2 input hInput with
-    ⟨output, hOutput, hPair⟩
-  exact ⟨output, by balance [hSubset] , hPair⟩
+  chaseₛ
 /-- 任意固定目标值都给出从源集到目标集的常值函数。 -/
 theorem exists_constantFunction
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -602,16 +575,13 @@ theorem exists_bijectionBetweenSingletons
     ⟨function, hFunction, hPairs⟩
   refine ⟨function, ⟨hFunction, ?_⟩, ?_⟩
   · intro first second output hFirst hSecond
-    have hFirstSource :=
-      hFunction.input_mem_of_pairMember hFirst
-    have hSecondSource :=
-      hFunction.input_mem_of_pairMember hSecond
+    have hFirstSource : ℳ.mem first source := by chaseₛ
+    have hSecondSource : ℳ.mem second source := by chaseₛ
     exact ((hSource first).mp hFirstSource).trans <| ((hSource second).mp hSecondSource).symm
   · intro output hOutput
     have hOutputEq := (hTarget output).mp hOutput
     have hSourceValue : ℳ.mem sourceValue source := (hSource sourceValue).mpr rfl
-    refine ⟨sourceValue, hSourceValue, (hPairs sourceValue output).mpr ?_⟩
-    exact ⟨hSourceValue, hOutputEq⟩
+    chaseₛ
 /-- 模型内部双射的逆关系可收集，并保留精确的反向图刻画。 -/
 theorem exists_inverseBijectionWithPairs
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -798,12 +768,8 @@ theorem functionFromTo_of_disjoint
     · intro hInput
       rcases (hSourceUnion input).mp hInput with
         hInputLeft | hInputRight
-      · rcases hLeft.2.2 input hInputLeft with
-          ⟨output, _, hPair⟩
-        exact ⟨output, (hPairs input output).mpr <| Or.inl hPair⟩
-      · rcases hRight.2.2 input hInputRight with
-          ⟨output, _, hPair⟩
-        exact ⟨output, (hPairs input output).mpr <| Or.inr hPair⟩
+      · chaseₛ
+      · chaseₛ
     · rintro ⟨output, hPair⟩
       rcases (hPairs input output).mp hPair with
         hPairLeft | hPairRight
@@ -815,12 +781,8 @@ theorem functionFromTo_of_disjoint
   intro input hInput
   rcases (hSourceUnion input).mp hInput with
     hInputLeft | hInputRight
-  · rcases hLeft.2.2 input hInputLeft with
-      ⟨output, hOutput, hPair⟩
-    exact ⟨output, hOutput, (hPairs input output).mpr <| Or.inl hPair⟩
-  · rcases hRight.2.2 input hInputRight with
-      ⟨output, hOutput, hPair⟩
-    exact ⟨output, hOutput, (hPairs input output).mpr <| Or.inr hPair⟩
+  · chaseₛ
+  · chaseₛ
 end Structure.IsUnionOfTwo
 end SetTheory
 end YesMetaZFC

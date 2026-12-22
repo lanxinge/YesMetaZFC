@@ -37,10 +37,9 @@ set_predicate Bh_badset_d / bh_badset_m (ω κ K U E A) in M using I :=
 /-- 坏壳族由真实幂集分离构造，并非待调用者提供的未知集合。 -/
 theoremₛ bh_badset_exists_l (hZF : M.Models ZF) (ω κ K U E : M.Domain) :
     ∃ A, Bh_badset_d I ω κ K U E A := by
-  obtainₛ P, power := ⟪𝒫(U)⟫
-  obtainₛ A, sep := ⟪Z ∈ P | Bh_bad_d(ω, κ, K, U, E, Z)⟫ using I
+  letₛ A := ⟪Z ∈ (𝒫(U) as P) | Bh_bad_d(ω, κ, K, U, E, Z)⟫ using I with sep
   refine ⟨A,fun Z => (sep Z).trans ?_⟩
-  exact ⟨And.right,fun h => ⟨(power Z).mpr (h.1.subset_l I),h⟩⟩
+  exact ⟨And.right,fun h => ⟨(hP Z).mpr (h.1.subset_l I),h⟩⟩
 
 /-- 整个坏壳集合的秩界只需载体位于极限窗口。 -/
 theoremₛ Bh_badset_d.rank_l (hZF) {ω κ K U E A ℓ V}

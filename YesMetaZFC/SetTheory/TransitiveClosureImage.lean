@@ -35,9 +35,7 @@ private theoremₛ tc_op_sat_l (k ρ) (F Y : M.Domain) :
 private theoremₛ tc_op_total_l (k ρ F) :
     ∃ Y, tc_op_s.schema.denote ρ F Y := by
   obtain_dep ⟨R, hR⟩ := rd_fun_exists_l k .range F F F
-  obtainₛ B, hB := ⟪⋃R⟫
-  obtainₛ C, hC := ⟪⋃B⟫
-  obtainₛ Y, hY := ⟪(ρ.bound 0) ∪ C⟫
+  letₛ Y := ⟪(ρ.bound 0) ∪ (⋃(⋃R as B) as C)⟫
   exact ⟨Y, (tc_op_sat_l k ..).mpr ⟨R, hR, B, hB, C, hC, hY⟩⟩
 
 private theoremₛ tc_op_det_l (k ρ) (F Y Z : M.Domain)

@@ -30,8 +30,7 @@ theoremₛ bh_elem_native_l (w U Z : (𝒩).Domain) (hω : M.IsOmega w.val) :
       by balance [image_ssub_l] ,
       by balance [Iff.mp, image_selem_iff_l, Subtype.val]⟩
   · rintro ⟨c,R,d,S,model,sub,elem⟩
-    obtain_dep ⟨a,Q,b,T,ma,sb,eb,_,_⟩ := rt_selem_recover_l hZF trans nn native hω
-      w.property U.property Z.property model sub elem
+    obtain_dep ⟨a,Q,b,T,ma,sb,eb,_,_⟩ := fillₛ rt_selem_recover_l via [native, w.property, U.property, Z.property]
     exact_pack ⟨a,Q,b,T,ma,sb,eb⟩
 
 variable {ℓ V : M.Domain} (limit : M.IsLimitOrdinal ℓ)

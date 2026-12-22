@@ -51,8 +51,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
     exact ⟨f, (sat i f).mpr ⟨A, ia, fm⟩⟩)
   obtainₛ R, rr := ⟪κ × P⟫ using I
   let ψ : UnarySchema 1 := {code := closedₛ (nv_assigned_exists_m (𝒞 := 𝒞) (.bound 1) .newest)}
-  let η : Env M 1 := ⟨fun _ => F, fun _ => F⟩
-  have asg p : ψ.denote η p ↔ Nv_assigned_exists_d I F p := readₛ nv_assigned_exists_sat_l I ..
+  have asg p : ψ.denote envₛ[F] p ↔ Nv_assigned_exists_d I F p := readₛ nv_assigned_exists_sat_l I ..
   obtainₛ D, dd := ⟪p ∈ R | asg(p)⟫
   have assigned p : M.mem p D ↔ ∃ i X B, Nv_assigned_d I F p i X B := by
     refine (dd p).trans ⟨fun hp => hp.2, fun hp => ⟨?_, hp⟩⟩
@@ -78,15 +77,13 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
         M.IsSetInjectionFromTo I f E A ∧ M.mem a ν ∧ Sp_inf_d I ω Y ∧ M.MemberSubset Y B ∧
         (∀ b V, M.PairMember I b V g → a ≠ b → Fe_orth_d I ω Y V) := by
     obtain ⟨X, p, g, pp, pg, ay⟩ := data
-    obtain ⟨i', X', B, asg, gf, sets, ad⟩ := (view p g).mp (jr p g pg)
-    obtain ⟨pp', f, fi, xb⟩ := asg
+    obtain_dep ⟨i', X', B, ⟨pp', f, fi, xb⟩, gf, sets, ad⟩ := (view p g).mp (jr p g pg)
     obtain ⟨rfl, rfl⟩ := I.injective pp pp'
     obtain ⟨A, ia, E, _, fe, _⟩ := (sat i f).mp (fr i f fi)
     exact ⟨p, g, X, B, f, A, E, pp, pg, ay, fi, xb, ia, fe, gf.input_mem_of_pairMember ay,
       (sets a Y ay).1, (sets a Y ay).2.2, fun b V bv => ad a b Y V ay bv⟩
   refine ⟨J, fun i a Y piece => ?_, fun X xi => ?_, fun i a b Y V y v ne => ?_⟩
-  · obtain ⟨_, _, _, _, _, A, _, _, _, _, _, _, ia, _, av, yi, _⟩ := read piece
-    exact ⟨(mat.sequence.2.2 i).mpr ⟨A, ia⟩, av, yi⟩
+  · chaseₛ
   · obtain ⟨i, A, g, ia, gi, gh⟩ := nv_level_rich_l I Z hw reg wk hP mat xi
     have ik := (mat.sequence.2.2 i).mpr ⟨A, ia⟩
     obtain ⟨f, _, fi⟩ := ff.2.2 i ik
@@ -113,8 +110,7 @@ theoremₛ nv_pieces_l (Z : M.Models ZFC) {ω κ ν P c T} (hw : M.IsOmega ω)
       have eq := fe.2 X X' B xb x'b'
       subst X'
       have eq := I.unique pp qq
-      subst q
-      exact ad b V (jf.1.2 p k g qk pg ▸ bv) ne
+      chaseₛ
     · have orth := (mat.level i A ia).1.2 B (fe.1.output_mem_of_pairMember xb) B' (fe'.1.output_mem_of_pairMember x'b') eq
       obtain ⟨G, fin, o⟩ := orth
       exact ⟨G, fin, fun x xy xv => o x (yb x xy) (vb x xv)⟩

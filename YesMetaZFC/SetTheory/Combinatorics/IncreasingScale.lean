@@ -47,16 +47,15 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
       (ZF.exists_inclusionInjection h I (fun _ => id)) ar (fun f fa =>
         ((a f).mp fa).imp fun j jf => ⟨rf.input_mem_of_pairMember jf,jf⟩)
     obtain ⟨ℓ,lk,inf,_,il⟩ := ZF.common_cardinal_l I h kc wk wk ik
-    obtainₛ V, v := ⟪{p}⟫
-    obtainₛ B, b := ⟪A ∪ V⟫
+    letₛ B := ⟪A ∪ ({p} as V)⟫ with b
     have bs : M.CardinalLessOrEqual I B ℓ := by
       obtain ⟨f,fi⟩ := size
       obtain ⟨g,gi⟩ := il
       exact ZF.infinite_insert_l I h hw inf (ZF.exists_compositionInjection h I fi gi)
-        (fun x => (b x).trans (or_congr_right (v x)))
+        (fun x => (b x).trans (or_congr_right (hV x)))
     have bn : M.MemberSubset B N := fun f hf => ((b f).mp hf).elim
       (fun fa => ((a f).mp fa).elim fun _ jf => rf.output_mem_of_pairMember jf)
-      (fun fv => ((v f).mp fv).symm ▸ hN' p ph)
+      (fun fv => ((hV f).mp fv).symm ▸ hN' p ph)
     obtain ⟨g,gn,upper⟩ := ev_small_bound_l I hb lk bn bs
     obtain ⟨q,qf,qinc,major⟩ := ev_major_l I Z hw ((hN g).mp gn)
     obtain ⟨z,_,zw⟩ := hw.1.1
@@ -67,7 +66,7 @@ theoremₛ ev_incr_scale_l (Z : M.Models ZFC) {ω N κ} (hw : M.IsOmega ω)
     · intro j f jd jf
       have e := rf.2.1.eq h.1 jd
       have eq := ss.1.2 i p f ip (e.symm ▸ jf)
-      exact bound f ((b f).mpr (Or.inr ((v f).mpr eq.symm))))
+      exact bound f ((b f).mpr (Or.inr ((hV f).mpr eq.symm))))
   have ff : M.IsSetFunctionFromTo I F κ N :=
     ⟨seq.1.2.1,seq.1.2.2,fun j hj => ((seq.1.2.2 j).mp hj).imp fun f jf =>
       ⟨(seq.2 j hj f jf).elim fun r hf => ((sat r f).mp hf.2).1,jf⟩⟩

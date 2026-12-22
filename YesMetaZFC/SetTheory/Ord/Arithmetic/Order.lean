@@ -92,17 +92,14 @@ theoremₛ isSetCodedLinearOrder
     obtain_dep ⟨l₃, hl₃, r₃, hr₃, hc₃⟩ := (hCarrier s).mp hs
     rcases (lex_iff hc₁ hc₂ hl₁ hr₁ hl₂ hr₂).mp hPQ with hR₁₂ | ⟨hEq₁₂, hL₁₂⟩
     · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, _⟩
-      · exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl <|
-          hRight.2.1.2 r₁ hr₁ r₂ hr₂ r₃ hr₃ hR₁₂ hR₂₃
+      · chaseₛ [hRight.2.1]
       · obtain rfl := hExt.eq_of_same_members r₂ r₃ hEq₂₃
         exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₁₂
     · rcases (lex_iff hc₂ hc₃ hl₂ hr₂ hl₃ hr₃).mp hQS with hR₂₃ | ⟨hEq₂₃, hL₂₃⟩
       · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
         exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inl hR₂₃
       · obtain rfl := hExt.eq_of_same_members r₁ r₂ hEq₁₂
-        obtain rfl := hExt.eq_of_same_members r₁ r₃ hEq₂₃
-        exact (lex_iff hc₁ hc₃ hl₁ hr₁ hl₃ hr₃).mpr <| Or.inr
-          ⟨fun _ => Iff.rfl, hLeft.2.1.2 l₁ hl₁ l₂ hl₂ l₃ hl₃ hL₁₂ hL₂₃⟩
+        chaseₛ [hLeft.2.1]
   · intro p hp q hq
     obtain_dep ⟨l₁, hl₁, r₁, hr₁, hc₁⟩ := (hCarrier p).mp hp
     obtain_dep ⟨l₂, hl₂, r₂, hr₂, hc₂⟩ := (hCarrier q).mp hq

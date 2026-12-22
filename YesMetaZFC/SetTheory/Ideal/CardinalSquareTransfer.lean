@@ -24,10 +24,7 @@ private theoremₛ oc_sq_rank_l {C θ r} (rank : Or_subset_rank_d (kp_pair_l K) 
   refine ⟨(kp_ord_image_l K L e hi he).mp rank.1, kp_bijection_image_l K L e hi he rank.2.1, fun a i ai j => ?_⟩
   obtain ⟨a', i', rfl, rfl, ai'⟩ := back ai
   constructor
-  · intro ji
-    obtain ⟨j', ji', rfl⟩ := (he i' j).mp ji
-    obtain ⟨x, xc, xa, xj⟩ := (rank.2.2 a' i' ai' j').mp ji'
-    exact ⟨e x, (kp_mem_image_l e hi he).mpr xc, (kp_mem_image_l e hi he).mpr xa, forward xj⟩
+  · chaseₛ [he, rank.2]
   · rintro ⟨x, xc, xa, xj⟩
     obtain ⟨x', j', rfl, rfl, xj'⟩ := back xj
     exact (kp_mem_image_l e hi he).mpr

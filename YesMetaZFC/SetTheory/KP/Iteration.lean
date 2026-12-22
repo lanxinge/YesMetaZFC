@@ -59,8 +59,7 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
         ((read i x).mp ix).resolve_left fun ⟨p,_,hp⟩ => hz p hp
       have typed : M.IsSetFunctionFromTo I H d X :=
         ⟨seq.2.1,seq.2.2,fun i hi => by
-          obtain_dep ⟨x,ix⟩ := (seq.2.2 i).mp hi
-          exact ⟨x,(only i x ix).2.symm ▸ ha,ix⟩⟩
+          chaseₛ [seq.2]⟩
       apply (stage z).mpr
       refine_pack ⟨d,H,dz,od,fn0_of_function_l K typed,atz,?_⟩
       intro i _ j _ ji x _ y _ ix jy
@@ -137,8 +136,7 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       intro v w hv hw'
       obtain_dep ⟨d,H,r,_,zv⟩ := (value z v).mp hv
       obtain_dep ⟨d',H',r',_,zw⟩ := (value z w).mp hw'
-      exact ((fn0_function_l K r.2.1).1.2 z v a zv r.2.2.1).trans
-        ((fn0_function_l K r'.2.1).1.2 z w a zw r'.2.2.1).symm
+      chaseₛ [r.2, r.2.2, r'.2, r'.2.2]
     · intro n _ ih m mn
       apply (agree m).mpr
       intro v w hv hw'
@@ -148,10 +146,7 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
       have nd' := r'.1.transitive m md' n mn.predecessor_mem
       obtain_dep ⟨x,xX,nx⟩ := r.2.1.2.1 n nd
       obtain_dep ⟨y,yX,ny⟩ := r'.2.1.2.1 n nd'
-      have e := (agree n).mp ih x y ((value n x).mpr ⟨d,H,r,nd,nx⟩) ((value n y).mpr ⟨d',H',r',nd',ny⟩)
-      exact (fn0_function_l K fn).1.2 x v w
-        (r.2.2.2 n nd m md mn x xX v (r.2.1.bound_l mv).2 nx mv)
-        (e.symm ▸ r'.2.2.2 n nd' m md' mn y yX w (r'.2.1.bound_l mw).2 ny mw)
+      chaseₛ [r.2.2, r.2, r'.2.2, r'.2]
   obtain_dep ⟨H,hH,read⟩ := s1_function_l K ψ ρ ω X (fun n hn => by
     obtain_dep ⟨d,G,dn,r⟩ := stages n hn
     obtain_dep ⟨v,_,nv⟩ := r.2.1.2.1 n dn.predecessor_mem
@@ -165,8 +160,6 @@ theoremₛ kp_iterate_l (K : M.Models KP) (sep : Sep_schema_d M)
   intro i j x y ji ix jy
   obtain_dep ⟨d,G,r,jd,jy'⟩ := (value j y).mp ((read j y).mp jy).2
   have id := r.1.transitive j jd i ji.predecessor_mem
-  obtain_dep ⟨v,vX,iv⟩ := r.2.1.2.1 i id
-  have eq := unique i ((read i x).mp ix).1 v x ((value i v).mpr ⟨d,G,r,id,iv⟩) ((read i x).mp ix).2
-  exact eq ▸ r.2.2.2 i id j jd ji v vX y (r.2.1.bound_l jy').2 iv jy'
+  chaseₛ [r.2.1.2, r.2.2, r.2]
 
 end YesMetaZFC.SetTheory

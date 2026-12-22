@@ -60,9 +60,7 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
       · exact (mem t).mpr ⟨s, (hS s).mpr ⟨n, hn, sf⟩, (ds_restrict_iff_l I sf bf.1).mp sr, ht⟩
       · intro v hv
         obtain ⟨t, _, tr, hv⟩ := hv
-        have e := sr.eq z.1 tr
-        subst t
-        balance [hJ.1.2]
+        chaseₛ
     have onto : M.IsSetSurjectiveOnto I g ω C := fun u hu => by
       obtain ⟨s, hs, hsb, hsu⟩ := (mem u).mp hu
       obtain ⟨n, hn, sf⟩ := (hS s).mp hs
@@ -111,15 +109,13 @@ theoremₛ tr_branch_antichain_l (Z : M.Models ZFC) {ω P κ D E S B T J} (hω :
     obtain ⟨b, hb, hU⟩ := (hr U).mp hu
     obtain ⟨c, hc, hV⟩ := (hr V).mp hv
     have e := reflect hb hc (hAT V hv) hU hV sub
-    subst c
-    exact z.1.eq_of_same_members U V (fun p => (hU p).trans (hV p).symm)
+    chaseₛ
   · intro b c U hb hc
     exact reflect (hG.input_mem_of_pairMember hb) (hG.input_mem_of_pairMember hc)
       (hAT U (hG.output_mem_of_pairMember hc)) (((h b U).mp hb).2)
       (((h c U).mp hc).2) (fun _ h => h)
   · intro U hU
-    obtain ⟨b, hb, hu⟩ := (hr U).mp hU
-    exact ⟨b, hb, (h b U).mpr ⟨hb, hu⟩⟩
+    chaseₛ
 
 /-- 二元分叉的极限反链有连续统大小，较小的链覆盖无法用尽其节点。 -/
 theoremₛ tr_binary_fresh_l (Z) {ω P κ D E S B T J U μ Q H} (hω hP hκ) (hs : Sp_s_d I ω P κ)

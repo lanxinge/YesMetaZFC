@@ -60,8 +60,7 @@ theoremₛ ds_complete_l (hZF) .. (hω hB hH hc) : ∃ f, M.mem f B ∧ Limit_d 
   have stable i hi := ds_stable_l I hZF hω hB hH hc (i := i) hi
   obtainₛ f, hf, he := ⟪i ∈ ω ↦ x ∈ X | Stable_d(ω, H, i, x)⟫ using I
   case unique =>
-    exact fun i hi x y hx hy => (stable i hi).elim fun z hz =>
-      (hz.2.2 x hx).trans (hz.2.2 y hy).symm
+    chaseₛ
   case bound => exact fun i x hi hx => (stable i hi).elim fun z hz => (hz.2.2 x hx).symm ▸ hz.2.1
   refine ⟨f, (hB f).mpr hf, fun n hn => ?_⟩
   obtain_dep ⟨k, hk, ht⟩ := hc n hn
@@ -225,8 +224,7 @@ theoremₛ dyad_cofinal_l (hZF) {ω D o m} (hω ho hd) (hm : M.mem m ω) :
   obtain_dep ⟨n, hn, hnω⟩ := hω.1.2 m hm
   have hno := (hω.isOrdinal (ZF.modelsKP hZF)).mem hnω
   obtain_dep ⟨p, hp, _⟩ := ZF.ordinalExponentiation_existsUnique hZF I hD hno
-  have hpω := ZF.ordinalExponentiation_mem_omega hZF I hω
-    (ds_two_mem_l hZF.1 hω ⟨o, ho, hd⟩) hnω hp
+  haveₛ hpω := ZF.ordinalExponentiation_mem_omega via [ds_two_mem_l hZF.1 hω ⟨o, ho, hd⟩]
   refine_pack ⟨n, p, hnω, hpω, hp, ?_⟩
   exact (ZF.ordinalExponentiation_exponent_eq_or_mem hZF I hD ho hd.predecessor_mem hno hp).elim
     (fun e => e ▸ hn.predecessor_mem)
@@ -273,13 +271,7 @@ theoremₛ ds_sep_exists_l (hZF : M.Models ZF) {ω X f g} (hω : M.IsOmega ω)
   have hjω := hω.transitive (ZF.modelsKP hZF) n hnω j hj
   have eqv b c (hb : M.PairMember I j b f) (hc : M.PairMember I j c g) : b = c :=
     Classical.byContradiction (fun h => hm j ((hT j).mpr ⟨hjω, b, c, hb, hc, h⟩) hj)
-  constructor
-  · intro h
-    obtain_dep ⟨b, _, hb⟩ := hg.2.2 j hjω
-    exact (eqv a b h hb).symm ▸ hb
-  · intro h
-    obtain_dep ⟨b, _, hb⟩ := hf.2.2 j hjω
-    exact eqv b a hb h ▸ hb
+  chaseₛ
 
 /-- 首差指数的反序比较，精确对应有限前缀一致。 -/
 theoremₛ ds_sep_ball_l (hZF) {ω X f g i n} (hω)
@@ -414,11 +406,10 @@ theoremₛ ds_metric_graph_l (hZF) {ω X B} (hω)
   have hD := (hω.isOrdinal (ZF.modelsKP hZF)).mem hdω
   obtainₛ P, hP := ⟪B × B⟫ using I
   obtainₛ Q, hQ := ⟪ω × ω⟫ using I
-  let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push D).push z).push o
   let φ : BinarySchema 4 := {
     code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
       (dist_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest (.bound 2)))) }
-  have hp p q : φ.denote ρ p q ↔ ∃ f g, I.Codes p f g ∧ Dist_d I ω D z o f g q := by
+  have hp p q : φ.denote envₛ[o, z, D, ω] p q ↔ ∃ f g, I.Codes p f g ∧ Dist_d I ω D z o f g q := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, dist_sat_l I hZF.1]; rfl
   obtainₛ (point) F, hF, hf := ⟪p ∈ P ↦ q ∈ Q | hp(p, q)⟫ using I
@@ -515,8 +506,7 @@ theoremₛ ds_binary_compact_l (hZF) {ω D B S τ a b}
   have e := ((ds_restrict_iff_l I hs hf.1).mpr hsf).eq hZF.1 ((ds_restrict_iff_l I ht hf.1).mpr htf)
   subst t
   apply ((hT s).mp htT).2
-  obtainₛ E, hE := ⟪∅[M]⟫
-  obtainₛ K, hK := ⟪E ∪ {U}⟫
+  letₛ K := ⟪(∅[M] as E) ∪ {U}⟫
   have hk := ZF.finite_insert_l I hZF hω (ZF.finite_empty_l I hZF hω hE) hK
   exact ⟨K, hk, fun V hV => ((hK V).mp hV).elim (fun h => (hE V h).elim) (fun e => e ▸ hUA),
     fun g hg hsg => ⟨U, (hK U).mpr (Or.inr rfl), hU g hg hsg⟩⟩
@@ -561,8 +551,7 @@ theoremₛ baire_noncompact_cover_l (hZF) {ω B S τ}
     (hτ : ∀ U, M.mem U τ ↔ Open_d S B U) : ∃ A, M.MemberSubset A τ ∧ Cover_d B A ∧
       ∀ K, Finite_d I ω K → M.MemberSubset K A → ¬ Cover_d B K := by
   obtain_dep ⟨z, _, hz⟩ := hB.1.1.1
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ A, hA' := ⟪U ∈ P | ∃ a ∈ ω, Slice_d(B, z, a, U)⟫ using I
+  letₛ A := ⟪U ∈ (𝒫(B) as P) | ∃ a ∈ ω, Slice_d(B, z, a, U)⟫ using I with hA'
   have hA U : M.mem U A ↔ ∃ a, M.mem a ω ∧ Slice_d I B z a U :=
     (hA' U).trans
       ⟨And.right, fun h => ⟨(hP U).mpr (fun f hf => h.elim fun a ha => ((ha.2 f).mp hf).1), h⟩⟩

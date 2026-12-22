@@ -31,10 +31,9 @@ theoremₛ kp_h_exists_l (sep : Sep_schema_d M) (power : ∀ A, ∃ B, M.IsPower
   obtainₛ Q, q := ⟪χ ×ₖ χ⟫
   obtain_dep ⟨U,u⟩ := power χ
   obtain_dep ⟨V,v⟩ := power Q
-  obtainₛ P, p := ⟪U ×ₖ V⟫
-  obtainₛ D, hD := ⟪b ∈ P | Hweak_code_d(U, V, b)⟫ via sep
+  letₛ D := ⟪b ∈ (U ×ₖ V as P) | Hweak_code_d(U, V, b)⟫ via sep
   have code b : M.mem b D ↔ Hweak_code_d U V b := by
-    exact (hD b).trans ⟨And.right,fun h => ⟨(p b).mpr (by
+    exact (hD b).trans ⟨And.right,fun h => ⟨(hP b).mpr (by
       obtain_dep ⟨X,xU,R,rV,pair,_,_⟩ := h
       exact ⟨X,xU,R,rV,pair⟩),h⟩⟩
   let σ : Env M 0 := ⟨Fin.elim0,fun _ => D⟩
@@ -146,8 +145,7 @@ theoremₛ kp_h_subsets_l (sep) {χ H B D}
       · exact ⟨D,(hu D).mpr (.inr rfl),μ,s.predecessor_mem,pair⟩
     · intro a aU
       rcases (hu a).mp aU with aT | aD
-      · obtain_dep ⟨b,bμ,ab⟩ := old.2.1 a aT
-        exact ⟨b,up b bμ,(read a b).mpr (.inl ab)⟩
+      · chaseₛ
       · subst a
         exact ⟨μ,s.predecessor_mem,(read D μ).mpr (.inr ⟨rfl,rfl⟩)⟩
     · intro a _ b _ c _ ab ac

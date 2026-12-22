@@ -324,8 +324,7 @@ theoremₛ cr_symmetric_sharp_l {ω A P R W σ ρ κ}
       Cr_long_d (preserves_zfc_l (product.order_l Z) zC gen) (e ω) B (fun a => E.mem a D) := by
   dsimp only
   intro hδ above reg hμ small
-  have δκ := image_ordinal_l e ei ef Z.1
-    (internal_foundation_l (product.order_l Z) Z gen) groundMeasure.1.1
+  haveₛ δκ := image_ordinal_l via [Z.1, internal_foundation_l (product.order_l Z) Z gen, groundMeasure.1.1]
   obtain_dep ⟨D,long,family⟩ := cr_symmetric_sharp_family_l zC name hw std fa product gen e ei ef ground
     hρκ bound groundMeasure value (δκ.transitive δ hδ μ hμ) small
   exact ⟨D,family δ hδ above reg hμ,long⟩

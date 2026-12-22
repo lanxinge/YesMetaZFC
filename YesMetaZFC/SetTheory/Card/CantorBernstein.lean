@@ -138,13 +138,7 @@ private theorem output_mem_of_pairMember
     {𝕀 : 𝒞.Interpretation ℳ}
     {function source target input output : ℳ.Domain} (hFunction :
       ℳ.IsSetFunctionFromTo 𝕀 function source target) (hPair : ℳ.PairMember 𝕀 input output function) :
-    ℳ.mem output target := by
-  have hInput := input_mem_of_pairMember hFunction hPair
-  rcases hFunction.2.2 input hInput with
-    ⟨selected, hSelectedTarget, hSelectedPair⟩
-  have hOutputEq :=
-    hFunction.1.2 input output selected hPair hSelectedPair
-  simpa [hOutputEq] using hSelectedTarget
+    ℳ.mem output target := by chaseₛ
 /--
 Cantor--Bernstein 的具体单射形式：若存在给定的双向模型内部单射，则两集合等势。
 -/
@@ -336,13 +330,11 @@ theorem equinumerous_of_injections
           𝕀 graphEnv input second).mp hSecond with
       ⟨secondOutput, hSecondValue, hSecondCode⟩
     have hOutputEq :=
-      hValueUnique input firstOutput secondOutput
-        hFirstValue hSecondValue
+      (fillₛ hValueUnique .. hFirstValue hSecondValue)
     subst secondOutput
     balance [𝕀.unique]
   -- Replacement 把分片值关系收集为模型内部函数图。
-  rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.cantorBernsteinGraph 𝒞)
-      graphEnv source hGraphTotal hGraphUnique with
+  rcases (fillₛ exists_functionalImageOn via [hGraphTotal]) with
     ⟨bijection, hBijectionMembers⟩
   have hPairMember (input output : ℳ.Domain) :
       ℳ.PairMember 𝕀 input output bijection ↔
@@ -385,14 +377,8 @@ theorem equinumerous_of_injections
   have hDomain : ℳ.IsDomainOf 𝕀 source bijection := by
     intro input
     constructor
-    · intro hInput
-      rcases hValueTotal input hInput with
-        ⟨output, hValue⟩
-      exact
-        ⟨output, (hPairMember input output).mpr
-          ⟨hInput, hValue⟩⟩
-    · rintro ⟨output, hOutput⟩
-      exact ((hPairMember input output).mp hOutput).1
+    · chaseₛ
+    · chaseₛ
   have hIntoTarget :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output target ∧
@@ -448,17 +434,12 @@ theorem equinumerous_of_injections
       have hInputNotClosed : ¬ ℳ.mem input closed := by
         intro hInputClosed
         exact hForwardImage <|
-          hForwardPreimage_of_reverse_mem
-            output hOutput input hReversePair hInputClosed
+          (fillₛ hForwardPreimage_of_reverse_mem via [])
       exact
         ⟨input, hInput, (hPairMember input output).mpr
             ⟨hInput, Or.inr
               ⟨hInputNotClosed, hReversePair⟩⟩⟩
-  exact
-    ⟨bijection,
-      ⟨⟨⟨hSetFunction, hDomain, hIntoTarget⟩,
-          hInjective⟩,
-        hSurjective⟩⟩
+  balance via []
 /-- Cantor--Bernstein 定理：双向基数不大于推出等势。 -/
 theorem equinumerous_of_cardinalLessOrEqual
     {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)

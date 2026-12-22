@@ -42,17 +42,16 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
   obtainₛ f, ff, _ := ⟪B ↦ n⟫ using J via nμ
   have sb : (𝒩).CardinalLessOrEqual J B μ := ⟨f,ff,fun x y _ hx hy =>
     ((one x).mp (ff.input_mem_of_pairMember hx)).trans ((one y).mp (ff.input_mem_of_pairMember hy)).symm⟩
-  obtainₛ L, lb := ⟪B ∪ t⟫
-  obtainₛ P, pa := ⟪A ∪ L⟫
+  letₛ P := ⟪A ∪ (B ∪ t as L)⟫ with pa
   have sml : (𝒩).CardinalLessOrEqual J P μ := by balance [ZF.infinite_union_two_l, Zₙ]
   have inU : (𝒩).MemberSubset P U := fun x hx => ((pa x).mp hx).elim (au x)
-    (fun h => ((lb x).mp h).elim (fun hx => ((one x).mp hx).symm ▸ bu) (tu x))
+    (fun h => ((hL x).mp h).elim (fun hx => ((one x).mp hx).symm ▸ bu) (tu x))
   have inX : M.MemberSubset P.val X := by
     intro x hx
     let y : (𝒩).Domain := ⟨x,tr P.val P.property x hx⟩
     rcases (pa y).mp hx with hy | hy
     · exact ax x hy
-    · rcases (lb y).mp hy with hb | ht
+    · rcases (hL y).mp hy with hb | ht
       · have eq : x = b.val := congrArg Subtype.val ((one y).mp hb)
         exact eq.symm ▸ bx
       · exact hit.1 x ht
@@ -65,14 +64,11 @@ theoremₛ ft_target_capture_l {X} {w U μ A E b t}
   obtain_dep ⟨v,S,sub,elem⟩ := selem_of_skolem_l J Zₙ wn model.1 skolem.codes hull.2.1 point
     (skolem.closed_l J hull.2.1 hull.2.2.1)
   have yx := minimal X inX closed
-  have ty : (𝒩).MemberSubset t Y := fun x hx => hull.1 x ((pa x).mpr (.inr ((lb x).mpr (.inr hx))))
-  have by' := hull.1 b ((pa b).mpr (.inr ((lb b).mpr (.inl ((one b).mpr rfl)))))
+  have ty : (𝒩).MemberSubset t Y := fun x hx => hull.1 x ((pa x).mpr (.inr ((hL x).mpr (.inr hx))))
+  have by' := hull.1 b ((pa b).mpr (.inr ((hL b).mpr (.inl ((one b).mpr rfl)))))
   have hitY : Ch_hit_d b.val Y.val t.val := ⟨(rt_member_subset_l tr nn t Y).mp ty,hit.2.1,
     fun z hz x hx xy => hit.2.2 z hz x hx (yx x xy)⟩
-  let ρ : Env (𝒩) 3 := ⟨Fin.cases t (Fin.cases Y (fun _ => b)),fun _ => b⟩
-  have inside := (ch_hit_sat_l ρ (.bound 2) (.bound 1) .newest).mp
-    ((rt_model_delta_l tr nn (ch_hit_delta_l (.bound 2) (.bound 1) .newest) ρ).mpr
-      ((ch_hit_sat_l ..).mpr hitY))
+  have inside : Ch_hit_d b Y t := by transferₛ from hitY via tr
   exact_pack ⟨Y,⟨e,R,v,S,model,sub,elem⟩,size,fun x hx => hull.1 x ((pa x).mpr (.inl hx)),yx,
     b,be,by',t,tb,inside⟩
 
@@ -105,9 +101,8 @@ set_predicate Fsp_bad_d / fsp_bad_m (ω κ K U E X) in M using I :=
 /-- 失败点在真实幂集中分离。 -/
 theoremₛ fsp_bad_exists_l (Z : M.Models ZF) (ω κ K U E : M.Domain) :
     ∃ B, ∀ X, M.mem X B ↔ Fsp_bad_d I ω κ K U E X := by
-  obtainₛ P, power := ⟪𝒫(U)⟫
-  obtainₛ B, sep := ⟪X ∈ P | Fsp_bad_d(ω, κ, K, U, E, X)⟫ using I
-  exact ⟨B,fun X => (sep X).trans ((and_iff_right_of_imp fun h => (power X).mpr (h.1.subset_l I)))⟩
+  letₛ B := ⟪X ∈ (𝒫(U) as P) | Fsp_bad_d(ω, κ, K, U, E, X)⟫ using I with sep
+  exact ⟨B,fun X => (sep X).trans ((and_iff_right_of_imp fun h => (hP X).mpr (h.1.subset_l I)))⟩
 
 end
 
@@ -178,9 +173,7 @@ theoremₛ fsp_bad_native_l (w k K U E Z hω) (hk : M.IsOrdinal k.val)
     fsp_extend_native_l hZF trans nn native limit rank cover w k K U E Z hω hk hkV hUV]
   apply and_congr_right
   intro elem
-  apply and_congr_left
-  intro _
-  balance [fsp_small_native_l, v_subset_mem_l, elem.subset_l]
+  balance [and_congr_left, fsp_small_native_l, v_subset_mem_l, elem.subset_l]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_FullSemiProper

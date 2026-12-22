@@ -238,8 +238,7 @@ theorem denote_ordinalAddition_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ) (env : Env ℳ 1) (right sum : ℳ.Domain) :
     (ordinalAddition 𝒞).denote env right sum ↔
       ℳ.IsOrdinalAddition 𝕀 sum (env.bound 0) right :=
-  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalAdditionOperator 𝒞)
-    (denote_ordinalAdditionOperator_iff 𝕀 hExt env) right sum
+  by balance [denote_transfiniteRecursion_step_iff, denote_ordinalAdditionOperator_iff]
 end BinarySchema
 namespace Formula
 /-- 序数加法公式与纸面递归关系一致。 -/
@@ -249,8 +248,7 @@ theorem satisfies_isOrdinalAddition_iff
     satisfies env (isOrdinalAddition 𝒞 sum left right) ↔
       ℳ.IsOrdinalAddition 𝕀 (sum.eval env) (left.eval env) (right.eval env) := by
   rw [isOrdinalAddition, satisfies_related_iff]
-  simpa [TermVector.evalEnv, TermVector.singleton] using!
-    BinarySchema.denote_ordinalAddition_iff 𝕀 hExt ((TermVector.singleton left).evalEnv env) (right.eval env) (sum.eval env)
+  balance [BinarySchema.denote_ordinalAddition_iff]
 end Formula
 namespace BinarySchema
 /-- 乘法递归算子的 schema 解释与纸面三分支定义一致。 -/
@@ -279,8 +277,7 @@ theorem denote_ordinalMultiplication_iff
     (ordinalMultiplication 𝒞).denote env right product ↔
       ℳ.IsOrdinalMultiplication 𝕀
         product (env.bound 0) right :=
-  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalMultiplicationOperator 𝒞)
-    (denote_ordinalMultiplicationOperator_iff 𝕀 hExt env) right product
+  by balance [denote_transfiniteRecursion_step_iff, denote_ordinalMultiplicationOperator_iff]
 end BinarySchema
 namespace Formula
 /-- 序数乘法公式与纸面递归关系一致。 -/
@@ -290,9 +287,7 @@ theorem satisfies_isOrdinalMultiplication_iff
     satisfies env (isOrdinalMultiplication 𝒞 product left right) ↔
       ℳ.IsOrdinalMultiplication 𝕀 (product.eval env) (left.eval env) (right.eval env) := by
   rw [isOrdinalMultiplication, satisfies_related_iff]
-  simpa [TermVector.evalEnv, TermVector.singleton] using!
-    BinarySchema.denote_ordinalMultiplication_iff
-      𝕀 hExt ((TermVector.singleton left).evalEnv env) (right.eval env) (product.eval env)
+  balance [BinarySchema.denote_ordinalMultiplication_iff]
 end Formula
 namespace BinarySchema
 /-- 幂递归算子的 schema 解释与纸面三分支定义一致。 -/
@@ -321,8 +316,7 @@ theorem denote_ordinalExponentiation_iff
     (ordinalExponentiation 𝒞).denote env exponent power ↔
       ℳ.IsOrdinalExponentiation 𝕀
         power (env.bound 0) exponent :=
-  denote_transfiniteRecursion_step_iff 𝕀 hExt env (ordinalExponentiationOperator 𝒞)
-    (denote_ordinalExponentiationOperator_iff 𝕀 hExt env) exponent power
+  by balance [denote_transfiniteRecursion_step_iff, denote_ordinalExponentiationOperator_iff]
 end BinarySchema
 namespace Formula
 /-- 序数幂公式与纸面递归关系一致。 -/
@@ -332,9 +326,7 @@ theorem satisfies_isOrdinalExponentiation_iff
     satisfies env (isOrdinalExponentiation 𝒞 power base exponent) ↔
       ℳ.IsOrdinalExponentiation 𝕀 (power.eval env) (base.eval env) (exponent.eval env) := by
   rw [isOrdinalExponentiation, satisfies_related_iff]
-  simpa [TermVector.evalEnv, TermVector.singleton] using!
-    BinarySchema.denote_ordinalExponentiation_iff
-      𝕀 hExt ((TermVector.singleton base).evalEnv env) (exponent.eval env) (power.eval env)
+  balance [BinarySchema.denote_ordinalExponentiation_iff]
 /-- 序数商余公式与纸面商余关系一致。 -/
 theorem satisfies_isOrdinalDivision_iff
     {ℳ : Structure.{u}} {𝒞 : OrderedPairConvention} (𝕀 : 𝒞.Interpretation ℳ) (hExt : Extensional ℳ)

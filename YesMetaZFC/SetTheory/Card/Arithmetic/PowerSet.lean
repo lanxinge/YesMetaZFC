@@ -160,9 +160,8 @@ theoremₛ twoExponentiation_isCardinalOf_powerSet
     ℳ.IsCardinalOf 𝕀 result power := by
   obtain_dep ⟨baseSet, exponentSet, space, hBase, hExponent, hSpace, hResult⟩ := hExponentiation
   letₛ normalizedSpace := ⟪source ⟶ twoSet⟫ using 𝕀
-  have hSpaceEquinumerous := equinumerous_functionSpace hZF 𝕀 hSpace hnormalizedSpace
-    (hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2)
-    (hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2)
+  haveₛ hSpaceEquinumerous := equinumerous_functionSpace via
+    [hExponent.2.symm hZF 𝕀 |>.trans hZF 𝕀 hκ.2, hBase.2.symm hZF 𝕀 |>.trans hZF 𝕀 hTwoCardinal.2]
   have hCharacteristic := equinumerous_powerSet_functionSpace hZF 𝕀 hPower hTwo hDistinct hnormalizedSpace
   exact ⟨hResult.1, hResult.2.trans hZF 𝕀 <| hSpaceEquinumerous.trans hZF 𝕀 <| hCharacteristic.symm hZF 𝕀⟩
 /-- 引理 3.3：`κ < 2^κ`。 -/
@@ -172,8 +171,7 @@ theoremₛ cardinalLess_twoExponentiation
     {source power κ two twoSet zero one result} (hPower hκ hTwoCardinal) (hTwo : ∀ value, ℳ.mem value twoSet ↔
       value = zero ∨ value = one) (hDistinct hExponentiation) :
     ℳ.CardinalLess 𝕀 κ result := by
-  have hResultPower := twoExponentiation_isCardinalOf_powerSet hZF 𝕀
-    hPower hκ hTwoCardinal hTwo hDistinct hExponentiation
+  haveₛ hResultPower := twoExponentiation_isCardinalOf_powerSet via []
   have hCantor := cardinalLess_powerSet hZF 𝕀 hPower
   constructor
   · obtain ⟨sourceBijection, hSourceBijection⟩ := hκ.2

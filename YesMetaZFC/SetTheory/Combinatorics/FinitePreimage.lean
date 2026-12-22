@@ -34,8 +34,7 @@ theoremₛ fe_pull_orth_l (h) {ω X Y f A B U V}
   have inj : M.IsSetInjectionFromTo I g K T := ⟨⟨gt.1, gt.2.1, fun i hi => by
     obtain ⟨x, hx, ix⟩ := (hu i).mp ((hk i).mp hi).1
     obtain ⟨y, hy, iy⟩ := (hv i).mp ((hk i).mp hi).2
-    have e := hf.1.1.2 i x y ix iy
-    exact ⟨x, cover x hx (e.symm ▸ hy), (hg.2 i x).mpr ⟨hi, ix⟩⟩⟩,
+    chaseₛ⟩,
     fun i j x ix jx => hf.2 i j x ((hg.2 i x).mp ix).2 ((hg.2 j x).mp jx).2⟩
   obtain ⟨n, hn, f, hf⟩ := ht
   exact ⟨K, ⟨n, hn, ZF.exists_compositionInjection h I inj hf⟩, fun i hi hj => (hk i).mpr ⟨hi, hj⟩⟩

@@ -33,8 +33,7 @@ theoremₛ oc_quad_exists_l (Z : M.Models ZF) {ω a b c d} (hw : M.IsOmega ω)
     exact ⟨w, oc_pair_natural_l J Z hw hu hv hw', hw'⟩
   obtain_dep ⟨y, yw, hy⟩ := step hc hd
   obtain_dep ⟨x, xw, hx⟩ := step hb yw
-  obtain_dep ⟨z, zw, hz⟩ := step ha xw
-  exact ⟨z, zw, x, y, hy, hx, hz⟩
+  balance via [step ha xw]
 
 theoremₛ Oc_quad_d.injective_l (Z) {a b c d a' b' c' d' z}
     (e : Oc_quad_d J a b c d z) (f : Oc_quad_d J a' b' c' d' z) :

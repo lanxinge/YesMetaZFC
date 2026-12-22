@@ -16,9 +16,7 @@ namespace ZF
 /-- 任意字母表的全部内部有限序列组成实际集合。 -/
 theoremₛ fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X : M.Domain) :
     ∃ S, Fseq_space_d I ω X S := by
-  obtainₛ D, hD := ⟪ω × X⟫ using I
-  obtainₛ U, hU := ⟪𝒫(D)⟫
-  obtainₛ S, hS := ⟪F ∈ U | ∃ n ∈ ω, F :[_] n ⟶ X⟫ using I
+  letₛ S := ⟪F ∈ (𝒫((ω × X as D)) as U) | ∃ n ∈ ω, F :[_] n ⟶ X⟫ using I
   refine ⟨S, fun F => (hS F).trans ?_⟩
   refine ⟨And.right, fun h => ⟨?_, h⟩⟩
   obtain_dep ⟨n, hn, hF⟩ := h
@@ -31,8 +29,7 @@ theoremₛ fseq_space_exists_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) (X 
 
 theoremₛ fseq_step_exists_l (hZF) (κ X S Q J H : M.Domain) :
     ∃ K, Fseq_step_d I κ X S Q J H K := by
-  obtainₛ U, hU := ⟪S ∪ κ⟫
-  obtainₛ K, hK, hk := ⟪F, z ∈ U | F ∈ S ∧ z ∈ κ ∧ Fseq_at_d(X, Q, J, H, F, z)⟫ using I
+  letₛ K := ⟪F, z ∈ (S ∪ κ as U) | F ∈ S ∧ z ∈ κ ∧ Fseq_at_d(X, Q, J, H, F, z)⟫ using I with hK, hk
   refine ⟨K, hK.1, fun F z => (hk F z).trans ?_⟩
   exact ⟨fun h => h.2.2, fun h =>
     ⟨(hU F).mpr (Or.inl h.1), (hU z).mpr (Or.inr h.2.1), h⟩⟩
@@ -77,10 +74,7 @@ theoremₛ fseq_at_succ_l (hE) {X Q J H n m L}
     · have hh := hs.eq hE hd
       subst s
       have hh := hn.predecessor_eq hE hm hi
-      subst i
-      have hh := hH.2 m K L hK hL
-      subst K
-      exact ⟨hF, hz⟩
+      chaseₛ
   · exact fun ⟨hF, hz⟩ => ⟨n, hd, hF, Or.inr ⟨m, L, hn, hL, hz⟩⟩
 
 end YesMetaZFC.SetTheory

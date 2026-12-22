@@ -80,8 +80,7 @@ theoremₛ Wc_iso_d.graph_l .. (h) : Wc_graph_d A R F := by
     have hyB := h.transitive x hxB y hy
     obtain_dep ⟨b, hb, hby⟩ := h.onto y hyB
     exact ⟨b, hb, by balance [Iff.mpr, h.member] , hby⟩
-  · rintro ⟨b, hb, hba, hby⟩
-    balance [Iff.mp, h.member, (h.function.bound_l hby).2]
+  · chaseₛ [h]
 
 /-- 传递像中的成员外延性回拉为原关系的外延性。 -/
 theoremₛ Wc_iso_d.extensional_l (hE) .. (h) :

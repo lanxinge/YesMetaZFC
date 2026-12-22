@@ -78,17 +78,14 @@ theoremₛ ch_target_end_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀ N S₀ B�
     exact mh_function_value_mem_l ZF₀ hω (ZF.h_transitive_l I ZF₀ hH) model sub elem hqX (zx x hx)
       (fn0_of_function_l (ZF.modelsKP ZF₀) qf) ((restrict.2 x y).mpr ⟨zu x hx,xy⟩)
   obtain_dep ⟨Y,a,W,g,sy,ey,zy,yx,hYN,hgN,gi,hbY,hitY,internal,capture⟩ :=
-    ch_target_capture_l hZFC hω regular above hH model sub elem hwX strong
-      (map.1.1.output_mem_of_pairMember imageU) transU target skolem hDX hGX zU zX countZ'
-      hbU hbX htb hit (small hit.1) hEN hbE
+    (fillₛ ch_target_capture_l via [map.1.1.output_mem_of_pairMember imageU, small hit.1])
   have pk := v_transitive_l I rankK P (ZF.v_mem_l I ZF₀ rankP rankK hβ)
   -- 像种子 ⊆ Y ⊆ X 与保护秩界给出两边包含，随后用 Δ₀ 绝对性读入 N。
   have endTrace : Ch_end_d K' P Z' Y := by
     refine ⟨fun x hxY hxP => ?_,fun x hxZ hxK => ?_⟩
     · have hxK := pk x hxP
       exact (lowTrace x).mpr ⟨(trace x).mpr ⟨yx x hxY,ku x hxK⟩,hxK⟩
-    · have old := (lowTrace x).mp ⟨hxZ,hxK⟩
-      exact ⟨zy x hxZ,bound x old.1 old.2⟩
+    · chaseₛ
   have hPN := strong.cover P (ZF.v_mem_l I ZF₀ rankP rankV (limitL.1.transitive κ hκL β hβ))
   let ρ : Env M 4 := ⟨Fin.cases Y (Fin.cases Z' (Fin.cases P (fun _ => K'))),fun _ => Y⟩
   have truth := (ch_end_sat_l ρ (.bound 3) (.bound 2) (.bound 1) .newest).mpr endTrace

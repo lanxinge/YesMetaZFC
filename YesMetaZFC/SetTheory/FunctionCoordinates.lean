@@ -29,10 +29,7 @@ theoremₛ function_coords_l (hZF : M.Models ZF) {X C Y Z F}
         I.realizes, Formula.satisfies_extensionalEq_iff_eq hZF.1] <;> rfl
     obtainₛ G, hG, hg := ⟪i ∈ X ↦ v ∈ (if k then Z else Y) | hψ(i, v)⟫ using I
     case total =>
-      intro i hi
-      obtain_dep ⟨c, hc, hic⟩ := hF.2.2 i hi
-      obtain_dep ⟨y, z, _, _, hcy⟩ := hC c hc
-      exact ⟨if k then z else y, ⟨c, y, z, hic, hcy, rfl⟩⟩
+      chaseₛ
     case unique =>
       intro i _ a b ha hb
       obtain_dep ⟨c, y, z, hic, hc, rfl⟩ := ha

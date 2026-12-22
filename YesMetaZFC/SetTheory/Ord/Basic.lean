@@ -149,12 +149,7 @@ theoremₛ of_union .. (hKP) {union family : ℳ.Domain}
     · exact Or.inr hcv
     · have hvI : ℳ.mem v inter :=
         (hI v).mpr ⟨hvSub, by balance [hCO.transitive, hC.2]⟩
-      rcases hLeast v hvI with hSame | hcv
-      · have hEq := hKP.1.eq_of_same_members cand v hSame
-        subst v
-        exact (hCO'.wellOrder.linear.irrefl cand hvc hvc).elim
-      · have hSelf : ℳ.mem v v := by balance [hVO.transitive]
-        exact (hVO.wellOrder.linear.irrefl v hSelf hSelf).elim
+      balance via [hLeast]
 /-- 序数内两成员的外延三歧比较。 -/
 theoremₛ compare_eq_l {ℳ : SetTheory.Structure.{u}} (h : Extensional ℳ)
     {γ α β : ℳ.Domain} (hγ : IsOrdinal ℳ γ) (hα : ℳ.mem α γ) (hβ : ℳ.mem β γ) :
@@ -246,8 +241,7 @@ theoremₛ emptyOrd :
     SemanticallyEntails.{0} Theory.empty emptyOrdSentence :=
   entails_all1 rfl fun _ _ hE => (satisfies_isOrdinal_iff _ _).mpr <|
     Structure.IsOrdinal.of_no_members <| by
-      simpa only [satisfies_forall_iff, satisfies_neg_iff, satisfies_mem_iff,
-        Definitional.Term.eval_newest, Definitional.Term.eval_weaken] using hE
+      balance [hE]
 /-- 序数的任意成员仍然是序数。 -/
 
 noncomputable def memOrdSentence : Definitional.Project.Sentence :=

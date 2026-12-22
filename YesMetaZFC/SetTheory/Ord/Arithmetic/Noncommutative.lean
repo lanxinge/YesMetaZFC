@@ -191,8 +191,7 @@ theoremₛ ordinalMultiplication_two_bounded_on_omega
     have hPreviousData := hPrevious previous hPreviousValue
     obtain_dep ⟨middle, hMiddleSuccessor, hProductSuccessor⟩ :=
       (ordinalAddition_two_iff hZF 𝕀 hTwo).mp hProductAddition
-    have hMiddleOmega := succ_mem_omega hPreviousData.1 hMiddleSuccessor
-    have hProductOmega := succ_mem_omega hMiddleOmega hProductSuccessor
+    have hProductOmega : ℳ.mem product ω := by chaseₛ
     refine ⟨hProductOmega, Or.inr ?_⟩
     have hProductOrdinal := ordinalMultiplication_isOrdinal hZF 𝕀 hTwoOrdinal hSuccessorOrdinal hProduct
     have hMiddleMemProduct := hProductSuccessor.predecessor_mem

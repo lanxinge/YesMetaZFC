@@ -58,8 +58,7 @@ theoremₛ infiniteCardinal_isLimitOrdinal
       hκOrdinal.mem hPredecessor
     obtainₛ successor, hSuccessor := ⟪succₛ(predecessor)⟫
     have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF)
-        hPredecessorOrdinal hSuccessor
+      (fillₛ KP.successor_isOrdinal via [ZF.modelsKP hZF])
     rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hSuccessorOrdinal hκOrdinal with
       hSuccessorSame | hSuccessorκ | hκSuccessor
     · have hSuccessorEq :=
@@ -76,8 +75,7 @@ theoremₛ infiniteCardinal_isLimitOrdinal
             hZF.1.eq_of_same_members ω predecessor hOmegaSame
           simpa [hOmegaEq] using hValue
       have hEquinumerous :=
-        equinumerous_successor_of_omegaSubset
-          hZF 𝕀 hω hOmegaSubset hSuccessor
+        (fillₛ equinumerous_successor_of_omegaSubset via [𝕀])
       exact False.elim <| hκ.1.2 predecessor hPredecessor <| by
         simpa [hSuccessorEq] using
           hEquinumerous.symm hZF 𝕀
@@ -102,8 +100,7 @@ theoremₛ infiniteCardinal_isLimitOrdinal
       equinumerous_of_cardinalLessOrEqual
         hZF 𝕀 hκ.2 hκToω
     have hEq :=
-      hωCardinal.eq_of_equinumerous
-        hZF 𝕀 hκ.1 hEquinumerous
+      (fillₛ hωCardinal.eq_of_equinumerous via [hκ.1])
     subst κ
     exact False.elim <|
       hωOrdinal.wellOrder.linear.irrefl
@@ -155,8 +152,7 @@ theoremₛ infiniteCardinal_selfMultiplication_of_orderType_not_above
       have hEquinumerous :=
         ZF.equinumerous_of_cardinalLessOrEqual hZF 𝕀
           hOrdinalToκ hκToOrdinal
-      exact False.elim <|
-        hκ.1.2 ordinal hOrdinalκ hEquinumerous
+      balance [False.elim, hκ.1.2]
     · exact False.elim <| hNotAbove hκOrdinal
   subst ordinal
   have hκCarrier :
@@ -196,13 +192,11 @@ theoremₛ infiniteCardinal_selfMultiplication_of_successorSquareBound
   rcases hPredecessorsκ.symm hZF 𝕀 with
     ⟨κToPredecessors, hκToPredecessors⟩
   obtainₛ predecessorsToSquare, hPredecessorsToSquare := ⟪predecessors ↪ square⟫ using 𝕀 via hPredecessorsSubset
-  rcases exists_compositionInjection hZF 𝕀
-      hκToPredecessors.1 hPredecessorsToSquare with
+  rcases (fillₛ exists_compositionInjection via [hκToPredecessors.1]) with
     ⟨κToSquare, hκToSquare⟩
   rcases hSquareBound with
     ⟨squareToBound, hSquareToBound⟩
-  rcases exists_compositionInjection hZF 𝕀
-      hκToSquare hSquareToBound with
+  rcases (fillₛ exists_compositionInjection via [hκToSquare]) with
     ⟨κToBound, hκToBound⟩
   have hBoundToκ :
       ℳ.CardinalLessOrEqual 𝕀 bound κ :=
@@ -214,8 +208,7 @@ theoremₛ infiniteCardinal_selfMultiplication_of_successorSquareBound
   have hκBoundEquinumerous :=
     equinumerous_of_cardinalLessOrEqual
       hZF 𝕀 hκToBound hBoundToκ
-  exact hκ.1.2 bound hBoundκ <|
-    hκBoundEquinumerous.symm hZF 𝕀
+  balance [hκ.1.2, hκBoundEquinumerous.symm]
 /--
 若某个集合由自乘封闭基数表示，则该集合的方块单射到该基数。
 -/
@@ -239,15 +232,12 @@ theoremₛ cartesianSquare_cardinalLessOrEqual_of_selfMultiplication
   rcases hSetRight with
     ⟨rightFunction, hRightFunction⟩
   have hSquareProduct :=
-    equinumerous_cartesianProduct hZF 𝕀
-      hSquare hProduct hLeftFunction hRightFunction
+    (fillₛ equinumerous_cartesianProduct via [])
   have hSquareκ :
       ℳ.Equinumerous 𝕀 square κ :=
     hSquareProduct.trans hZF 𝕀 <|
       hκProduct.2.symm hZF 𝕀
-  rcases hSquareκ with
-    ⟨squareToκ, hSquareToκ⟩
-  exact ⟨squareToκ, hSquareToκ.1⟩
+  balance via [hSquareκ]
 /-- 自然数方块可单射到某个仍属于 `ω` 的序数。 -/
 theoremₛ cartesianSquare_bounded_in_omega
     .. (hZF)
@@ -259,19 +249,14 @@ theoremₛ cartesianSquare_bounded_in_omega
         ℳ.CardinalLessOrEqual 𝕀 square bound := by
   have hNumberOrdinal :=
     hω.members_areOrdinals (ZF.modelsKP hZF) number hNumber
-  rcases ordinalMultiplication_existsUnique
-      hZF 𝕀 number hNumberOrdinal with
+  rcases (fillₛ ordinalMultiplication_existsUnique via [𝕀, number]) with
     ⟨product, hProduct, _⟩
   have hProductOmega :=
-    ordinalMultiplication_mem_omega
-      hZF 𝕀 hω hNumber hNumber hProduct
+    (fillₛ ordinalMultiplication_mem_omega via [])
   have hSquareProduct :=
     equinumerous_cartesianProduct_ordinalMultiplication
       hZF 𝕀 hNumberOrdinal hNumberOrdinal hSquare hProduct
-  rcases hSquareProduct with
-    ⟨squareToProduct, hSquareToProduct⟩
-  exact ⟨product, hProductOmega,
-    squareToProduct, hSquareToProduct.1⟩
+  balance via [hSquareProduct]
 /-- Cantor 配对基例：`ω · ω = ω`。 -/
 theoremₛ omega_selfMultiplication
     .. (hZF) (𝕀) (hω hωCardinal) :
@@ -341,15 +326,13 @@ theoremₛ infiniteCardinal_selfMultiplication
         refine_balance [infiniteCardinal_selfMultiplication_of_successorSquareBound]
         intro maximum hMaximum successor hSuccessor square hSquare
         have hCurrentLimit :=
-          infiniteCardinal_isLimitOrdinal
-            hZF 𝕀 hω hωCardinal hCurrentInfinite
+          (fillₛ infiniteCardinal_isLimitOrdinal via [hCurrentInfinite])
         rcases hCurrentLimit.2.2 maximum hMaximum with
           ⟨larger, hLargerCurrent, hMaximumLarger⟩
         have hMaximumOrdinal :=
           hCurrent.mem hMaximum
         have hSuccessorOrdinal :=
-          KP.successor_isOrdinal (ZF.modelsKP hZF)
-            hMaximumOrdinal hSuccessor
+          (fillₛ KP.successor_isOrdinal via [ZF.modelsKP hZF])
         have hLargerOrdinal :=
           hCurrent.mem hLargerCurrent
         have hSuccessorCurrent : ℳ.mem successor current := by
@@ -381,9 +364,7 @@ theoremₛ infiniteCardinal_selfMultiplication
               hSame
             simpa [hEq] using hSuccessorCurrent
           · balance [hCurrent.transitive]
-          · exact False.elim <|
-              hμSuccessor.1.2 successor hSuccessorμ <|
-                hμSuccessor.2.symm hZF 𝕀
+          · balance [False.elim, hμSuccessor.1.2, hμSuccessor.2.symm]
         rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hμSuccessor.1.1 hωOrdinal with
           hμSame | hμω | hωμ
         · have hμEq :=
@@ -401,27 +382,19 @@ theoremₛ infiniteCardinal_selfMultiplication
           rcases hμSuccessor.2.symm hZF 𝕀 with
             ⟨successorToμ, hSuccessorToμ⟩
           have hSquareμSquare :=
-            equinumerous_cartesianProduct
-              hZF 𝕀 hSquare hμSquare
-                hSuccessorToμ hSuccessorToμ
+            (fillₛ equinumerous_cartesianProduct via [])
           rcases ordinalMultiplication_existsUnique
               hZF 𝕀 μ hμSuccessor.1.1 with
             ⟨product, hProduct, _⟩
           have hμSquareProduct :=
-            equinumerous_cartesianProduct_ordinalMultiplication
-              hZF 𝕀 hμSuccessor.1.1 hμSuccessor.1.1
-                hμSquare hProduct
+            (fillₛ equinumerous_cartesianProduct_ordinalMultiplication via [hμSuccessor.1.1, hμSuccessor.1.1])
           have hProductOmega :=
-            ordinalMultiplication_mem_omega
-              hZF 𝕀 hω hμω hμω hProduct
+            (fillₛ ordinalMultiplication_mem_omega via [])
           have hProductCurrent :=
             hCurrent.transitive ω hωCurrent product hProductOmega
           have hSquareProduct :=
             hSquareμSquare.trans hZF 𝕀 hμSquareProduct
-          rcases hSquareProduct with
-            ⟨squareToProduct, hSquareToProduct⟩
-          exact ⟨product, hProductCurrent,
-            squareToProduct, hSquareToProduct.1⟩
+          balance via [hSquareProduct]
         · have hμInfinite :
               ℳ.IsInfiniteCardinal 𝕀 ω μ :=
             ⟨hμSuccessor.1,
@@ -439,8 +412,7 @@ theoremₛ infiniteCardinal_selfMultiplication
           equinumerous_of_cardinalLessOrEqual
             hZF 𝕀 hCurrentInfinite.2 hCurrentToω
         have hEq :=
-          hωCardinal.eq_of_equinumerous
-            hZF 𝕀 hCurrentInfinite.1 hEquinumerous
+          (fillₛ hωCardinal.eq_of_equinumerous via [hCurrentInfinite.1])
         subst current
         exact False.elim <|
           hωOrdinal.wellOrder.linear.irrefl

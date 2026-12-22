@@ -131,8 +131,7 @@ theoremₛ cr_rank_ground_generic_l (hE e inj full lim) .. (quot)
     cr_ground_generic_l hZFC h s hT tr hQ conditions ib rank nb model
   have δm := lim.1.transitive ρ h.below s.height (h.bound _ _ s.edge)
   have hTW := (v_transitive_l I h.rank) s.set (ZF.v_mem_l I Z s.rank h.rank δm) T hT
-  have id := cr_rank_ground_identity_l hZFC h hE e inj full lim quot ib (v_transitive_l I₁ rank)
-    td rel hTW tr seed eq hp hB hF trans mc
+  haveₛ id := cr_rank_ground_identity_l via [v_transitive_l I₁ rank]
   refine ⟨?_,?_⟩
   · intro y hy
     obtain ⟨a,ha,rfl⟩ := (full T y).mp hy
@@ -223,9 +222,7 @@ theoremₛ cr_rank_stage_real_l (hE : E.Models ZF)
     · rintro ⟨v,t,p,_,ct,tp,hp,eq⟩
       cases li eq
       exact ⟨p,hp.1,hp.2,(readF d p).mpr ⟨hd,hp.1,t,ct,tp⟩⟩
-    · rintro ⟨p,hp,gp,edge⟩
-      obtain_dep ⟨_,_,t,ct,tp⟩ := (readF d p).mp edge
-      exact_pack ⟨d,t,p,hd,ct,tp,⟨hp,gp⟩,rfl⟩
+    · chaseₛ
   -- 在稍高低塔内为实数坐标、接受表和原塔条件找同一个传递窗口。
   let alg := sc_v_algebra_l hZFC regular.isLimitOrdinal t.rank
   obtain_dep ⟨Y,hY,pY⟩ := alg.pair B F₀ BV FV

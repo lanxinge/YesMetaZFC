@@ -30,24 +30,23 @@ theoremₛ oc_common_acc_l (Z : M.Models ZF) {ω κ γ C D x}
   obtain ⟨G,gf,gr⟩ := fn0_to_interp_l I Z ff
   obtain ⟨x₀,x₀γ,xx₀⟩ := hs.isLimitOrdinal.2.2 x xγ
   obtain ⟨f,hf,start,next⟩ := ZFC.iterate_l I Z hw gf x₀γ
-  obtainₛ R, rr := ⟪ranₛ(f)⟫
-  obtainₛ b, bu := ⟪⋃R⟫
-  obtain ⟨a,aγ,upper⟩ := (cf.range_bounded_of_domain_mem Z I wk hf rr).exists_bound
+  letₛ b := ⟪⋃(ranₛ(f) as R)⟫ with bu
+  obtain ⟨a,aγ,upper⟩ := (cf.range_bounded_of_domain_mem Z I wk hf hR).exists_bound
   have ro t (tr : M.mem t R) : M.mem t γ :=
-    ((rr t).mp tr).elim fun _ ft => hf.output_mem_of_pairMember ft
+    ((hR t).mp tr).elim fun _ ft => hf.output_mem_of_pairMember ft
   have bo := Structure.IsOrdinal.of_union kp bu (fun t tr => go.mem (ro t tr))
   have bγ := ordinal_down_l kp bo go (fun t ht => by
     obtain ⟨v,vr,tv⟩ := (bu t).mp ht
     exact (upper v vr).elim (fun eq => eq ▸ tv) (fun va => (go.mem aγ).transitive v va t tv)) aγ
   obtain ⟨z,ze,zw⟩ := hw.1.1
-  have xb := (bu x).mpr ⟨x₀,(rr x₀).mpr ⟨z,start z ze⟩,xx₀⟩
+  have xb := (bu x).mpr ⟨x₀,(hR x₀).mpr ⟨z,start z ze⟩,xx₀⟩
   have advance {t} (tr : M.mem t R) :
       ∃ v w, M.mem v C ∧ M.mem w D ∧ M.mem t v ∧ M.mem v w ∧ M.mem w R := by
-    obtain ⟨n,nt⟩ := (rr t).mp tr
+    obtain ⟨n,nt⟩ := (hR t).mp tr
     obtain ⟨m,mn,mw⟩ := hw.1.2 n (hf.input_mem_of_pairMember nt)
     obtain ⟨w,_,mw'⟩ := hf.2.2 m mw
     obtain ⟨wd,v,vc,tv,vw⟩ := (sat t w).mp (fr t w ((gr t w).mp (next n m t w mn nt mw'))).2.2
-    exact ⟨v,w,vc,wd,tv,vw,(rr w).mpr ⟨m,mw'⟩⟩
+    exact ⟨v,w,vc,wd,tv,vw,(hR w).mpr ⟨m,mw'⟩⟩
   have inside {w} (wr : M.mem w R) : M.mem w b := by
     obtain ⟨v,y,_,_,wv,vy,yr⟩ := advance wr
     exact (bu w).mpr ⟨y,yr,(go.mem (ro y yr)).transitive v vy w wv⟩

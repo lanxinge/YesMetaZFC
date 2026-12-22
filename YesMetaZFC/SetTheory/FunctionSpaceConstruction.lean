@@ -189,8 +189,7 @@ theorem exists_functionSpaceTransportInjection
           Fin.cases targetBase Fin.elim0
     free := fun _ => Classical.choice ℳ.nonempty
   }
-  apply exists_setInjectionFromTo_of_denote
-      hZF 𝕀 (Definitional.Project.BinarySchema.functionTransportValue 𝒞) env
+  refine_balance [exists_setInjectionFromTo_of_denote, Definitional.Project.BinarySchema.functionTransportValue 𝒞]
   · intro input hInput
     have hInputFunction := (hSourceSpace input).mp hInput
     let valueEnv : Env ℳ 3 := {
@@ -266,10 +265,8 @@ theorem exists_functionSpaceTransportInjection
     intro sourceInput sourceOutput
     constructor
     · intro hFirstPair
-      have hSourceInput :=
-        hFirstFunction.input_mem_of_pairMember hFirstPair
-      have hSourceOutput :=
-        hFirstFunction.output_mem_of_pairMember hFirstPair
+      have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
+      have hSourceOutput : ℳ.mem sourceOutput sourceBase := by chaseₛ
       rcases hDomainMap.1.1.2.2 sourceInput hSourceInput with
         ⟨targetInput, hTargetInput, hDomainPair⟩
       rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with
@@ -289,10 +286,8 @@ theorem exists_functionSpaceTransportInjection
           hBasePair hSecondBase
       simpa [hInputEq, hOutputEq] using hSecondPair
     · intro hSecondPair
-      have hSourceInput :=
-        hSecondFunction.input_mem_of_pairMember hSecondPair
-      have hSourceOutput :=
-        hSecondFunction.output_mem_of_pairMember hSecondPair
+      have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
+      have hSourceOutput : ℳ.mem sourceOutput sourceBase := by chaseₛ
       rcases hDomainMap.1.1.2.2 sourceInput hSourceInput with
         ⟨targetInput, hTargetInput, hDomainPair⟩
       rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with
@@ -355,8 +350,7 @@ theorem exists_functionSpaceExtensionInjection
               ∃ sourceInput,
                 ℳ.PairMember 𝕀 sourceInput targetInput domainMap
           · rcases hImage with ⟨sourceInput, hDomainPair⟩
-            have hSourceInput :=
-              hDomainMap.1.input_mem_of_pairMember hDomainPair
+            have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
             rcases hInputFunction.2.2 sourceInput hSourceInput with
               ⟨sourceOutput, hSourceOutput, hInputPair⟩
             rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with
@@ -432,10 +426,8 @@ theorem exists_functionSpaceExtensionInjection
     intro sourceInput sourceOutput
     constructor
     · intro hFirstPair
-      have hSourceInput :=
-        hFirstFunction.input_mem_of_pairMember hFirstPair
-      have hSourceOutput :=
-        hFirstFunction.output_mem_of_pairMember hFirstPair
+      have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
+      have hSourceOutput : ℳ.mem sourceOutput sourceBase := by chaseₛ
       rcases hDomainMap.1.2.2 sourceInput hSourceInput with
         ⟨targetInput, _, hDomainPair⟩
       rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with
@@ -460,10 +452,8 @@ theorem exists_functionSpaceExtensionInjection
       · exact False.elim <| hSecondDefault.1
           ⟨sourceInput, hDomainPair⟩
     · intro hSecondPair
-      have hSourceInput :=
-        hSecondFunction.input_mem_of_pairMember hSecondPair
-      have hSourceOutput :=
-        hSecondFunction.output_mem_of_pairMember hSecondPair
+      have hSourceInput : ℳ.mem sourceInput sourceDomain := by chaseₛ
+      have hSourceOutput : ℳ.mem sourceOutput sourceBase := by chaseₛ
       rcases hDomainMap.1.2.2 sourceInput hSourceInput with
         ⟨targetInput, _, hDomainPair⟩
       rcases hBaseMap.1.2.2 sourceOutput hSourceOutput with

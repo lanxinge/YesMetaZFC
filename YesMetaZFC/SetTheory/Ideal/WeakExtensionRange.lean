@@ -70,9 +70,7 @@ theoremₛ il_weak_extension_range_l (kp kn) (sep : Sep_schema_d N)
   have canonical : Ng_name_d N (j B) C t := by
     refine ⟨tn,fun s r => ⟨?_,?_⟩⟩
     · rintro ⟨p,sr,pt⟩
-      obtain_dep ⟨a,aS,b,bB,c⟩ := (prod p).mp pt
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l N sr c
-      exact ⟨((read s).mp aS).1,((read s).mp aS).2,bB⟩
+      chaseₛ
     · intro h
       obtain_dep ⟨p,c⟩ := Iₙ.total s r
       exact ⟨p,c,(prod p).mpr ⟨s,(read s).mpr ⟨h.1,h.2.1⟩,r,h.2.2,c⟩⟩

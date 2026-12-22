@@ -36,8 +36,7 @@ theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hSecondProduct, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
-  have hProductEquinumerous := ZF.equinumerous_cartesianProduct hZF 𝕀
-    hFirstProduct hSecondProduct hLeftFunction hRightFunction
+  haveₛ hProductEquinumerous := ZF.equinumerous_cartesianProduct via []
   exact hFirstCardinal.1.eq_of_equinumerous hZF 𝕀 hSecondCardinal.1
     (hFirstCardinal.2.trans hZF 𝕀 <| hProductEquinumerous.trans hZF 𝕀 <| hSecondCardinal.2.symm hZF 𝕀)
 /-- 基数乘法满足交换律。 -/
@@ -52,8 +51,7 @@ theoremₛ commutative .. (hZF)
     hSecondProduct, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
-  have hProductEquinumerous := ZF.equinumerous_swappedCartesianProduct hZF 𝕀
-    hFirstProduct hSecondProduct hLeftFunction hRightFunction
+  haveₛ hProductEquinumerous := ZF.equinumerous_swappedCartesianProduct via []
   exact hFirstCardinal.1.eq_of_equinumerous hZF 𝕀 hSecondCardinal.1
     (hFirstCardinal.2.trans hZF 𝕀 <| hProductEquinumerous.trans hZF 𝕀 <| hSecondCardinal.2.symm hZF 𝕀)
 /-- `(3.4)`：基数乘法满足结合律。 -/
@@ -77,16 +75,12 @@ theoremₛ associative .. (hZF)
   letₛ normalizedRight := ⟪firstSet × (secondSet × thirdSet as normalizedSecondThird)⟫ using 𝕀
   obtain ⟨_, hFirstSecondMap⟩ := hFirstSecondSet.2.symm hZF 𝕀 |>.trans hZF 𝕀 hFirstSecondCardinal.2
   obtain ⟨_, hThirdId⟩ := Structure.Equinumerous.refl hZF 𝕀 thirdSet
-  have hLeftNormalized := ZF.equinumerous_cartesianProduct hZF 𝕀
-    hLeftProduct hnormalizedLeft hFirstSecondMap hThirdId
-  have hAssociate := ZF.equinumerous_associatedCartesianProduct hZF 𝕀
-    hFirstProduct hnormalizedLeft hnormalizedSecondThird hnormalizedRight
-  have hSecondThirdEq := equinumerous_product_of_cardinals hZF 𝕀 hSecondThird
-    hSecondSet hThirdSet hnormalizedSecondThird hSecondThirdSet
+  haveₛ hLeftNormalized := ZF.equinumerous_cartesianProduct via []
+  haveₛ hAssociate := ZF.equinumerous_associatedCartesianProduct via []
+  haveₛ hSecondThirdEq := equinumerous_product_of_cardinals via []
   obtain ⟨_, hFirstMap⟩ := hFirstSet'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hFirstSet.2
   obtain ⟨_, hSecondThirdMap⟩ := hSecondThirdEq
-  have hRightNormalized := ZF.equinumerous_cartesianProduct hZF 𝕀
-    hRightProduct hnormalizedRight hFirstMap hSecondThirdMap
+  haveₛ hRightNormalized := ZF.equinumerous_cartesianProduct via [hFirstMap]
   exact hLeftCardinal.1.eq_of_equinumerous hZF 𝕀 hRightCardinal.1
     (hLeftCardinal.2.trans hZF 𝕀 <| hLeftNormalized.trans hZF 𝕀 <| hAssociate.trans hZF 𝕀 <|
       (hRightNormalized.symm hZF 𝕀).trans hZF 𝕀 <| hRightCardinal.2.symm hZF 𝕀)
@@ -116,22 +110,16 @@ theoremₛ leftDistributive .. (hZF)
   letₛ normalizedThirdProduct := ⟪leftSet × thirdSet⟫ using 𝕀
   obtain ⟨normalizedRight, hNormalizedRight⟩ :=
     ZF.tagged_union_exists_d hZF 𝕀 hTags normalizedFirstProduct normalizedThirdProduct
-  have hSecondUnionToNorm := ZF.equinumerous_unionToTaggedUnion hZF 𝕀
-    hSecondUnion hSecondDisjoint hNormalizedSum
-    (Structure.Equinumerous.refl hZF 𝕀 secondSet) (Structure.Equinumerous.refl hZF 𝕀 thirdSet)
+  haveₛ hSecondUnionToNorm := ZF.equinumerous_unionToTaggedUnion via
+    [Structure.Equinumerous.refl hZF 𝕀 secondSet, Structure.Equinumerous.refl hZF 𝕀 thirdSet]
   obtain ⟨_, hLeftId⟩ := Structure.Equinumerous.refl hZF 𝕀 leftSet
   obtain ⟨_, hSecondThirdMap⟩ := hSecondThirdSet.2.symm hZF 𝕀 |>.trans hZF 𝕀
     (hSecondThirdCardinal.2.trans hZF 𝕀 hSecondUnionToNorm)
-  have hLeftNormalized := ZF.equinumerous_cartesianProduct hZF 𝕀
-    hLeftProduct hnormalizedLeft hLeftId hSecondThirdMap
-  have hDistribute := ZF.equinumerous_productOverTaggedUnion hZF 𝕀
-    hNormalizedSum hnormalizedLeft hnormalizedFirstProduct hnormalizedThirdProduct hNormalizedRight
-  have hFirstEq := equinumerous_product_of_cardinals hZF 𝕀 hFirstSecond
-    hLeftSet hSecondSet hnormalizedFirstProduct hFirstSecondSet
-  have hThirdEq := equinumerous_product_of_cardinals hZF 𝕀 hFirstThird
-    hLeftSet hThirdSet hnormalizedThirdProduct hFirstThirdSet
-  have hRightNormalized := ZF.equinumerous_unionToTaggedUnion hZF 𝕀
-    hRightUnion hRightDisjoint hNormalizedRight hFirstEq hThirdEq
+  haveₛ hLeftNormalized := ZF.equinumerous_cartesianProduct via []
+  haveₛ hDistribute := ZF.equinumerous_productOverTaggedUnion via []
+  haveₛ hFirstEq := equinumerous_product_of_cardinals via [hFirstSecond]
+  haveₛ hThirdEq := equinumerous_product_of_cardinals via [hFirstThird]
+  haveₛ hRightNormalized := ZF.equinumerous_unionToTaggedUnion via []
   exact hLeftCardinal.1.eq_of_equinumerous hZF 𝕀 hRightCardinal.1
     (hLeftCardinal.2.trans hZF 𝕀 <| hLeftNormalized.trans hZF 𝕀 <| hDistribute.trans hZF 𝕀 <|
       (hRightNormalized.symm hZF 𝕀).trans hZF 𝕀 <| hRightCardinal.2.symm hZF 𝕀)

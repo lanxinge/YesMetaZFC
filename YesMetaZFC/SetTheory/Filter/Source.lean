@@ -62,8 +62,7 @@ theoremₛ source_constant_l (K : M.Models KP) {X D x} (c : Rd_closed_d X)
     constructor
     · rintro ⟨p, hp, hpf⟩
       obtain_dep ⟨j, z, hj, hz, hp'⟩ := (hF p).mp hpf
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp' hp
-      exact ⟨hj, (sy z).mp hz⟩
+      chaseₛ
     · rintro ⟨hi, e⟩
       subst y
       obtain ⟨p, hp⟩ := (kp_pair_l K).total i x

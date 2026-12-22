@@ -102,13 +102,11 @@ theoremₛ fe_table_value_sat_l (hZF k) .. (ρ) (V P w D : Term d) :
 theoremₛ fe_table_exists_l (hZF k) (V P J : M.Domain) :
     ∃ W Q T, Fe_table_d k V P J W Q T := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ W, product := ⟪J × J⟫ using I
-  obtainₛ Q, power := ⟪𝒫(P)⟫
-  obtainₛ T, fn, graph := ⟪w ∈ W ↦ D ∈ Q |
-    ∀ a, a ∈ D ↔ a ∈ P ∧ ∃ f g, KPair_d(w, f, g) ∧ Fe_compare_d[k] (V, a, f, g)⟫ using I
+  letₛ T := ⟪w ∈ (J × J as W) ↦ D ∈ (𝒫(P) as Q) |
+    ∀ a, a ∈ D ↔ a ∈ P ∧ ∃ f g, KPair_d(w, f, g) ∧ Fe_compare_d[k] (V, a, f, g)⟫ using I with fn, graph
   case total =>
     intro w hw
-    obtain_dep ⟨f, _, g, _, code⟩ := (product w).mp hw
+    obtain_dep ⟨f, _, g, _, code⟩ := (hW w).mp hw
     obtain_dep ⟨D, read⟩ := fe_comparison_set_l hZF k V P f g
     refine ⟨D, (fun a => (read a).trans (and_congr_right fun _ => ?_))⟩
     exact ⟨fun h => ⟨f, g, code, h⟩, fun ⟨f', g', code', h⟩ => by
@@ -117,8 +115,8 @@ theoremₛ fe_table_exists_l (hZF k) (V P J : M.Domain) :
   case unique =>
     exact fun w _ D E hD hE => hZF.1.eq_of_same_members D E (fun a =>
       (hD a).trans (hE a).symm)
-  case bound => exact fun w D _ hD => (power D).mpr (fun a ha => ((hD a).mp ha).1)
-  exact_pack ⟨W, Q, T, product, power, by balance [fn0_of_function_l] ,
+  case bound => exact fun w D _ hD => (hQ D).mpr (fun a ha => ((hD a).mp ha).1)
+  exact_pack ⟨W, Q, T, hW, hQ, by balance [fn0_of_function_l] ,
     fun w D edge => ((graph w D).mp edge).2⟩
 
 set_predicate_rule fe_pair := kpair_sat_l

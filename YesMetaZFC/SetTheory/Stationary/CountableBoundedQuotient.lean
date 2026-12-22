@@ -140,10 +140,9 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
   let F : M.Domain → Prop := fun p => M.mem p Q ∧ G p
   have hit x : E.mem x H ↔ ∃ p, F p ∧ e p = x :=
     (readH x).trans ⟨fun ⟨p,hp,gp,eq⟩ => ⟨p,⟨hp,gp⟩,eq⟩,fun ⟨p,⟨hp,gp⟩,eq⟩ => ⟨p,hp,gp,eq⟩⟩
-  obtainₛ D, prod := ⟪K × B⟫ using I
-  obtainₛ J, pow := ⟪𝒫(D)⟫
+  letₛ J := ⟪𝒫((K × B as D))⟫ using I with pow
   have kW := ZF.v_mem_l I Z h.boundRank h.rank h.below
-  have jW := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim kW bW prod) pow
+  have jW := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim kW bW hD) pow
   let J₀ := put J jW
   let B₀ := put B bW
   let H₀ : P₀.Domain := ⟨H,hV⟩
@@ -162,7 +161,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
   have repJ (r : Ft_rep_m I F) (fn : Fn0_d r.condition B r.graph) : M.mem r.graph J :=
     (pow _).mpr fun x hx => by
       obtain_dep ⟨a,ha,b,hb,pair⟩ := fn.1 x hx
-      exact (prod x).mpr ⟨a,v_transitive_l I h.boundRank _ (qK _ r.generic.1) a ha,b,hb,pair⟩
+      exact (hD x).mpr ⟨a,v_transitive_l I h.boundRank _ (qK _ r.generic.1) a ha,b,hb,pair⟩
   have rep x : E.mem x (v A) ↔ ∃ r : Ft_rep_m I F, Fn0_d r.condition B r.graph ∧ e r.graph = x := by
     constructor
     · intro hx
@@ -221,8 +220,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
   have edge (r : Ft_rep_m I F) {c : E.Domain}
       (rc : Rd_entry_d (e r.graph) c (v q)) :
       ∃ x d : P₀.Domain, e r.graph = v x ∧ v d = c ∧ Rd_entry_d x d q := by
-    obtain_dep ⟨x,d,xd,rx,dc⟩ := (image_entries_l v vf (fn0_function_l (ZF.modelsKP zV) qt.function).1.1 _ _).mp rc
-    exact ⟨x,d,rx.symm,dc,xd⟩
+    balance via [(image_entries_l v vf (fn0_function_l (ZF.modelsKP zV) qt.function).1.1 _ _).mp rc]
   refine_pack ⟨Q,cover,A,q,C,L,rep,fn,?_,?_,?_⟩
   · intro c
     constructor
@@ -230,8 +228,7 @@ theoremₛ cr_bounded_quotient_l (zE) {e : M.Domain → E.Domain}
       obtain ⟨d,hd,rfl⟩ := (vf C c).mp hc
       obtain_dep ⟨x,xd⟩ := (qt.range d).mp hd
       exact ⟨v x,(ent x d q).mp xd⟩
-    · rintro ⟨x,hx⟩
-      exact (fn.bound_l hx).2
+    · chaseₛ
   · intro r s c d fr fs rc sd
     obtain_dep ⟨x,c,rx,rfl,xc⟩ := edge r rc
     obtain_dep ⟨y,d,sy,rfl,yd⟩ := edge s sd

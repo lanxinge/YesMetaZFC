@@ -83,8 +83,7 @@ theoremₛ oc_shelah_exception_cut_l (Z) {ω χ β T H B U W}
   refine (union x).trans ⟨?_,?_⟩
   · rintro ⟨xb,h | ⟨γ,gw,D,gD,xd⟩⟩
     · exact (h xb).elim
-    · obtain ⟨_,_,E,gE,cut⟩ := entries γ gw
-      exact ⟨((cut x).mp (hf.2 γ D E gD gE ▸ xd)).1,xb⟩
+    · chaseₛ
   · rintro ⟨xu,xb⟩
     obtain ⟨γ,gw,xg⟩ := club.2 x xb
     obtain ⟨_,_,D,gD,cut⟩ := entries γ gw

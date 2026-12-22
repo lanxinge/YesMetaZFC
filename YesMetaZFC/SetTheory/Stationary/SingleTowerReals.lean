@@ -56,8 +56,7 @@ theoremₛ ct_reals_l
   have hwV := ZF.v_ordinal_mem_l I Z rank wd
   obtain_dep ⟨u,iu,ωN,old⟩ := ct_generic_omega_l zC hw regδ.isLimitOrdinal rank carrier order generic hwV
   obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,hu,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic u u
-  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l zC hw woodin rank carrier order generic
-    e ei ef ground dθ reg rW image
+  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
   have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
   have cf (p : (N).Domain) (x : (E).Domain) (px : Fe_collapse_d Z order generic e W q f p x) : π p = x :=
     (copies p).unique_l zC order generic e ZE
@@ -109,11 +108,7 @@ theoremₛ ct_reals_l
     exact ((row n hn p ip y).mp ny).trans
       (fe_recursion_identity_l ZE transω h equivalence (e n) y ny)
   have omega : π u = e ω := ZE.1.eq_of_same_members _ _ (fun x => by
-    rw [pf,ef]
-    exact ⟨fun ⟨p,pu,px⟩ => (old p).mp pu |>.elim fun n hn =>
-      ⟨n,hn.1,(fixed n p hn.1 hn.2).symm.trans px⟩,
-      fun ⟨n,hn,nx⟩ => (ft_image_total_l Z order generic n).elim fun p ip =>
-        ⟨p,(old p).mpr ⟨n,hn,ip⟩,(fixed n p hn ip).trans nx⟩⟩)
+    chaseₛ)
   have reals (y : (E).Domain) : Fn0_d (e ω) (e ω) y ↔ ∃ f, Fn0_d u u f ∧ π f = y := by
     constructor
     · intro hy
@@ -131,8 +126,7 @@ theoremₛ ct_reals_l
       obtain_dep ⟨p,ip⟩ := ft_image_total_l Z order generic a
       obtain_dep ⟨s,js⟩ := ft_image_total_l Z order generic c
       have readE : Rd_entry_d p s g ↔ Rd_entry_d (π p) (π s) (π g) := by transferₛ via π
-      have rowN := readE.mpr (by simpa only [fixed a p ha ip,fixed c s hc js] using ab)
-      exact ⟨e c,ab,by balance [Iff.mp, read]⟩
+      chaseₛ
     · rintro ⟨g,fn,rfl⟩
       rw [← omega]
       balance [Iff.mp, fe_fn_image_l, ZN.1, ZE.1]

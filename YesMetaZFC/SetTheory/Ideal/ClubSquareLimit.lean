@@ -79,8 +79,7 @@ theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
       refine (union x).trans ⟨?_,?_⟩
       · rintro ⟨xa,n | ⟨β,bw,B,bB,xb⟩⟩
         · exact (n xa).elim
-        · obtain ⟨Y,bY,_,view⟩ := same bw
-          exact ((view x).mp (hc.1.2 β B Y bB bY ▸ xb)).1
+        · chaseₛ [hc.1]
       · intro xu
         have xa := closed.1 x xu
         obtain ⟨β,bw,xb⟩ := wc.2 x xa
@@ -94,12 +93,7 @@ theoremₛ oc_shelah_no_tail_ready_l (Z : M.Models ZFC) {ω κ ν α η T G R z}
   subst C
   refine ⟨oc_shelah_good_l I ao clubU (fun x xa => ?_),?_⟩
   · obtain ⟨β,bw,xb⟩ := wc.2 x xa
-    obtain ⟨B,bB,good,view⟩ := same bw
-    exact ⟨β,B,wc.1.1 β bw,xb,bB,good,view⟩
-  · intro S' D' aS' id
-    have e := gf.1.2 α S S' aS aS'
-    subst S'
-    have e := sf.1.2 i D D' iD id
-    exact e ▸ direct
+    chaseₛ
+  · chaseₛ [gf.1, sf.1]
 
 end YesMetaZFC.SetTheory.Ideal

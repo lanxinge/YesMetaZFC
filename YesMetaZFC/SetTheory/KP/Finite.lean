@@ -13,10 +13,9 @@ theoremₛ kp_finite_cover_l (hKP : M.Models KP) (L : List M.Domain) :
   | nil => obtain ⟨a⟩ := M.nonempty; exact ⟨a, fun _ h => (List.not_mem_nil h).elim⟩
   | cons A L ih =>
     obtain ⟨R, hr⟩ := ih
-    obtainₛ U, hu := ⟪A ∪ R⟫
-    obtainₛ T, ht := ⟪U ∪ {A}⟫
-    have ar x hx := (ht x).mpr (Or.inl ((hu x).mpr (Or.inl hx)))
-    have rr x hx := (ht x).mpr (Or.inl ((hu x).mpr (Or.inr hx)))
+    letₛ T := ⟪(A ∪ R as U) ∪ {A}⟫ with ht
+    have ar x hx := (ht x).mpr (Or.inl ((hU x).mpr (Or.inl hx)))
+    have rr x hx := (ht x).mpr (Or.inl ((hU x).mpr (Or.inr hx)))
     refine ⟨T, fun B hb => ?_⟩
     rcases List.mem_cons.mp hb with he | hb
     · subst B; exact ⟨ar, (ht A).mpr (Or.inr rfl)⟩

@@ -75,8 +75,7 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
       exact ⟨C, hC⟩
     · intro e he s hs
       have eq := hZF.1.eq_of_same_members z e (fun x => iff_of_false (ez x) (he x))
-      have es := hG.1.2 e s a hs (zero e he)
-      exact ⟨z, eq ▸ es.symm ▸ ca⟩
+      chaseₛ
     · intro i hi ih j succ t ht
       obtain_dep ⟨s, _, hs⟩ := hG.2.2 i hi
       obtain_dep ⟨p, cs⟩ := ih s hs
@@ -112,8 +111,7 @@ theoremₛ fs_trace_exists_l (hZF : M.Models ZF) {ω X f} (hω : M.IsOmega ω)
     obtain_dep ⟨ei, ep⟩ := I.injective cs' cs
     subst i'; subst p'
     obtain_dep ⟨ej, eq⟩ := I.injective ct' ct
-    subst j'; subst q'
-    exact hf.1.2 i x' x hx' hx ▸ cq
+    chaseₛ
 
 end YesMetaZFC.SetTheory
 end _merged_0_Sequence
@@ -158,9 +156,7 @@ theoremₛ Fs_trace_d.prefix_l (hZF : M.Models ZF) {ω X f g H G n p q} (hω : M
         rcases (succ t).mp ht with ht | ht
         · balance [old]
         · have ti := hZF.1.eq_of_same_members t i ht
-          subst t
-          exact ⟨fun hz => hf.1.2 i z x hz hx ▸ xy.symm ▸ hy,
-            fun hz => hg.1.2 i z y hz hy ▸ xy ▸ hx⟩
+          chaseₛ
       · intro agree
         have ab := (ih a b ha hb).mpr (fun t z ht => agree t z ((succ t).mpr (Or.inl ht)))
         have xy := hg.1.2 i x y ((agree i x succ.predecessor_mem).mp hx) hy

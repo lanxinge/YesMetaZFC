@@ -71,8 +71,7 @@ theoremₛ bl_pos_packet_l (Z) {ω W B J E X F R n} (hn : M.mem n ω)
       ∀ x, M.mem x T ↔ M.mem x X ∧ M.mem x A ∧ ¬ M.mem x R ∧ ∀ e, M.mem e F → ¬ M.mem x e := by
   classical
   let K := ZF.modelsKP Z
-  obtainₛ V, hV := ⟪⋃F⟫
-  obtainₛ U, hU := ⟪R ∪ V⟫
+  letₛ U := ⟪R ∪ (⋃F as V)⟫
   obtainₛ Y, hY := ⟪z ∈ X | z ∉ U⟫
   have hy : ¬ Bl_bound_d I B Y n := by
     intro hy
@@ -112,8 +111,7 @@ theoremₛ bl_ordinal_packet_l (Z) {α X n} (o : M.IsOrdinal α) (on : M.IsOrdin
       exact (hn (ZF.exists_compositionInjection Z I he.1 hj)).elim
   obtainₛ g, hg := ⟪f ↾ n⟫ using I
   have gf := hg.isSetFunctionFromTo hf.1.1 (ht'.transitive n hnt)
-  have inj : M.IsSetInjective I g := fun x y v hx hy =>
-    hf.1.2 x y v ((hg.2 x v).mp hx).2 ((hg.2 y v).mp hy).2
+  have inj : M.IsSetInjective I g := by chaseₛ
   obtainₛ T, hT := ⟪ranₛ(g)⟫
   exact ⟨T, fun x hx => ((hT x).mp hx).elim (fun _ h => gf.output_mem_of_pairMember h),
     g, ⟨⟨gf.1, gf.2.1, fun i hi => (gf.2.2 i hi).imp fun x hx => ⟨(hT x).mpr ⟨i, hx.2⟩, hx.2⟩⟩, inj⟩,

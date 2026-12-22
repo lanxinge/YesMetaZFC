@@ -131,8 +131,7 @@ theoremₛ freeSupport_bind_of_closed {sourceDepth targetDepth} (substitution : 
         ihRight substitution hClosed]
   | forallE body ih
   | existsE body ih =>
-      simpa [bind, freeSupport] using
-        ih (Term.liftSubstitution substitution) (Term.liftSubstitution_closed substitution hClosed)
+      balance [ih, Term.liftSubstitution, Term.liftSubstitution_closed]
 end Formula
 namespace Env
 /-- 沿纯项 substitution 拉回共享环境。 -/

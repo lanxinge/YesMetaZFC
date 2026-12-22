@@ -84,8 +84,7 @@ theorem not_limitLength {ℳ : Structure.{u}}
   obtain_dep ⟨length, hLimitOrdinal, hLimitSequence, _⟩ := hLimit
   have hLengthEq := IsSequenceOfLength.length_eq hExt hZeroSequence hLimitSequence
   subst length
-  obtain_dep ⟨value, hValue⟩ := hLimitOrdinal.2.1
-  exact hEmpty value hValue
+  balance [hEmpty] via [hLimitOrdinal.2.1]
 end IsZeroLengthSequence
 namespace IsSuccessorLengthSequenceWithLast
 /-- 同一函数序列的后继长度末值唯一。 -/
@@ -166,9 +165,7 @@ theorem range_iff_recursionValue {ℳ : Structure.{u}}
   · rintro ⟨index, hIndex, hValue⟩
     obtain_dep ⟨selected, hSelected⟩ := (hSequence.1.2.2 index).mp hIndex
     have hSelectedValue := hSequence.recursionValue_of_pairMember hIndex hSelected
-    have hValueEq := hUnique index hIndex value selected hValue hSelectedValue
-    subst selected
-    exact ⟨index, hSelected⟩
+    chaseₛ
 end IsRecursiveSequence
 namespace IsRecursionValue
 /--
@@ -211,8 +208,7 @@ theorem exists_successor {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) (
 theorem exists_ordinalOne {ℳ : Structure.{u}} (hKP : ℳ.Models SetTheory.KP) :
     ∃ one, ℳ.IsOrdinalOne one := by
   obtain_dep ⟨zero, hZero⟩ := exists_empty hKP
-  obtain_dep ⟨one, hOne⟩ := exists_successor hKP zero
-  exact_pack ⟨one, zero, hZero, hOne⟩
+  balance via [exists_successor hKP zero]
 /--
 KP 模型中，序数的后继仍是序数。
 自动化候选：本定理本应注册为序数后继闭包规则；当前 `APPLY` 无法把未由结论确定的
@@ -311,9 +307,7 @@ theorem exists_range_of_setFunction {ℳ : Structure.{u}} (hZF : ℳ.Models SetT
   obtain_dep ⟨range, hRange⟩ :=
     exists_functionalImageOn hZF (setCodedSchema 𝒞) env domain hTotal hUnique
   refine ⟨range, fun output => ?_⟩
-  rw [hRange output]
-  exact ⟨fun ⟨input, _, hOutput⟩ => ⟨input, (hDenote input output).mp hOutput⟩,
-    fun ⟨input, hOutput⟩ => ⟨input, (hDomain input).mpr ⟨output, hOutput⟩, (hDenote input output).mpr hOutput⟩⟩
+  chaseₛ
 /-- ZF 中，极限长度函数序列具有值域之并。 -/
 theorem exists_limitLengthSequenceWithUnion {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     {𝒞 : OPC} (𝕀 : 𝒞.Interpretation ℳ)

@@ -79,9 +79,7 @@ theoremₛ not_surjectiveOnto_powerSet
     apply (hDiagonal input).mpr
     refine ⟨hInput, ?_⟩
     rintro ⟨output, hInputOutput, hMemberOutput⟩
-    have hOutputEq :=
-      hFunction.1.2 input output diagonal
-        hInputOutput hInputDiagonal
+    have hOutputEq : output = diagonal := by chaseₛ
     subst output
     balance [hMember]
 /-- 单元素映射 `x ↦ {x}` 给出从任意集合到其幂集的模型内部单射。 -/
@@ -123,8 +121,7 @@ theoremₛ exists_singletonInjectionToPowerSet
         hFirstSingleton hSecondSingleton
     subst secondSingleton
     balance [𝕀.unique]
-  rcases exists_functionalImageOn hZF (singletonGraphSchema 𝒞)
-      env source hTotal hUnique with
+  rcases (fillₛ exists_functionalImageOn via [hTotal]) with
     ⟨function, hFunctionMembers⟩
   have hPairMember (input output : ℳ.Domain) :
       ℳ.PairMember 𝕀 input output function ↔
@@ -139,9 +136,7 @@ theoremₛ exists_singletonInjectionToPowerSet
         ⟨singleton, hSingleton, hGraphCode⟩
       rcases 𝕀.injective hPairCode hGraphCode with
         ⟨hInputEq, hOutputEq⟩
-      subst sourceInput
-      subst singleton
-      exact ⟨hSourceInput, hSingleton⟩
+      chaseₛ
     · rintro ⟨hInput, hSingleton⟩
       rcases 𝕀.total input output with
         ⟨pair, hPairCode⟩
@@ -171,8 +166,7 @@ theoremₛ exists_singletonInjectionToPowerSet
       exact
         ⟨singleton, (hPairMember input singleton).mpr
           ⟨hInput, hSingleton⟩⟩
-    · rintro ⟨output, hOutput⟩
-      exact ((hPairMember input output).mp hOutput).1
+    · chaseₛ
   have hIntoPower :
       ∀ input, ℳ.mem input source →
         ∃ output, ℳ.mem output power ∧
@@ -192,10 +186,7 @@ theoremₛ exists_singletonInjectionToPowerSet
     have hFirstSingleton := ((hPairMember first output).mp hFirst).2
     have hSecondSingleton := ((hPairMember second output).mp hSecond).2
     exact (hSecondSingleton first).mp <| (hFirstSingleton first).mpr rfl
-  exact
-    ⟨function,
-      ⟨⟨hSetFunction, hDomain, hIntoPower⟩,
-        hInjective⟩⟩
+  balance via []
 /-- Cantor 定理：任意集合的基数严格小于其幂集的基数。 -/
 theoremₛ cardinalLess_powerSet
     .. (hZF)

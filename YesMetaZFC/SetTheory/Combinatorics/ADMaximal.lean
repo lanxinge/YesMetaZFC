@@ -24,10 +24,9 @@ theoremₛ fe_ad_max_in_l (Z : M.Models ZFC) {ω X}
       ∀ A, M.mem A X → ∃ B, M.mem B R ∧ ¬ Fe_orth_d I ω A B := by
   let h := ZFC.models_zf_l Z
   let K := ZF.modelsKP h
-  obtainₛ P, pp := ⟪𝒫(X)⟫
-  obtainₛ Q, qq := ⟪A ∈ P | Fe_ad_d(ω, A)⟫ using I
+  letₛ Q := ⟪A ∈ (𝒫(X) as P) | Fe_ad_d(ω, A)⟫ using I with qq
   have ad A : M.mem A Q ↔ M.MemberSubset A X ∧ Fe_ad_d I ω A :=
-    (qq A).trans (and_congr (pp A) Iff.rfl)
+    (qq A).trans (and_congr (hP A) Iff.rfl)
   obtain ⟨R, hr, max⟩ := ZFC.ch_max_subset_l I Z (X := X) (Q := Q)
     (fun A B hb sub => (ad A).mpr ⟨fun x hx => ((ad B).mp hb).1 x (sub x hx),
       fun x hx => ((ad B).mp hb).2.1 x (sub x hx),

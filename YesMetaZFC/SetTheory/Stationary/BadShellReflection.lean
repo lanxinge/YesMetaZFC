@@ -93,9 +93,7 @@ theoremₛ bh_woodin_reflect_l {ω δ V D a} (hω hd rank ha)
   obtainₛ A, fn, read := ⟪ω ↦ D⟫ using I via ((hJ D).mpr rfl)
   obtain_dep ⟨κ,K,U,hκ,measurable,rankK,ak,power,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn (fun n E edge => by
-      have eq := ((read n E).mp edge).2
-      subst E
-      exact predense)
+      chaseₛ)
   obtain_dep ⟨n,_,hn⟩ := hω.1.1
   obtain_dep ⟨E,C,T,F,inter,bad,space,club,avoid,extension⟩ := reflect n D ((read n D).mpr ⟨hn,rfl⟩)
   balance via []

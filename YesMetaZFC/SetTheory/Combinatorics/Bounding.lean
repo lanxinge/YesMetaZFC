@@ -70,9 +70,7 @@ theoremₛ ev_countable_seq_bound_l (Z : M.Models ZF) {ω N C} (hω)
           intro i _ x y hx hy
           obtain ⟨f, hf, hx⟩ := (read i x).mp hx
           obtain ⟨g, hg, hy⟩ := (read i y).mp hy
-          have he := hC.1.2 i f g hf hg
-          subst g
-          exact (fn hf).1.2 n x y hx hy) hD'
+          chaseₛ) hD'
     obtain ⟨k, hk, hb⟩ := (fe_fin_iff_bound_l I Z hω (fun x hx => ((hD x).mp hx).1)).mp hfin
     exact ⟨k, hk, fun i x hi hx => hb x ((hD' x).mpr ⟨i, (hm i).mpr
       (hi.elim Or.inl (fun e => Or.inr (fun a => e ▸ Iff.rfl))), (read i x).mpr hx⟩)⟩

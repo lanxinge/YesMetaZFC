@@ -37,10 +37,9 @@ theoremₛ os_space_l (Z : M.Models ZF) {ω P} (power : M.IsPowerSetOf P ω) :
   obtainₛ S, s := ⟪p ∈ D | Os_free_d(ω, p)⟫ using I
   have pts p : M.mem p S ↔ Os_free_d I ω p := (s p).trans
     ⟨fun h => h.2,fun h => ⟨(pow p).mpr (fun A ha => (power A).mpr (h.1.1.1 A ha)),h⟩⟩
-  obtainₛ G, pow := ⟪𝒫(S)⟫
-  obtainₛ τ, t := ⟪U ∈ G | Os_open_d(P, S, U)⟫
+  letₛ τ := ⟪U ∈ (𝒫(S) as G) | Os_open_d(P, S, U)⟫ with t
   have op U : M.mem U τ ↔ Os_open_d P S U := (t U).trans
-    ⟨fun h => h.2,fun h => ⟨(pow U).mpr h.1,h⟩⟩
+    ⟨fun h => h.2,fun h => ⟨(hG U).mpr h.1,h⟩⟩
   refine ⟨S,τ,⟨power,pts,op⟩,fun U ut => ((op U).mp ut).1,?_,?_,?_,?_⟩
   · exact (op S).mpr ⟨fun _ => id,fun p hp => ⟨ω,(power ω).mpr (fun _ => id),((pts p).mp hp).1.1.2.1,fun _ h _ => h⟩⟩
   · obtainₛ e, he := ⟪∅[M]⟫

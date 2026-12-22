@@ -117,10 +117,7 @@ theoremₛ sh12_extension_budget_l {ω η L ρ m α V P R Q T z b μ θ U₀}
       (ia : Rd_entry_d i a (e η)) (jb : Rd_entry_d j b (e η)) : E.mem a b := by
     obtain_dep ⟨i,a,ia',rfl,rfl⟩ := (image_entries_l e ef fn.1.1 i a).mp ia
     obtain_dep ⟨j,b,jb',rfl,rfl⟩ := (image_entries_l e ef fn.1.1 j b).mp jb
-    let ξ : Env M 2 := ⟨Fin.cases j (fun _ => i),fun _ => j⟩
-    have su := (KP.succ0_sat_l Z.1 ξ (.bound 0) (.bound 1)).mp
-      ((delta0_image_l e ei ef (KP.succ0_delta_l ..) ξ).mpr
-        ((KP.succ0_sat_l ZE.1 (image_env_l e ξ) (.bound 0) (.bound 1)).mpr s))
+    have su : M.SuccessorOf j i := by transferₛ from s via e
     exact em.mpr (inc i j a b su ia' jb')
   have boundE (i a : E.Domain) (ia : Rd_entry_d i a (e η)) : E.mem a (e ρ) := by
     obtain_dep ⟨i,a,ia',_,rfl⟩ := (image_entries_l e ef fn.1.1 i a).mp ia

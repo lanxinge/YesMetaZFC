@@ -42,19 +42,12 @@ private theoremₛ wc_numeric_matrix_l (ext : Extensional M)
       rd_entry0_sat_l(i, x, g) ∧ rd_entry0_sat_l(j, y, g) ∧ x ∈ y⟫ via₀ sep
   refine ⟨R,?_,?_,⟨tr,fn,onto,fun i _ j _ x _ => inj i j x,?_⟩⟩
   · rintro i j ⟨p,pair,hp⟩
-    obtain_dep ⟨a,aD,b,bD,_,_,_,_,h,_,_,_⟩ := ((hR p).mp hp).2
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair h
-    exact ⟨aD,bD⟩
-  · intro p hp
-    balance via [((hR p).mp hp).2]
+    chaseₛ
+  · chaseₛ
   · intro i iD j jD x xT y yT ix jy
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨a,_,b,_,u,_,v,_,h,au,bv,uv⟩ := ((hR p).mp hp).2
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M c h
-      have ex := fn.2.2 i iD u (fn.bound_l au).2 x xT au ix
-      have ey := fn.2.2 j jD v (fn.bound_l bv).2 y yT bv jy
-      exact ex ▸ ey ▸ uv
+      chaseₛ
     · intro xy
       obtain_dep ⟨p,c⟩ := pair i j
       exact ⟨p,c,(hR p).mpr ⟨(square p).mpr ⟨i,sub i iD,j,sub j jD,c⟩,
@@ -75,8 +68,7 @@ theoremₛ wc_numeric_exists_l {T ω} (tr)
     obtain_dep ⟨x,h⟩ := (hD n).mp hn
     exact (fω.bound_l h).2
   have onto x (hx : M.mem x T) : ∃ n, M.mem n D ∧ Rd_entry_d n x g := by
-    obtain_dep ⟨n,nD,xn⟩ := fD.2.1 x hx
-    exact ⟨n,nD,(inv n x).mpr xn⟩
+    chaseₛ
   obtain_dep ⟨R,types,pairs,iso⟩ := wc_numeric_matrix_l kp.1 (kp_pair_l kp).total (KP.separation_exists_d kp) sub hP tr fn onto
     (fun i j x ix jx => (fn0_function_l kp fD).1.2 x i j ((inv i x).mp ix) ((inv j x).mp jx))
   exact_pack ⟨D,R,g,sub,⟨pairs,types⟩,iso⟩
@@ -113,15 +105,11 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
       obtain_dep ⟨iw,y,_,iy,first⟩ := (d i).mp h
       have eq := ff.2.2 i iw y (ff.bound_l iy).2 x (ff.bound_l ix).2 iy ix
       exact ⟨xT,ix,eq ▸ first⟩
-    · rintro ⟨xT,ix,first⟩
-      exact ⟨(d i).mpr ⟨(ff.bound_l ix).1,x,xT,ix,first⟩,xT,ix⟩
+    · chaseₛ
   have fn : Fn0_d D T g := by
     refine ⟨fun p hp => ((hg p).mp hp).2,fun i hi => ?_,fun i hi x _ y _ ix iy => ?_⟩
-    · obtain_dep ⟨_,x,xT,ix,_⟩ := (d i).mp hi
-      exact ⟨x,xT,(edge i x).mpr ⟨hi,xT,ix⟩⟩
-    · have a := ((edge i x).mp ix).2.2
-      have b := ((edge i y).mp iy).2.2
-      balance [ff.2.2, low, (ff.bound_l a).2, (ff.bound_l b).2]
+    · chaseₛ
+    · chaseₛ
   have onto x (xT : M.mem x T) : ∃ i, M.mem i D ∧ Rd_entry_d i x g := by
     obtainₛ A, a := ⟪i ∈ ω | rd_entry0_sat_l(i, x, f)⟫ via sep
     obtain_dep ⟨i,hi,min⟩ := o.wellOrder.least A (fun j hj => ((a j).mp hj).1)
@@ -141,7 +129,6 @@ theoremₛ wc_numeric_from_surj_l (ext) (sep : Sep_schema_d M)
     · exact ext.eq_of_same_members i j e
     · exact (b.2.2 i ij a.2.1).elim
     · exact (a.2.2 j ji b.2.1).elim
-  obtain_dep ⟨R,_,typed,iso⟩ := wc_numeric_matrix_l ext pair (fun φ ρ A => sep φ.toUnarySchema ρ A) low square tr fn onto inj
-  balance via []
+  balance via [wc_numeric_matrix_l ext pair (fun φ ρ A => sep φ.toUnarySchema ρ A) low square tr fn onto inj]
 
 end YesMetaZFC.SetTheory

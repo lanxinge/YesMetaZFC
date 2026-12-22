@@ -43,9 +43,7 @@ private theoremₛ rk_closure_path_l (K : M.Models KP) (sep : Sep_schema_d M)
 theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
     ∃ θ F, M.IsOrdinal θ ∧ Fn0_d T θ F ∧ M.IsSetSurjectiveOnto (kp_pair_l K) F T θ ∧
       ∀ x y ξ η, Rd_entry_d x ξ F → Rd_entry_d y η F → Relation.TransGen M.mem x y → M.mem ξ η := by
-  obtainₛ P, prod := ⟪T ×ₖ T⟫
-  obtainₛ R, cut := ⟪q ∈ P |
-    ∃ x ∈ T, ∃ y ∈ T, KPair_d(q, x, y) ∧ x ≠ y ∧ Rk_in_closure_d(x, y)⟫ via sep
+  letₛ R := ⟪q ∈ (T ×ₖ T as P) | ∃ x ∈ T, ∃ y ∈ T, KPair_d(q, x, y) ∧ x ≠ y ∧ Rk_in_closure_d(x, y)⟫ via sep with cut
   have acyclic x : ¬ Relation.TransGen M.mem x x := by
     induction x using wf.transGen.induction with
     | h x ih => exact fun e => ih x e e
@@ -58,7 +56,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
     · rintro ⟨xT,yT,h⟩
       obtain ⟨q,tag⟩ := (kp_pair_l K).total x y
       have ne : x ≠ y := fun e => acyclic y (e ▸ h)
-      exact ⟨q,tag,(cut q).mpr ⟨(prod q).mpr ⟨x,xT,y,yT,tag⟩,
+      exact ⟨q,tag,(cut q).mpr ⟨(hP q).mpr ⟨x,xT,y,yT,tag⟩,
         ⟨x,xT,y,yT,tag,ne,(rk_closure_path_l K sep wf y x).mpr (.inr h)⟩⟩⟩
   have well : Wf_rel_d T R := by
     intro A sub
@@ -67,8 +65,7 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
       induction x using wf.transGen.induction with
       | h x ih =>
         by_cases h : ∃ y, M.mem y A ∧ Rd_entry_d y x R
-        · obtain_dep ⟨y,hy,yx⟩ := h
-          exact ih y ((rel y x).mp yx).2.2 hy
+        · chaseₛ
         · exact ⟨x,hx,fun a ha hax => h ⟨a,ha,hax⟩⟩
     balance [minimal]
   obtain_dep ⟨θ,F,fn,graph,range,trans⟩ := wc_collapse_l K sep well
@@ -85,13 +82,10 @@ theoremₛ kp_set_membership_rank_l (K sep wf) (T : M.Domain) :
         obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
         obtain_dep ⟨b,_,ba,bz⟩ := ((graph.2 a y ay).2.2 z).mp zy
         balance [dec, (((rel b a).mp ba).2.2.trans ((rel a x).mp ax).2.2)]
-      · intro y yβ
-        obtain_dep ⟨a,_,ax,ay⟩ := lower y yβ
-        balance [ih, ((rel a x).mp ax).2.2]
+      · chaseₛ
   exact_pack ⟨θ,F,KP.ordinal_of_transitive_l K trans (fun β h =>
     ((range β).mp h).elim fun x xβ => ord x β xβ),fn,fun β h => by
-      obtain ⟨x,xβ⟩ := (range β).mp h
-      exact ⟨x,(fn.bound_l xβ).1,xβ⟩,fun _ _ _ _ => dec⟩
+      chaseₛ,fun _ _ _ _ => dec⟩
 
 /-- 沿任意有限条成员边严格下降的原序数赋值。 -/
 theoremₛ kp_membership_rank_l (K sep wf a) :

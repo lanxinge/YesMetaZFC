@@ -43,8 +43,7 @@ theoremₛ ft_jonsson_measurable_l {ω m} (hω : M.IsOmega ω) (hm : Measurable_
 theoremₛ ft_jonsson_woodin_l {ω m} (hω) (hm : Woodin_d I m) :
     Ft_jonsson_d I ω m := by
   intro β hβ
-  obtain_dep ⟨κ,hβκ,hκm,hκ⟩ := woodin_measurable_above_l I Z hm hβ
-  exact ⟨κ,hβκ,hκm,measurable_fully_jonsson_l hZFC hω hκ⟩
+  balance [measurable_fully_jonsson_l] via [woodin_measurable_above_l I Z hm hβ]
 
 /-- 取严格高于秩界的完全 Jónsson 点，构造保留原条件的平稳大迹。 -/
 theoremₛ ft_fixed_refine_l {m ω V β a} (hω)
@@ -80,8 +79,7 @@ theoremₛ ft_fixed_refine_l {m ω V β a} (hω)
   · intro z hz
     balance via [large]
   · intro z hz
-    obtain_dep ⟨_, _, q, _, _, trace, size⟩ := (large z).mp hz
-    exact ⟨q, trace, size⟩
+    balance via [(large z).mp hz]
 
 end YesMetaZFC.SetTheory.Stationary
 

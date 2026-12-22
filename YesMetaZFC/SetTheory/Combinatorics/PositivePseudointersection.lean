@@ -94,8 +94,7 @@ theoremₛ fe_positive_pseudo_l (Z : M.Models ZFC) {ω P N d α C E} (hw : M.IsO
       refine (fe_subset_tail_l I h hw xw).mpr ⟨k, kw, fun x xX nx => ?_⟩
       obtain ⟨i, B, b, ib, ig, ix, xb, lt⟩ := ((xx x).mp xX).2
       rcases wo.compare_eq_l h.1 (cf.input_mem_of_pairMember ib) (cf.input_mem_of_pairMember na) with eq | lt' | gt
-      · subst i
-        exact cf.1.2 n B A ib na ▸ xb
+      · chaseₛ
       · exact (nx ((wo.mem kw).transitive b (bound i b lt' ig) x lt)).elim
       · balance [dec]
   · obtain ⟨X, xw, xi, lower⟩ := fe_pseudointersection_l I h hw hP cf inf dec

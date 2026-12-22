@@ -105,8 +105,7 @@ theoremₛ rc_task_code_l {ω V o c d e n E D b} (hw : M.IsOmega ω) (r : V_d I 
     refine ⟨?_,fun ab => (edge i j).mpr ⟨bi.1.1.input_mem_of_pairMember ia,
       bi.1.1.input_mem_of_pairMember jb,⟨a,b,ia,jb,ab⟩⟩⟩
     intro ij
-    obtain_dep ⟨a',b',ia',jb',ab⟩ := ((edge i j).mp ij).2.2
-    exact (bi.1.1.1.2 i _ _ ia' ia) ▸ (bi.1.1.1.2 j _ _ jb' jb) ▸ ab
+    chaseₛ
   have irr i (ii : Rd_entry_d i i R) : False := by
     obtain_dep ⟨x,_,ix⟩ := bi.1.1.2.2 i (rel.2 i i ii).1
     exact KP.mem_irrefl_d (ZF.modelsKP z) x ((mem i i x x ix ix).mp ii)

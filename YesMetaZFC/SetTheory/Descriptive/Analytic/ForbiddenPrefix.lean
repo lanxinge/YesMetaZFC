@@ -23,8 +23,7 @@ theoremₛ af_edge_entry_l (pair : ∀ x y, ∃ p, KPair_d M p x y)
   constructor
   · rintro ⟨p,c,hp⟩
     obtain_dep ⟨u,hu,v,hv,d,step⟩ := (row p).mp hp
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
-    exact ⟨hv,hu,step⟩
+    chaseₛ
   · rintro ⟨hs,ht,step⟩
     obtain_dep ⟨p,c⟩ := pair t s
     exact ⟨p,c,(row p).mpr ⟨t,ht,s,hs,c,step⟩⟩
@@ -108,17 +107,14 @@ theoremₛ af_desc_iff_l (ext sep pair)
         M.mem n ω ∧ M.mem s L ∧ Fn0_d n X s ∧ M.MemberSubset s f := by
       constructor
       · rintro ⟨p,c,ph⟩
-        obtain_dep ⟨i,iw,t,tL,d,ft,tf⟩ := (row p).mp ph
-        obtain ⟨rfl,rfl⟩ := kpair_injective_l M c d
-        exact ⟨iw,tL,ft,tf⟩
+        chaseₛ
       · rintro ⟨nw,sL,fs,sf⟩
         obtain_dep ⟨p,c⟩ := pair n s
         exact ⟨p,c,(row p).mpr ⟨n,nw,s,sL,c,fs,sf⟩⟩
     refine ⟨H,⟨fun p hp => (words p).mp ((hH p).mp hp).1,?_,?_⟩,?_⟩
     · intro n nw
       obtain_dep ⟨s,fs,sf⟩ := aw_prefix_l ext sep ff (ord.transitive n nw)
-      have sL := (space s).mpr ⟨n,nw,fs⟩
-      exact ⟨s,sL,(read n s).mpr ⟨nw,sL,fs,sf⟩⟩
+      chaseₛ
     · intro n _ s _ t _ ns nt
       obtain_dep ⟨_,_,fs,sf⟩ := (read n s).mp ns
       obtain_dep ⟨_,_,ft,tf⟩ := (read n t).mp nt

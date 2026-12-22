@@ -123,15 +123,13 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
         Fs_closed_d I ω f Y ∧ ¬ Cr_bad_shell_d I ω χ α₀ X D Y := by
   obtain_dep ⟨A,D,T,f,ba,sharp,space,fn,good⟩ := h
   obtain_dep ⟨o,empty,oω⟩ := hw.1.1
-  obtainₛ B, ins₀ := ⟪o ∪ {ω}⟫
-  obtainₛ B', ins₁ := ⟪B ∪ {χ}⟫
-  obtainₛ K, ins₂ := ⟪B' ∪ {α₀}⟫
+  letₛ K := ⟪((o ∪ {ω} as B) ∪ {χ} as B') ∪ {α₀}⟫ with ins₂
   have hK : M.MemberSubset K X := fun a ha =>
-    ((ins₂ a).mp ha).elim (fun ha => ((ins₁ a).mp ha).elim
-      (fun ha => ((ins₀ a).mp ha).elim (fun ha => (empty a ha).elim) (fun e => e.symm ▸ params.1))
+    ((ins₂ a).mp ha).elim (fun ha => ((hB' a).mp ha).elim
+      (fun ha => ((hB a).mp ha).elim (fun ha => (empty a ha).elim) (fun e => e.symm ▸ params.1))
       (fun e => e.symm ▸ params.2.1)) (fun e => e.symm ▸ params.2.2)
   have small := ZF.countable_insert_l I Z hw (ZF.countable_insert_l I Z hw
-    (ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun a ha => (empty a ha).elim)) ins₀) ins₁) ins₂
+    (ZF.countable_insert_l I Z hw (ZF.exists_inclusionInjection Z I (fun a ha => (empty a ha).elim)) hB) hB') ins₂
   obtain_dep ⟨C,club,read⟩ := selem_trace_club_l I CM hw src.1 hK small (fun _ h => h)
   obtainₛ O, sing := ⟪{o}⟫
   have osmall : M.CardinalLessOrEqual I O ω := ZF.exists_inclusionInjection Z I (fun a ha =>
@@ -145,12 +143,7 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
     obtain_dep ⟨a,ao,s,st,pr⟩ := (pair p).mp hp
     have pr₀ : KPair_d M p o s := (sing a).mp ao ▸ pr
     balance via [fn.2.2 s st]
-  case unique =>
-    intro p _ x y hx hy
-    obtain_dep ⟨s,ps,sx⟩ := hx
-    obtain_dep ⟨t,pt,ty⟩ := hy
-    have eq := (kpair_injective_l M ps pt).2
-    exact fn.1.2 s x y sx (eq.symm ▸ ty)
+  case unique => chaseₛ
   obtain_dep ⟨C',club',read'⟩ := ZFC.fc_club_refine_l I CM hw space pair ff osmall club
   refine_pack ⟨A,D,T,f,C',ba,sharp,space,fn,club',good,fun Y hY => ?_⟩
   obtain_dep ⟨inC,closed⟩ := (read' Y).mp hY
@@ -166,8 +159,8 @@ theoremₛ Cr_good_club_d.points_l {ω χ α₀ X α c R}
     exact closed x ⟨n,s,o,p,hn,sy,(sing o).mpr rfl,pr,
       (graph p x).mpr ⟨pP,⟨s,pr,sx⟩⟩⟩
   exact_pack ⟨⟨c,R,d,S,src,sub,elem⟩,
-    base ω ((ins₂ ω).mpr (.inl ((ins₁ ω).mpr (.inl ((ins₀ ω).mpr (.inr rfl)))))),
-    base χ ((ins₂ χ).mpr (.inl ((ins₁ χ).mpr (.inr rfl)))),base α₀ ((ins₂ α₀).mpr (.inr rfl)),fs,good Y fs⟩
+    base ω ((ins₂ ω).mpr (.inl ((hB' ω).mpr (.inl ((hB ω).mpr (.inr rfl)))))),
+    base χ ((ins₂ χ).mpr (.inl ((hB' χ).mpr (.inr rfl)))),base α₀ ((ins₂ α₀).mpr (.inr rfl)),fs,good Y fs⟩
 
 set_option maxHeartbeats 400000 in
 /-- 好壳上被实际滤子接受的正负根，分别给出同一地面蓝图的成员与非成员。 -/
@@ -193,12 +186,8 @@ theoremₛ cr_good_shell_sign_l {ω χ α₀ X D Y N F w κ α U q t b τ p H S 
       (⟨cr_query_force_m s,cr_query_force_closed_l s⟩ : {φ : Formula 1 7 // φ.FreeClosed}).val
       (fun i => Surface.sp_cons q (Surface.sp_cons t (Surface.sp_cons w (Surface.sp_cons α
         (Surface.sp_cons b (Surface.sp_cons τ (Surface.sp_cons p Fin.elim0)))))) i) := by
-    refine Eq.mp ?_ root
-    refine congr ?_ ?_
-    · apply congrArg (Lr_env_d N (fun _ => N))
-      rfl
-    · exact funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+    refine Eq.mp (congrArg (Lr_env_d N (fun _ => N) (cr_query_force_m s)) ?_) root
+    rowₛ
   cases s with
   | true =>
     apply Classical.byContradiction

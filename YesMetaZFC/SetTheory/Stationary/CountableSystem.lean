@@ -40,8 +40,7 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
   have reps x : E.mem x A' ↔ ∃ r : Ft_rep_m I G₀, Fe_bounded_d hZF V r ∧ e r.graph = x := by
     constructor
     · intro hx
-      obtain_dep ⟨r,hr,fr,eq⟩ := fe_allowed_rep_l hZF hE.1 e inj full hH allowed hx
-      exact ⟨r,⟨hr,fr⟩,eq⟩
+      balance via [fe_allowed_rep_l hZF hE.1 e inj full hH allowed hx]
     · rintro ⟨r,hr,rfl⟩
       exact (fe_allowed_read_l hZF.1 hE.1 e inj full hH allowed r.graph).mpr
         ⟨hr.1,r.condition,r.generic,hr.2⟩
@@ -65,15 +64,8 @@ theoremₛ fe_stage_quotient_l (hZF : M.Models ZF) (hE : E.Models ZF)
     have fq := fn0_function_l (ZF.modelsKP hE) quot.function
     refine fn0_of_function_l (ZF.modelsKP hE) ⟨⟨rel.1,fun x y z hy hz => ?_⟩,fun x => ?_,fun x hx => ?_⟩
     · exact fq.1.2 x y z ((rel.2 x y).mp hy).2 ((rel.2 x z).mp hz).2
-    · constructor
-      · intro hx
-        obtain_dep ⟨y,_,hy⟩ := fq.2.2 x (into x hx)
-        exact ⟨y,(rel.2 x y).mpr ⟨hx,hy⟩⟩
-      · rintro ⟨y,hy⟩
-        exact ((rel.2 x y).mp hy).1
-    · obtain_dep ⟨y,_,hy⟩ := fq.2.2 x (into x hx)
-      have edge := (rel.2 x y).mpr ⟨hx,hy⟩
-      exact ⟨y,(image y).mpr ⟨x,edge⟩,edge⟩
+    · chaseₛ
+    · chaseₛ
   obtainₛ L', relation, edge := ⟪x, y ∈ B | Rd_entry_d(x, y, L)⟫ using J
   have lr x y : Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := edge x y
   refine_pack ⟨A',q',L',⟨reps,fn,image,?_,?_,?_⟩,rel.2,lr⟩
@@ -127,8 +119,7 @@ theoremₛ sh14_context_l {ω η L o δ V ρ K m W P R}
     ∃ U a, M.IsPowerSetOf U K ∧ Ct_cond_d 𝕀 ω W a ∧
       (∀ b, Ct_cond_d 𝕀 ω V b → ∃ c, Ct_cond_d 𝕀 ω W c ∧ Ft_le_d (M := M) c a ∧ Ft_le_d (M := M) c b) ∧
       ∀ G, Generic_d M P R P G → G a → Cr_context_d hZFC ω m W P R a U K η L ρ G := by
-  obtain_dep ⟨U,a,power,condition,union,members,compatible⟩ := sh14_condition_l hZFC hω fn woodin increasing
-    empty edge low limitρ rankρ bound limitm rankm below
+  obtain_dep ⟨U,a,power,condition,union,members,compatible⟩ := fillₛ sh14_condition_l via []
   exact_pack ⟨U,a,power,condition,compatible,fun G generic ga =>
     ⟨hω,rankm,carrier,order,generic,ga,union,(fun X hx => (members X).mp hx),power,fn,woodin,rankρ,bound,below⟩⟩
 
@@ -152,18 +143,15 @@ theoremₛ sh14_stage_quotient_l {ω m V P R a U₀ K η i δ W Q} {G}
           (∀ x y, Rd_entry_d x y q' ↔ E.mem x A' ∧ Rd_entry_d x y q) ∧
           ∀ x y, Rd_entry_d x y L' ↔ E.mem x B ∧ E.mem y B ∧ Rd_entry_d x y L := by
   obtain_dep ⟨Q',S,small',read,_,lowGeneric,_,H,hHU,trace,groundGeneric⟩ :=
-    fe_countable_generic_l hZFC hω rank carrier order generic measurable ga union members power edge hδ
-      limit low sub hE e inj full quot iso
+    (fillₛ fe_countable_generic_l via [])
   have eq := Z₀.1.eq_of_same_members Q' Q (fun p => (small' p).trans (small p).symm)
   subst Q'
-  obtain_dep ⟨A',q',L',lowQuot,project,relation⟩ := fe_stage_quotient_l Z₀ hE e inj full hω low small carrier
-    read lowGeneric order generic trace quot stage
+  obtain_dep ⟨A',q',L',lowQuot,project,relation⟩ := fillₛ fe_stage_quotient_l via [quot]
   refine_pack ⟨?_,S,read,lowGeneric,H,hHU,trace,groundGeneric,A',q',L',lowQuot,project,relation⟩
   obtain_dep ⟨p,hp,gp⟩ := lowGeneric.inhabited
   have limitm := (measurable.regular_l 𝕀 Z₀).isLimitOrdinal
   have hpV := (ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)) p ((small p).mp hp).1.1
-  obtain_dep ⟨z,hz⟩ := limitm.2.1
-  have hzV := ZF.v_ordinal_mem_l 𝕀 Z₀ rank hz
+  obtain_dep ⟨z, hzV⟩ : ∃ z, M.mem z V := by chaseₛ
   have algebra := sc_v_algebra_l hZFC limitm rank
   obtain_dep ⟨s,hsV,pair⟩ := algebra.pair z z hzV hzV
   obtainₛ g, fn, _ := ⟪p ↦ z⟫ using 𝕀 via ((pair z).mpr (Or.inl rfl))

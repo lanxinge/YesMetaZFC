@@ -94,9 +94,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have hDM i j : Rd_entry_d i j D ↔ M.mem i ν ∧ M.mem j ν ∧ M.mem i j := by
     constructor
     · rintro ⟨p, hp, hmem⟩
-      obtain_dep ⟨a, ha, b, hb, hab, hij⟩ := ((hD p).mp hmem).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
-      exact ⟨ha, hb, hij⟩
+      chaseₛ
     · rintro ⟨hi, hj, hij⟩
       obtain_dep ⟨p, hp⟩ := (kpI kp).total i j
       exact ⟨p, hp, (hD p).mpr ⟨(hPν p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩
@@ -107,10 +105,7 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨a, ha, b, hb, hqab, hab⟩ := ((hD q).mp hq).2
       obtain ⟨rfl, rfl⟩ := kpair_injective_l E hp (image_kpair_l e full hqab)
       exact ⟨mem.mpr ha, mem.mpr hb, mem.mpr hab⟩
-    · rintro ⟨hi, hj, ij⟩
-      obtain ⟨a, ha, rfl⟩ := (full ν i).mp hi
-      obtain ⟨b, hb, rfl⟩ := (full ν j).mp hj
-      exact (read a b D).mpr ((hDM a b).mpr ⟨ha, hb, mem.mp ij⟩)
+    · chaseₛ
   have product X Y : ∃ P, E.IsCartesianProduct (kpair_interpretation_l E ext pair) (e P) (e X) (e Y) := by
     letₛ P := ⟪X ×ₖ Y⟫
     refine ⟨P, fun p => ⟨fun hp => ?_, fun ⟨i, hi, x, hx, c⟩ => ?_⟩⟩
@@ -137,23 +132,15 @@ theoremₛ il_weak_rank_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have entry x i : Rd_entry_d x i G ↔ E.mem x (e C) ∧ E.mem i (e ν) ∧ Rd_entry_d i x F := by
     constructor
     · rintro ⟨p,c,hp⟩
-      obtain_dep ⟨a,ha,j,hj,q,h⟩ := (code p).mp hp
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l E c q
-      exact ⟨ha,hj,h⟩
+      chaseₛ
     · rintro ⟨hx,hi,h⟩
       obtain_dep ⟨p,c⟩ := I.total x i
       exact ⟨p,c,(code p).mpr ⟨x,hx,i,hi,c,h⟩⟩
   refine ⟨ν,G,oJ,⟨?_,?_,?_⟩,?_⟩
-  · intro p hp
-    exact (prod p).mp ((hG p).mp hp).1
-  · intro x hx
-    obtain_dep ⟨i,hi,ix⟩ := total x hx
-    exact ⟨i,hi,(entry x i).mpr ⟨hx,hi,ix⟩⟩
-  · intro x hx i _ j _ xi xj
-    balance [unique, ((entry x i).mp xi).2.2, ((entry x j).mp xj).2.2]
-  · intro i j x y xi yj xy
-    obtain_dep ⟨hx,_,ix⟩ := (entry x i).mp xi
-    balance [down] via [(entry y j).mp yj]
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
 
 /-- 真实商泛型中的代表下降关系外部良基；下降秩来自同一实际扩张。 -/
 theoremₛ id_weak_precipitous_rel_wf_l (kp : M.Models KP) (sep : Sep_schema_d M)

@@ -222,11 +222,10 @@ theoremₛ rp_graph_l (hZF) {ω B J} (hB : Baire_d I ω B) (hJ) :
     ∃ P F, M.IsCartesianProduct I P B B ∧ M.IsSetBijectionFromTo I F P B ∧
       ∀ p t, M.PairMember I p t F ↔ ∃ x y, M.mem x B ∧ M.mem y B ∧ I.Codes p x y ∧ Rp_d I J x y t := by
   obtainₛ P, hP := ⟪B × B⟫ using I
-  let ρ : Env M 1 := ⟨fun _ => J, fun _ => J⟩
   let φ : BinarySchema 1 := {
     code := closedₛ .existsE (.existsE (.conj (𝒞.code (.bound 3) (.bound 1) .newest)
       (rp_m (𝒞 := 𝒞) (.bound 4) (.bound 1) .newest (.bound 2)))) }
-  have hp p t : φ.denote ρ p t ↔ ∃ x y, I.Codes p x y ∧ Rp_d I J x y t := by
+  have hp p t : φ.denote envₛ[J] p t ↔ ∃ x y, I.Codes p x y ∧ Rp_d I J x y t := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.satisfies_code_iff, rp_sat_l I]; rfl
   obtainₛ (point) F, hF, he := ⟪p ∈ P ↦ t ∈ B | hp(p, t)⟫ using I

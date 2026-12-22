@@ -61,10 +61,9 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
   let ko := reg.isCardinal.1
   obtain ⟨S,sv,seedsub,seedpred,seedk⟩ := oc_window_hull_l I Z hw wk reg ao aα mκ small
   have sα : M.MemberSubset S α := fun x xs => ((sv x).mp xs).1
-  obtainₛ P, pp := ⟪𝒫(α)⟫
-  obtainₛ T, tt := ⟪A ∈ P | Oc_filtration_set_d(κ, α, A)⟫ using I
+  letₛ T := ⟪A ∈ (𝒫(α) as P) | Oc_filtration_set_d(κ, α, A)⟫ using I with tt
   have typed A : M.mem A T ↔ Oc_filtration_set_d I κ α A := ⟨fun ha => ((tt A).mp ha).2,
-    fun ha => (tt A).mpr ⟨(pp A).mpr ha.1,ha⟩⟩
+    fun ha => (tt A).mpr ⟨(hP A).mpr ha.1,ha⟩⟩
   let ψ : BinarySchema 4 := {code := closedₛ (oc_filtration_next_m (𝒞 := 𝒞)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let σ := (⟨fun _ => ω,fun _ => ω⟩ : Env M 1).push α |>.push e |>.push S
@@ -84,11 +83,10 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
   have exists' F (below : M.IsSequenceInBelow I F κ T) :
       ∃ B, ψ.denote σ F B ∧ M.mem B T ∧ ∀ B', ψ.denote σ F B' → B' = B := by
     obtain ⟨_,i,ik,io,ff⟩ := below
-    obtainₛ R, rr := ⟪ranₛ(F)⟫
-    obtainₛ V, vu := ⟪⋃R⟫
+    letₛ V := ⟪⋃(ranₛ(F) as R)⟫ with vu
     have past x : M.mem x V ↔ ∃ j A, M.PairMember I j A F ∧ M.mem x A :=
-      (vu x).trans ⟨fun ⟨A,ar,xa⟩ => ((rr A).mp ar).imp fun j ja => ⟨A,ja,xa⟩,
-        fun ⟨j,A,ja,xa⟩ => ⟨A,(rr A).mpr ⟨j,ja⟩,xa⟩⟩
+      (vu x).trans ⟨fun ⟨A,ar,xa⟩ => ((hR A).mp ar).imp fun j ja => ⟨A,ja,xa⟩,
+        fun ⟨j,A,ja,xa⟩ => ⟨A,(hR A).mpr ⟨j,ja⟩,xa⟩⟩
     have decode {B} (hb : ψ.denote σ F B) :
         ((∀ x, ¬ M.mem x i) ∧ B = S) ∨ (M.IsLimitOrdinal i ∧ B = V) ∨
           ∃ j C D, M.SuccessorOf i j ∧ Oc_closure_d (M := M) α V C ∧
@@ -105,10 +103,10 @@ theoremₛ oc_filtration_create_l (Z : M.Models ZFC) {ω κ α e A₀ μ}
       exact (past x).mpr ⟨j,A,ja,((typed A).mp (ff.output_mem_of_pairMember ja)).2.1 y ya x s⟩
     have rsmall := ZF.ordinal_image_bound_l I h io (ZF.exists_inclusionInjection h I (fun _ => id))
       (show M.IsSetFunctionFromTo I F i R from ⟨ff.1,ff.2.1,fun j ji => (ff.2.2 j ji).imp fun A h =>
-        ⟨(rr A).mpr ⟨j,h.2⟩,h.2⟩⟩)
-      (fun A ar => ((rr A).mp ar).imp fun j ja => ⟨ff.input_mem_of_pairMember ja,ja⟩)
+        ⟨(hR A).mpr ⟨j,h.2⟩,h.2⟩⟩)
+      (fun A ar => ((hR A).mp ar).imp fun j ja => ⟨ff.input_mem_of_pairMember ja,ja⟩)
     have vsmall := ZFC.regular_small_union_l I Z hw wk reg ik rsmall vu (fun A ar =>
-      ((rr A).mp ar).elim fun j ja => ((typed A).mp (ff.output_mem_of_pairMember ja)).2.2)
+      ((hR A).mp ar).elim fun j ja => ((typed A).mp (ff.output_mem_of_pairMember ja)).2.2)
     rcases js_ordinal_cases_l h.1 io with empty | ⟨j,jo,sj⟩ | lim
     · exact ⟨S,(read F S).mpr ⟨i,V,ff.2.1,past,Or.inl ⟨empty,rfl⟩⟩,
         (typed S).mpr ⟨sα,fun y hy x s => seedpred y x hy s,seedk⟩,fun B hb => zero_case empty (decode hb)⟩

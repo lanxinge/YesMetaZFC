@@ -72,8 +72,7 @@ theoremₛ os_novak_omega1_l (Z) {ω κ P S τ} (hw)
         ∀ A, M.mem A R → ∀ B, M.mem B R → Fe_subset_d I ω A B ∨ Fe_subset_d I ω B A := by
       refine ⟨fun A ar => ?_, fun A ar B br => ?_⟩
       · obtain ⟨j, ja⟩ := (rr A).mp ar
-        obtain ⟨_, _, data⟩ := row seq j A ja
-        exact ⟨data.1, data.2.1⟩
+        balance via [row seq j A ja]
       · obtain ⟨j, ja⟩ := (rr A).mp ar
         obtain ⟨k, kb⟩ := (rr B).mp br
         obtain ⟨H, hr, ad⟩ := row seq j A ja

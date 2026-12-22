@@ -129,8 +129,7 @@ private theoremₛ cr_small_input_sat_l (z s) (ρ : Env M 19) :
   rw [cr_small_input_read_l z s, Cr_small_input_fields_d]
   constructor
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p⟩
-    exact_pack ⟨a,b,c,d,e,f,g,h,i,Fin.cases j (Fin.cases k (Fin.cases l (Fin.cases m
-      (Fin.cases n (Fin.cases o (fun j => Fin.elim0 j)))))),p⟩
+    exact_pack ⟨a,b,c,d,e,f,g,h,i,(by rowₛ),p⟩
   · rintro ⟨a,b,c,d,e,f,g,h,i,j,k⟩
     exact_pack ⟨a,b,c,d,e,f,g,h,i,j 0,j 1,j 2,j 3,j 4,j 5,k⟩
 

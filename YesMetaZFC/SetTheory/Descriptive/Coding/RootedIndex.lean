@@ -107,9 +107,8 @@ theoremₛ rc_index_exists_l (CM : M.Models ZFC) {ω V o} (hw : M.IsOmega ω)
   let kp := ZF.modelsKP z
   obtain_dep ⟨n,hn⟩ := num_exists_l kp 6
   obtain_dep ⟨E,ef,res,delay⟩ := rc_delayed_number_l z hw ow (num_mem_l z.1 hw hn) (ZFC.v_omega_countable_l CM hw r)
-  obtainₛ A, range := ⟪ranₛ(E)⟫
-  obtainₛ D, un := ⟪n ∪ A⟫
-  exact_pack ⟨n,E,D,hn,ef,res,delay,fun i => (un i).trans (or_congr_right (range i))⟩
+  letₛ D := ⟪n ∪ (ranₛ(E) as A)⟫ with un
+  exact_pack ⟨n,E,D,hn,ef,res,delay,fun i => (un i).trans (or_congr_right (hA i))⟩
 
 theoremₛ Rc_index_d.sub_l {ω V n E D} (h : Rc_index_d I ω V n E D) (hw) :
     M.MemberSubset D ω := fun i hi => ((h.domain i).mp hi).elim
@@ -167,11 +166,9 @@ theoremₛ Rc_index_d.graph_l {ω V n E D T : M.Domain} (h)
       exact num_unique_l z.1 kn (kl.symm ▸ ln)
   · intro x hx
     rcases (cover x).mp hx with xV | ⟨k,rfl⟩
-    · obtain_dep ⟨i,_,ix⟩ := h.fixed.1.2.2 x xV
-      exact ⟨i,(ty i x (.inl ix)).1,(read i x).mpr (.inl ix)⟩
+    · chaseₛ [h.fixed.1.2]
     · obtain_dep ⟨i,kn⟩ := num_exists_l kp k.val
-      have ix := (ss.entries i _).mpr ⟨k,kn,rfl⟩
-      exact ⟨i,(ty i _ (.inr ix)).1,(read i _).mpr (.inr ix)⟩
+      chaseₛ [ss.entries, read]
 
 end YesMetaZFC.SetTheory.Descriptive
 end _merged_1_RootedIndex

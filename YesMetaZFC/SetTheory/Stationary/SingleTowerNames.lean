@@ -88,10 +88,8 @@ theoremₛ ct_capture_read_l {ω δ V P R F A a} (hw : M.IsOmega ω)
     obtain_dep ⟨b,bu,nb⟩ := ((space h).mp ht).2.2 n hn
     exact ⟨b,bu,(sat q b).mpr ⟨h,qh,nb⟩⟩)
   have reg q b (qb : Rd_entry_d q b v) : M.mem b q := by
-    obtain_dep ⟨h,qh,nb⟩ := (sat q b).mp (vs q b qb)
-    exact (unpack q h n b D qh nb nD).2.2.1
-  obtain_dep ⟨d,gd,dc,b,_,constant⟩ := ft_generic_normal_l zC hw rank (Ct_carrier_d.refines_l I carrier)
-    order generic gc uc hv reg
+    chaseₛ
+  obtain_dep ⟨d,gd,dc,b,_,constant⟩ := fillₛ ft_generic_normal_l via [Ct_carrier_d.refines_l I carrier]
   have dP := (generic.proper d gd).1
   obtain_dep ⟨_,Y,_,ud,stat⟩ := ((carrier d).mp dP).1
   have reads z (hz : M.mem z d) : ∃ q h, M.mem q c ∧ Sp_inter_d U z q ∧ Rd_entry_d q h H ∧ Rd_entry_d n b h := by
@@ -359,11 +357,9 @@ theoremₛ ct_named_bounded_l .. (hw woodin rank carrier)
   subst w
   have cV := ((carrier r.condition).mp (generic.proper r.condition r.generic).1).1.1
   obtain_dep ⟨β,K,hβ,rK,sub⟩ := (ZF.v_unfold_l I Z rank r.condition).mp cV
-  obtain_dep ⟨μ,hμ,size⟩ := ZFC.inaccessible_level_small_l I zC hw wδ reg strong hβ rK
-  obtain_dep ⟨f,fi⟩ := size
+  obtain_dep ⟨μ, hμ, f, fi⟩ := ZFC.inaccessible_level_small_l I zC hw wδ reg strong hβ rK
   obtainₛ g, gi := ⟪r.condition ↪ K⟫ using I via sub
-  obtain_dep ⟨ν,hν,inf,μν,wν⟩ := ZF.common_cardinal_l I Z reg.1.1 wδ hμ wδ
-  obtain_dep ⟨k,ki⟩ := μν
+  obtain_dep ⟨ν, hν, inf, ⟨k,ki⟩, wν⟩ := ZF.common_cardinal_l I Z reg.1.1 wδ hμ wδ
   obtainₛ l, li := ⟪k ∘ f⟫ via fi, ki
   have sizeC := ZF.exists_compositionInjection Z I gi li
   obtainₛ A, prod := ⟪r.condition × ω⟫ using I

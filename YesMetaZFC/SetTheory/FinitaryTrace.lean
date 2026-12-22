@@ -63,8 +63,7 @@ theoremₛ fc_trace_club_l (hZFC : M.Models ZFC) {ω H S T D K A X} (hω : M.IsO
       obtain_dep ⟨B, hiB, hn⟩ := state i N hi
       obtain_dep ⟨E, hjE, hl⟩ := state j L hj
       exact fc_seed_mono_l I hn.1 hl.1 (hm i j B E hij hiB hjE)
-    obtainₛ R, hR := ⟪ranₛ(g)⟫
-    obtainₛ N, hN := ⟪⋃R⟫
+    letₛ N := ⟪⋃(ranₛ(g) as R)⟫
     have hn : Cc_union_d I g N := fun x => (hN x).trans
       ⟨fun ⟨B, hB, hx⟩ => (hR B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
         fun ⟨i, B, hi, hx⟩ => ⟨B, (hR B).mpr ⟨i, hi⟩, hx⟩⟩

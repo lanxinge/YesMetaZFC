@@ -61,8 +61,7 @@ theoremₛ mc_value_sat_l (hE) {n} (ρ) (X x y : Term n) :
   apply Iff.trans ?_ (rc_value_sat_l hE mc_op_s (mc_env_l (X.eval ρ)) (x.eval ρ) (y.eval ρ))
   apply Iff.of_eq
   apply congrArg (Definitional.ClosedFormula.denote (M := M) (rc_value_s mc_op_s).schema.code)
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))) i
+  rowₛ
 
 theoremₛ mc_value_exists_l (hM : M.Models KPi) (X x : M.Domain) : ∃ y, Mc_value_d X x y := by
   let hKP := (KPi.models_iff_l.mp hM).1

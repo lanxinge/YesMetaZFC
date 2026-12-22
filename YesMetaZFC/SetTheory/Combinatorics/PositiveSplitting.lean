@@ -237,8 +237,7 @@ theoremₛ sp_positive_split_family_l (Z : M.Models ZFC) {ω P N b s κ} (hω hP
   let o := hω.isOrdinal K
   obtain ⟨Q, hQN, unb, hQb, inc⟩ := ev_incr_unbounded_l I Z hω hN bOrd hb
   obtain ⟨S, _, split, hSs⟩ := hs.1
-  obtainₛ Ω, hΩ := ⟪Q × S⟫ using I
-  obtainₛ g, hg, map := ⟪p ∈ Ω ↦ U ∈ P | Sp_indexed_cut_d(ω, p, U)⟫ using I
+  letₛ g := ⟪p ∈ (Q × S as Ω) ↦ U ∈ P | Sp_indexed_cut_d(ω, p, U)⟫ using I with hg, map
   case total =>
     intro p hp
     obtain ⟨q, _, A, _, h⟩ := (hΩ p).mp hp

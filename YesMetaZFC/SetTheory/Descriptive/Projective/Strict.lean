@@ -102,9 +102,7 @@ theoremₛ pf_matrix_l (hZF : M.Models ZF) .. (h) :
     (eg i c).trans
       ⟨And.right, fun ⟨p, hip, hc⟩ => ⟨(hD i).mpr ⟨p, hip⟩, p, hip, hc⟩⟩
   refine ⟨G, ⟨hg.1, fun i c hic => ?_⟩, eqn⟩
-  obtain_dep ⟨p, hip, hc⟩ := (eqn i c).mp hic
-  obtain_dep ⟨hi, d, hd, hd'⟩ := h.2.2.2 i p hip
-  exact ⟨hi, (ppack_unique_l I hd hc).2.2 ▸ hd'⟩
+  chaseₛ [h.2.2]
 
 set_predicate Pev_d / pev_m (ω A B J p x) in M using I :=
   ⟪∃ K, Pden_d(ω, A, B, J, p, K) ∧ x ∈ K⟫
@@ -151,8 +149,7 @@ theoremₛ pf_countable_with_l (hZF : M.Models ZF) {ω A B J n t H} (hB : Baire_
     apply hcc D
     intro i
     refine (hd i).trans ⟨fun ⟨c, hc⟩ => ((eg i c).mp hc).elim fun p hp => ⟨p, hp.1⟩, fun ⟨p, hp⟩ => ?_⟩
-    obtain_dep ⟨c, hc, _⟩ := (hH.2.2.2 i p hp).2
-    exact ⟨c, (eg i c).mpr ⟨p, hp, hc⟩⟩
+    chaseₛ [hH.2.2]
   have build (a : Bool) : ∃ d q K, Bcode_d I ω A A d ∧ Ppack_d I q n t d ∧ Pc_d I ω A n t q ∧
       Pden_d I ω A B J q K ∧ ∀ x, Pm_d I ω A B J n d x ↔ M.mem x B ∧
         (if a then ∃ i c, M.PairMember I i c G ∧ Pm_d I ω A B J n c x
@@ -397,10 +394,8 @@ theoremₛ pc_raise_l (hZF : M.Models ZF) {ω A B J n m t p K} (hB : Baire_d I �
   rcases hnm with rfl | hnm
   · exact ⟨p, hc, hk⟩
   · rcases hc.2.1 with ht | ht
-    · exact (pc_sigma_l I hm ht).mp (ps_mono_l I hZF hB hA ha hJ m hm n K hnm
-        ((pc_sigma_l I hc.1 ht).mpr ⟨p, hc, hk⟩))
-    · exact (pc_pi_l I hm ht).mp (pp_mono_l I hZF hB hA ha hJ hm hnm
-        ((pc_pi_l I hc.1 ht).mpr ⟨p, hc, hk⟩))
+    · exact (pc_sigma_l I hm ht).mp (fillₛ ps_mono_l via [(pc_sigma_l I hc.1 ht).mpr ⟨p, hc, hk⟩])
+    · exact (pc_pi_l I hm ht).mp (fillₛ pp_mono_l via [(pc_pi_l I hc.1 ht).mpr ⟨p, hc, hk⟩])
 
 theoremₛ pc_pull_l (hZF) {ω A B J n t p K f} (hB hA ha hJ hc hk) (hf : Cont_d I A B f) :
     ∃ q V, Pc_d I ω A n t q ∧ Pden_d I ω A B J q V ∧ Ip_d I B f K V := by
@@ -949,8 +944,7 @@ theoremₛ pd_strict_l (hZF) .. (hB hA ha hJ hn hne hm) :
 
 theoremₛ an_non_borel_l (hZF) .. (hB hA ha hJ) :
     ∃ K, An_d I ω A B J K ∧ ¬ Borel_d I ω A A B K := by
-  obtain_dep ⟨o, ho, hoω⟩ := hB.1.exists_ordinalOne_mem
-  obtain_dep ⟨z, hz₀, hz⟩ := ho
+  obtain_dep ⟨o, ⟨z, hz₀, hz⟩, hoω⟩ := hB.1.exists_ordinalOne_mem
   obtain_dep ⟨S, _, hs, ns, _⟩ := projective_nonselfdual_l I hZF hB hA ha hJ hoω ⟨z, hz.predecessor_mem⟩
   exact ⟨S, (ps_one_l I hZF hB.1 hA ⟨z, hz₀, hz⟩).mp hs,
     fun h => ns (borel_pd_one_l I hZF hB hA ha hJ ⟨z, hz₀, hz⟩ h).2⟩

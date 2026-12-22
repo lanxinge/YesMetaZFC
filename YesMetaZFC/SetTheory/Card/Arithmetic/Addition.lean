@@ -19,9 +19,8 @@ private theorem equinumerous_taggedUnion_of_cardinals
     (hT : ℳ.IsTaggedUnion 𝕀 T t₁ t₂ A B) :
     ℳ.Equinumerous 𝕀 S T := by
   obtain_dep ⟨A', B', U, hA', hB', hDisj, hUnion, hU⟩ := hSum
-  have hUT := ZF.equinumerous_unionToTaggedUnion hZF 𝕀 hUnion hDisj hT
-    (hA'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hA.2)
-    (hB'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hB.2)
+  haveₛ hUT := ZF.equinumerous_unionToTaggedUnion via
+    [hA'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hA.2, hB'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hB.2]
   exact hS.2.symm hZF 𝕀 |>.trans hZF 𝕀 (hU.2.trans hZF 𝕀 hUT)
 
 /-- 固定两个输入基数时，基数加法的结果唯一。 -/
@@ -35,8 +34,7 @@ theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hSecondUnion, hSecondCardinal⟩ := hSecond
   obtain ⟨_, hLeftFunction⟩ := hFirstLeft.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondLeft.2
   obtain ⟨_, hRightFunction⟩ := hFirstRight.2.symm hZF 𝕀 |>.trans hZF 𝕀 hSecondRight.2
-  have hUnionEquinumerous := ZF.equinumerous_unionOfTwo hZF 𝕀
-    hFirstUnion hSecondUnion hFirstDisjoint hSecondDisjoint hLeftFunction hRightFunction
+  haveₛ hUnionEquinumerous := ZF.equinumerous_unionOfTwo via []
   exact hFirstCardinal.1.eq_of_equinumerous hZF 𝕀 hSecondCardinal.1
     (hFirstCardinal.2.trans hZF 𝕀 <| hUnionEquinumerous.trans hZF 𝕀 <| hSecondCardinal.2.symm hZF 𝕀)
 /-- 基数加法满足交换律。 -/
@@ -71,16 +69,11 @@ theoremₛ associative .. (hZF)
   obtain ⟨normalizedLeft, hNormalizedLeft⟩ := ZF.tagged_union_exists_d hZF 𝕀 hTags leftMiddle thirdSet
   obtain ⟨middleRight, hMiddleRight⟩ := ZF.tagged_union_exists_d hZF 𝕀 hTags secondSet thirdSet
   obtain ⟨normalizedRight, hNormalizedRight⟩ := ZF.tagged_union_exists_d hZF 𝕀 hTags firstSet middleRight
-  have hAB := equinumerous_taggedUnion_of_cardinals hZF 𝕀 hAB' hFirstSet hSecondSet
-    hFirstSecondSet hLeftMiddle
-  have hBC := equinumerous_taggedUnion_of_cardinals hZF 𝕀 hSecondThird hSecondSet hThirdSet
-    hSecondThirdSet hMiddleRight
-  have hLeftNorm := ZF.equinumerous_unionToTaggedUnion hZF 𝕀 hLeftUnion hLeftDisjoint hNormalizedLeft
-    hAB (Structure.Equinumerous.refl hZF 𝕀 thirdSet)
-  have hAssoc := ZF.equinumerous_associatedTaggedUnion hZF 𝕀 hTags
-    hLeftMiddle hNormalizedLeft hMiddleRight hNormalizedRight
-  have hRightNorm := ZF.equinumerous_unionToTaggedUnion hZF 𝕀 hRightUnion hRightDisjoint hNormalizedRight
-    (hFirstSet'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hFirstSet.2) hBC
+  haveₛ hAB := equinumerous_taggedUnion_of_cardinals via [hAB']
+  haveₛ hBC := equinumerous_taggedUnion_of_cardinals via [hSecondThird]
+  haveₛ hLeftNorm := ZF.equinumerous_unionToTaggedUnion via [Structure.Equinumerous.refl hZF 𝕀 thirdSet]
+  haveₛ hAssoc := ZF.equinumerous_associatedTaggedUnion via []
+  haveₛ hRightNorm := ZF.equinumerous_unionToTaggedUnion via [hFirstSet'.2.symm hZF 𝕀 |>.trans hZF 𝕀 hFirstSet.2]
   exact hLeftCardinal.1.eq_of_equinumerous hZF 𝕀 hRightCardinal.1
     (hLeftCardinal.2.trans hZF 𝕀 <| hLeftNorm.trans hZF 𝕀 <| hAssoc.trans hZF 𝕀 <|
       (hRightNorm.symm hZF 𝕀).trans hZF 𝕀 <| hRightCardinal.2.symm hZF 𝕀)

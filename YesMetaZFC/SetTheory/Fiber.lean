@@ -30,8 +30,7 @@ theoremₛ fiber_function_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretat
       ∀ x, M.mem x D ↔ M.mem x X ∧ φ.denote ρ i x := by
     simp only [schema_eval, ψ, fiber_sat_l, Fiber_d, Definitional.TermVector.evalEnv_boundParameters_three]
     rfl
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ (point) f, hf, he := ⟪i ∈ A ↦ D ∈ P | hψ(i, D)⟫ using I
+  letₛ (point) f := ⟪i ∈ A ↦ D ∈ (𝒫(X) as P) | hψ(i, D)⟫ using I with hf, he
   case value =>
     intro i _
     obtain ⟨D, hD⟩ := separation_exists_d hZF (⟨φ.code⟩ : UnarySchema (n+1)) (ρ.push i) X

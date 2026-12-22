@@ -83,8 +83,7 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
     subst m
     balance [Iff.mp, ds_restrict_iff_l, len, hH.input_mem_of_pairMember,
       (len j (hH.input_mem_of_pairMember ht) t ht).1, h.prefix_restriction])
-  obtainₛ R, hR := ⟪ranₛ(H)⟫
-  obtainₛ f, hf := ⟪⋃R⟫
+  letₛ f := ⟪⋃(ranₛ(H) as R)⟫
   have sub {i s} (hs : M.PairMember I i s H) : M.MemberSubset s f :=
     fun p hp => (hf p).mpr ⟨s, (hR s).mpr ⟨i, hs⟩, hp⟩
   have pair i x : M.PairMember I i x f ↔ ∃ n s, M.PairMember I n s H ∧ M.PairMember I i x s := by
@@ -111,9 +110,7 @@ theoremₛ ds_path_run_l (hZF) .. (hω hT hH he hz hnext) :
     have hn := hH.input_mem_of_pairMember hs
     have hm := hH.input_mem_of_pairMember ht
     rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hn hm with e | hnm | hmn
-    · subst m
-      have e := hH.1.2 n s t hs ht
-      exact (len n hn t ht).1.2 i x y (e ▸ hx) hy
+    · chaseₛ
     · exact (len m hm t ht).1.2 i x y
         (hx.elim fun p hp => ⟨p, hp.1, by balance [inc, hp.2]⟩) hy
     · exact (len n hn s hs).1.2 i x y hx

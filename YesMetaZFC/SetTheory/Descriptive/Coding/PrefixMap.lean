@@ -174,7 +174,6 @@ theoremₛ Pf_map_d.eval_unique_l {ω F g x y y'} (h hw space fx) (fy : Fn0_d ω
     have b := ((ds_restrict_iff_l I f yf'.1).mpr (ev' s t st sx)).2 i v
     exact ⟨fun iv => (b.mp (a.mpr ⟨suc.predecessor_mem,iv⟩)).2,
       fun iv => (a.mp (b.mpr ⟨suc.predecessor_mem,iv⟩)).2⟩
-  exact yf.1.1.eq_of_pairMember_iff z.1 yf'.1.1 (fun i v =>
-    ⟨fun iv => (transfer i v (fy.bound_l iv).1).mp iv,fun iv => (transfer i v (fy'.bound_l iv).1).mpr iv⟩)
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive

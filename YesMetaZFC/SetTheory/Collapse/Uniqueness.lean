@@ -31,8 +31,7 @@ theoremₛ Mc_map_d.canonical_l (hM : M.Models KPi) {X B F a y}
     constructor
     · intro hz
       obtain ⟨b, hbf⟩ := h.onto z (hb y (h.function.bound_l hy).2 z hz)
-      have hba := (h.member b a z y hbf hy).mpr hz
-      exact ⟨b, hba, (h.function.bound_l hbf).1, (sat b).mp (ih b hba) z hbf⟩
+      chaseₛ [h]
     · rintro ⟨b, hba, hbx, hval⟩
       obtain_dep ⟨w, _, hbf⟩ := h.function.2.1 b hbx
       have eq := mc_value_unique_l hM hval ((sat b).mp (ih b hba) w hbf)
@@ -55,7 +54,6 @@ theoremₛ mc_map_unique_l (hM) {X B D F G}
       subst z; exact hz
   refine ⟨hKP.1.eq_of_same_members B D (fun y => ?_),
     (fn0_function_l hKP h.function).1.1.eq_of_pairMember_iff hKP.1 (fn0_function_l hKP g.function).1.1 entry⟩
-  exact ⟨fun hy => (h.onto y hy).elim fun a ha => (g.function.bound_l ((entry a y).mp ha)).2,
-    fun hy => (g.onto y hy).elim fun a ha => (h.function.bound_l ((entry a y).mpr ha)).2⟩
+  chaseₛ [g, h]
 
 end YesMetaZFC.SetTheory

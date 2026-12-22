@@ -25,10 +25,9 @@ theoremₛ ft_eval_function_l (hZF : M.Models ZF) {G : M.Domain → Prop} {r : F
     (bound : ∀ z x, M.mem z q → Ft_eval_d I r z x → M.mem x B) :
     ∃ f, M.IsSetFunctionFromTo I f q B ∧
       ∀ z x, M.PairMember I z x f ↔ M.mem z q ∧ Ft_eval_d I r z x := by
-  let ρ : Env M 2 := ⟨Fin.cases r.graph (fun _ => r.support), fun _ => q⟩
   let φ : BinarySchema 2 := {
     code := closedₛ ft_eval_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest }
-  have read z x : φ.denote ρ z x ↔ Ft_eval_d I r z x := readₛ ft_eval_sat_l I ..
+  have read z x : φ.denote envₛ[r.graph, r.support] z x ↔ Ft_eval_d I r z x := readₛ ft_eval_sat_l I ..
   obtainₛ (via [r.eval_unique_l I hZF.1]) f, hf, graph := ⟪z ∈ q ↦ x ∈ B | read(z, x)⟫ using I
   exact ⟨f, hf, graph⟩
 

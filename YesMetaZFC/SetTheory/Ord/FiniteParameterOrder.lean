@@ -156,7 +156,6 @@ theoremₛ op_decreasing_l (Z) .. (I)
       exact (ZF.omega_not_le_finite_l I Z hw l hl (ZF.exists_compositionInjection Z I hj hq)).elim
   refine ⟨n, f, nw, hf, fun i j a b ia jb => ?_⟩
   have ja := hg.relation_iff_mem Z I order ((inv i a).mp ia) ((inv j b).mp jb)
-  exact ja.symm.trans ((read a b).trans ((and_iff_right (hf.1.1.output_mem_of_pairMember ia)).trans
-    (and_iff_right (hf.1.1.output_mem_of_pairMember jb))))
+  chaseₛ
 
 end YesMetaZFC.SetTheory

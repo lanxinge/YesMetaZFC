@@ -136,8 +136,7 @@ private theoremₛ cc_gset_reflect_l {P : Structure} (zP : P.Models ZF) (z : E.M
     obtain ⟨s,hs,rfl⟩ := (vf H r).mp hr
     exact ⟨s,hs,(en _ _ _).mpr rp,(en _ _ _).mpr rq⟩
   · intro p hp U hU dense
-    obtain_dep ⟨r,hr,rU⟩ := g.meets (v p) (em.mpr hp) (v U) (em.mpr hU)
-      ((image_dense_set_l zP z.1 v vi vf).mpr dense)
+    obtain_dep ⟨r,hr,rU⟩ := fillₛ g.meets via [em.mpr hp, em.mpr hU, (image_dense_set_l zP z.1 v vi vf).mpr dense]
     obtain ⟨s,hs,rfl⟩ := (vf H r).mp hr
     exact ⟨s,hs,em.mp rU⟩
 
@@ -177,25 +176,22 @@ theoremₛ cc_poset_in_p_l (h)
   obtain_dep ⟨Y,YV,ys⟩ := cr_subset_pool_in_p_l hZFC h z e ei ef wW bW lim tr fixed zV trace
   obtain_dep ⟨J,chart⟩ := cc_prefix_chart_l Z h.omega h.heights product
   obtainₛ D, pow := ⟪𝒫(B)⟫
-  obtainₛ T₀, prod₀ := ⟪B × B⟫ using I
-  obtainₛ T₁, pow₁ := ⟪𝒫(T₀)⟫
-  obtainₛ D₀, pow₀ := ⟪𝒫(D)⟫
-  obtainₛ X, prodX := ⟪T₁ × D₀⟫ using I
+  letₛ X := ⟪(𝒫((B × B as T₀)) as T₁) × (𝒫(D) as D₀)⟫ using I with prodX
   obtainₛ Z₀, prodZ := ⟪D × X⟫ using I
   obtainₛ J₀, prodJ := ⟪ω × Z₀⟫ using I
   have dW := v_power_mem_l I h.rank lim bW pow
-  have hT := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim bW bW prod₀) pow₁
-  have hX := ZF.v_product_mem_l I Z h.rank lim hT (v_power_mem_l I h.rank lim dW pow₀) prodX
+  have hT := v_power_mem_l I h.rank lim (ZF.v_product_mem_l I Z h.rank lim bW bW hT₀) hT₁
+  have hX := ZF.v_product_mem_l I Z h.rank lim hT (v_power_mem_l I h.rank lim dW hD₀) prodX
   have hZ := ZF.v_product_mem_l I Z h.rank lim dW hX prodZ
   have jW := v_subset_mem_l I h.rank (ZF.v_product_mem_l I Z h.rank lim wW hZ prodJ) (fun p hp => by
     obtain_dep ⟨n,C,R',b,D',y,t,hn,stage,pow',pn,cy,rt⟩ := (chart p).mp hp
     have sub : M.MemberSubset C B := fun p hp => (product.conditions p).mpr ⟨n,hn,(stage.stage.conditions p).mp hp⟩
-    have rT : M.mem R' T₁ := (pow₁ _).mpr fun p hp => by
+    have rT : M.mem R' T₁ := (hT₁ _).mpr fun p hp => by
       obtain_dep ⟨x,y,pair⟩ := stage.relation p hp
       obtain_dep ⟨hx,hy,_⟩ := (stage.stage.order x y).mp ⟨p,pair,hp⟩
-      exact (prod₀ p).mpr ⟨x,sub x hx,y,sub y hy,pair⟩
+      exact (hT₀ p).mpr ⟨x,sub x hx,y,sub y hy,pair⟩
     have cD := (pow C).mpr sub
-    have dD := (pow₀ D').mpr (fun x hx => (pow x).mpr (fun y hy => sub y ((pow' x).mp hx y hy)))
+    have dD := (hD₀ D').mpr (fun x hx => (pow x).mpr (fun y hy => sub y ((pow' x).mp hx y hy)))
     exact (prodJ p).mpr ⟨n,hn,y,(prodZ y).mpr ⟨C,cD,t,(prodX t).mpr ⟨R',rT,D',dD,rt⟩,cy⟩,pn⟩)
   let j := put J jW
   let k := put T tW
@@ -206,8 +202,7 @@ theoremₛ cc_poset_in_p_l (h)
       E.mem n V ∧ E.mem x V ∧ E.mem C V ∧ E.mem t V ∧ E.mem R V ∧ E.mem D V := by
     obtain_dep ⟨hn,hx⟩ := pn.mem_l E tr (tr _ j.property _ hp)
     obtain_dep ⟨hc,ht⟩ := xc.mem_l E tr hx
-    obtain_dep ⟨hr,hd⟩ := td.mem_l E tr ht
-    exact_pack ⟨hn,hx,hc,ht,hr,hd⟩
+    balance via [td.mem_l E tr ht]
   have old p : E.mem p (e J) ↔ ∃ (n C R b D : M.Domain) (x t : E.Domain),
       M.mem n ω ∧ Fp_stage_d Z ω η n C R b ∧ M.IsPowerSetOf D C ∧
         KPair_d E p (e n) x ∧ KPair_d E x (e C) t ∧ KPair_d E t (e R) (e D) := by
@@ -224,16 +219,15 @@ theoremₛ cc_poset_in_p_l (h)
       obtain rfl := kpair_unique_l E z.1 xc (image_kpair_l e ef hx)
       obtain rfl := kpair_unique_l E z.1 pn (image_kpair_l e ef hp)
       exact eM.mpr ((chart p').mpr ⟨n,C,R,b,D,x',t',hn,stage,pow,hp,hx,ht⟩)
-  obtainₛ X₀, px := ⟪w × y⟫ using I₀
-  obtainₛ S', ss := ⟪p ∈ X₀ | Cc_accept_d(j, p)⟫
-  have pxE := image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) v vi vf px
+  letₛ S' := ⟪p ∈ (w × y as X₀) | Cc_accept_d(j, p)⟫ using I₀ with ss
+  have pxE := image_product_l (hEN := z.1) (hPN := KP.exists_pair (ZF.modelsKP z)) v vi vf hX₀
   have sEq : v S' = S := z.1.eq_of_same_members _ _ fun p => by
     constructor
     · intro hp
       let p₀ : P₀.Domain := ⟨p,tr _ S'.property p hp⟩
       obtain ⟨pX,hpφ⟩ := (ss p₀).mp hp
       obtain_dep ⟨u,hu,n,H,x,C,t,R,D,pn,un,xc,td,g⟩ := hpφ
-      obtain_dep ⟨_,_,H',hy,ph⟩ := (px p₀).mp pX
+      obtain_dep ⟨_,_,H',hy,ph⟩ := (hX₀ p₀).mp pX
       obtain ⟨_,rfl⟩ := kpair_injective_l P₀ pn ph
       obtain_dep ⟨n',C',R',b,D',x',t',hn,stage,pow,u',x'',t''⟩ := (old (v u)).mp hu
       obtain_dep ⟨en,ex⟩ := kpair_injective_l E (ep.mp un) u'

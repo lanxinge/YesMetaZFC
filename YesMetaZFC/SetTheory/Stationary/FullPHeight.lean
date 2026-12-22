@@ -131,10 +131,8 @@ theoremₛ fe_collapse_ordinals_l .. (collapse graph) :
   · intro β hβ
     obtain_dep ⟨B,hB,βB⟩ := map.1.2.1 β hβ
     obtain_dep ⟨x,hx,Bx⟩ := collapse.2.1 B hB
-    exact fe_ordinal_collapse_identity_l hZFC hω limit rank carrier order generic hE e inj full quot map
-      collapse graph β B x βB Bx ▸ hx
-  · intro β r hβ hr copy B x rB Bx
-    balance [fe_ordinal_collapse_value_l]
+    exact (fillₛ fe_ordinal_collapse_identity_l via []) ▸ hx
+  · balance [fe_ordinal_collapse_value_l]
 
 omit map in
 /-- 实际坍塌对应把任意低序数副本识别为同一个规范旧序数。 -/

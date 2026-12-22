@@ -217,8 +217,7 @@ theoremₛ bh_woodin_budget_l (hZFC) {δ X ω F J a}
     obtain_dep ⟨L,R,V,N,S,B,i,k,_,_,_,_,_,_,_,strong₀,_⟩ := strong ω hωδ
     have ωκ := ed_critical_omega_l I hZF hω strong₀.embedding (v_transitive_l I hX)
       strong₀.transitive strong₀.critical
-    obtain_dep ⟨e,_,heω⟩ := hω.1.1
-    have eκ := strong₀.critical.ordinal.transitive ω ωκ e heω
+    obtain_dep ⟨e, eκ⟩ : ∃ e, M.mem e κ := by chaseₛ
     have eδ := hδ.1.transitive κ hκ e eκ
     obtain_dep ⟨v,_,hev⟩ := hf.2.2 e eδ
     obtain_dep ⟨_,W,hW,haW,_⟩ := spec e v hev

@@ -429,16 +429,7 @@ private theorem graph_of_spec_l {M : Structure.{u}} (hZF : M.Models SetTheory.ZF
 private theorem eq_of_outputs_l {M : Structure.{u}} (h : Extensional M)
     {C : Definitional.Project.OrderedPairConvention} {I : C.Interpretation M}
     {A B D f g : M.Domain} (hf : M.IsSetFunctionFromTo I f A B) (hg : M.IsSetFunctionFromTo I g A D)
-    (agree : ∀ x y z, M.PairMember I x y f → M.PairMember I x z g → y = z) : f = g := by
-  apply Structure.IsSetRelation.eq_of_pairMember_iff h hf.1.1 hg.1.1
-  intro x y
-  constructor
-  · intro hy
-    obtain ⟨z, _, hz⟩ := hg.2.2 x (hf.input_mem_of_pairMember hy)
-    rwa [agree x y z hy hz]
-  · intro hy
-    obtain ⟨z, _, hz⟩ := hf.2.2 x (hg.input_mem_of_pairMember hy)
-    rwa [← agree x z y hz hy]
+    (agree : ∀ x y z, M.PairMember I x y f → M.PairMember I x z g → y = z) : f = g := by chaseₛ
 
 /--
 非空定义域上的常值函数把目标集模型内部地单射到相应函数集。
@@ -452,8 +443,7 @@ theoremₛ exists_constantFunctionInjection
   obtain ⟨x, hx⟩ := hSourceNonempty
   let e : Env ℳ 2 := ⟨Fin.cases source (Fin.cases target Fin.elim0), fun _ => source⟩
   have spec := Definitional.Project.Formula.denote_constantFunctionValue_iff 𝕀 hZF.1 e
-  apply exists_setInjectionFromTo_of_denote hZF 𝕀
-    (Definitional.Project.BinarySchema.constantFunctionValue 𝒞) e
+  refine_balance [exists_setInjectionFromTo_of_denote, Definitional.Project.BinarySchema.constantFunctionValue 𝒞]
   · intro a ha
     obtainₛ f, hf, hp := ⟪source ↦ a⟫ using 𝕀 via ha
     exact ⟨f, (spec a f).mpr ⟨hf, hp⟩⟩
@@ -490,8 +480,7 @@ theoremₛ exists_functionFamilyEvaluation
   apply graph_on_l hZF 𝕀 (Definitional.Project.Formula.denote_familyEvaluationValue_iff 𝕀 e)
   · intro x hx
     obtain ⟨f, hf, hxf⟩ := hFamily.2.2 x (hRowsSubset x hx)
-    obtain ⟨y, hy, hfy⟩ := ((hSpace f).mp hf).2.2 input hInput
-    exact ⟨y, hy, f, hxf, hfy⟩
+    balance via [((hSpace f).mp hf).2.2 input hInput]
   · rintro x _ a b ⟨f, hf, ha⟩ ⟨g, hg, hb⟩
     obtain rfl := hFamily.1.2 x f g hf hg
     exact ((hSpace _).mp (hFamily.output_mem_of_pairMember hf)).1.2 input a b ha hb
@@ -524,8 +513,7 @@ theoremₛ equinumerous_nestedFunctionSpace
       · intro p hp
         obtain ⟨x, hx, y, hy, hxy⟩ := (hProduct p).mp hp
         obtain ⟨u, hu, hfu⟩ := F.2.2 y hy
-        obtain ⟨z, hz, huz⟩ := ((hInnerSpace u).mp hu).2.2 x hx
-        exact ⟨z, hz, x, y, u, hxy, hfu, huz⟩
+        balance via [((hInnerSpace u).mp hu).2.2 x hx]
       · rintro p a b ⟨x, y, u, hp, hu, ha⟩ ⟨x', y', v, hp', hv, hb⟩
         obtain ⟨rfl, rfl⟩ := 𝕀.injective hp hp'
         obtain rfl := F.1.2 _ _ _ hu hv
@@ -535,8 +523,7 @@ theoremₛ equinumerous_nestedFunctionSpace
   · intro f _ u v hu hv
     obtain ⟨U, hp⟩ := (flat_spec f u).mp hu
     obtain ⟨V, hq⟩ := (flat_spec f v).mp hv
-    exact Structure.IsSetRelation.eq_of_pairMember_iff hZF.1 U.1.1 V.1.1
-      (fun p z => (hp p z).trans (hq p z).symm)
+    chaseₛ
   · intro f g _ hg
     exact (hTargetSpace g).mpr ((flat_spec f g).mp hg).1
   · -- 展平后相等，先逐个比较截面，再在截面内逐点比较。
@@ -552,8 +539,7 @@ theoremₛ equinumerous_nestedFunctionSpace
       ((hInnerSpace g).mp (V.output_mem_of_pairMember hg))
     intro x a b ha hb
     obtain ⟨p, hp⟩ := 𝕀.total x y
-    exact W.1.2 p a b
-      ((h₁ p a).mpr ⟨x, y, f, hp, hf, ha⟩) ((h₂ p b).mpr ⟨x, y, g, hp, hg, hb⟩)
+    chaseₛ
   · -- 反向把每个 y 的截面收成函数族。
     intro g hg
     have G := (hTargetSpace g).mp hg
@@ -566,8 +552,7 @@ theoremₛ equinumerous_nestedFunctionSpace
         rwa [(𝕀.injective hxy hc).1]
       · intro x hx
         obtain ⟨p, hp⟩ := 𝕀.total x y
-        obtain ⟨z, hz, hgz⟩ := G.2.2 p ((hProduct p).mpr ⟨x, hx, y, hy, hp⟩)
-        exact ⟨z, hz, p, hp, hgz⟩
+        balance via [G.2.2 p ((hProduct p).mpr ⟨x, hx, y, hy, hp⟩)]
       · rintro x a b ⟨p, hp, ha⟩ ⟨q, hq, hb⟩
         obtain rfl := 𝕀.unique hp hq
         exact G.1.2 _ _ _ ha hb
@@ -613,15 +598,12 @@ theoremₛ equinumerous_functionSpaceIntoProduct
     have coords (x) (hx : ℳ.mem x source) :
         ∃ p a b, ℳ.PairMember 𝕀 x p f ∧ ℳ.mem a left ∧ ℳ.mem b right ∧ 𝕀.Codes p a b := by
       obtain ⟨p, hp, hfp⟩ := F.2.2 x hx
-      obtain ⟨a, ha, b, hb, hab⟩ := (hProduct p).mp hp
-      exact ⟨p, a, b, hfp, ha, hb, hab⟩
+      balance via [(hProduct p).mp hp]
     have fst : ∃ l, ℳ.IsLeftFunctionProjection 𝕀 l f source left := by
       apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_leftFunctionProjectionValue_iff 𝕀 e)
       · rintro _ _ ⟨_, _, hp, _⟩
         exact F.input_mem_of_pairMember hp
-      · intro x hx
-        obtain ⟨p, a, b, hp, ha, _, hab⟩ := coords x hx
-        exact ⟨a, ha, p, b, hp, hab⟩
+      · balance via [coords]
       · rintro x _ _ ⟨p, _, hp, hu⟩ ⟨q, _, hq, hv⟩
         obtain rfl := F.1.2 x p q hp hq
         exact (𝕀.injective hu hv).1
@@ -629,9 +611,7 @@ theoremₛ equinumerous_functionSpaceIntoProduct
       apply graph_of_spec_l hZF 𝕀 (Definitional.Project.Formula.denote_rightFunctionProjectionValue_iff 𝕀 e)
       · rintro _ _ ⟨_, _, hp, _⟩
         exact F.input_mem_of_pairMember hp
-      · intro x hx
-        obtain ⟨p, a, b, hp, _, hb, hab⟩ := coords x hx
-        exact ⟨b, hb, p, a, hp, hab⟩
+      · balance via [coords]
       · rintro x _ _ ⟨p, _, hp, hu⟩ ⟨q, _, hq, hv⟩
         obtain rfl := F.1.2 x p q hp hq
         exact (𝕀.injective hu hv).2

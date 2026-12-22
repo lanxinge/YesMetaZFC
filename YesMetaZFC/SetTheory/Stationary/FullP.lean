@@ -118,8 +118,7 @@ theoremₛ fe_ground_copy_identity_l .. (hT transT) {W} (hW)
     obtain_dep ⟨r,image,ra⟩ := (readJ x hx a).mp xa
     constructor
     · intro xy
-      obtain_dep ⟨p,_,py⟩ := fe_collapse_backward_l Z order generic quot iso carrier hW
-        (iso.transitive B' hB' y (compK.1.bound_l xy).2)
+      obtain_dep ⟨p,_,py⟩ := fillₛ fe_collapse_backward_l via [hW, iso.transitive B' hB' y (compK.1.bound_l xy).2]
       have rp := (Fe_collapse_d.entry_l hZFC hω above regular strong rank carrier order generic
         quot iso hW transW hE.1 ra py fF).mpr ((compK.value_l fnJ fnF xa).mp xy)
       exact ⟨p,⟨r,image,rp⟩,py⟩
@@ -138,10 +137,8 @@ theoremₛ fe_ground_transitive_cover_l .. (hT transT) : E.MemberSubset (e T) U 
   intro x hx
   obtain ⟨a,ha,rfl⟩ := (full T x).mp hx
   obtain_dep ⟨p,hp,copy⟩ := (ft_seed_iso_copy_l hZFC hω rank order generic (Ft_carrier_d.refines_l _ carrier) seed transB mc).1 a ha
-  obtain_dep ⟨y,hy,value⟩ := fe_collapse_forward_l hZFC hω above regular strong
-    rank carrier order generic quot iso hW (transW B hBW p hp)
-  exact fe_ground_copy_identity_l hZFC hω rank carrier order generic above regular strong hE e inj full quot iso
-    hT transT hW seed hsW hBW hFW transB mc a p y ha copy value ▸ hy
+  obtain_dep ⟨y,hy,value⟩ := fillₛ fe_collapse_forward_l via [transW B hBW p hp]
+  exact (fillₛ fe_ground_copy_identity_l via []) ▸ hy
 
 /-- 每个地面 V_m 元素的真实 check 像属于同一个已经构造的 P。 -/
 theoremₛ fe_ground_cover_l {x} (hx : M.mem x V) : E.mem (e x) U := by
@@ -191,8 +188,7 @@ theoremₛ fe_extension_p_l (measurable : Measurable_d I m) :
   have O := ft_order_l Z carrier order
   have fj := measurable_fully_jonsson_l hZFC hω measurable
   obtain_dep ⟨e,inj,full,ground,A,q,C,L,U,f,quot,iso,nU,model⟩ :=
-    fe_extension_model_l hZFC hω rank carrier order generic fj.2.1 fj.2.2.1 fj.2.2.2.1
-      (ft_jonsson_measurable_l hZFC hω measurable) O
+    (fillₛ fe_extension_model_l via [fj.2.1, fj.2.2.1, fj.2.2.2.1, ft_jonsson_measurable_l hZFC hω measurable])
   have hE := preserves_zf_l O Z generic
   refine_pack ⟨e,inj,full,ground,U,iso.transitive,?_,
     by balance [fe_p_height_l] ,

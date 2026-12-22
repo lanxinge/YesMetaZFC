@@ -132,16 +132,11 @@ theoremₛ cc_trace_club_l .. (I)
       obtain_dep ⟨W, specW, hWcases⟩ := (hsat f N).mp hstep
       have hf_fn : M.IsSetFunction I f :=
         ⟨hf.1, fun x y z hxy hxz => hF.1.2.1.2 x y z ((hf.2 x y).mp hxy).2 ((hf.2 x z).mp hxz).2⟩
-      have hf_dom : M.IsDomainOf I β₀ f := fun x =>
-        ⟨fun hx => let ⟨y, hy⟩ := (hF.1.2.2 x).mp (hκ.1.transitive β₀ hβ₀κ x hx)
-                   ⟨y, (hf.2 x y).mpr ⟨hx, hy⟩⟩,
-         fun ⟨y, hy⟩ => ((hf.2 x y).mp hy).1⟩
+      have hf_dom : M.IsDomainOf I β₀ f := by chaseₛ
       letₛ U₀ := ⟪⋃(ranₛ(f) as A)⟫
       have hAK : M.MemberSubset A K := fun M' hM' => by
         obtain_dep ⟨α, hαf⟩ := (hA M').mp hM'
-        obtain ⟨hαβ₀, hαF⟩ := (hf.2 α M').mp hαf
-        obtain_dep ⟨M₀, hαM₀, hM₀K⟩ := hih α hαβ₀
-        exact (hF.1.2.1.2 α M' M₀ hαF hαM₀).symm ▸ hM₀K
+        chaseₛ
       have hfSub : M.IsSetFunctionFromTo I f β₀ A := ⟨hf_fn, hf_dom, fun α hα => by
         obtain_dep ⟨M', hM'⟩ := (hf_dom α).mp hα
         exact ⟨M', (hA M').mpr ⟨α, hM'⟩, hM'⟩⟩
@@ -204,8 +199,7 @@ theoremₛ cc_trace_club_l .. (I)
     letₛ A := ⟪ranₛ(f)⟫
     have hAK : M.MemberSubset A K := fun M' hM' => by
       obtain_dep ⟨α, hαM'⟩ := (hA M').mp hM'
-      obtain_dep ⟨M₀, hM₀K, hαM₀⟩ := hFκK.2.2 α (hκ.1.transitive δ hδκ α ((hf.2 α M').mp hαM').1)
-      exact (hF.1.2.1.2 α M' M₀ ((hf.2 α M').mp hαM').2 hαM₀).symm ▸ hM₀K
+      chaseₛ
     have hfSub : M.IsSetFunctionFromTo I f δ A := ⟨hf_fn, hf_dom, fun α hα => by
       obtain_dep ⟨M', hM'⟩ := (hf_dom α).mp hα
       exact ⟨M', (hA M').mpr ⟨α, hM'⟩, hM'⟩⟩
@@ -214,9 +208,7 @@ theoremₛ cc_trace_club_l .. (I)
       exact ⟨α, ((hf.2 α M').mp hαM').1, hαM'⟩)
     obtain_dep ⟨gδ, hgδ⟩ := (hκ.2 δ (hκ.1.mem hδκ)).mp hδκ
     have hAc : M.CardinalLessOrEqual I A ω := by balance [ZF.exists_compositionInjection]
-    obtain_dep ⟨α₀, hα₀⟩ := hδLim.2.1
-    obtain_dep ⟨M₀, hα₀M₀⟩ := (hf_dom α₀).mp hα₀
-    have hAne : ∃ M', M.mem M' A := ⟨M₀, (hA M₀).mpr ⟨α₀, hα₀M₀⟩⟩
+    have hAne : ∃ M', M.mem M' A := by chaseₛ [hδLim.2]
     have hAdir : ∀ M₁ M₂, M.mem M₁ A → M.mem M₂ A →
         ∃ M₃, M.mem M₃ A ∧ M.MemberSubset M₁ M₃ ∧ M.MemberSubset M₂ M₃ := by
       intro M₁ M₂ hM₁ hM₂
@@ -281,14 +273,11 @@ theoremₛ cc_trace_club_l .. (I)
     have hξκ := hκ.1.transitive δ hδκ ξ hξδ
     obtain_dep ⟨γ, _, hξγ⟩ := hG.2.1 ξ hξκ
     obtain_dep ⟨N', hξN', hbound⟩ := (hφB ξ γ).mp (readG ξ γ hξγ).2.2
-    have hMN : M' = N' := by balance [hF.1.2.1.2]
-    have hαγ : M.mem α γ := hbound α (hMN ▸ hαM') hακ
+    have hαγ : M.mem α γ := by chaseₛ [hF.1.2.1]
     have hγδ := hδcl ξ γ hξδ hξγ
     exact (hκ.1.mem hδκ).transitive γ hγδ α hαγ
   · intro hαδ
-    obtain_dep ⟨N', hδN', _, hsub⟩ := hGood δ hδκ
-    have heq : N = N' := by balance [hF.1.2.1.2]
-    exact heq ▸ hsub α (hκX α hακ) (Or.inr hαδ)
+    chaseₛ
 
 end ZFC
 

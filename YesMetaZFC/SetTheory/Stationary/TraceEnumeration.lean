@@ -28,8 +28,7 @@ theoremₛ fs_label_l (hZF : M.Models ZF) {ω Y S F} (hω : M.IsOmega ω)
     ((ht x).mp (hf.input_mem_of_pairMember hx)).trans ((ht y).mp (hf.input_mem_of_pairMember hy)).symm⟩
   let φ : BinarySchema 1 := { code := closedₛ .existsE (.existsE (.conj
     (𝒞.code (.bound 3) (.bound 1) .newest) (Formula.orderedPairMem 𝒞 .newest (.bound 2) (.bound 4)))) }
-  let ρ : Env M 1 := ⟨fun _ => F, fun _ => Y⟩
-  have sat p x : φ.denote ρ p x ↔ ∃ t s, I.Codes p t s ∧ M.PairMember I s x F := by
+  have sat p x : φ.denote envₛ[F] p x ↔ ∃ t s, I.Codes p t s ∧ M.PairMember I s x F := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl
@@ -89,12 +88,7 @@ theoremₛ ft_enum_exists_l (hZFC : M.Models ZFC) {ω Y S T D K A X u n s} (hω)
   obtain_dep ⟨e, he, retract⟩ := ZF.injection_retract_l I hZF hd (fun _ hx => hx)
     ((hz u).mpr ⟨hull.1 u huA, huX⟩)
   refine_pack ⟨e, he.mono_target_l I (fun x hx => ((hz x).mp hx).2), P, N, hp, hull, fun x => ?_⟩
-  refine (hz x).symm.trans ⟨?_, ?_⟩
-  · intro hx
-    obtain_dep ⟨i, hi, hxi⟩ := hd.1.2.2 x hx
-    exact ⟨i, hi, retract x i hxi⟩
-  · rintro ⟨i, _, hix⟩
-    exact he.output_mem_of_pairMember hix
+  chaseₛ
 
 /-- 实际构造可数投影规则；闭于这些规则的任意大种子具有精确壳迹。 -/
 theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY huA huX) (hV : Fseq_space_d I ω X V) :
@@ -105,8 +99,7 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
   obtainₛ E, he := ⟪ω ⟶ X⟫ using I
   let φ : BinarySchema 6 := {
     code := closedₛ ft_enum_m (𝒞 := 𝒞) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let ρ : Env M 6 := ⟨Fin.cases X (Fin.cases A (Fin.cases K
-    (Fin.cases T (Fin.cases Y (fun _ => ω))))), fun _ => X⟩
+  let ρ := envₛ[X, A, K, T, Y, ω]
   have sat s e : φ.denote ρ s e ↔ Ft_enum_d I ω Y T K A X s e := readₛ ft_enum_sat_l I hZF.1 ..
   obtain_dep ⟨L, hl, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := V) (Y := E) (by
     intro s hs
@@ -118,8 +111,7 @@ theoremₛ ft_rules_l (hZFC) {ω Y S T D K A X V u} (hω hS hD hK hT hAY hA hXY 
     (𝒞.code (.bound 4) (.bound 2) (.bound 1)) (.conj
       (Formula.orderedPairMem 𝒞 (.bound 1) .newest (.bound 5))
       (Formula.orderedPairMem 𝒞 (.bound 2) (.bound 3) .newest))))) }
-  let η : Env M 1 := ⟨fun _ => L, fun _ => X⟩
-  have value p x : ψ.denote η p x ↔ ∃ i s e, I.Codes p i s ∧ M.PairMember I s e L ∧ M.PairMember I i x e := by
+  have value p x : ψ.denote envₛ[L] p x ↔ ∃ i s e, I.Codes p i s ∧ M.PairMember I s e L ∧ M.PairMember I i x e := by
     simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       I.realizes, Formula.satisfies_orderedPairMem_iff I]
     rfl

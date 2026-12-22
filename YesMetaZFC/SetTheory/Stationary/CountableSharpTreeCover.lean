@@ -282,8 +282,7 @@ theoremₛ cr_signed_extension_cover_l
   subst j₀
   dsimp only
   intro x real
-  obtain ⟨τ,named⟩ := names x real
-  obtain_dep ⟨k,y,value,check,typed,graph⟩ := named
+  obtain_dep ⟨τ, k, y, value, check, typed, graph⟩ := names x real
   obtain_dep ⟨z,zv⟩ := name_value_l (R := V) (z := P) (U := G₀) name
   let ρ : Env U 4 := ⟨fun i => [z,k ω,k a₀,y].get i,fun _ => z⟩
   let ZU := preserves_zf_l O native g

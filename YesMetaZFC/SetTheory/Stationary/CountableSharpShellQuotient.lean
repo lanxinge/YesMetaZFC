@@ -78,8 +78,7 @@ theoremₛ cr_shell_quotient_l {P R Q T b τ κ : M.Domain}
   have map := basis₀.map_l z ZE ki kf O nh.cone nh.localFamily nh.localOrder fn basis old edge mapFn tr
   obtainₛ A₀, ran := ⟪ranₛ(F₀)⟫
   have sub : E.MemberSubset A₀ D := fun a ha => by
-    obtain_dep ⟨q,qa⟩ := (ran a).mp ha
-    exact mapFn.output_mem_of_pairMember qa
+    balance [mapFn.output_mem_of_pairMember] via [(ran a).mp ha]
   have dense : Dense_set_d E D U D A₀ :=
     ⟨fun a ha => ⟨sub a ha,fun eq => KP.mem_irrefl_d (ZF.modelsKP ZE) D (eq ▸ sub a ha)⟩,
       fun a ha ne => by
@@ -177,10 +176,9 @@ theoremₛ cr_shell_top_l {ω η B S W o κ μ P R Q T b τ : M.Domain}
   obtain_dep ⟨n,hn⟩ := rp_name_exists_l ZE ωE funE pE
   obtain_dep ⟨m,hm⟩ := rp_name_exists_l ZF₀ ωF funF pF
   obtain_dep ⟨u,hu⟩ := rp_name_exists_l ZV ωV funV pV
-  let ρ : Env V 4 := ⟨fun j => [e (k ω),e (k η),e (k B),u].get j,fun _ => u⟩
   have huF : Rp_name_d ZF₀ (i ω) (i η) (i B) (f u) := by
     let ψ := rp_name_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-    have a : Formula.satisfies ρ ψ := by balance [Iff.mpr, rp_name_sat_l]
+    have a : Formula.satisfies envₛ[e (k ω), e (k η), e (k B), u] ψ := by balance [Iff.mpr, rp_name_sat_l]
     have sat : Rp_name_d ZF₀ (f (e (k ω))) (f (e (k η))) (f (e (k B))) (f u) := by
       transferₛ from a via f
     simpa only [base] using sat

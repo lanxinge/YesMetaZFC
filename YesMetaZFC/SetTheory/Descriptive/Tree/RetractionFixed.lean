@@ -70,8 +70,7 @@ theoremₛ Hr_run_d.agree_l {ω X K r f g H G n} (hw)
     · obtainₛ B, bs := ⟪i ∈ ω |
         (i ∈ n ∨ i = n) → ∀ s t, rd_entry0_sat_l(i, s, H) → rd_entry0_sat_l(i, t, G) → s = t⟫
       exact ⟨B,bs⟩
-    · intro o ho _ s t hs ht
-      exact (hf.1.2 o s r hs (h.2.1 o ho)).trans (gf.1.2 o r t (g'.2.1 o ho) ht)
+    · chaseₛ [hf.1, h.2, gf.1, g'.2]
     · intro i hi ih j succ bound s t hs ht
       have hin : M.mem i n := bound.elim (fun hj => (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive j hj i succ.predecessor_mem)
         (fun eq => eq ▸ succ.predecessor_mem)
@@ -87,9 +86,7 @@ theoremₛ Hr_run_d.agree_l {ω X K r f g H G n} (hw)
 theoremₛ Hr_run_d.prefix_l {ω X K r f g H G n} (hw kf ff h g' hn) (cut : M.IsRestrictionOf I g f n) :
     ∀ s t, Rd_entry_d n s H → Rd_entry_d n t G → s = t := by
   refine_balance [h.agree_l hZF]
-  intro i hi x
-  have ent y : Rd_entry_d i y g ↔ Rd_entry_d i y f := (cut.2 i y).trans (and_iff_right hi)
-  exact (ent x).symm
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -266,10 +263,8 @@ theoremₛ tree_correction_l {ω A F R}
     intro p hp
     obtain_dep ⟨s,hs,a,_,pair⟩ := (product p).mp hp
     rcases Classical.em (∃ t, M.mem t R ∧ Fseq_end_d I ω t s a) with yes | no
-    · obtain_dep ⟨t,ht,end'⟩ := yes
-      exact ⟨t,⟨s,a,pair,Or.inl ⟨ht,end'⟩⟩⟩
-    · obtain_dep ⟨t,_,st⟩ := fd.2.2 s hs
-      exact ⟨t,⟨s,a,pair,Or.inr ⟨no,st⟩⟩⟩
+    · chaseₛ
+    · chaseₛ
   case unique =>
     intro p _ t u ht hu
     obtain_dep ⟨s,a,pair,ht⟩ := ht
@@ -522,10 +517,9 @@ theoremₛ rs_table_l (b : Bool) (hw : M.IsOmega ω) (space : Fseq_space_d I ω 
     ∃ D K, M.IsCartesianProduct I D F A ∧ Fn0_d D F K ∧
       ∀ s a p t, (I).Codes p s a → Rd_entry_d p t K → Rs_step_d hZF b ω π σ s a t := by
   obtainₛ D, product := ⟪F × A⟫ using I
-  let ρ : Env M 3 := ⟨fun i => [ω,π,σ].get i,fun _ => ω⟩
   let φ : BinarySchema 3 := { code := closedₛ set[5] ⟪∃ s a, ⌜kpair_m⌝ₚ(⌜(.bound 1 : Term 5)⌝ₛ,s,a) ∧
     ⌜(rs_step_m b)⌝ₚ(⌜(.bound 2 : Term 5)⌝ₛ,⌜(.bound 3 : Term 5)⌝ₛ,⌜(.bound 4 : Term 5)⌝ₛ,s,a,⌜(.newest : Term 5)⌝ₛ)⟫ }
-  have sat p t : φ.denote ρ p t ↔ ∃ s a, (I).Codes p s a ∧ Rs_step_d hZF b ω π σ s a t := by
+  have sat p t : φ.denote envₛ[ω, π, σ] p t ↔ ∃ s a, (I).Codes p s a ∧ Rs_step_d hZF b ω π σ s a t := by
     simp only [φ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,
       kpair_sat_l M hZF.1,rs_step_sat_l hZF b,Definitional.Term.eval_weaken]
     rfl

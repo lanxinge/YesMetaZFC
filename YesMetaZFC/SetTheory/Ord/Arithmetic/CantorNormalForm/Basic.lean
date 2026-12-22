@@ -76,8 +76,7 @@ theoremₛ pairMember_new_eq_of_append ..
       ℳ.PairMember 𝕀 length value appended) :
     value = appendedValue := by
   rcases (hPairs length value).mp hValue with hOld | ⟨_, hValueEq⟩
-  · have hLengthMember : ℳ.mem length length :=
-      (hSequence.2.2 length).mpr ⟨value, hOld⟩
+  · have hLengthMember : ℳ.mem length length := by chaseₛ [hSequence.2]
     exact False.elim <|
       hSequence.1.wellOrder.linear.irrefl length
         hLengthMember hLengthMember

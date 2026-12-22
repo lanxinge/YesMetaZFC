@@ -18,8 +18,7 @@ set_predicate Bbasic_d / bbasic_m (s c) in M using I :=
     Formula.satisfies_isSingleton_iff(x4, x3) ∧ Bpack_d(c, x2, x1, x1, x4)⟫
 
 theoremₛ bbasic_exists_l (hKP : M.Models KP) (s : M.Domain) : ∃ c, Bbasic_d I s c := by
-  obtainₛ z, hz := ⟪∅[M]⟫
-  obtainₛ T, hT := ⟪{z}⟫
+  letₛ T := ⟪{(∅[M] as z)}⟫
   obtain_dep ⟨p, hp⟩ := I.total z s
   obtainₛ F, hF := ⟪{p}⟫
   obtain_dep ⟨c, hc⟩ := bpack_exists_l I T z z F
@@ -192,8 +191,7 @@ theoremₛ bcode_open_l (hZF : M.Models ZF) {ω A S B U} (hω : M.IsOmega ω)
   obtain_dep ⟨J, hJ⟩ := hs
   obtainₛ (via [bbasic_exists_l I (ZF.modelsKP hZF), bbasic_unique_l I hZF.1]) C, hC :=
     ⟪s ∈ S ↦ c | Bbasic_d(s, c)⟫
-  obtainₛ W, hW := ⟪ω ∪ C⟫
-  obtainₛ H, hH, he := ⟪i, c ∈ W | ∃ s ∈ S, ⟨s, i⟩[_] ∈ J ∧ Bcover_d(B, U, s) ∧ Bbasic_d(s, c)⟫ using I
+  letₛ H := ⟪i, c ∈ (ω ∪ C as W) | ∃ s ∈ S, ⟨s, i⟩[_] ∈ J ∧ Bcover_d(B, U, s) ∧ Bbasic_d(s, c)⟫ using I with hH, he
   have pair i c : M.PairMember I i c H ↔ ∃ s, M.mem s S ∧ M.PairMember I s i J ∧ Bcover_d B U s ∧ Bbasic_d I s c := by
     refine (he i c).trans
       ⟨fun h => h.2.2, fun h => ?_⟩
@@ -265,8 +263,7 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 /-- 所有有码子集组成实际内部集合，不把 Borel 性只留作外部类谓词。 -/
 theoremₛ borel_collection_l (hZF : M.Models ZF) (ω A S B : M.Domain) :
     ∃ C, ∀ K, M.mem K C ↔ Borel_d I ω A S B K := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ C, hC := ⟪K ∈ P | Borel_d(ω, A, S, B, K)⟫ using I
+  letₛ C := ⟪K ∈ (𝒫(B) as P) | Borel_d(ω, A, S, B, K)⟫ using I
   refine ⟨C, fun K => (hC K).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain_dep ⟨c, _, hk⟩ := h
@@ -311,14 +308,9 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ bcode_universe_l (hZF : M.Models ZF) (ω A S : M.Domain) :
     ∃ C, ∀ c, M.mem c C ↔ Bcode_d I ω A S c := by
   obtainₛ P, hP := ⟪𝒫(A)⟫
-  obtainₛ D, hD := ⟪A × A⟫ using (kp_pair_l (ZF.modelsKP hZF))
-  obtainₛ Q, hQ := ⟪𝒫(D)⟫
-  obtainₛ V, hV := ⟪A × S⟫ using I
-  obtainₛ W, hW := ⟪𝒫(V)⟫
-  obtainₛ U, hU := ⟪P × W⟫ using I
-  obtainₛ L, hL := ⟪Q × U⟫ using I
-  obtainₛ K, hK := ⟪P × L⟫ using I
-  obtainₛ C, hC := ⟪c ∈ K | Bcode_d(ω, A, S, c)⟫ using I
+  letₛ Q := ⟪𝒫((A × A as D))⟫ using (kp_pair_l (ZF.modelsKP hZF))
+  letₛ W := ⟪𝒫((A × S as V))⟫ using I
+  letₛ C := ⟪c ∈ (P × (Q × (P × W as U) as L) as K) | Bcode_d(ω, A, S, c)⟫ using I
   refine ⟨C, fun c => (hC c).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain_dep ⟨T, R, N, F, ⟨p, q, hc, hp, hq⟩, ht⟩ := h

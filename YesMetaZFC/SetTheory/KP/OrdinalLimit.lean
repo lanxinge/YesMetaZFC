@@ -92,15 +92,13 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       rcases (entry j y).mp jy with jy | ⟨ej,ey⟩
       · have jm := ff.input_mem_of_pairMember jy
         rcases (entry i x).mp ix with ix | ⟨ei,_⟩
-        · exact run.2.2.2.2 i (ff.input_mem_of_pairMember ix) j jm succ
-            x (ff.output_mem_of_pairMember ix) y (ff.output_mem_of_pairMember jy) ix jy
+        · chaseₛ [run.2.2.2]
         · exact (KP.mem_irrefl_d kp m (run.1.transitive j jm m (ei ▸ succ.predecessor_mem))).elim
       · subst j y
         have ei := Structure.SuccessorOf.predecessor_eq kp.1 (run.1.mem succ.predecessor_mem) succ mn
         subst i
         have ix := ((entry n x).mp ix).resolve_right (fun e => KP.mem_irrefl_d kp m (e.1 ▸ mn.predecessor_mem))
-        have ex := ff.1.2 n x v ix nv
-        exact ex.symm ▸ Uv
+        chaseₛ
   let χ : UnarySchema 2 := {
     code := closedₛ .forallE <| .forallE <|
       .imp (kp_succ_value_m (.bound 3) (.bound 4) (.bound 2) (.bound 1)) <|
@@ -118,8 +116,7 @@ theoremₛ kp_ordinal_limit_above_l (kp : M.Models KP) (sep : Sep_schema_d M)
       subst e
       apply (agree z).mpr
       rintro v w ⟨d,U,F,run,_,zv⟩ ⟨d',U',F',run',_,zw'⟩
-      exact ((fn0_function_l kp run.2.2.1).1.2 z v a zv run.2.2.2.1).trans
-        ((fn0_function_l kp run'.2.2.1).1.2 z w a zw' run'.2.2.2.1).symm
+      chaseₛ [run.2.2, run.2.2.2, run'.2.2, run'.2.2.2]
     · intro n _ ih m mn
       apply (agree m).mpr
       rintro v w ⟨d,U,F,run,md,mv⟩ ⟨d',U',F',run',md',mw⟩

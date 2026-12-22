@@ -49,8 +49,7 @@ theoremₛ induction {ℳ : SetTheory.Structure.{u}} {α : ℳ.Domain} (hα : St
   refine hProgressive least (mem hα hLeastα) fun p hp => Classical.byContradiction fun hpBad => ?_
   rcases hLeast p ((hC p).mpr ⟨hα.transitive least hLeastα p hp, hpBad⟩) with hSame | hLP
   · exact hα.wellOrder.linear.irrefl p (hα.transitive least hLeastα p hp) ((hSame p).mp hp)
-  · exact hα.wellOrder.linear.irrefl least hLeastα
-      (hα.wellOrder.linear.trans least hLeastα p (hα.transitive least hLeastα p hp) least hLeastα hLP hp)
+  · balance [hα.wellOrder.linear.irrefl, hα.wellOrder.linear.trans, hα.transitive]
 /--
 固定上界内的序数归纳。
 归纳步只需覆盖上界自身及其成员；这适合算子或闭包条件仅在给定序数以下成立的证明。

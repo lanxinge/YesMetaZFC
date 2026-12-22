@@ -34,7 +34,6 @@ theoremₛ finite_meet_l (hZF : M.Models ZF) {ω D U} (hω : M.IsOmega ω) (hU :
     rcases (hs i).mp hi with hin | hin
     · exact hC i A hin ((hg.2 i A).mpr ⟨hin, hiA⟩) x (hEC x hx)
     · have e := hZF.1.eq_of_same_members i n hin
-      have e' := (fn0_function_l (ZF.modelsKP hZF) hf).1.2 n B A hnB (e ▸ hiA)
-      exact e' ▸ hEB x hx
+      chaseₛ
 
 end YesMetaZFC.SetTheory.FilterZF

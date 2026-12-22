@@ -30,9 +30,7 @@ theoremₛ gs_number_exists_l (hZF : M.Models ZF) {ω T} (hw : M.IsOmega ω)
   exact ⟨n,oc_seq_natural_l I hZF hw fn ((codes s n).mp sn).2,sn⟩
 
 theoremₛ Gs_number_d.unique_l (hE : Extensional M) {ω T E F}
-    (left : Gs_number_d I ω T E) (right : Gs_number_d I ω T F) : E = F :=
-  left.function.1.1.1.eq_of_pairMember_iff hE right.function.1.1.1
-    (fun s n => (left.codes s n).trans (right.codes s n).symm)
+    (left : Gs_number_d I ω T E) (right : Gs_number_d I ω T F) : E = F := by chaseₛ [left, right]
 
 omit I in
 theoremₛ Gs_number_d.image_l {N : Structure.{v}} (hM : M.Models ZF) (hN : N.Models ZF)
@@ -119,9 +117,7 @@ theoremₛ gs_space_iff_l (hZF : M.Models ZF) {ω B T}
   constructor
   · intro h t
     constructor
-    · intro ht
-      obtain_dep ⟨n,hn,fn⟩ := h.1 t ht
-      exact ⟨n,hn,by balance [fn0_function_l]⟩
+    · balance [h.1, fn0_function_l] via [h.1]
     · rintro ⟨n,hn,fn⟩
       obtain_dep ⟨z,_,hz⟩ := space.1.1.1
       obtain_dep ⟨r,fr,cut,_⟩ := ds_extend_l I hZF space.1 hn fn hz

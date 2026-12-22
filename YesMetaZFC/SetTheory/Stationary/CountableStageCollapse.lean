@@ -60,8 +60,7 @@ private theoremₛ ct_eval_array_l (z : E.Models ZF) {H B C N} :
   case total =>
     intro t _
     let ψ : UnarySchema 3 := { code := closedₛ ct_hit_table_m (.bound 1) (.bound 2) (.bound 3) .newest }
-    let σ : Env E 3 := ⟨fun i => [H,C,t].get i,fun _ => H⟩
-    obtain_dep ⟨x,sep⟩ := ZF.separation_exists_d z ψ σ B
+    obtain_dep ⟨x,sep⟩ := ZF.separation_exists_d z ψ envₛ[H, C, t] B
     exact ⟨x,fun a => (sep a).trans (and_congr_right fun _ => readₛ ct_hit_table_sat_l z.1 ..)⟩
   case unique => exact fun t _ x y hx hy => z.1.eq_of_same_members x y (fun a => (hx a).trans ((hy a).symm))
   case bound => exact fun t x _ hx => (pow x).mpr (fun a ha => ((hx a).mp ha).1)
@@ -124,8 +123,7 @@ theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
   let OE := image_cond_order_l (ZF.modelsKP z) zE.1 e ei ef O'
   obtain_dep ⟨s,fs,zero,step⟩ := countable_run_l zE OE hw dc fa (eM.mpr hc)
   obtain_dep ⟨K,members,gK,_⟩ := sequence_filter_l zE OE hw (D := C₀) fs (by
-    intro i j p q succ ip jq
-    exact (step i j p q succ ip jq).1) (by
+    chaseₛ) (by
     intro D hD
     obtain_dep ⟨i,iD⟩ := (range D).mp ((cut D).mp hD).2
     have iw := fa.input_mem_of_pairMember iD
@@ -162,8 +160,7 @@ theoremₛ ct_countable_tables_generic_l (z : M.Models ZF) (zE)
       obtain ⟨q,qB,rfl⟩ := (jf B q).mp qp.1
       exact ⟨e q,⟨eM.mpr qB,fun eq => qp.2.1 (congrArg j (ei eq)),
         (ee _ _ _).mp ((je _ _ _).mpr qp.2.2)⟩,(readE q).mpr qS⟩
-  obtain_dep ⟨n,nω,dn⟩ := ii.1.2.2 (e D) dN
-  have nY : Rd_entry_d n Y A := (comp n Y).mpr ⟨nω,e D,onto _ _ dn,DY⟩
+  obtain_dep ⟨n, nY⟩ : ∃ n, Rd_entry_d n Y A := by chaseₛ
   have YC := (cut Y).mpr ⟨(dense Y).mpr hd',(range Y).mpr ⟨n,nY⟩⟩
   obtain_dep ⟨p,hp⟩ := gK.inhabited
   obtain_dep ⟨q,qK,qY⟩ := gK.meets p hp Y YC (fun r hr => hd'.2 r hr.1 hr.2.1)

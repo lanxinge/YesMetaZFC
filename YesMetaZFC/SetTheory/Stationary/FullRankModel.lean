@@ -90,8 +90,6 @@ theoremₛ ft_rank_model_exists_l (above regular strong) :
     ∃ k B : (N).Domain, Ft_image_d Z order generic m k ∧ Ft_image_d Z order generic V B ∧
       V_d NI k B ∧ (N).TransitiveSet B ∧
       ∃ nb : Nonempty {x // (N).mem x B}, (rt_model_l B nb).Models ZFC := by
-  obtain_dep ⟨k, hk⟩ := ft_image_total_l Z order generic m
-  obtain_dep ⟨B, hB⟩ := ft_image_total_l Z order generic V
-  exact ⟨k, B, hk, hB, by balance [ft_inacc_rank_model_l]⟩
+  balance [ft_inacc_rank_model_l] via [ft_image_total_l Z order generic m, ft_image_total_l Z order generic V]
 
 end YesMetaZFC.SetTheory.Stationary

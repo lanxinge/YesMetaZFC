@@ -195,8 +195,7 @@ theoremₛ eq_or_mem_of_cofinalFunctionRange
     obtain_dep ⟨x, hx⟩ := (hRange y).mp hy
     exact ⟨x, hFunction.input_mem_of_pairMember hx, hx⟩
   obtain_dep ⟨rangeToSource, hRangeToSource, _⟩ :=
-    ZF.exists_rightInverseInjection_of_surjection_from_ordinal
-      hZF 𝕀 hSourceCardinal.1 hFunToRange hSurj
+    (fillₛ ZF.exists_rightInverseInjection_of_surjection_from_ordinal via [hSourceCardinal.1])
   obtain_dep ⟨relation, orderType, hRelation, hOrder, hOrderType⟩ :=
     ZF.exists_membershipWellOrderType_of_subsetOrdinal
       hZF 𝕀 hCofinalRange.1.1 hCofinalRange.2.1
@@ -210,19 +209,12 @@ theoremₛ eq_or_mem_of_cofinalFunctionRange
     letₛ orderTypeToSource := ⟪rangeToSource ∘ orderTypeToRange⟫
     refine hCofinality.isCardinal.eq_or_mem_of_cardinalLessOrEqual
       hZF 𝕀 hSourceCardinal ⟨orderTypeToSource, horderTypeToSource, fun a b z ha hb => ?_⟩
-    obtain_dep ⟨_, y₁, ay₁, yz₁⟩ := (eorderTypeToSource a z).mp ha
-    obtain_dep ⟨_, y₂, by₂, yz₂⟩ := (eorderTypeToSource b z).mp hb
-    obtain rfl := hRangeToSource.2 y₁ y₂ z yz₁ yz₂
-    exact hOrderTypeToRange.1.2 a b y₁ ay₁ by₂
+    chaseₛ
   · letₛ κToOrderType := ⟪κ ↪ orderType⟫ using 𝕀 via (hOrderTypeOrd.transitive κ hκOrderType)
     letₛ κToSource := ⟪rangeToSource ∘ orderTypeToRange ∘ κToOrderType⟫
     refine hCofinality.isCardinal.eq_or_mem_of_cardinalLessOrEqual
       hZF 𝕀 hSourceCardinal ⟨κToSource, hκToSource, fun a b z ha hb => ?_⟩
-    obtain_dep ⟨_, c₁, ac₁, d₁, cd₁, dz₁⟩ := (eκToSource a z).mp ha
-    obtain_dep ⟨_, c₂, ac₂, d₂, cd₂, dz₂⟩ := (eκToSource b z).mp hb
-    obtain rfl := hRangeToSource.2 d₁ d₂ z dz₁ dz₂
-    obtain rfl := hOrderTypeToRange.1.2 c₁ c₂ d₁ cd₁ cd₂
-    exact hκToOrderType.2 a b c₁ ac₁ ac₂
+    chaseₛ
 end Structure.IsCofinality
 namespace Structure.IsCofinalNondecreasingOrdinalSequence
 /-- 引理 3.7(ii)：非递减共尾 `length`-序列保持共尾度。 -/
@@ -239,9 +231,8 @@ theoremₛ cofinality_eq_lengthCofinality
   have hTargetCompFun := hTargetComp.isSetFunctionFromTo
   letₛ targetRange := ⟪ranₛ(targetComp)⟫
   have hTargetLeLength :=
-    hTargetCofinality.eq_or_mem_of_cofinalFunctionRange
-      hZF 𝕀 hLengthCofinality.isCardinal hTargetCompFun
-      htargetRange (hTargetComp.range_isCofinalSubset hZF.1 htargetRange)
+    (fillₛ hTargetCofinality.eq_or_mem_of_cofinalFunctionRange via
+      [hLengthCofinality.isCardinal, hTargetComp.range_isCofinalSubset hZF.1 htargetRange])
   -- 对 `α` 的共尾序列逐点取首次越过索引，所得值域在 `length` 中共尾。
   obtain_dep ⟨targetSeq, hTargetSeq⟩ := hTargetCofinality.hasCofinalSequence
   obtain_dep ⟨firstIndex, hFirstIndexFun, hFirstIndexPairs⟩ :=

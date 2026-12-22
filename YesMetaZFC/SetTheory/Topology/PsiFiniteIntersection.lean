@@ -22,8 +22,7 @@ set_predicate Psi_constraint_d / psi_constraint_m (ω C L T) in M using I :=
 
 theoremₛ psi_constraints_l (Z : M.Models ZF) (ω C L : M.Domain) :
     ∃ F, ∀ T, M.mem T F ↔ Psi_constraint_d I ω C L T := by
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
-  obtainₛ F, hF := ⟪T ∈ P | Psi_constraint_d(ω, C, L, T)⟫ using I
+  letₛ F := ⟪T ∈ (𝒫(ω) as P) | Psi_constraint_d(ω, C, L, T)⟫ using I
   refine ⟨F, fun T => (hF T).trans ⟨fun h => h.2, fun h => ⟨(hP T).mpr ?_, h⟩⟩⟩
   intro i hi
   rcases h with ⟨a, _, h⟩ | ⟨Y, _, _, h⟩

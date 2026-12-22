@@ -37,11 +37,7 @@ theoremₛ finite_chain_union_l (Z : M.Models ZFC) {ω κ F U} (hw : M.IsOmega �
   obtainₛ p, pi := ⟪ω ↪ ν⟫ using I via wn
   obtainₛ f, ff, fr := ⟪g ∘ p⟫ via pi.1, gb.1.1
   have fi : M.IsSetInjectionFromTo I f ω U := ⟨ff,fun i j x ix jx => by
-    obtain ⟨_,a,ia,ax⟩ := (fr i x).mp ix
-    obtain ⟨_,b,jb,bx⟩ := (fr j x).mp jx
-    have e := gb.1.2 a b x ax bx
-    subst b
-    balance [pi.2]⟩
+    chaseₛ⟩
   let φ : BinarySchema 2 := {code := closedₛ (fc_stage_m (𝒞 := 𝒞) (.bound 3) (.bound 2) (.bound 1) .newest)}
   let ρ : Env M 2 := (⟨fun _ => f,fun _ => f⟩ : Env M 1).push F
   have sat n i : φ.denote ρ n i ↔ Fc_stage_d I f F n i := readₛ fc_stage_sat_l I ..

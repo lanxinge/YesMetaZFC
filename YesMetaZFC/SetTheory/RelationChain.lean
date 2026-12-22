@@ -40,9 +40,7 @@ theoremₛ rel_chain_of_l (ext : Extensional M) (sep : Sep_schema_d M) {n} (φ :
       rcases (hj i).mp hij with hik | hik
       · balance [ht, hQ.output_mem_of_pairMember, ih, hs]
       · have he := ext.eq_of_same_members i k hik
-        subst i
-        have he := hQ.1.2 k x z hx hz
-        exact he.symm ▸ hs k j z y hj hz hy
+        chaseₛ
   exact fun i j x y hij hx hy => all j (hQ.input_mem_of_pairMember hy) i x y hij hx hy
 
 theoremₛ rel_chain_l (hZF : M.Models ZF) .. (φ ρ) (hω hQ ht hs) :

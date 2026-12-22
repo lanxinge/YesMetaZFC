@@ -74,10 +74,9 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
   let k := ZF.modelsKP Z
   let ow := hw.isOrdinal k
   obtain_dep ⟨f, ff, rank⟩ := fc_first_exists_l I Z hw fn hH
-  obtainₛ P', hP := ⟪𝒫(H)⟫
-  obtainₛ F, hF := ⟪E ∈ P' | Finite_d(ω, E) ∧ Fc_rows_d(ω, T, K, A, E, f)⟫ using I
+  letₛ F := ⟪E ∈ (𝒫(H) as P') | Finite_d(ω, E) ∧ Fc_rows_d(ω, T, K, A, E, f)⟫ using I
   have proof E : M.mem E F ↔ M.MemberSubset E H ∧ Finite_d I ω E ∧ Fc_rows_d I ω T K A E f :=
-    (hF E).trans (and_congr (hP E) Iff.rfl)
+    (hF E).trans (and_congr (hP' E) Iff.rfl)
   obtain_dep ⟨z, hz, zw⟩ := hw.1.1
   have zF := (proof z).mpr ⟨(fun x hx => (hz x hx).elim), ZF.finite_empty_l I Z hw hz, fun x hx => (hz x hx).elim⟩
   obtainₛ V, hV := ⟪⋃F⟫
@@ -107,8 +106,7 @@ theoremₛ ZF.fc_chain_proof_l (Z) {ω P Q H T K A}
     · obtainₛ U, hU := ⟪i ∈ ω | ∀ B, ⟨i, B⟩[_] ∈ Q → B ⊆ V⟫ using I
       exact ⟨U, hU⟩
     · intro e he B eB x xB
-      have eA := zero e he
-      have xA := fn.1.2 e B A eB eA ▸ xB
+      have xA : M.mem x A := by chaseₛ
       obtainₛ E, hx := ⟪{x}⟫
       have ins y := (hx y).trans (or_iff_right (he y)).symm
       exact (hV x).mpr ⟨E, (proof E).mpr ⟨(fun y hy => ((hx y).mp hy).symm ▸ (hH x).mpr ⟨e, B, eB, xB⟩),
@@ -210,8 +208,7 @@ theoremₛ ZF.fc_rows_label_l (Z) {ω T K A E f D X}
         M.mem x A ∨ ∃ j, M.PairMember I x j f ∧ Fc_local_d I ω T K E f j x q := by
   obtain_dep ⟨m, mw, le⟩ := hf
   obtain_dep ⟨n, S, nw, _, bij⟩ := ZF.small_enumeration_l I Z (ZF.omega_cardinal_l I Z hw) mw le
-  obtainₛ e, _he := ⟪∅[M]⟫
-  obtainₛ D', dd := ⟪D ∪ {e}⟫
+  letₛ D' := ⟪D ∪ {(∅[M] as e)}⟫ with dd
   let ρ : Env M 8 := ⟨fun j => [e, S, f, E, A, K, T, ω].get j, fun _ => E⟩
   let φ : BinarySchema 8 := {code := closedₛ (fc_label_m (𝒞 := 𝒞) (.bound 9) (.bound 8)
     (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}

@@ -48,9 +48,8 @@ theoremₛ fe_mad_iff_max_l (Z : M.Models ZF) {ω E} : Fe_mad_d I ω E ↔
     intro hh
     have ho A (ha : M.mem A E) : Fe_orth_d I ω X A :=
       Classical.byContradiction (fun hn => hh ⟨A, ha, hn⟩)
-    obtainₛ S, hs := ⟪{X}⟫
-    obtainₛ F, hf := ⟪E ∪ S⟫
-    have add A : M.mem A F ↔ M.mem A E ∨ A = X := (hf A).trans (or_congr Iff.rfl (hs A))
+    letₛ F := ⟪E ∪ ({X} as S)⟫ with hf
+    have add A : M.mem A F ↔ M.mem A E ∨ A = X := (hf A).trans (or_congr Iff.rfl (hS A))
     have hF : Fe_ad_d I ω F := by
       refine ⟨fun A ha => ((add A).mp ha).elim (hE.1 A) (fun e => e.symm ▸ And.intro hx hn), ?_⟩
       intro A ha B hb ne

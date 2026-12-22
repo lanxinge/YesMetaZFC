@@ -67,19 +67,13 @@ theoremₛ ZF.fseq_join_l (hZF : M.Models ZF) {ω A n m f g} (hω : M.IsOmega ω
     exact (ordinalAddition_mem_iff hZF I mo hk).mpr (h.elim
       (fun h => Or.inl (hf.input_mem_of_pairMember h)) (fun ⟨j, hj, ha, _⟩ => Or.inr ⟨j, hj, ha⟩))
   refine_pack ⟨k, F, by balance [ordinalAddition_mem_omega] , hk, hF, ⟨hf.1.1, ?_⟩, hg.1.1, ?_⟩
-  · intro i x
-    exact ⟨fun h => ⟨hf.input_mem_of_pairMember h, (graph i x).mpr (Or.inl h)⟩,
-      fun ⟨hi, h⟩ => ((graph i x).mp h).elim id (fun ⟨j, hj, ha, _⟩ => (disjoint i j hi hj ha).elim)⟩
+  · chaseₛ
   · intro j x
     constructor
     · intro h
       have hj := hg.input_mem_of_pairMember h
       obtain_dep ⟨i, hi, _⟩ := ordinalAddition_existsUnique hZF I n (mo.mem hj)
       exact ⟨hj, i, hi, (graph i x).mpr (Or.inr ⟨j, hj, hi, h⟩)⟩
-    · rintro ⟨hj, i, hi, h⟩
-      rcases (graph i x).mp h with h | ⟨l, hl, hh, h⟩
-      · exact (disjoint i j (hf.input_mem_of_pairMember h) hj hi).elim
-      · have eq := ordinalAddition_right_injective hZF I no (mo.mem hj) (mo.mem hl) hi hh
-        exact eq.symm ▸ h
+    · chaseₛ
 
 end YesMetaZFC.SetTheory

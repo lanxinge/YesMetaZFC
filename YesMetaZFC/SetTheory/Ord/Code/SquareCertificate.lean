@@ -147,9 +147,7 @@ theoremₛ Oc_square_d.codes_l .. (cert) (a b c : M.Domain) :
     obtain_dep ⟨x, y, pair, code'⟩ := value p hp c pc
     obtain_dep ⟨rfl, rfl⟩ := oc_pair_injective_l I hZF code' code
     exact ⟨p, hp, pair, pc⟩
-  · obtain_dep ⟨x, y, pair', code⟩ := value p hp c pc
-    obtain_dep ⟨rfl, rfl⟩ := kpair_injective_l M pair' pair
-    exact ⟨code, (cert.2.2.2.1.bound_l pc).2⟩
+  · chaseₛ [cert.2.2.2]
 
 end YesMetaZFC.SetTheory
 end _merged_1_SquareCertificate

@@ -115,15 +115,13 @@ theoremₛ bl_centered_orth_l (Z) {ω P N b μ A B C} (hw)
   obtain ⟨u, ui⟩ := small
   have hs := ZF.ordinal_image_bound_l I h mi.1.1 (ZF.exists_compositionInjection h I ph ui) gf onto
   obtainₛ v, vf, vr := ⟪g ∘ f⟫ via fi.1, gf
-  obtain ⟨J, jinf, almost, joint⟩ := fi_centered_pseudo_l I Z hw hP hN dc hd md mi hs vf
-    (bl_trace_centered_l I Z hw onto trace center)
+  obtain ⟨J, jinf, almost, joint⟩ := fillₛ fi_centered_pseudo_l via [bl_trace_centered_l I Z hw onto trace center]
   obtain ⟨s, sb, inc⟩ := sp_increasing_enum_l I h hw jinf.1 jinf.2
   have sf : M.IsSetFunctionFromTo I s ω ω :=
     ⟨sb.1.1.1, sb.1.1.2.1, fun m mw => (sb.1.1.2.2 m mw).imp fun n hn => ⟨jinf.1 n hn.1, hn.2⟩⟩
   obtainₛ C', cc, read := ⟪C ∘ s⟫ via sf, blocks.1
   have reindexed : Bl_seq_d I ω P C' := ⟨cc, fun m U mu => by
-    obtain ⟨_, n, mn, nu⟩ := (read m U).mp mu
-    balance [blocks.2.1] ,
+    chaseₛ [blocks.2, sb.1] ,
     fun i j U V iu jv ne => by
       obtain ⟨_, m, im, mu⟩ := (read i U).mp iu
       obtain ⟨_, n, jn, nv⟩ := (read j V).mp jv
@@ -154,8 +152,7 @@ theoremₛ bl_centered_orth_l (Z) {ω P N b μ A B C} (hw)
     bl_cofinite_selector_l I Z hw hP hN bc hb mb ⟨u, ui⟩ reindexed ad fA hits
   obtain ⟨_, _, trace'⟩ := bl_selector_bij_l I reindexed sel ran
   obtain ⟨W, finite, earlier⟩ := fe_prefix_range_l I h hw tw sf
-  have ww : M.MemberSubset W ω := fun x xw =>
-    ((earlier x).mp xw).elim fun _ hx => sf.output_mem_of_pairMember hx.2
+  have ww : M.MemberSubset W ω := by chaseₛ
   refine ⟨R, ri, orth, fun F fB fin n nw => ?_⟩
   obtain ⟨T, base, common⟩ := bl_joint_base_l I h hw gf trace fB fin
   obtain ⟨u, uw, bound⟩ := (fe_fin_iff_bound_l I h hw ww).mp finite

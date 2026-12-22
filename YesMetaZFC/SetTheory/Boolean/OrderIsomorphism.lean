@@ -41,7 +41,6 @@ theoremₛ Cba_d.order_iso_l {B R z C S w F} (source : Cba_d I B R z)
     obtain_dep ⟨e,he,ed⟩ := bij.2 d hd
     apply (order a e x d ax ed).mpr
     apply sup.2.2 e he
-    intro b hb
-    balance [Iff.mp, order, upper] via [fn.2.2 b (sub b hb)]
+    chaseₛ
 
 end YesMetaZFC.SetTheory.BooleanZF

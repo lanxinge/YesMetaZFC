@@ -64,9 +64,8 @@ theoremₛ ce_eval_low_l (hDX : M.mem D X)
   have dt := v_transitive_l I rank
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   have ut : M.TransitiveSet U := fun x hx y hy => du y ((power x).mp hx y hy)
-  let ρ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   let φ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
-  obtain_dep ⟨o,hoX,ho⟩ := mh_delta_witness_l I Z hω ht model sub elem φ ρ (fun _ => hDX)
+  obtain_dep ⟨o,hoX,ho⟩ := mh_delta_witness_l I Z hω ht model sub elem φ envₛ[D] (fun _ => hDX)
     (ht D (sub.subset D hDX) a ha) ha
   intro y hy hyD
   obtain_dep ⟨f,hfX,fn,edge⟩ := (eval y).mp hy
@@ -89,20 +88,18 @@ theoremₛ ce_end_extension_l {μ} (hDX contain)
   have du : M.MemberSubset D U := fun x hx => (power x).mpr (dt x hx)
   obtain_dep ⟨z,hz⟩ := limit.2.1
   have hzD := ZF.v_ordinal_mem_l I Z rank hz
-  let ρ₀ : Env M 1 := ⟨fun _ => D,fun _ => D⟩
   let φ₀ : Delta0UnarySchema 1 := { code := .mem 0 1, delta0 := .mem .. }
-  obtain_dep ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ ρ₀ (fun _ => hDX)
+  obtain_dep ⟨o,hoX,hoD⟩ := mh_delta_witness_l I Z hω ht model sub elem φ₀ envₛ[D] (fun _ => hDX)
     (ht D (sub.subset D hDX) z hzD) hzD
   have hoW := contain o hoX (du o hoD)
   obtainₛ J, cap := ⟪z ∈ W | z ∈ D⟫
   have hoJ := (cap o).mpr ⟨hoW,hoD⟩
   -- 先构造 J 上的唯一评价壳图，再取实际值域及其并。
-  obtainₛ P, pow := ⟪𝒫(H)⟫
-  obtainₛ (point) F, fn, graph := ⟪α ∈ J ↦ A ∈ P | Mh_eval_d(D, H, X, α, A)⟫ using I
+  letₛ (point) F := ⟪α ∈ J ↦ A ∈ (𝒫(H) as P) | Mh_eval_d(D, H, X, α, A)⟫ using I with fn, graph
   case value =>
     intro α _
     obtain_dep ⟨A, h⟩ := mh_eval_exists_l Z D H X α
-    refine ⟨A, (pow A).mpr h.subset_l, h, ?_⟩
+    refine ⟨A, (hP A).mpr h.subset_l, h, ?_⟩
     intro B hb
     exact Z.1.eq_of_same_members A B
       (fun y => (h y).trans (hb y).symm)
@@ -162,8 +159,7 @@ theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
       (∀ E, M.MemberSubset E D → Ch_capture_d E W → Ch_capture_d E Y) ∧
       (∀ K, M.MemberSubset K D → (∀ y, M.mem y K → (M.mem y W ↔ M.mem y X)) →
         ∀ y, M.mem y K → (M.mem y Y ↔ M.mem y X)) := by
-  obtain_dep ⟨Y,a,B,sy,ey,xy,small,trace⟩ := ce_end_extension_l hZFC hω regular above hH model sub elem
-    limit rank power low sw ew hDX contain inf smallX smallW
+  obtain_dep ⟨Y,a,B,sy,ey,xy,small,trace⟩ := fillₛ ce_end_extension_l via []
   have dt := v_transitive_l I rank
   refine_pack ⟨Y,a,B,sy,ey,xy,small,trace,?_,?_⟩
   · rintro E ed ⟨p,hpE,hpW,t,htp,hit⟩
@@ -174,8 +170,7 @@ theoremₛ ce_captured_extension_l .. (hDX contain inf smallX smallW) :
     · intro x hx
       obtain_dep ⟨z,hz,hxz⟩ := hit.2.1 x hx
       exact ((trace x).mpr ⟨hit.1 x hx,support z hz x hxz⟩).1
-    · intro z hz x hx hxy
-      exact hit.2.2 z hz x hx (((trace x).mp ⟨hxy,support z hz x hx⟩).1)
+    · chaseₛ [hit.2]
   · intro K kd agree y hy
     exact (show M.mem y Y ↔ M.mem y W from
       ⟨fun h => ((trace y).mp ⟨h,kd y hy⟩).1,fun h => ((trace y).mpr ⟨h,kd y hy⟩).1⟩).trans (agree y hy)

@@ -204,8 +204,7 @@ theoremₛ wf_bounded_recursion_sep_l (kp : M.Models KP) (sep)
 /-- ZF 中由原集合运算构造有界递归所需的两个承载集合。 -/
 theoremₛ wf_bounded_recursion_l (hZF : M.Models ZF) (hw) :
     ∃ G, M.IsSetFunctionFromTo I G X Y ∧ ∀ a c, M.PairMember I a c G → φ.denote (ρ.push G) a c := by
-  obtainₛ P, hP := ⟪X × Y⟫ using I
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
+  letₛ Q := ⟪𝒫((X × Y))⟫ using I
   balance [wf_bounded_recursion_sep_l, ZF.modelsKP, ZF.separates_l]
 
 end YesMetaZFC.SetTheory

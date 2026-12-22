@@ -52,10 +52,7 @@ theoremₛ isLimitOrdinal ..
     {𝒞}
     {𝕀}
     {κ} (hRegular) :
-    ℳ.IsLimitOrdinal κ := by
-  rcases hRegular.hasCofinalSequence with
-    ⟨sequence, hSequence⟩
-  exact hSequence.isLimitOrdinal
+    ℳ.IsLimitOrdinal κ := by balance via [hRegular.hasCofinalSequence]
 end IsRegularCardinal
 namespace IsSingularCardinal
 /-- 奇异基数不可能同时正则。 -/

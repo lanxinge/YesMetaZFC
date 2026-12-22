@@ -38,10 +38,7 @@ theoremₛ empty_mem_l .. (h)
 
 /-- 最小归纳集包含某个序数一。 -/
 theoremₛ exists_ordinalOne_mem .. (hω) :
-    ∃ one, ℳ.IsOrdinalOne one ∧ ℳ.mem one ω := by
-  obtain_dep ⟨zero, hZero, hZeroω⟩ := hω.1.1
-  obtain_dep ⟨one, hSucc, hOneω⟩ := hω.1.2 zero hZeroω
-  exact ⟨one, ⟨zero, hZero, hSucc⟩, hOneω⟩
+    ∃ one, ℳ.IsOrdinalOne one ∧ ℳ.mem one ω := by balance via [hω.1.1, hω.1.2]
 /--
 最小归纳集上的自然数归纳核。
 性质只需在 `ω` 中可分离、对空集成立并且对后继封闭。

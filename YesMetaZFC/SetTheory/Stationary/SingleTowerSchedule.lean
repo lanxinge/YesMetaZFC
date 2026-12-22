@@ -33,9 +33,8 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
   have bX : M.MemberSubset B X := fun x hx => by
     obtain ⟨i,rfl⟩ := (memB x).mp hx
     exact inside i
-  obtainₛ P, hP := ⟪𝒫(H)⟫
-  obtainₛ A, sep := ⟪y ∈ P |
-    Bh_elem_d(ω, H, y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(y, ω) ∧ B ⊆ y⟫ using I
+  letₛ A := ⟪y ∈ (𝒫(H) as P) |
+    Bh_elem_d(ω, H, y) ∧ Formula.satisfies_cardinalLessOrEqual_iff(y, ω) ∧ B ⊆ y⟫ using I with sep
   have state y : M.mem y A ↔ Bh_elem_d I ω H y ∧ M.CardinalLessOrEqual I y ω ∧ M.MemberSubset B y :=
     (sep y).trans (⟨And.right,fun h => ⟨(hP y).mpr (h.1.subset_l I),h⟩⟩)
   have advance n x (hn : M.mem n ω) (hx : M.mem x A) : ∃ y e, M.mem y A ∧ Rd_entry_d n e D ∧
@@ -127,8 +126,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
     rcases (hw.isOrdinal (ZF.modelsKP Z)).wellOrder.linear.compare i (hf.input_mem_of_pairMember ix)
       j (hf.input_mem_of_pairMember jy) with eq | ij | ji
     · have eq := Z.1.eq_of_same_members i j eq
-      subst j
-      exact (hf.1.2 i x y ix jy).symm ▸ py
+      chaseₛ
     · exact ((keep i j x y ij ix jy).2 a ha haX p hp).mp py
     · exact (keep j i y x ji jy ix).1 p py
   have first := (rec.2 o X).mpr ⟨r₀,zero o empty,(pairRead r₀ o X (hg.output_mem_of_pairMember (zero o empty)) root).2⟩
@@ -138,8 +136,7 @@ theoremₛ ct_fixed_capture_l {ω κ K U T D E F χ H X c₀ R₀ u C Q L S G}
   obtain_dep ⟨y,_,jy⟩ := hf.2.2 j hj
   obtain_dep ⟨b,hb,by',t,ht,hit⟩ := (adj i j x y succ ix jy).2 e ie
   have py := preserve j y jy
-  obtain_dep ⟨F₀,_,iF⟩ := ff.2.2 i (ed.input_mem_of_pairMember ie)
-  have bK := (table i e F₀ ie iF).2.1 b hb
+  have bK : M.mem b K := by chaseₛ
   obtain_dep ⟨⟨c,R,d,S',model,sub,elem⟩,_,_⟩ := (state y).mp (hf.output_mem_of_pairMember jy)
   obtain_dep ⟨A,hAy,unionB⟩ := mh_union_l zC hw regular above hH model sub elem by'
   have aK := ft_support_rank_l I Z rank bK unionB

@@ -62,8 +62,7 @@ theoremₛ sp_dense_meet_on_l (Z : M.Models ZFC) {ω α G B} (hw)
         (sub : M.MemberSubset i α) : ∃ X, Sp_pseudo_d I ω S X ∧ Fe_subset_d I ω X B := by
       have sets A (as : M.mem A S) : Sp_inf_d I ω A ∧ Fe_subset_d I ω A B := by
         obtain ⟨j, ja⟩ := (rr A).mp as
-        obtain ⟨_, _, data⟩ := row seq ja
-        exact ⟨data.1, data.2.1⟩
+        balance via [row seq ja]
       have chain A (as : M.mem A S) C (cs : M.mem C S) :
           Fe_subset_d I ω A C ∨ Fe_subset_d I ω C A := by
         obtain ⟨j, ja⟩ := (rr A).mp as

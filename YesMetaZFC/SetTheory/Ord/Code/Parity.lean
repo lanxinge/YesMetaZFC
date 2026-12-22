@@ -195,6 +195,36 @@ theoremₛ Oc_tag_d.value_unique_l (Z) .. (I)
   obtain_dep ⟨z, _, uniq⟩ := ZF.ordinalAddition_existsUnique Z I x ((ht.isOrdinal k).mem et)
   exact (uniq b xb).trans (uniq c yc).symm
 
+section
+variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (Z : M.Models ZF)
+    {ω a b γ : M.Domain}
+include Z
+
+/-- 奇数标记总有定义。 -/
+theoremₛ oc_odd_l (oa : M.IsOrdinal a) : ∃ b, Oc_tag_d I 1 a b := by
+  let k := ZF.modelsKP Z
+  obtain_dep ⟨t, e, ne, et⟩ := num_exists_l k 2
+  obtain_dep ⟨x,tx,_⟩ := ZF.ordinalMultiplication_existsUnique Z I t oa
+  obtain_dep ⟨b,xb,_⟩ := ZF.ordinalAddition_existsUnique Z I x (KP.ordinalOne_isOrdinal k ne)
+  exact ⟨b,oa,t,e,x,⟨e,ne,et⟩,ne,et.predecessor_mem,tx,xb⟩
+
+theoremₛ Oc_tag_d.lt_l (tag : Oc_tag_d I 1 a b) : M.mem a b := by
+  obtain_dep ⟨oa,t,e,x,nt,ne,et,tx,xb⟩ := tag
+  have ht : M.IsOrdinalTwo t := nt
+  have step := (ZF.ordinalAddition_one_iff Z I ne).mp xb
+  exact (ZF.ordinalMultiplication_right_eq_or_mem Z I (ht.isOrdinal (ZF.modelsKP Z)) ⟨e,et⟩ oa tx).elim
+    (fun eq => eq.symm ▸ step.predecessor_mem) (fun ax => (step a).mpr (.inl ax))
+
+/-- 左乘二再加标记不越过任何原来在上方的极限序数。 -/
+theoremₛ Oc_tag_d.below_l {i} (tag : Oc_tag_d I i a b)
+    (hw : M.IsOmega ω) (lim : M.IsLimitOrdinal γ) (ag : M.mem a γ) : M.mem b γ := by
+  obtain_dep ⟨_,t,e,x,nt,_,et,tx,xb⟩ := tag
+  have ht : M.IsOrdinalTwo t := nt
+  exact (ZF.ordinalMultiplication_mem_iff Z I (ht.isOrdinal (ZF.modelsKP Z)) lim.1
+    (oc_two_limit_l Z I hw ht lim)).mpr ⟨a,ag,x,tx,e,et,xb⟩
+
+end
+
 variable (k : M.Models KP) (o : Bool) in
 set_predicate Oc_tag0_d / oc_tag0_m (U a b) in M using k, k.1, o :=
   ⟪∃ n ∈ U, ∃ l ∈ U, ∃ F ∈ U, ∃ G ∈ U, ∃ c ∈ U,
@@ -228,8 +258,7 @@ theoremₛ Oc_tag0_d.tag_l (Z) {ω U a b} (hw) {o}
   obtain_dep ⟨t, nt⟩ := num_exists_l k 2
   have value := run.value_l Z hw nw (show M.IsOrdinalTwo t from nt) (fun _ _ => oa)
   have aord := oa run.2.2.2.1
-  obtain_dep ⟨one, no, st⟩ := nt
-  obtain_dep ⟨z, nz, sz⟩ := no
+  obtain_dep ⟨one, ⟨z, nz, sz⟩, st⟩ := nt
   have zo := (KP.successor_isOrdinal k (KP.ordinalOne_isOrdinal k ⟨z, nz, sz⟩) st).transitive
     one st.predecessor_mem z sz.predecessor_mem
   cases o

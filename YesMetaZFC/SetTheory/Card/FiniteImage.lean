@@ -84,8 +84,7 @@ theoremₛ finite_union_size_l {ω n m} (hω) (hn : M.mem n ω) (hm : M.mem m ω
     have hf : Finite_d I ω s := ⟨b, hbω, exists_inclusionInjection hZF I
       (fun x hx => ((hs x).mp hx).symm ▸ hb.predecessor_mem)⟩
     exact finite_insert_l I hZF hω hf (fun x => (hD x).trans (or_congr (hs x).symm Iff.rfl))
-  obtainₛ N, hN := ⟪n ∪ m⟫
-  obtainₛ P, hP := ⟪D × N⟫ using I
+  letₛ P := ⟪D × (n ∪ m as N)⟫ using I
   obtain ⟨k, hk, g, hg⟩ := finite_product_l I hZF hω hd
     (finite_union_l I hZF hω
       ⟨n, hn, exists_inclusionInjection hZF I (fun _ h => h)⟩

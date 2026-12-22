@@ -35,8 +35,7 @@ theoremₛ rc_real_rank_l {ω V b} (hw : M.IsOmega ω) (r : V_d I ω V)
   let kp := ZF.modelsKP z
   let ord := hw.isOrdinal kp
   have lim : M.IsLimitOrdinal ω := ⟨ord, by
-    obtain_dep ⟨o,_,ow⟩ := hw.1.1
-    exact ⟨o,ow⟩, fun a aw => by
+    balance via [hw.1.1, hw.1.2], fun a aw => by
       obtain_dep ⟨t,ht,tw⟩ := hw.1.2 a aw
       exact ⟨t,tw,ht.predecessor_mem⟩⟩
   have g := fn0_function_l kp f
@@ -69,10 +68,7 @@ theoremₛ rc_shell_exists_l {ω V o c d e b} (hw r)
     fun a => (h a).trans ⟨Or.inl,fun h => h.elim id id⟩
   have dV := ZF.v_doubleton_mem_l z I lim r oV oV (sing hd)
   have eV := ZF.v_doubleton_mem_l z I lim r cV cV (sing he)
-  obtainₛ t, ht := ⟪{o, b}⟫
-  obtainₛ v, hv := ⟪{d, t}⟫
-  obtainₛ p, hp := ⟪{v}⟫
-  obtainₛ w, hW := ⟪{c, p}⟫
+  letₛ w := ⟪{c, ({({d, ({o, b} as t)} as v)} as p)}⟫ with hW
   obtainₛ j, hj := ⟪{e, w}⟫
   let s : Fin 6 → M.Domain :=
     Fin.cases j (Fin.cases w (Fin.cases p (Fin.cases v (Fin.cases t (fun _ => b)))))

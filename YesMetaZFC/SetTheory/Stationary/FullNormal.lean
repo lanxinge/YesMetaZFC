@@ -119,9 +119,7 @@ theoremₛ fs_normal_l (hZFC : M.Models ZFC) {ω X S A f} (hω)
     code := closedₛ fs_avoids_m (𝒞 := 𝒞) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have sat x F : φ.denote ρ x F ↔ Fs_avoids_d I ω A f x F := readₛ fs_avoids_sat_l I hZF.1 ..
   obtain_dep ⟨L, hL, select⟩ := ZFC.uniformize_formula_l I hZFC φ ρ (X := X) (Y := E) (by
-    intro x hx
-    obtain_dep ⟨F, hFE, hF⟩ := avoid x hx
-    exact ⟨F, hFE, (sat x F).mpr hF⟩)
+    chaseₛ)
   obtain_dep ⟨G, hG, graph⟩ := fs_mux_exists_l I hZF hω hA.1 hE hL hu
   obtain_dep ⟨a, ha, closed⟩ := hA.2.2.2 G hG
   obtain_dep ⟨x, hx, hax⟩ := hf.2.2 a ha

@@ -45,13 +45,12 @@ theoremₛ rd_real_exhaust_l (Z : M.Models ZF) {ω z o Q R σ} (hω : M.IsOmega 
       rw [hs y,v y,lower y,upper y]
       exact ⟨fun ⟨yr,no⟩ => ⟨yr,fun h => no (Or.inl ⟨yr,h⟩),fun h => no (Or.inr ⟨yr,h⟩)⟩,
         fun ⟨yr,nl,nu⟩ => ⟨yr,fun h => h.elim (fun k => nl k.2) (fun k => nu k.2)⟩⟩
-  obtainₛ P, pow := ⟪𝒫(R)⟫
-  obtainₛ (point) B, fn, out := ⟪n ∈ ω ↦ S ∈ P | Rd_closed_band_d(z, o, Q, R, n, S)⟫ using I
+  letₛ (point) B := ⟪n ∈ ω ↦ S ∈ (𝒫(R) as P) | Rd_closed_band_d(z, o, Q, R, n, S)⟫ using I with fn, out
   case value =>
     intro n nw
     obtain ⟨l,u,lq,uq,ends⟩ := rd_dy_band_l I Z hω d.dyadic nw
     obtain ⟨S,_,hs⟩ := closed lq uq
-    refine ⟨S, (pow S).mpr (fun x hx => ((hs x).mp hx).1), ⟨l,lq,u,uq,ends,hs⟩, ?_⟩
+    refine ⟨S, (hP S).mpr (fun x hx => ((hs x).mp hx).1), ⟨l,lq,u,uq,ends,hs⟩, ?_⟩
     intro T ht
     obtain ⟨l',lq',u',uq',b',t⟩ := ht
     have l := rd_dy_code_unique_l I ends.1 b'.1

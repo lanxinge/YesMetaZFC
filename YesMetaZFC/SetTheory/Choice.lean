@@ -44,8 +44,7 @@ theorem selector_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M) (S
     code := closedₛ .existsE (.conj (.mem .newest (.bound 2))
       (.conj (.existsE (.mem .newest (.bound 1)))
         (Formula.isCartesianRow 𝒞 (.bound 1) .newest .newest))) }
-  let ρ : Env M 1 := ⟨fun _ => P, fun _ => P⟩
-  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ ρ Q
+  obtain_dep ⟨A, hA⟩ := ZF.separation_exists_d hZF φ envₛ[P] Q
   have ha a : M.mem a A ↔ M.mem a Q ∧ ∃ T, M.mem T P ∧
       (∃ x, M.mem x T) ∧ ∀ p, M.mem p a ↔ ∃ x, M.mem x T ∧ I.Codes p T x := by
     rw [hA a]
@@ -167,8 +166,7 @@ theorem ordinal_enum_l {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M
       · apply hn
         intro y hy
         by_cases hmem : ∃ i, M.PairMember I i y F
-        · obtain_dep ⟨i, hi⟩ := hmem
-          exact ⟨i, hf.input_mem_of_pairMember hi, hi⟩
+        · chaseₛ
         · exact False.elim (hx.1 y ((ht y).mpr ⟨hy, fun ⟨i, hi⟩ => hmem ⟨i, ((hf'.2 i y).mp hi).2⟩⟩))
     rcases hκ.1.wellOrder.linear.compare i (hf.input_mem_of_pairMember hi)
         j (hf.input_mem_of_pairMember hj) with he | hij | hji

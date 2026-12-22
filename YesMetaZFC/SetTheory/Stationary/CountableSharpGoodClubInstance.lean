@@ -97,8 +97,7 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
       ((smem_formula_l I mU nU φ ξ).mp
         ((Formula.satisfies_isOmega_iff ξ .newest).mpr (rt_omega_l (v_transitive_l I rU) nU Z.1 w hw)))
   have fN : N.IsSetFunctionFromTo (kp_pair_l (ZF.modelsKP ZN)) a w l := by
-    let ξ : Env N 3 := ⟨Fin.cases w (Fin.cases l (fun _ => a)),fun _ => w⟩
-    let ξ' := @image_env_l N M Subtype.val 3 ξ
+    let ξ' := @image_env_l N M Subtype.val 3 envₛ[w, l, a]
     have sat : Formula.satisfies ξ' (fn0_m (.bound 0) (.bound 1) (.bound 2)) := by
       balance [Iff.mpr, fn0_sat_l, Z.1, fn0_of_function_l]
     apply fn0_function_l (ZF.modelsKP ZN)
@@ -125,32 +124,30 @@ theoremₛ cr_good_club_exists_l {ω η o κ δ ν m}
   obtainₛ g, inv, _ := ⟪invₛ(f)⟫ via bij
   have inf : M.IsInfiniteCardinal I ω χ := ⟨regχ.isCardinal,
     ZF.exists_inclusionInjection Z I (regχ.isCardinal.1.transitive.memberSubset wχ)⟩
-  obtainₛ V₀, ins₀ := ⟪V ∪ {χ}⟫
-  obtainₛ V₁, ins₁ := ⟪V₀ ∪ {V}⟫
-  obtainₛ A, ins := ⟪V₁ ∪ {α}⟫
+  letₛ A := ⟪((V ∪ {χ} as V₀) ∪ {V} as V₁) ∪ {α}⟫ with ins
   have size := ZF.infinite_insert_l I Z hw inf (ZF.infinite_insert_l I Z hw inf
-    (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ ins₀) ins₁) ins
+    (ZF.infinite_insert_l I Z hw inf ⟨g,inv.1⟩ hV₀) hV₁) ins
   have vW := ZF.v_mem_l I Z rV rankm χm
   have subset : M.MemberSubset A W := fun x h => ((ins x).mp h).elim
-    (fun h => ((ins₁ x).mp h).elim
-      (fun h => ((ins₀ x).mp h).elim (low x) (fun e => e.symm ▸ χW)) (fun e => e.symm ▸ vW))
+    (fun h => ((hV₁ x).mp h).elim
+      (fun h => ((hV₀ x).mp h).elim (low x) (fun e => e.symm ▸ χW)) (fun e => e.symm ▸ vW))
     (fun e => e.symm ▸ αW)
   obtain_dep ⟨d,RW,dst,theory⟩ := zc_inaccessible_l CM hw wm regm strm rankm
   obtain_dep ⟨Y,dY,RY,sy,subY,yχ,elem⟩ := selem_hull_bound_l I CM hw inf dst.1 subset size
   obtain_dep ⟨X,F,j,c,RX,tr,iso,jbij,read,src,map⟩ :=
     selem_collapse_l Z hw (v_transitive_l I rankm) dst sy elem
   have zj := theory.pull_l Z hw src.1 map
-  have trans₀ : M.TransitiveSet V₀ := fun a ha b hb => (ins₀ b).mpr (.inl
-    (((ins₀ a).mp ha).elim (fun h => v_transitive_l I rV a h b hb)
+  have trans₀ : M.TransitiveSet V₀ := fun a ha b hb => (hV₀ b).mpr (.inl
+    (((hV₀ a).mp ha).elim (fun h => v_transitive_l I rV a h b hb)
       (fun e => ZF.v_ordinal_mem_l I Z rV (e ▸ hb))))
-  have trans : M.TransitiveSet V₁ := fun a ha b hb => (ins₁ b).mpr (.inl
-    (((ins₁ a).mp ha).elim (fun h => trans₀ a h b hb) (fun e => (ins₀ b).mpr (.inl (e ▸ hb)))))
+  have trans : M.TransitiveSet V₁ := fun a ha b hb => (hV₁ b).mpr (.inl
+    (((hV₁ a).mp ha).elim (fun h => trans₀ a h b hb) (fun e => (hV₀ b).mpr (.inl (e ▸ hb)))))
   have ⟨lowX,fix⟩ := mem_embedding_fixed_l Z tr jbij.1
     (fun a b x y ax by₀ => (iso.member x y a b ((read x a).mp ax) ((read y b).mp by₀)).symm)
     trans (fun x hx => (jbij.2 x (subY x ((ins x).mpr (.inl hx)))).imp fun _ h => h.2)
-  have v₁ x (hx : M.mem x V) := (ins₁ x).mpr (.inl ((ins₀ x).mpr (.inl hx)))
-  have χ₁ := (ins₁ χ).mpr (.inl ((ins₀ χ).mpr (.inr rfl)))
-  have V₁mem := (ins₁ V).mpr (.inr rfl)
+  have v₁ x (hx : M.mem x V) := (hV₁ x).mpr (.inl ((hV₀ x).mpr (.inl hx)))
+  have χ₁ := (hV₁ χ).mpr (.inl ((hV₀ χ).mpr (.inr rfl)))
+  have V₁mem := (hV₁ V).mpr (.inr rfl)
   have xv : M.MemberSubset V X := fun x h => lowX x (v₁ x h)
   have χx := lowX χ χ₁
   have Vx := lowX V V₁mem

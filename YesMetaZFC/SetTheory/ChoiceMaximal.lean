@@ -44,8 +44,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
   let ρ := (⟨fun _ => Q, fun _ => Q⟩ : Env M 1).push e
   have read F B : φ.denote ρ F B ↔ Ch_step_d I Q e F B := readₛ ch_step_sat_l I h.1 ..
   have union F i (hf : M.IsSetFunction I F) (hi : M.IsDomainOf I i F) : ∃ A, Ch_union_d I F A := by
-    obtainₛ R, hR := ⟪ranₛ(F)⟫
-    obtainₛ A, hA := ⟪⋃R⟫
+    letₛ A := ⟪⋃(ranₛ(F) as R)⟫
     exact ⟨A, fun x => (hA x).trans ⟨fun ⟨s, hs, hx⟩ => by
       obtain ⟨j, hj⟩ := (hR s).mp hs
       exact ⟨j, s, hj, hx⟩,
@@ -139,8 +138,7 @@ theoremₛ ch_max_subset_l (Z : M.Models ZFC) {X Q}
   obtain ⟨R, hir⟩ := (hf.1.2.2 i).mp hi
   obtain ⟨A, ha, step⟩ := history hi hir
   rcases step with ⟨_, a, eia, hadd⟩ | ⟨hn, _⟩
-  · have eq := en.1.2 i x a eix eia
-    exact (hb' x).mpr ⟨i, R, hi, hir, (hadd x).mpr (Or.inr eq)⟩
+  · chaseₛ
   · obtainₛ S, hs := ⟪A ∪ {x}⟫
     have hST y hy : M.mem y T := ((hs y).mp hy).elim (fun ha' => by
       obtain ⟨j, s, hj, hs, hy⟩ := (ha y).mp ha'

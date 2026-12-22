@@ -107,17 +107,14 @@ private theoremₛ fe_diag_cut_l (Z) {ω N C E κ a} (hω)
       obtain ⟨l, hl, hil⟩ := hg.2.2 i hi
       have eq := fe_cut_unique_l I Z hω (hf.output_mem_of_pairMember hik) hl (hf' i hi k hik) (hg' i hi l hil)
       exact eq.symm ▸ hil
-    obtain ⟨gf, grow⟩ := hgg
-    exact ff.1.1.eq_of_pairMember_iff Z.1 gf.1.1 (fun _ _ =>
-      ⟨by balance [unique] , by balance [unique]⟩)
+    chaseₛ
   have onto f (hm : M.mem f F) : ∃ e, M.mem e E ∧ M.PairMember I e f G := by
     obtain ⟨hn, e, he, hr⟩ := (hf f).mp hm
     exact ⟨e, he, (hGspec e f).mpr ⟨he, ⟨(hN f).mp hn, hr⟩⟩⟩
   obtain ⟨g, hg, hb⟩ := ev_small_bound_l I hb ha (fun f hm => ((hf f).mp hm).1)
     (ZF.ordinal_image_bound_l I Z (hκ.mem ha) hE hG onto)
   refine ⟨g, hg, fun e he => ?_⟩
-  obtain ⟨f, hfF, hef⟩ := hG.2.2 e he
-  exact ⟨f, ((hf f).mp hfF).1, (((hGspec e f).mp hef).2).2, hb f hfF⟩
+  chaseₛ
 
 private theoremₛ fe_cut_trace_l (Z) {ω P C e i A} (hω)
     (hP : M.IsPowerSetOf P ω) (hC : M.IsSetFunctionFromTo I C ω P)

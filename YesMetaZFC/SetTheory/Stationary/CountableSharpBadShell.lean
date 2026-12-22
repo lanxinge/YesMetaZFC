@@ -138,10 +138,9 @@ set_predicate Cr_bad_shell_d / cr_bad_shell_m (ω χ α W D X) in M using I, (Ex
 /-- R1a 中的坏壳族是原幂集上的实际分离。 -/
 theoremₛ cr_bad_shell_set_l (Z) (ω χ α W D : M.Domain) :
     ∃ A, ∀ X, M.mem X A ↔ Cr_bad_shell_d I ω χ α W D X := by
-  obtainₛ P, power := ⟪𝒫(W)⟫
-  obtainₛ A, sep := ⟪X ∈ P | Cr_bad_shell_d(ω, χ, α, W, D, X)⟫ using I
+  letₛ A := ⟪X ∈ (𝒫(W) as P) | Cr_bad_shell_d(ω, χ, α, W, D, X)⟫ using I with sep
   refine ⟨A,fun X => (sep X).trans (?_)⟩
-  exact ⟨And.right,fun hx => ⟨(power X).mpr (hx.1.subset_l I),hx⟩⟩
+  exact ⟨And.right,fun hx => ⟨(hP X).mpr (hx.1.subset_l I),hx⟩⟩
 
 omit I in
 /-- 任一接受坏壳条件的真实塔滤子，在原塔目标的种子处产生坏见证。

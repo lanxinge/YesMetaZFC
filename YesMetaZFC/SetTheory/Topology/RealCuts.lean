@@ -76,16 +76,15 @@ theoremₛ rd_real_line_l (h) ..
   obtainₛ R, r := ⟪r ∈ P | Rd_cut_d(z, Q, r)⟫ using I
   have cuts x : M.mem x R ↔ Rd_cut_d I z Q x :=
     (r x).trans ⟨fun a => a.2,fun a => ⟨(p x).mpr a.1,a⟩⟩
-  obtainₛ X, x := ⟪𝒫(R)⟫
-  obtainₛ σ, s := ⟪U ∈ X | Rd_real_open_d(z, Q, R, U)⟫ using I
+  letₛ σ := ⟪U ∈ (𝒫(R) as X) | Rd_real_open_d(z, Q, R, U)⟫ using I with s
   have op U : M.mem U σ ↔ Rd_real_open_d I z Q R U :=
-    (s U).trans ⟨fun a => a.2,fun a => ⟨(x U).mpr a.1,a⟩⟩
+    (s U).trans ⟨fun a => a.2,fun a => ⟨(hX U).mpr a.1,a⟩⟩
   have nonempty_interval {r} (rr : M.mem r R) := rd_cut_interval_l I h hω d ((cuts r).mp rr)
   refine ⟨R,σ,d,cuts,⟨fun U u => ((op U).mp u).1,?_,?_,?_,?_⟩,op⟩
   · exact (op R).mpr ⟨fun _ => id,fun r rr => (nonempty_interval rr).imp fun l ⟨u,lq,uq,lr,ru⟩ =>
       ⟨u,lq,uq,lr,ru,fun _ y _ _ => y⟩⟩
   · obtainₛ e, empty := ⟪∅[M]⟫
-    exact ⟨e,empty,(op e).mpr ⟨fun x xe => (empty x xe).elim,fun x xe => (empty x xe).elim⟩⟩
+    exact ⟨e,empty,(op e).mpr ⟨fun hX xe => (empty hX xe).elim,fun hX xe => (empty hX xe).elim⟩⟩
   · intro U V uo vo
     obtainₛ W, ww := ⟪z ∈ U | z ∈ V⟫
     have u := (op U).mp uo
@@ -110,10 +109,10 @@ theoremₛ rd_real_line_l (h) ..
       (ww r).mpr ⟨u r rr (low r rr lr).1 (high r rt).1,v r rr (low r rr lr).2 (high r rt).2⟩⟩
   · intro D ds
     obtainₛ U, u := ⟪⋃D⟫
-    refine ⟨U,u,(op U).mpr ⟨fun x xu => ((u x).mp xu).elim fun V hv => ((op V).mp (ds V hv.1)).1 x hv.2,?_⟩⟩
-    intro x xu
-    obtain ⟨V,vd,xv⟩ := (u x).mp xu
-    obtain ⟨l,t,lq,tq,lx,xt,inside⟩ := ((op V).mp (ds V vd)).2 x xv
+    refine ⟨U,u,(op U).mpr ⟨fun hX xu => ((u hX).mp xu).elim fun V hv => ((op V).mp (ds V hv.1)).1 hX hv.2,?_⟩⟩
+    intro hX xu
+    obtain ⟨V,vd,xv⟩ := (u hX).mp xu
+    obtain ⟨l,t,lq,tq,lx,xt,inside⟩ := ((op V).mp (ds V vd)).2 hX xv
     exact ⟨l,t,lq,tq,lx,xt,fun r rr lr rt => (u r).mpr ⟨V,vd,inside r rr lr rt⟩⟩
 
 theoremₛ rd_real_rays_l (h) {ω z o Q R σ q}

@@ -64,8 +64,7 @@ theoremₛ os_transport_l (Z) {ω P p f A} (power)
       · obtain ⟨hv,hw⟩ := (r x).mp hx
         obtain ⟨xw,b,hb,xb⟩ := (v x).mp hv
         obtain ⟨_,d,hd,xd⟩ := (w x).mp hw
-        have eq := fn.1.1.2 x b d xb xd
-        exact ⟨xw,b,(c b).mpr ⟨hb,eq.symm ▸ hd⟩,xb⟩
+        chaseₛ
       · rintro ⟨xw,y,yc,xy⟩
         exact (r x).mpr ⟨(v x).mpr ⟨xw,y,((c y).mp yc).1,xy⟩,(w x).mpr ⟨xw,y,((c y).mp yc).2,xy⟩⟩
   have prop : FilterZF.Proper_d q := by

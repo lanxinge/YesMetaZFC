@@ -48,8 +48,7 @@ theoremₛ ft_capture_lower_l {ω δ κ V K U c e r} (hw : M.IsOmega ω)
   have br : M.MemberSubset B r := fun z hz => ((fiber z).mp hz).1
   obtain_dep ⟨bcond,below⟩ := ft_stationary_refine_l I Z hw rank hr ux br statB
   have readB z (hz : M.mem z B) := (read z s).mp (law z s ((fiber z).mp hz).2)
-  obtain_dep ⟨z,hz⟩ := statB.2.2.1
-  have se := (readB z hz).1
+  have se : M.mem s e := by chaseₛ [statB.2.2]
   obtain_dep ⟨_,Q,_,union,_⟩ := legal s se
   refine_pack ⟨s,B,se,bcond,br,below,X,Q,statB.union_l I Z hw,union,fun x hx => sub x (support se union x hx),?_⟩
   intro w hw'

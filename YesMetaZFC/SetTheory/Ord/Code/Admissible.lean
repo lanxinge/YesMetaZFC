@@ -68,8 +68,7 @@ theoremₛ oc_admissible_square_l (Z : M.Models ZF) (K sep)
     delta0 := deltaₛ oc_less_delta_l .. }
   obtain_dep ⟨R, rel⟩ := rw_rel_exists_l K φ ρ X
   let τ : Env L 2 := ⟨fun i => [t, X].get i, fun _ => t⟩
-  have g' := (oc_grid_sat_l (hE := k.1) (image_env_l e τ) (.bound 0) (.bound 1)).mp
-    ((delta0_image_l e ei ef (oc_grid_delta_l ..) τ).mp ((oc_grid_sat_l (hE := K.1) τ ..).mpr g))
+  have g' : Oc_grid_d (e (τ.bound 0)) (e (τ.bound 1)) := by transferₛ from g via e
   have pr' := (oc_grid_read_l k.1 (KP.exists_pair k)).mp g'
   have ot' := image_ordinal_l e ei ef K.1 (fun _ => KP.mem_minimal_exists_d k) ot
   obtain_dep ⟨R', spec, wo⟩ := ZF.exists_canonicalOrdinalPairWellOrder Z I ot' pr'

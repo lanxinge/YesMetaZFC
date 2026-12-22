@@ -35,8 +35,7 @@ theoremₛ cs_edge_sat_l (hE : Extensional M) .. (ρ : Env M n) (ω V r s) :
         Cs_link_d I (ω.eval ρ) (V.eval ρ) v w := by
   rw [cs_edge_read_l I hE, Cs_edge_fields_d]
   constructor
-  · rintro ⟨v,left,right,link⟩
-    exact ⟨(fun i => v (i.castAdd 4)),(fun i => v (i.natAdd 4)),left,right,link⟩
+  · balance via []
   · rintro ⟨v,w,left,right,link⟩
     refine ⟨Fin.addCases (m := 4) (n := 4) (motive := fun _ => M.Domain) v w,?_,?_,?_⟩
     · simpa only [Fin.addCases_left] using left
@@ -154,9 +153,7 @@ theoremₛ cs_union_l {ω V H F g Q} (hω : M.IsOmega ω)
       exact (run.keep_l 𝕀 Z₀ hω ij hr hs vr ws).2.1)
   refine_pack ⟨A,Y,union,fun X => (range X).trans ?_,elem,count⟩
   constructor
-  · rintro ⟨i,edge⟩
-    obtain_dep ⟨r,v,hr,vr,eq⟩ := decode edge
-    exact_pack ⟨i,r,v,hr,vr,eq⟩
+  · chaseₛ
   · rintro ⟨i,r,v,hr,vr,rfl⟩
     exact ⟨i,(entry i (v 1)).mpr ⟨r,hr,v,vr,rfl⟩⟩
 

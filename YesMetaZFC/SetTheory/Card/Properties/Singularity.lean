@@ -63,9 +63,7 @@ theoremₛ iff_exists_smallCardinalityUnionFamily
         hZF 𝕀 (hκ.1.mem hSetκ) with
       ⟨μ, hμ, _⟩
     refine ⟨μ, hμ, ?_⟩
-    have hμEquinumerous := hμ.2
-    rcases hμEquinumerous with
-      ⟨μToSet, hμToSet⟩
+    obtain_dep ⟨μToSet, hμToSet⟩ := hμ.2
     obtainₛ setToκ, hSetToκ := ⟪set ↪ κ⟫ using 𝕀 via (hκ.1.transitive set hSetκ)
     obtainₛ μToκ, hμToκ := ⟪setToκ ∘ μToSet⟫ via hμToSet.1, hSetToκ
     rcases hμ.1.eq_or_mem_of_cardinalLessOrEqual
@@ -109,8 +107,7 @@ theoremₛ iff_exists_smallCardinalityUnionFamily
         · exact hμ
         · exact hμCf
       have hκBounded :=
-        hCofinality.familyUnion_bounded_of_length_mem
-          hZF 𝕀 hLengthCf hFamily hRange hUnion hEachBounded
+        (fillₛ hCofinality.familyUnion_bounded_of_length_mem via [])
       exact False.elim <|
         Structure.IsBoundedSubsetOfOrdinal.not_self
           hCofinalSequence.isLimitOrdinal hκBounded

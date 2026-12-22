@@ -38,8 +38,7 @@ theoremₛ bl_trace_decide_l (Z : M.Models ZF) {ω P κ C L π a} (hω : M.IsOme
   have onto : M.IsSetSurjectiveOnto I f L G := fun T ht => by
     obtain ⟨_, b, hb, hT⟩ := (read T).mp ht
     exact ⟨b, hb, (fr b T).mpr ⟨hb, hT⟩⟩
-  obtain ⟨D, hd, di, dec⟩ := sp_small_unsplit_on_l I Z hω hP hk split ha
-    (ZF.ordinal_image_bound_l I Z (hk.mem ha) small hf onto) hp inf
+  obtain ⟨D, hd, di, dec⟩ := fillₛ sp_small_unsplit_on_l via [ZF.ordinal_image_bound_l I Z (hk.mem ha) small hf onto]
   refine ⟨D, hd, di, fun b hb => ?_⟩
   obtain ⟨T, ht, hbT⟩ := hf.2.2 b hb
   have eq := ((fr b T).mp hbT).2

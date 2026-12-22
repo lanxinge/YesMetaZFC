@@ -174,8 +174,7 @@ theoremₛ cr_stage_mem_l (s q p) :
     cr_member_d Z h.order h.generic ω η (cr_stage_map_l hZFC h s q) (cr_stage_map_l hZFC h s p) ↔
       ft_member_d Z s.order (h.low_generic_l hZFC s) q p := by
   rw [← cr_to_high_member_l,cr_stage_high_l,cr_stage_high_l]
-  exact ct_factor_member_l Z s.order (h.low_generic_l hZFC s) h.order h.generic
-    h.omega s.rank s.carrier h.carrier q p
+  exact fillₛ ct_factor_member_l .. h.order h.generic h.omega s.rank s.carrier h.carrier q p
 
 theoremₛ cr_stage_cover_l (q : C₀) :
     ∃ s : S₀, ∃ p : Ft_raw_m Z s.order (h.low_generic_l hZFC s), cr_stage_map_l hZFC h s p = q := by
@@ -277,8 +276,7 @@ theoremₛ cr_witness_l {n} (φ : Formula 0 (n+1)) (closed : φ.FreeClosed)
   let τ : Env (ft_structure_l Z s.order gen) n := ⟨q,fun _ => o⟩
   have read i : ν.bound i = ct_factor_l Z s.order gen h.order h.generic (τ.bound i) :=
     (map i).trans (((congrArg (k) (eq i)).symm).trans (cr_stage_high_l hZFC h s (q i)))
-  obtain_dep ⟨y,hy⟩ := ct_factor_witness_l hZFC h.omega s.rank h.rank s.carrier h.carrier
-    s.order gen h.order h.generic φ closed τ ν read truth
+  obtain_dep ⟨y,hy⟩ := fillₛ ct_factor_witness_l via [h.omega, s.rank, h.rank, s.carrier, h.carrier, read]
   exact ⟨cr_stage_map_l hZFC h s y,(cr_stage_high_l hZFC h s y).symm ▸ hy⟩
 
 theoremₛ cr_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)

@@ -34,8 +34,7 @@ theorem exists_setFunctionFromTo_sep_l (kp : M.Models KP) (sep : Sep_schema_d M)
       obtain_dep ⟨c,cX,d,_,pcd⟩ := (pair p).mp hP
       obtain_dep ⟨a',b',p',hp'⟩ := (sat p).mp h
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M pcd pab
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M p' pab
-      exact ⟨cX,hp'⟩
+      chaseₛ
     · rintro ⟨aX,h⟩
       obtain ⟨p,pab⟩ := (kp_pair_l kp).total a b
       exact ⟨p,pab,(hF p).mpr ⟨(pair p).mpr ⟨a,aX,b,bound a b aX h,pab⟩,(sat p).mpr ⟨a,b,pab,h⟩⟩⟩

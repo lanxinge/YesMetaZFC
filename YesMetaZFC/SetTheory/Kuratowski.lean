@@ -66,6 +66,8 @@ theorem kpair_injective_l {p a b c d}
     · exact hd.symm
   · exact hb
 
+attribute [chase_key] kpair_injective_l
+
 /-- 只消费外延性与配对存在，给出已实现的编码解释。 -/
 noncomputable def kpair_interpretation_l (hE : Extensional M)
     (hP : ∀ a b, ∃ p, Pair_d M p a b) : kpair_convention_l.Interpretation M where

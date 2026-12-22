@@ -56,8 +56,7 @@ theoremₛ bg_color_l (Z : M.Models ZF) {ω W B Q F C e X} (hω : M.IsOmega ω)
       let θ : UnarySchema 4 := {code := closedₛ (bg_witness_m (𝒞 := 𝒞)
         (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
       have r y : θ.denote (η.push i) y ↔ Bg_witness_d I F e n i y := readₛ bg_witness_sat_l I ..
-      obtain ⟨y, _, hy, hmin⟩ := ZF.ordinal_min_l Z θ (η.push i) (o.mem (nat i x ⟨he, hx⟩))
-        ((r x).mpr ⟨he, hx⟩)
+      obtain ⟨y, _, hy, hmin⟩ := fillₛ ZF.ordinal_min_l via [o.mem (nat i x ⟨he, hx⟩), (r x).mpr ⟨he, hx⟩]
       exact ⟨y, (read i y).mpr ⟨(r y).mp hy, fun z hz h => hmin z hz ((r z).mpr h)⟩⟩) (by
       intro i _ x y hx hy
       obtain ⟨hx, hxm⟩ := (read i x).mp hx

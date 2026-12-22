@@ -23,8 +23,7 @@ theoremₛ finite_params_l (hZF : M.Models ZF) {ω} (hω : M.IsOmega ω) {n} (v 
     obtainₛ B, hB := ⟪A ∪ {v 0}⟫
     refine ⟨B, by balance [finite_insert_l] , fun x => (hB x).trans ⟨?_, ?_⟩⟩
     · rintro (hx | rfl)
-      · obtain ⟨i, hi⟩ := (hA x).mp hx
-        exact ⟨i.succ, hi⟩
+      · balance via [(hA x).mp hx]
       · exact ⟨0, rfl⟩
     · rintro ⟨i, rfl⟩
       exact Fin.cases (Or.inr rfl) (fun i => Or.inl ((hA _).mpr ⟨i, rfl⟩)) i

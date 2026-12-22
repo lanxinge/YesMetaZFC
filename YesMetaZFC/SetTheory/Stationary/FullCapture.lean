@@ -29,10 +29,8 @@ theoremₛ ft_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
   obtain_dep ⟨_,_,_,_,reg,_,_,_⟩ := hd
   obtainₛ U, pow := ⟪𝒫(K)⟫
   obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
-  obtainₛ B, hB := ⟪T ⟶ U⟫ using I
-  obtainₛ Q, hQ := ⟪U × B⟫ using I
-  let ρ : Env M 6 :=
-    ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
+  letₛ Q := ⟪U × (T ⟶ U as B)⟫ using I
+  let ρ := envₛ[A, T, U, K, κ, ω]
   let φ : BinarySchema 6 := {
     code := closedₛ .existsE (.existsE (.existsE
       (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) (.bound 2) (.bound 5))
@@ -175,8 +173,7 @@ theoremₛ ft_woodin_capture_l {ω δ V A J a b} (hw : M.IsOmega ω) (hd : Woodi
         fun ⟨vx,va⟩ => ⟨by balance [Iff.mp, keep.2, bX, ((trace v).mp vx).1] ,va⟩⟩
     have hit n (hn : M.mem n x) e (ne : Rd_entry_d n e E) : Ch_capture_d e x := by
       obtain_dep ⟨s,se,sy,t,ts,hit⟩ := captures n e ((trace n).mp hn).1 ne
-      obtain_dep ⟨f,_,nf⟩ := ff.2.2 n (ef.input_mem_of_pairMember ne)
-      have sK := (ready n e f ne nf).2.1 s se
+      have sK : M.mem s K := by chaseₛ
       exact_pack ⟨s,se,(trace s).mpr ⟨sy,ku s sK⟩,t,ts,fun v hv =>
         (trace v).mpr ⟨hit.1 v hv,by balance [ku, trK]⟩,hit.2.1,
         fun z hz v hv vx => hit.2.2 z hz v hv ((trace v).mp vx).1⟩

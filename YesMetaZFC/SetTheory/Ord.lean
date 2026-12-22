@@ -13,6 +13,10 @@ import YesMetaZFC.SetTheory.Ord.FiniteSequenceParsing
 import YesMetaZFC.SetTheory.Ord.PrimePowerSequence
 import YesMetaZFC.SetTheory.Ord.OrderType
 import YesMetaZFC.SetTheory.Ord.Code
+import YesMetaZFC.SetTheory.Ord.Code.Parity
+import YesMetaZFC.SetTheory.Ord.SubsetRankImage
+import YesMetaZFC.SetTheory.Ord.NondecreasingRange
+import YesMetaZFC.SetTheory.Ord.TailCofinality
 /-!
 # 序数理论入口
 统一导出序数、超限序列、递归、正规函数与序数算术公式，以及纸面记号、基础定理、
@@ -20,4 +24,5 @@ import YesMetaZFC.SetTheory.Ord.Code
 同时导出模型内部的 Euclid 引理、不同素数正指数幂互异、素数幂反演和有限序列
 完整解析接口。
 规范序数配对及内部有限序数列编码具有实际唯一解码图，自然数列仍编码为自然数。
+尾段编号保持共尾度，初段秩与单调值域可沿序同构传递。
 -/

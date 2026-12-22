@@ -67,8 +67,7 @@ private theoremₛ ev_cof_marked_run_l (Z : M.Models ZFC) {ω N d e Seed B₀ U 
     · intro j p' B' f' row
       exact ⟨fun T tp => pq T (pp' T ((un T).mpr (Or.inr ⟨j, p', B', f', row, tp⟩))),
         dom f' ((hH f').mpr (Or.inl ((hY f').mpr ⟨j, (vr j f').mpr ⟨p', B', row⟩⟩)))⟩
-    · intro u eu
-      exact dom u ((hH u).mpr (Or.inr (en.1.2 i u f eu ef)))
+    · chaseₛ
     · intro j q' B'' g' t jdom row jt
       have eq := jdom.eq h.1 seq.1.2.2
       subst j

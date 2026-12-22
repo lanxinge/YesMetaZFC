@@ -25,8 +25,7 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     ∃ H, Fn0_d (e T) D H ∧ ∀ x y, Rd_entry_d x y H ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by
   let z := ZF.modelsKP hE
-  obtain_dep ⟨H,hH,readH⟩ := fe_ground_image_map_l hZFC h.omega lim h.rank h.carrier h.order
-    h.generic hE e inj full quot hT tr
+  obtain_dep ⟨H,hH,readH⟩ := fillₛ fe_ground_image_map_l via [h.omega, h.rank, h.carrier, h.order, h.generic]
   have row x y (hx : E.mem x (e T)) : (∃ b a, Rd_entry_d x b H ∧ Rd_entry_d a b j ∧ Rd_entry_d a y F) ↔
       ∃ z p, M.mem z T ∧ e z = x ∧ Cr_image_d hZFC h z p ∧ Cr_rank_copy_d hZFC h e q j F p y := by
     obtain ⟨v,hv,rfl⟩ := (full T x).mp hx
@@ -61,8 +60,6 @@ theoremₛ cr_rank_constant_map_l (hE : E.Models ZF)
     exact ⟨y,(row _ _ hx).mpr ⟨v,p,hv,rfl,ip,py⟩⟩
   refine ⟨F',fn0_of_function_l z fn,fun x y => (read x y).trans ⟨?_,?_⟩⟩
   · exact fun ⟨hx,hxy⟩ => (row x y hx).mp hxy
-  · rintro ⟨v,p,hv,rfl,ip,py⟩
-    have hx : E.mem (e v) (e T) := (image_member_l e inj full).mpr hv
-    exact ⟨hx,(row _ _ hx).mpr ⟨v,p,hv,rfl,ip,py⟩⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Stationary

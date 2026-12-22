@@ -26,8 +26,7 @@ theoremₛ fs_joint_closed_l (hZF : M.Models ZF) {ω X S A F G} (hω : M.IsOmega
   by_cases two : ∃ c₁, M.mem c₁ X ∧ c₁ ≠ c₀
   · obtain_dep ⟨c₁, hc₁, ne⟩ := two
     obtain_dep ⟨V, hV, fine⟩ := fs_fine_l I hZF hω hA hc₁
-    obtainₛ E, hE := ⟪S ⟶ X⟫ using I
-    obtainₛ L, hL, graph := ⟪x ∈ X ↦ H ∈ E | (x = c₀ ∧ H = F) ∨ (x ≠ c₀ ∧ H = G)⟫ using I
+    letₛ L := ⟪x ∈ X ↦ H ∈ (S ⟶ X as E) | (x = c₀ ∧ H = F) ∨ (x ≠ c₀ ∧ H = G)⟫ using I with hL, graph
     case total =>
       intro x _
       by_cases eq : x = c₀

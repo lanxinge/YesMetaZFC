@@ -128,8 +128,7 @@ theoremₛ cardinalLess_exponentiation
     hPower
   letₛ space := ⟪cf ⟶ κ⟫ using 𝕀
   have hPowerToSpace : ℳ.Equinumerous 𝕀 power space :=
-    hPowerCardinal.2.trans hZF 𝕀 <| ZF.equinumerous_functionSpace hZF 𝕀
-      hRepresentedSpace hspace (hExponent.2.symm hZF 𝕀) (hBase.2.symm hZF 𝕀)
+    hPowerCardinal.2.trans hZF 𝕀 <| fillₛ ZF.equinumerous_functionSpace via [hExponent.2.symm hZF 𝕀, hBase.2.symm hZF 𝕀]
   have hCfNonempty : ∃ index, ℳ.mem index cf :=
     (hCofinalSequence.length_isLimitOrdinal hZF).2.1
   obtain ⟨κToSpace, hκToSpace⟩ := ZF.exists_constantFunctionInjection hZF 𝕀 hspace hCfNonempty
@@ -138,8 +137,7 @@ theoremₛ cardinalLess_exponentiation
   letₛ spaceToPower := ⟪invₛ(powerToSpace)⟫
   refine ⟨ZF.exists_compositionInjection hZF 𝕀 hκToSpace hspaceToPower.1, ?_⟩
   intro hκPower
-  obtain ⟨enumeration, hEnumeration⟩ := hκPower.trans hZF 𝕀 hPowerToSpace'
-  exact hCofinalSequence.not_surjectiveOnto_functionSpace hZF 𝕀 hκ hspace hEnumeration.1.1 hEnumeration.2
+  balance [hCofinalSequence.not_surjectiveOnto_functionSpace] via [hκPower.trans hZF 𝕀 hPowerToSpace']
 end Structure.IsCofinality
 end SetTheory
 end YesMetaZFC

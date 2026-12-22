@@ -59,8 +59,7 @@ theoremₛ Rc_read_d.unique_l {ω b x y} (h : Rc_read_d I ω b x)
   have oe : o' = o := Z.1.eq_of_same_members _ _ (fun z => iff_of_false (empty' z) (empty z))
   subst o'
   have ff := iso.graph_unique_l Z iso'
-  subst f'
-  exact (fn0_function_l (ZF.modelsKP Z) iso.function).1.2 _ _ _ ox oy
+  chaseₛ [iso]
 
 omit ZN ei ef in
 theoremₛ rc_read_binary_l .. (h) : Fn0_d ω ω b := h.1.1

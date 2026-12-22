@@ -114,8 +114,7 @@ theoremₛ cardinalSuccessor_existsUnique
             ⟨hCandidateBound, hCandidateCardinal,
               hPredecessorCandidate⟩ with
         hSame | hSuccessorCandidate
-      · exact Or.inl <|
-          hSame
+      · balance [Or.inl]
       · exact Or.inr hSuccessorCandidate
     · exact Or.inr <|
         hCandidateCardinal.1.transitive bound hBoundCandidate
@@ -284,8 +283,7 @@ theoremₛ aleph_successor_iff
   · exact characterize
   · rintro ⟨previous, hPrevious, hValue⟩
     have hSuccessorOrdinal :=
-      KP.successor_isOrdinal (ZF.modelsKP hZF)
-        hPredecessor hSuccessor
+      (fillₛ KP.successor_isOrdinal via [ZF.modelsKP hZF])
     rcases aleph_existsUnique hZF 𝕀 ω hSuccessorOrdinal with
       ⟨selected, hSelected, _⟩
     rcases characterize hSelected with
@@ -382,8 +380,7 @@ theoremₛ aleph_isCardinal
             previous hPreviousValue
         rcases hOperation with hOperation | hOperation
         · exact hOperation.2.1
-        · exact False.elim <|
-            hOperation.1 hPreviousCardinal.1
+        · balance [False.elim, hOperation.1, hPreviousCardinal.1]
       · rcases (aleph_limit_iff hZF 𝕀 hLimit).mp hSelected with
           ⟨range, hRange, hUnion⟩
         exact Structure.IsUnionOf.isCardinal_of_members
@@ -408,12 +405,10 @@ theoremₛ aleph_successor_cardinal_iff
   constructor
   · rintro ⟨previous, hPrevious, hOperation⟩
     have hPreviousCardinal :=
-      aleph_isCardinal hZF 𝕀 hωCardinal
-        hPredecessor hPrevious
+      (fillₛ aleph_isCardinal via [])
     rcases hOperation with hOperation | hOperation
     · exact ⟨previous, hPrevious, hOperation.2⟩
-    · exact False.elim <|
-        hOperation.1 hPreviousCardinal.1
+    · balance [False.elim, hOperation.1, hPreviousCardinal.1]
   · rintro ⟨previous, hPrevious, hSuccessorCardinal⟩
     exact ⟨previous, hPrevious,
       Or.inl
@@ -463,10 +458,7 @@ theoremₛ aleph_isIncreasingOnOrdinals
         hEarlier | hSame
       · have hEarlierValue :
             ℳ.mem predecessorValue immediateValue :=
-          hPrevious immediate hImmediateMem
-            predecessor hEarlier
-            predecessorValue immediateValue
-            hPredecessorValue hImmediateValue
+          (fillₛ hPrevious via [])
         exact (aleph_isCardinal hZF 𝕀 hωCardinal hα hαValue).1.transitive
             immediateValue hImmediateValueMem
             predecessorValue hEarlierValue
@@ -485,10 +477,7 @@ theoremₛ aleph_isIncreasingOnOrdinals
         ⟨largerValue, hLargerValue, _⟩
       have hPredecessorValueLarger :
           ℳ.mem predecessorValue largerValue :=
-        hPrevious larger hLarger
-          predecessor hPredecessorLarger
-          predecessorValue largerValue
-          hPredecessorValue hLargerValue
+        (fillₛ hPrevious via [])
       exact (hUnion predecessorValue).mpr
         ⟨largerValue, (hRange largerValue).mpr
             ⟨larger, hLarger, hLargerValue⟩,

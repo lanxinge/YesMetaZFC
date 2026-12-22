@@ -49,8 +49,7 @@ private theoremₛ bl_diag_take_l (Z : M.Models ZF) {ω W B P C Y R E} (hω : M.
     intro i hi
     obtain ⟨T, ht⟩ := packet i hi
     have hn : ¬ M.CardinalLessOrEqual I T i := by
-      obtain ⟨_, _, _, _, h, _⟩ := ht
-      exact h
+      balance via [ht]
     have hne : ∃ x, M.mem x T := Classical.byContradiction fun h => hn
       (ZF.exists_inclusionInjection Z I (fun x hx => (h ⟨x, hx⟩).elim))
     obtain ⟨x, hx⟩ := hne
@@ -174,8 +173,7 @@ theoremₛ bl_diag_packets_l (Z) .. (hω hBF hBD hP hN hC hY hb hκ ha hE sub hw
   have hu x : M.mem x U ↔ M.mem x A ∧ M.mem x R ∧ M.mem x V :=
     ((hU x).trans (and_congr_left fun _ => hS x)).trans and_assoc
   obtainₛ _, hTU := ⟪T ↪ U⟫ using I via (fun x hx => by
-    obtain ⟨hxa, hxv, hxb⟩ := hT x hx
-    exact (hu x).mpr ⟨hxa, tail x hxa hxb, hxv⟩)
+    chaseₛ)
   exact ⟨U, A, V, hiA, hV, fun ⟨_, h⟩ => hsize (ZF.exists_compositionInjection Z I hTU h), hu⟩
 
 end YesMetaZFC.SetTheory.Combinatorics

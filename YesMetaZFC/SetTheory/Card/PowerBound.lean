@@ -47,9 +47,7 @@ theoremₛ power_injection_l (hZF) {X Y P Q F}
       (d : ∀ y, M.mem y C ↔ ∃ x, M.mem x D ∧ M.PairMember I x y F)
       (e : ∀ y, M.mem y C ↔ ∃ x, M.mem x E ∧ M.PairMember I x y F) : M.MemberSubset D E := by
     intro x hx
-    obtain_dep ⟨y, _, hxy⟩ := hf.1.2.2 x (hD x hx)
-    obtain_dep ⟨z, hz, hzy⟩ := (e y).mp ((d y).mpr ⟨x, hx, hxy⟩)
-    exact hf.2 z x y hzy hxy ▸ hz
+    chaseₛ
   exact hZF.1.eq_of_same_members A B fun x =>
     ⟨sub A B ((hP A).mp ha) hA hB x, sub B A ((hP B).mp hb) hB hA x⟩
 

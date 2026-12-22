@@ -159,8 +159,7 @@ theoremₛ cr_common_prefix_mem_l (h)
   obtain_dep ⟨v,hv,fv,vr⟩ := cr_rank_stage_real_l hZFC h z e inj full lim inc quot ib rank nb model td rel nd modelD
     s l ground fn
   have tr := vr.background_image_l j jf (fun p hp => by
-    obtain_dep ⟨a,_,b,_,pair⟩ := fv.1 p hp
-    exact ⟨a,b,pair⟩)
+    chaseₛ)
   have vrel : F.IsSetRelation (kp_pair_l zF) (j v) := by
     intro p hp
     obtain ⟨q,hq,rfl⟩ := (jf v p).mp hp
@@ -276,8 +275,7 @@ theoremₛ cr_common_real_union_l (h z e) (ei : Function.Injective e)
     have eq : k = k₀ := funext fun a => (kg a).unique_l (product.order_l Z) Z full (ground a)
     subst k
     exact ⟨realF fn,y,(real y).mpr (hlarge y vy),read.background_image_l j jf (fun p hp => by
-      obtain_dep ⟨a,_,b,_,pair⟩ := fn.1 p hp
-      exact ⟨a,b,pair⟩)⟩
+      chaseₛ)⟩
   · rintro ⟨fx,y,hy,read⟩
     obtain_dep ⟨_,v,hv,vread⟩ := upper y hy
     obtain ⟨u,hu,rfl⟩ := (jf A v).mp hv

@@ -77,8 +77,7 @@ theoremₛ ccc_fn_cover_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     refine (hFT_spec y x).trans ⟨fun h => h.2.2, fun h => ?_⟩
     exact ⟨(hWYX y).mpr (Or.inl h.1), (hWYX x).mpr (Or.inr h.2.1), h⟩
   obtain_dep ⟨f, _, hfval⟩ := value_name_l (R := R) (z := z) (U := U) FT
-  let ρν : Env M 7 := ((((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push
-    f).push X).push Y
+  let ρν := envₛ[Y, X, f, b, z, R, B]
   let ν : UnarySchema 7 := {
     code := closedₛ collision_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
       (.bound 1) .newest }
@@ -94,8 +93,7 @@ theoremₛ ccc_fn_cover_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
       (e y) ((he Y (e y)).mpr ⟨y, hyY, rfl⟩)
       (e v) ((he Y (e v)).mpr ⟨v, hvY, rfl⟩) hyF hvF))
   obtain_dep ⟨p, hp, hneg⟩ := (generic_decide_l O hZF hU hν).elim (fun h => False.elim (hn h)) id
-  let δ : Env M 6 := (((((⟨fun _ => B, fun _ => B⟩ : Env M 1).push R).push z).push b).push
-    f).push p
+  let δ := envₛ[p, f, b, z, R, B]
   let φ : BinarySchema 6 := {
     code := closedₛ ccc_fiber_pred_m (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
       (.bound 1) .newest }
@@ -204,13 +202,7 @@ private theoremₛ countable_surj_of_le_l {M : SetTheory.Structure.{u}} (hZF : M
       · exact False.elim (hh ⟨z, hz⟩)
       · exact hz.2.symm
   refine ⟨s, fn0_of_function_l hKP hs, fun v hvC => ?_⟩
-  obtain_dep ⟨n, hnω, hvn⟩ := hg.1.2.2 v hvC
-  obtain_dep ⟨v', hv'C, hnv'⟩ := hs.2.2 n hnω
-  have hvv' : v' = v := by
-    rcases ((hsread n v').mp hnv').2 with h | h
-    · balance [hg.2, h.2]
-    · exact False.elim (h.1 ⟨v, hvC, hvn⟩)
-  exact ⟨n, hnω, hvv' ▸ hnv'⟩
+  chaseₛ
 
 private theoremₛ countable_ideal_union_l .. (hZF : M.Models ZF)
     {κ ω D J C} (_hω : M.IsOmega ω) (hωκ : M.mem ω κ)
@@ -271,8 +263,7 @@ theoremₛ ccc_gen_complete_l {M} {B R z}
     obtain_dep ⟨C, _, hiC⟩ := hK.2.1 i hiδ
     have hCP := (hK.bound_l hiC).2
     have hCJ : M.MemberSubset C J := (hP C).mp hCP
-    obtain_dep ⟨B_i, hB_iJ, hB_i⟩ := countable_ideal_union_l hZF hω hωκ hId hComp hCJ
-      (hKcov i C hiδ hiC).1
+    obtain_dep ⟨B_i, hB_iJ, hB_i⟩ := fillₛ countable_ideal_union_l via [(hKcov i C hiδ hiC).1]
     exact ⟨B_i, hB_iJ, (hφB i B_i).mpr ⟨C, hiC, hB_i⟩⟩)
   obtain_dep ⟨B_tot, hB_totJ, hB_tot⟩ := hComp δ H hδ (fn0_of_function_l hKP hH)
   letₛ B_E := ⟪x ∈ (e D) | ∃ i A, i ∈ ⌜e δ⌝ₛ ∧ rd_entry0_sat_l(i, A, F_E) ∧ x ∈ A⟫ with specBE
@@ -286,9 +277,7 @@ theoremₛ ccc_gen_complete_l {M} {B R z}
   have hYeC : E.mem Y (e C) := (hKcov i₀ C hi₀δ hi₀C).2 Y hi₀Y
   obtain ⟨A₀, hA₀C, rfl⟩ := (he C Y).mp hYeC
   obtain_dep ⟨B_i, _, hi₀Bi⟩ := hH.2.2 i₀ hi₀δ
-  obtain_dep ⟨C', hi₀C', hCiBi⟩ := (hφB i₀ B_i).mp (hHread i₀ B_i hi₀Bi)
-  have hCC' : C = C' := by balance [hK.2.2, (hK.bound_l hi₀C).2, (hK.bound_l hi₀C').2]
-  have hA₀Bi : M.MemberSubset A₀ B_i := hCiBi A₀ (hCC' ▸ hA₀C)
+  have hA₀Bi : M.MemberSubset A₀ B_i := by chaseₛ
   obtain ⟨z₀, hz₀A₀, rfl⟩ := (he A₀ x).mp (hX'Y x (hAX' ▸ hxA))
   exact (he B_tot (e z₀)).mpr ⟨z₀, (hB_tot z₀).mpr ⟨by
     balance [hId.1.1, hH.output_mem_of_pairMember, hA₀Bi] , i₀, B_i, hi₀δ, hi₀Bi, hA₀Bi z₀ hz₀A₀⟩, rfl⟩
@@ -393,8 +382,7 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
           obtain_dep ⟨_, B₀, hB₀J, hWB₀⟩ := (hGen W).mp hWJG
           exact ⟨e B₀, (he J (e B₀)).mpr ⟨B₀, hB₀J, rfl⟩,
             (hφΦ a (e B₀)).mpr fun x hxX hxa => hWB₀ x ((hW x).mpr ⟨hxX, hxa⟩)⟩)
-      obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hUB hc hb e hi he hv
-        (fn0_of_function_l hEKP hΦ_E)
+      obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via [fn0_of_function_l hEKP hΦ_E]
       let ρB : Env M 1 := (⟨Fin.elim0, fun _ => K⟩ : Env M 0).push K
       let φB : BinarySchema 1 := { code := closedₛ cov_bound_m (.bound 2) (.bound 1) .newest }
       have hφB a B : φB.denote ρB a B ↔
@@ -417,8 +405,7 @@ theoremₛ ccc_gen_predense_l {M} {B R z}
         have haA₀ : M.MemberSubset a A₀ := fun x hx => hZA₀ x (((hRM a Z).mp haZ.2.2).2.2 x hx)
         have ha𝒟' : M.mem a 𝒟' := (spec𝒟 a).mpr ⟨ha𝒟, haQM, haA₀⟩
         obtain_dep ⟨B_a, hB_aJ, haBa⟩ := hH.2.2 a ha𝒟'
-        have haSub : M.MemberSubset a B_a := fun x hxa =>
-          ((specZ x).mp (((hRM a Z).mp haZ.2.2).2.2 x hxa)).2 a B_a haBa hxa
+        have haSub : M.MemberSubset a B_a := by chaseₛ [haZ.2]
         exact ((hQM a).mp haQM).2 (hId.1.2.2.1 B_a a hB_aJ haSub)
       have hXsubZ : E.MemberSubset X (e Z) := by
         intro y hyX
@@ -509,19 +496,13 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
         have hsfn := ((specF s).mp hsF).2
         obtain_dep ⟨y, hy, hny⟩ := hsfn.2.1 n hnω
         refine ⟨y, hy, ⟨s, hxs, hny⟩, ?_⟩
-        intro z hz
-        obtain_dep ⟨t, hxt, hnz⟩ := hz
-        have st := hS0.2.2 x hxD s hsF t (hS0.bound_l hxt).2 hxs hxt
-        subst t
-        exact hsfn.2.2 n hnω y hy z (hsfn.bound_l hnz).2 hny hnz
+        chaseₛ
       have hg0 : Fn0_d D θ g := fn0_of_function_l hKP hg
       have hgF : M.mem g F_Dθ := (specG g).mpr ⟨fun q hq => by
         obtain_dep ⟨x, hx, y, hy, hcode⟩ := hg0.1 q hq
         exact (hP_Dθ q).mpr ⟨x, hx, y, hy, hcode⟩, hg0⟩
       refine ⟨g, hgF, (hφGS n g).mpr ⟨hg0, fun x hxD => ?_⟩⟩
-      obtain_dep ⟨y, _, hxy⟩ := hg.2.2 x hxD
-      obtain_dep ⟨s, hxs, hny⟩ := ((hgread x y).mp hxy).2
-      exact ⟨s, y, hxs, hxy, hny⟩)
+      chaseₛ)
   have shifted : Fn0_d (e ω) (e F_Dθ) (e G_seq) := by
     transferₛ from (fn0_of_function_l hKP hG_seq) via e
   have table := fn0_function_l hEKP shifted
@@ -576,16 +557,12 @@ theoremₛ ccc_gen_fn_rep_l {M : SetTheory.Structure.{u}} {B R z : M.Domain}
     obtain_dep ⟨s', y', hxs', hxy', hn₀y'⟩ := hgspec.2 x hxD
     have hss' : s = s' := by balance [hS0.2.2, (hS0.bound_l hxs).2, (hS0.bound_l hxs').2]
     have hy'v₀ : y' = v₀ := by
-      have hsfn := (specF s).mp (hS0.bound_l hxs).2 |>.2
-      exact hsfn.2.2 n₀ hn₀ω y' (hsfn.bound_l (hss' ▸ hn₀y')).2
-        v₀ (hsfn.bound_l hn₀v₀).2 (hss' ▸ hn₀y') hn₀v₀
+      chaseₛ
     have hxg₀ : Rd_entry_d (e x) (e v₀) (e g₀) := image (hy'v₀ ▸ hxy')
     have heGmem := image hn₀g₀
     refine ⟨e n₀, A, (he ω (e n₀)).mpr ⟨n₀, hn₀ω, rfl⟩, hAn₀,
       (((hFAread (e n₀) A).mp hAn₀).2 (e x)).mpr ⟨hyX, e g₀, heGmem, fun w hw => ?_⟩⟩
-    have hwv₀ : w = e v₀ := hf.2.2 (e x) ((he D (e x)).mpr ⟨x, hxD, rfl⟩)
-      w (hf.bound_l hw).2 (e v₀) (hf.bound_l hfv).2 hw hfv
-    exact hwv₀ ▸ hxg₀
+    chaseₛ
   obtain ⟨X₀, hX₀U⟩ := hU.inhabited
   have hUeD : U (e D) := hU.upward X₀ (e D) hX₀U hDQE
     ((hRE X₀ (e D)).mpr ⟨(hU.proper X₀ hX₀U).1, hDQE, ((hQE X₀).mp (hU.proper X₀ hX₀U).1).1⟩)

@@ -45,8 +45,7 @@ theoremₛ ct_seed_collapse_l
   obtain_dep ⟨B,F,trB,iso,total,onto,read⟩ := ft_seed_copy_l zC hw rank order generic refines seed trans
   obtain_dep ⟨t,it⟩ := ft_image_total_l Z order generic T
   obtain_dep ⟨θ,W,jW,dθ,reg,rW,image,ht,_⟩ := ct_rank_pair_cover_l zC hw woodin carrier order generic t t
-  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := ct_rank_collapse_l zC hw woodin rank carrier order generic
-    e ei ef ground dθ reg rW image
+  obtain_dep ⟨A,q,C,L,U,f,qu,is,fw,bk⟩ := fillₛ ct_rank_collapse_l via []
   have tr := ct_image_transitive_l zC hw rank carrier order generic (v_transitive_l I rW) image
   have points (a : M.Domain) (ha : G a) : ∃ z, M.mem z a := by
     obtain_dep ⟨_,_,_,_,stat⟩ := refines.valid a (generic.proper a ha).1
@@ -114,9 +113,6 @@ theoremₛ ct_seed_collapse_l
       obtain ⟨x,hx,rfl⟩ := (ef T y).mp hy
       obtain_dep ⟨r,rB,xr⟩ := total x hx
       exact (pf B _).mpr ⟨r,rB,fixed x hx r xr⟩
-  · intro x hx
-    obtain_dep ⟨y,_,xy⟩ := k.1.2.1 (e x) ((image_member_l e ei ef).mpr hx)
-    obtain_dep ⟨r,xr,_⟩ := (row x hx y).mp xy
-    exact ⟨r,xr,fixed x hx r xr⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Stationary

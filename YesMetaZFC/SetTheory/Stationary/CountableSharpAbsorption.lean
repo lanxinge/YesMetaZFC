@@ -109,8 +109,7 @@ theoremₛ cr_sync_thread_sound_l {ω o d X E c W R π α z W' L' B₀ q C V ν 
   have root := cone.elementary o e d X E leg (tree.root o empty) src.1
   obtain_dep ⟨j,elem,read⟩ := root.project_l I Z hw src.1 mdl.1
   have cn := (cert.map_l Z hw mdl.1 root).native_l I Z hw
-  have eq : (j w).val = ω := root.1.1.1.2 ω _ ω (wval ▸ read w)
-    (root.omega_l I Z hw tr nt src mdl (wval ▸ w.property))
+  have eq : (j w).val = ω := by chaseₛ
   have chart' := chart.map_l (ZFC.models_zf_l (cert.native_l I Z hw)) (ZFC.models_zf_l cn) elem
   have space : Fseq_space_d I ω (j y).val (j s).val := by
     simpa only [eq] using (chart'.external_l Z mdl nt cn (eq.symm ▸ hw)).1
@@ -166,16 +165,7 @@ theoremₛ ag_signed_cover_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOmega
   have ground a := (gval_check_map_l O r.native g hq k kc a (k a)).mpr rfl
   have same a : e (k a) = a.val := base a (k a) (ground a)
   have w : e (k (r.w 0)) = Ω := (same _).trans r.omega
-  let τ : Env E 3 := ⟨fun i => [k (r.w 0),k (r.w 0),u].get i,fun _ => u⟩
-  have realE : Fn0_d (k (r.w 0)) (k (r.w 0)) u := by
-    let χ : Env M 3 := ⟨fun i => [Ω,Ω,x].get i,fun _ => x⟩
-    let φ := fn0_m (.bound 0 : Term 3) (.bound 1) (.bound 2)
-    have hφ : φ.FreeClosed := fn0_m_freeClosed _ _ _ rfl rfl rfl
-    have eχ : (image_env_l e τ).bound = χ.bound := funext
-      (Fin.cases w (Fin.cases w (Fin.cases ux (fun i => Fin.elim0 i))))
-    exact (fn0_sat_l ZE.1 τ (.bound 0) (.bound 1) (.bound 2)).mp
-      ((delta0_image_l e ei ef (fn0_delta_l ..) τ).mpr ((Formula.closed_env_l φ hφ eχ).mpr
-        ((fn0_sat_l Z.1 χ (.bound 0) (.bound 1) (.bound 2)).mpr fx)))
+  have realE : Fn0_d (k (r.w 0)) (k (r.w 0)) u := by transferₛ from fx via e
   have total : Cr_tree_total_d ZE (fun i => [k (r.w 0),k (j Y),k (j F),k (j T),k (j S)].get i) := by
     balance [cover'.truth_l]
   have pairN : N'.IsCartesianProduct (kp_pair_l (ZF.modelsKP r.native)) (j Y) (r.w 0) (j J) := pair'
@@ -489,9 +479,8 @@ theoremₛ Cr_generic_source_d.absorption_l {Ω c W P U H Y F T S κ δ}
     · balance [product₀.represent_l, letters.words]
     · balance [product₁.represent_l, letters.words]
     · intro D
-      obtain_dep ⟨_,W',z',_,C,Q',G',hD,_,_,_,_,_,root,analysis⟩ :=
-        It_copyable_d.rank_copy_l (D := D) CM tree copy src.1 dst map rW lim empty
-      obtain_dep ⟨_,_,_,_,_,_,⟨b,good⟩,limit⟩ := analysis
+      obtain_dep ⟨_, W', z', _, C, Q', G', hD, _, _, _, _, _, root, _, _, _, _, _, _, ⟨b,good⟩,
+        limit⟩ := It_copyable_d.rank_copy_l (D := D) CM tree copy src.1 dst map rW lim empty
       have factor := limit b good
       exact_pack ⟨W',z',C,Q',G',b,hD,root,good,factor,absorb b factor.1⟩
   have output : Cr_absorb_measured_d CM Ω Y F T S P' τ χ κ H₂ Y₂ F₂ T₂ S₂ U_t :=

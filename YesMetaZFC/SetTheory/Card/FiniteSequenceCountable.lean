@@ -56,15 +56,11 @@ theoremₛ fseq_bound_l (hZF : M.Models ZF) {ω κ X S} (hω : M.IsOmega ω)
     subst m
     have he := hH.1.2.1.2 n K L hK hL
     subst L
-    obtain_dep ⟨A, _, hk⟩ := levels n hn K hK
-    have he := hk.1.1.2 F t s hFt hFs
+    have he : t = s := by chaseₛ
     subst s
     have he := I.unique hp hq
-    subst q
-    balance [hJ.1.1.2]
-  · intro F z _ hz
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, hz⟩ := (hφ F z).mp hz
-    exact hJ.1.output_mem_of_pairMember hz
+    chaseₛ
+  · chaseₛ
   · intro F G z _ _ hz hw
     obtain_dep ⟨n, K, t, p, hn, _, hK, hFt, hp, hz⟩ := (hφ F z).mp hz
     obtain_dep ⟨m, L, s, q, _, _, hL, hGs, hq, hw⟩ := (hφ G z).mp hw

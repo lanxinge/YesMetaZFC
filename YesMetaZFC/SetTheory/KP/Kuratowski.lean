@@ -103,9 +103,7 @@ theorem kprod_exists_l (hKP : M.Models KP) (X Y : M.Domain) :
   obtain_dep ⟨D, hD⟩ := exists_union hKP C
   refine ⟨D, fun p => (hD p).trans ?_⟩
   constructor
-  · rintro ⟨B, hB, hp⟩
-    obtain_dep ⟨x, hx, hB⟩ := (hC B).mp hB
-    exact ⟨x, hx, ((hφ x B).mp hB p).mp hp⟩
+  · chaseₛ
   · rintro ⟨x, hx, y, hy, hp⟩
     obtain_dep ⟨B, hB⟩ := krow_exists_l hKP x Y
     exact ⟨B, (hC B).mpr ⟨x, hx, (hφ x B).mpr hB⟩, (hB p).mpr ⟨y, hy, hp⟩⟩

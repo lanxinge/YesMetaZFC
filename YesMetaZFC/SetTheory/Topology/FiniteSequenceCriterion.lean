@@ -79,14 +79,10 @@ theoremₛ psi_finite_seq_acc_l (Z : M.Models ZFC) {ω A X τ H σ P R C} (hω)
       fun h => h.elim (fun h => ((hv x).mp h).1) (fun h => ((hw x).mp h).1)⟩,
       (proj n t V W ht h).1, (proj n t V W ht h).2⟩
   have mono n m V W (h : M.mem n m) (hn : M.PairMember I n V U) (hm : M.PairMember I m W U) : M.MemberSubset V W := by
-    obtain ⟨_, _, _, V₀, X₀, t, ht, tc, _, _, _, hV₀, _⟩ := data n (hU.input_mem_of_pairMember hn)
-    obtain ⟨_, _, _, V₁, X₁, s, hs, sc, _, _, _, hV₁, _⟩ := data m (hU.input_mem_of_pairMember hm)
-    exact hU.1.2 n V₀ V hV₀ hn ▸ hU.1.2 m V₁ W hV₁ hm ▸ (relation n m t s V₀ X₀ V₁ X₁ h ht hs tc sc).1
+    chaseₛ
   have dis n m V W (h : M.mem n m) (hn : M.PairMember I n V D) (hm : M.PairMember I m W D) :
       ∀ x, M.mem x V → ¬ M.mem x W := by
-    obtain ⟨_, _, _, V₀, X₀, t, ht, tc, _, _, _, _, hX₀⟩ := data n (hD.input_mem_of_pairMember hn)
-    obtain ⟨_, _, _, V₁, X₁, s, hs, sc, _, _, _, _, hX₁⟩ := data m (hD.input_mem_of_pairMember hm)
-    exact hD.1.2 n X₀ V hX₀ hn ▸ hD.1.2 m X₁ W hX₁ hm ▸ (relation n m t s V₀ X₀ V₁ X₁ h ht hs tc sc).2
+    chaseₛ
   have finite n W (h : M.PairMember I n W D) : Finite_d I ω W := by
     obtain ⟨i, _, F, _, W', _, _, _, _, hiF, hF, _, hW⟩ := data n (hD.input_mem_of_pairMember h)
     exact ZF.finite_subset_l I z (hf i F hiF).2.1 (fun x hx => (hF x).mpr (Or.inr (hD.1.2 n W W' h hW ▸ hx)))

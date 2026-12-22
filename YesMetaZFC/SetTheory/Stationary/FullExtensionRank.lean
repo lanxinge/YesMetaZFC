@@ -66,8 +66,7 @@ theoremₛ fo_table_exists_l .. (limit rank) :
   case total =>
     intro β hβ
     obtain_dep ⟨A, power⟩ := ZF.exists_powerSet hZF β
-    obtain_dep ⟨f, _, code⟩ := fo_code_exists_l hZF (limit.1.mem hβ) power
-    exact ⟨f, code⟩
+    balance via [fo_code_exists_l hZF (limit.1.mem hβ) power]
   exact ⟨T, fn, graph⟩
 
 end YesMetaZFC.SetTheory.Stationary
@@ -96,8 +95,7 @@ theoremₛ fo_code_ordinal_l {ω m V P R β f}
       r.graph = f ∧ r.support = β ∧ M.IsPowerSetOf r.condition β ∧
       Ft_ordinal_d hZFC order generic β (ft_class_l Z order generic r) := by
   obtainₛ A, power := ⟪𝒫(β)⟫
-  have genericA := ft_power_generic_l hZFC hω limit rank carrier order generic
-    (ZF.v_ordinal_mem_l I Z rank hβ) power
+  haveₛ genericA := ft_power_generic_l via [ZF.v_ordinal_mem_l I Z rank hβ]
   have fn := code.function_l Z (limit.1.mem hβ) power
   let r : Ft_rep_m I G := ⟨A, β, ft_power_union_l power, f, fn.1, fn.2.1, genericA⟩
   refine ⟨r, rfl, rfl, power, ft_ordinal_trace_l hZFC hω rank carrier order generic
@@ -292,8 +290,7 @@ theoremₛ fe_rank_function_l (above regular strong cofinal) : ∃ K,
 
 /-- 良基性沿真实秩函数回拉；使用的是扩张内基础公理，未假设地模型外部良基。 -/
 theoremₛ fe_quotient_wf_l (above regular strong cofinal) : Wf_rel_d C L := by
-  obtain_dep ⟨K,fn,_,decrease⟩ := fe_rank_function_l hZFC hω limit rank carrier order generic hE e inj full
-    quot rankFn rankRead ordFn ordRead above regular strong cofinal
+  obtain_dep ⟨K,fn,_,decrease⟩ := fillₛ fe_rank_function_l via []
   obtain_dep ⟨S,wf,read⟩ := wf_membership_l hE (e m)
   exact wf_of_map_l hE wf fn (fun B D x y bd bx dy =>
     (read x y).mpr ⟨(fn.bound_l bx).2,(fn.bound_l dy).2,by balance [decrease]⟩)

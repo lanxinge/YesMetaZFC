@@ -69,16 +69,14 @@ theoremₛ fsp_capture_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
   have zElem : Bh_elem_d I ω U Z := ⟨c₀,R₀,eZ,TZ,low,sz,ez⟩
   have hkZ := (trace κ).mpr ⟨hκX,(power κ).mpr (ZF.v_ordinal_subset_l I Z₀ rank)⟩
   have heZ := (trace E).mpr ⟨hEX,(power E).mpr subE⟩
-  have closed := mh_trace_closed_l hZFC hω regular above hH model sub elem hFX
-    (fn0_of_function_l (ZF.modelsKP Z₀) fn) trace
+  haveₛ closed := mh_trace_closed_l via [fn0_of_function_l (ZF.modelsKP Z₀) fn]
   have extension := good Z zElem smallZ hkZ heZ closed
   obtain_dep ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
     fun x hx hu => zw x ((trace x).mpr ⟨hx,hu⟩)
   obtain_dep ⟨μ,μκ,inf,xμ,wμ⟩ := fsp_common_size_l hZFC regularK wκ sizeX smallW
   obtain_dep ⟨Y,e,T,sy,ey,xy,smallY,lowTrace,capture,keep⟩ :=
-    ce_captured_extension_l hZFC hω regular above hH model sub elem limit rank power modelU sw ew
-      hKX contain inf xμ wμ
+    (fillₛ ce_captured_extension_l via [])
   refine_pack ⟨Y,e,T,sy,ey,xy,⟨μ,μκ,smallY⟩,capture E subE cap,?_⟩
   intro a haK haX
   have ak := v_transitive_l I rank a haK
@@ -179,9 +177,7 @@ theoremₛ fsp_fixed_capture_l {ω κ K U T D E F χ H X₀ c₀ R₀ u C Q L S 
       obtain_dep ⟨Y,a,B,sy,ey,xy,smallY,cap,keep⟩ := fsp_capture_step_l zC hw regχ wχ hered model sub elem
         regκ wκ rank pow low skolem fn se good (inX 0) (inX 1) (inX 2) eX fX (inX 5) (inX 6) small
       refine ⟨Y,⟨c,R,a,B,model,sy,ey⟩,smallY,⟨xy,keep⟩,fun m b jm _ mb => ?_⟩
-      have eq := sf.1.2 j m n jm jn
-      subst m
-      exact ef.1.2 n e b ne mb ▸ cap
+      chaseₛ
     · exact ⟨X,ex,small,Ch_keep_d.refl_l K X,fun m _ jm hm _ => (hn (sf.1.2 j m n jm jn ▸ hm)).elim⟩
   have not_succ {i j} (lim : M.IsLimitOrdinal i) (h : M.SuccessorOf i j) : False := by
     obtain_dep ⟨k,ki,jk⟩ := lim.2.2 j h.predecessor_mem

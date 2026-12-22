@@ -75,7 +75,6 @@ theoremₛ fe_countable_ad_l (Z : M.Models ZFC) {ω} (hw : M.IsOmega ω) :
       (ne (qB.1.2 i X Y ix ((dis ix jy hx hy).symm ▸ jy))).elim⟩
   · intro i j X ix jx
     obtain ⟨u, hu⟩ := bω ix
-    obtain ⟨b, _, bw⟩ := hw.1.1
-    balance [dis] via [hu.1.1.2.2 b bw]
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Combinatorics

@@ -72,8 +72,7 @@ theoremₛ h_fibers_l {R B T} (hR : M.mem R H) (hB : M.mem B H)
     obtain_dep ⟨b, hb, hbt⟩ := (hT t).mp ht
     exact ⟨b, hb, (spec b t).mpr ⟨hb, hbt⟩⟩
   obtain_dep ⟨μ, hμ, size⟩ := ZF.hmem_size_l I hZF ((hH B).mp hB)
-  apply h_small_closed_l I hZFC hω hχ hωχ hH ?_ hμ
-    (ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) size hf onto)
+  refine_balance [h_small_closed_l, ZF.ordinal_image_bound_l I hZF (hχ.isCardinal.1.mem hμ) size hf onto]
   intro t ht
   obtain_dep ⟨b, _, fiber⟩ := (hT t).mp ht
   obtain_dep ⟨S, ν, hs, hν, bound⟩ := (hH R).mp hR

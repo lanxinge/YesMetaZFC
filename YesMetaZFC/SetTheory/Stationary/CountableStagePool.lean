@@ -37,9 +37,8 @@ private theoremₛ ct_pool_sat_l (z : Extensional E) {n} (σ : Env E n) (w C T F
 
 private theoremₛ ct_pool_choose_l (z : E.Models ZF) (w C T F B H : E.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ Ct_pool_d w C T F B H x := by
-  obtainₛ X, pow := ⟪𝒫(B)⟫
-  obtainₛ Y, law := ⟪x ∈ X | ct_pool_sat_l(w, C, T, F, B, H, x)⟫
-  exact ⟨Y,fun x => (law x).trans ⟨fun h => h.2,fun h => ⟨(pow x).mpr h.1,h⟩⟩⟩
+  letₛ Y := ⟪x ∈ (𝒫(B) as X) | ct_pool_sat_l(w, C, T, F, B, H, x)⟫ with law
+  exact ⟨Y,fun x => (law x).trans ⟨fun h => h.2,fun h => ⟨(hX x).mpr h.1,h⟩⟩⟩
 variable (hZFC : M.Models ZFC)
 local_alias "Z" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP Z)
@@ -110,8 +109,7 @@ theoremₛ cr_subset_pool_l (h)
     {H} (readH : ∀ x, E.mem x H ↔ ∃ p, G p ∧ e p = x) (B : M.Domain) :
     ∃ Y, ∀ x, E.mem x Y ↔ ∃ s : Cr_stage_m Z ω η, Ct_subset_at_d Z e G s B x := by
   obtain_dep ⟨D,T,powK,tt,readT⟩ := ct_family_exists_l I Z h.heights h.boundRank h.bound
-  obtainₛ P₀, prod := ⟪B × K⟫ using I
-  obtainₛ F, powF := ⟪𝒫(P₀)⟫
+  letₛ F := ⟪𝒫((B × K as P₀))⟫ using I with powF
   obtainₛ H₀, inter := ⟪z ∈ H | z ∈ ⌜(e K)⌝ₛ⟫
   have hit x : E.mem x H₀ ↔ ∃ p, M.mem p K ∧ G p ∧ e p = x := by
     constructor
@@ -121,7 +119,7 @@ theoremₛ cr_subset_pool_l (h)
     · rintro ⟨p,pK,hp,rfl⟩
       exact (inter _).mpr ⟨(readH _).mpr ⟨p,hp,rfl⟩,(image_member_l e inj full).mpr pK⟩
   obtain_dep ⟨Y,read⟩ := ct_pool_choose_l z (e ω) (e D) (e T) (e F) (e B) H₀
-  exact ⟨Y,fun x => (read x).trans (cr_subset_table_l hZFC h z e inj full hit powK tt readT prod powF x)⟩
+  exact ⟨Y,fun x => (read x).trans (cr_subset_table_l hZFC h z e inj full hit powK tt readT hP₀ powF x)⟩
 
 /-- 用 O11 的受限迹在 P 内形成同一低塔子集池。 -/
 theoremₛ cr_subset_pool_in_p_l (h)

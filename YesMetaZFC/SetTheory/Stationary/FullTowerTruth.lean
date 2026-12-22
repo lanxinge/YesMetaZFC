@@ -175,9 +175,7 @@ theoremₛ ft_decides_closed_l : (ft_decides_m φ).FreeClosed :=
   ft_decides_at_m_freeClosed _ _ _ (fun _ => rfl) rfl
 
 theoremₛ ft_decides_sat_l (ρ : Env M n) (A : M.Domain) :
-    Formula.satisfies (ρ.push A) (ft_decides_m φ) ↔ Ft_decides_d φ ρ A := by
-  simpa [ft_decides_m, Env.push, Definitional.Term.eval, Definitional.Term.newest] using
-    ft_decides_at_sat_l φ (ρ.push A) (fun i => .bound i.succ) .newest
+    Formula.satisfies (ρ.push A) (ft_decides_m φ) ↔ Ft_decides_d φ ρ A := by balance [ft_decides_at_sat_l]
 end
 
 variable {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
@@ -207,8 +205,7 @@ theoremₛ ft_decides_set_l (hZF) .. (φ ρ)
   refine ⟨D, fun b => (hD b).trans (and_congr_right fun _ => ?_)⟩
   simp only [schema_read, ψ]
   refine (Formula.satisfies_conj_iff ..).trans (and_congr (ft_le_sat_l ..) ?_)
-  simpa [Env.push, Definitional.Term.eval, Definitional.Term.newest] using
-    ft_decides_at_sat_l φ ((ρ.push a).push b) (fun i => .bound i.succ.succ) .newest
+  balance [ft_decides_at_sat_l]
 
 omit I in
 /-- 原始泛型命中真实二择稠密集；这里无需选择公理或任何测度正确性字段。 -/
@@ -222,8 +219,7 @@ theoremₛ ft_generic_decides_l (hZF) {ω δ V P R a}
   obtain_dep ⟨D, read⟩ := ft_decides_set_l hZF φ ρ P a
   have dense : Dense_d M P R P (fun b => M.mem b D) a := by
     intro q hq
-    obtain_dep ⟨b, hb, sub, below, decided⟩ := ft_decides_refine_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω hV φ ρ
-      (carrier.valid q hq.1)
+    obtain_dep ⟨b, hb, sub, below, decided⟩ := fillₛ ft_decides_refine_l via [φ, ρ, carrier.valid q hq.1]
     have hbp := carrier.subset q b hq.1 sub hb
     have hqa := ((order q a).mp hq.2.2).2.2
     exact ⟨b, ⟨hbp, fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) P (eq ▸ hbp),

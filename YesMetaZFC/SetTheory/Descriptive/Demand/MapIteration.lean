@@ -36,12 +36,10 @@ theoremₛ iv_unique_l (hZF) {ω X F a n b c} (hω)
     apply hω.induction
     · obtainₛ C, hC := ⟪n ∈ ω | ∀ x y, ⟨n, x⟩[_] ∈ H → ⟨n, y⟩[_] ∈ G → x = y⟫ using I
       exact ⟨C, hC⟩
-    · intro z hz x y hx hy
-      balance [Eq.trans, hH.1.1.2, hH.2.1, hG.1.1.2, hG.2.1]
+    · chaseₛ [hH.1.1, hH.2, hG.1.1, hG.2]
     · intro n hn ih m hm x y hx hy
       obtain_dep ⟨u, _, hu⟩ := hH.1.2.2 n hn
-      obtain_dep ⟨v, _, hv⟩ := hG.1.2.2 n hn
-      exact hf.2 u x y (hH.2.2 n m u x hm hu hx) (ih u v hu hv ▸ hG.2.2 n m v y hm hv hy)
+      chaseₛ [hG.1.2, hf, hH.2, hG.2]
   balance [all, hH.1.input_mem_of_pairMember]
 
 theoremₛ iv_zero_l (hZF) {ω X F a z b} (hω)
@@ -77,9 +75,7 @@ theoremₛ iv_shift_l (hZF) {ω X F a a' n m b} (hω)
     have it : It_d I ω X F a' G := by
       refine ⟨hG, fun z hz => (eg z a').mpr ⟨hH.1.input_mem_of_pairMember (hH.2.1 z hz), a, hH.2.1 z hz, haa⟩, ?_⟩
       intro i j x y hij hx hy
-      obtain_dep ⟨_, u, hu, hux⟩ := (eg i x).mp hx
-      obtain_dep ⟨_, v, hv, hvy⟩ := (eg j y).mp hy
-      exact (hf.1.2 u v x (hH.2.2 i j u v hij hu hv) hux) ▸ hvy
+      chaseₛ [hf.1, hH.2]
     obtain_dep ⟨c, _, hc⟩ := hH.1.2.2 n hn
     exact ⟨G, it, (eg n b).mpr ⟨hn, c, hc, by balance [hH.2.2]⟩⟩
   refine ⟨shift, fun h => ?_⟩

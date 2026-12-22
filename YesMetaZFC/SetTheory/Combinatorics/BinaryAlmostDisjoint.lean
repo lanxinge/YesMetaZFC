@@ -61,9 +61,7 @@ theoremₛ fe_binary_ad_l (h : M.Models ZF) {ω P X ν} (hw : M.IsOmega ω)
       refine ⟨x, (yy x).mpr ⟨s, (ds_restrict_iff_l I sf bf.1).mp sb, sx⟩, ⟨s, sf, sb, sx⟩, ?_⟩
       intro y ny
       obtain ⟨t, _, tb, ty⟩ := ny
-      have eq := sb.eq h.1 tb
-      subst t
-      balance [ff.1.1.2]
+      chaseₛ
     refine ⟨l, ⟨lf, ?_⟩, edge⟩
     intro n m x nx mx
     obtain ⟨s, sf, _, sx⟩ := ((edge n x).mp nx).2

@@ -118,14 +118,10 @@ theoremₛ Cr_force_cover_d.pull_l {X c R}
   have CN := cert'.native_l J ZB hw'
   have obtained := cr_force_cover_countable_pull_l CB src' tr'
     CN w' P' Q' H' Y' F' T' S' hw' pair' space' pos' neg' O' cover' e onto
-  have arg : ∀ i : Fin 7, ([P',Q',w',Y',F',T',S'].get i).val = η.bound (cr_rank_cover_args_l i) :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
+  have arg : ∀ i : Fin 7, ([P',Q',w',Y',F',T',S'].get i).val = η.bound (cr_rank_cover_args_l i) := by rowₛ
   have sat' := (cr_rank_cover_sat_l ZB η src' tr' (fun i => [P',Q',w',Y',F',T',S'].get i)
     arg (ZFC.models_zf_l CN)).mpr obtained
-  have arg₀ : ∀ i : Fin 7, ([P,Q,w,Y,F,T,S].get i).val = ρ.bound (cr_rank_cover_args_l i) :=
-    Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
+  have arg₀ : ∀ i : Fin 7, ([P,Q,w,Y,F,T,S].get i).val = ρ.bound (cr_rank_cover_args_l i) := by rowₛ
   exact (cr_rank_cover_sat_l Z ρ src tr (fun i => [P,Q,w,Y,F,T,S].get i) arg₀
     (ZFC.models_zf_l (cert.native_l I Z hw))).mp ((move _ cr_rank_cover_closed_l).mp sat')
 

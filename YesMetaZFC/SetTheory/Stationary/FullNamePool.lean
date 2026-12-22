@@ -68,9 +68,7 @@ theoremₛ np_value_l (e : M.Domain → (E).Domain) (inj : Function.Injective e)
       obtain_dep ⟨hs,_,p,hp,sp⟩ := (readL _ _).mp st
       obtain_dep ⟨p,_,pg,rfl⟩ := (trace p).mp hp
       exact ⟨(image_member_l e inj full).mp hs,p,pg,(old _ _ _).mpr sp⟩
-    · rintro ⟨hs,p,pg,sp⟩
-      exact (readL _ _).mpr ⟨(image_member_l e inj full).mpr hs,(image_member_l e inj full).mpr ht,
-        e p,(trace _).mpr ⟨p,labels s p t ht sp,pg,rfl⟩,(old _ _ _).mp sp⟩
+    · chaseₛ
   -- 名称商的成员方程正好读取同一接受关系。
   have graphV : Wc_graph_d (e S) L V := by
     refine ⟨pairs,?_⟩

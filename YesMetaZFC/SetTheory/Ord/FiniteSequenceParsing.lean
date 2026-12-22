@@ -69,7 +69,6 @@ theoremₛ value_existsUnique
             other = value := by
   rcases (hSequence.2.2.2 index).mp hIndex with ⟨value, hValue⟩
   refine ⟨value, hValue, ?_⟩
-  intro other hOther
   balance [Eq.symm, hSequence.2.2.1.2]
 /-- 两个有限序列若逐点相同，则其函数图相同。 -/
 theoremₛ eq_of_pairMember_iff
@@ -110,8 +109,7 @@ theoremₛ exists_of_nonempty
   letₛ prefix_graph := ⟪sequence ↾ predecessor⟫ using 𝕀 with hRestriction
   have hPrefixSequence : ℳ.IsFiniteSequenceOfLength 𝕀 ω prefix_graph predecessor :=
     ⟨hPredecessorOmega, by balance [IsSequenceOfLength.restriction hSource.2]⟩
-  obtain_dep ⟨last, hLast⟩ := (hSource.2.2.2 predecessor).mp hPredecessorLength
-  balance via []
+  balance via [(hSource.2.2.2 predecessor).mp hPredecessorLength]
 /-- 同一个序列的末项解析组件逐一唯一。 -/
 theoremₛ components_unique
     {ℳ : Structure.{u}} (hExt : Extensional ℳ)

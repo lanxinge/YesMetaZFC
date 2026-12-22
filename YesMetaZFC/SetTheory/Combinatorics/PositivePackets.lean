@@ -132,8 +132,7 @@ private theoremₛ sp_packet_run_l (Z : M.Models ZFC) {ω W B P J V F} (hω)
             (sat i T).mpr ⟨hf, hT, fun x hx => ⟨(s x hx).1, fun h => (s x hx).2 (hbk x h),
               fun h => (s x hx).2 (hnk x h), fun u hiu => (e ⟨u, hiu⟩).elim⟩⟩⟩)
       have row i T (hi : M.PairMember I i T L) := (sat i T).mp (hh i T hi)
-      obtainₛ R, hR := ⟪ranₛ(L)⟫
-      obtainₛ T, hT := ⟪⋃R⟫
+      letₛ T := ⟪⋃(ranₛ(L) as R)⟫
       have lr : M.IsSetFunctionFromTo I L j R := ⟨h.1, h.2.1, fun i hi =>
         (h.2.2 i hi).imp fun T h => ⟨(hR T).mpr ⟨i, h.2⟩, h.2⟩⟩
       have rf := ZF.finite_image_l I z hω ⟨j, hjω, ZF.exists_inclusionInjection z I (fun _ h => h)⟩ lr

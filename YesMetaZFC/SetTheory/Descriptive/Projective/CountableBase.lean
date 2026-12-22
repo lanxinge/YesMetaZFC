@@ -124,8 +124,7 @@ theoremₛ plevel_unique_l (hE : Extensional M) {ω A B J n p q}
   balance [I.unique]
 
 theoremₛ plevel_exists_l (hZF : M.Models ZF) (ω A B J n : M.Domain) : ∃ p, Plevel_d I ω A B J n p := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ S, hS' := ⟪K ∈ P | Ps_d(ω, A, B, J, n, K)⟫ using I
+  letₛ S := ⟪K ∈ (𝒫(B) as P) | Ps_d(ω, A, B, J, n, K)⟫ using I with hS'
   obtainₛ Q, hQ' := ⟪K ∈ P | Pp_d(ω, A, B, J, n, K)⟫ using I
   have hS K : M.mem K S ↔ Ps_d I ω A B J n K :=
     (hS' K).trans ⟨And.right, fun h => ⟨(hP K).mpr (ps_subset_l I h), h⟩⟩
@@ -145,9 +144,7 @@ set_predicate Phier_d / phier_m (ω A B J H) in M using I :=
 
 theoremₛ phier_exists_unique_l (hZF ω A B J) :
     ∃ H, Phier_d I ω A B J H ∧ ∀ G, Phier_d I ω A B J G → G = H := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ V, hV := ⟪Q × Q⟫ using I
+  letₛ V := ⟪(𝒫((𝒫(B) as P)) as Q) × Q⟫ using I
   let ρ : Env M 4 := (((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push A).push B).push J
   let φ : BinarySchema 4 := { code := closedₛ plevel_m (𝒞 := 𝒞) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
   have hp n p : φ.denote ρ n p ↔ Plevel_d I ω A B J n p := readₛ plevel_sat_l I hZF.1 _ _ _ _ _ _ _
@@ -276,8 +273,7 @@ theoremₛ pden_exists_unique_l (hZF) {ω A B J p} (hω) (hp : Pcode_d I ω A p)
     · exact_pack ⟨D, n, t, c, C, D, hp, hc, hd, Or.inl ⟨ht, rfl⟩⟩
     · obtain_dep ⟨K, hk⟩ := cm_exists_l (ZF.modelsKP hZF) B D
       exact_pack ⟨K, n, t, c, C, D, hp, hc, hd, Or.inr ⟨ht, hk⟩⟩
-  obtain_dep ⟨K, hK⟩ := out
-  exact ⟨K, hK, fun L hL => pden_unique_l I hZF hω hL hK⟩
+  balance [pden_unique_l] via [out]
 
 set_predicate Projective_d / projective_m (ω A B J K) in M using I :=
   ⟪∃ n ∈ ω, Ps_d(ω, A, B, J, n, K) ∨ Pp_d(ω, A, B, J, n, K)⟫
@@ -310,8 +306,7 @@ theoremₛ projective_compl_l (hKP : M.Models KP) {ω A B J K} (hK : Projective_
 
 theoremₛ projective_collection_l (hZF) (ω A B J : M.Domain) :
     ∃ C, ∀ K, M.mem K C ↔ Projective_d I ω A B J K := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ C, hC := ⟪K ∈ P | Projective_d(ω, A, B, J, K)⟫ using I
+  letₛ C := ⟪K ∈ (𝒫(B) as P) | Projective_d(ω, A, B, J, K)⟫ using I
   refine ⟨C, fun K => (hC K).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain ⟨_, _, h | h⟩ := h
@@ -344,8 +339,7 @@ theoremₛ pc_code_l {ω A n t p} (h : Pc_d I ω A n t p) : Pcode_d I ω A p := 
   balance via [h]
 
 theoremₛ pden_subset_l {ω A B J p K} (h : Pden_d I ω A B J p K) : M.MemberSubset K B := by
-  obtain_dep ⟨n, _, _, _, D, _, _, hv, ht⟩ := h
-  obtain_dep ⟨H, hH, hn⟩ := hv
+  obtain_dep ⟨n, _, _, _, D, _, _, ⟨H, hH, hn⟩, ht⟩ := h
   exact ht.elim (fun h => h.2 ▸ hH.bound _ D hn) (fun h x hx => ((h.2 x).mp hx).1)
 
 theoremₛ pc_sigma_l {ω A B J n z K} (hn : M.mem n ω) (hz : ∀ x, ¬ M.mem x z) :
@@ -402,8 +396,7 @@ theoremₛ pedit_unique_l (hE : Extensional M) {b p q r} (h : Pedit_d I b p q) (
 theoremₛ pedit_exists_l (hKP : M.Models KP) {ω A p} (hω : M.IsOmega ω)
     (hp : Pcode_d I ω A p) (b) : ∃ q, Pedit_d I b p q ∧ Pcode_d I ω A q := by
   obtain_dep ⟨n, t, c, hp, hn, ht, hc⟩ := hp
-  obtainₛ z, hz := ⟪∅[M]⟫
-  obtainₛ o, ho := ⟪succₛ(z)⟫
+  letₛ o := ⟪succₛ((∅[M] as z))⟫
   have tag : ∃ u, ((∀ x, ¬ M.mem x t) ∧ M.IsOrdinalOne u) ∨ (M.IsOrdinalOne t ∧ ∀ x, ¬ M.mem x u) :=
     ht.elim (fun h => ⟨o, Or.inl ⟨h, z, hz, ho⟩⟩) (fun h => ⟨z, Or.inr ⟨h, hz⟩⟩)
   obtain_dep ⟨u, hu⟩ := tag
@@ -554,8 +547,7 @@ set_predicate Lgraph_d / lgraph_m (B J X L) in M using I :=
 
 theoremₛ lgraph_exists_l (hZF : M.Models ZF) {ω B J} (hB : Baire_d I ω B) (hJ : Npair_d I ω J) :
     ∃ X L, Lgraph_d I B J X L := by
-  obtainₛ X, hX := ⟪B ⟶ B⟫ using I
-  obtainₛ (via [lift_unique_l I hZF.1]) L, hL, hl := ⟪f ∈ X ↦ g ∈ X | Lift_d(B, J, f, g)⟫ using I
+  letₛ (via [lift_unique_l I hZF.1]) L := ⟪f ∈ (B ⟶ B as X) ↦ g ∈ X | Lift_d(B, J, f, g)⟫ using I with hL, hl
   case total => exact fun f hf => lift_exists_l I hZF hB hJ ((hX f).mp hf)
   case bound => exact fun _ g _ h => (hX g).mpr h.1
   exact ⟨X, L, hX, hL, hl⟩
@@ -651,8 +643,7 @@ theoremₛ pm_set_l (hZF) {ω A B J n c} (hω) (hn : M.mem n ω) :
   exact ⟨K, fun _ => pm_mem_l I hZF hω hc hk⟩
 
 theoremₛ pm_subset_l {ω A B J n c x} (h : Pm_d I ω A B J n c x) : M.mem x B := by
-  obtain_dep ⟨_, K, _, hv, hx⟩ := h
-  obtain_dep ⟨H, hH, hn⟩ := hv
+  obtain_dep ⟨_, K, _, ⟨H, hH, hn⟩, hx⟩ := h
   balance [hH.bound]
 
 theoremₛ pm_zero_l (hZF) {ω A B J z c x} (hω) (hz : ∀ v, ¬ M.mem v z) :
@@ -835,7 +826,6 @@ theoremₛ array_base_l (hZF : M.Models ZF) {ω A B J H z} (hB : Baire_d I ω B)
       have hr := ((hf.2 w x).mp hfx).2
       exact_pack ⟨i, c, x, hic, hr, by balance [Iff.mp, value]⟩
     · rintro ⟨i, c, x, hic, hr, hx⟩
-      obtain_dep ⟨d, _, hid⟩ := hg.2.2 i ((hD i).mpr ⟨c, hic⟩)
-      exact ⟨i, d, hid, by balance [Iff.mpr, value]⟩
+      chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive

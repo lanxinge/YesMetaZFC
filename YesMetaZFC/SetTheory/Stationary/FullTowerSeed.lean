@@ -68,8 +68,7 @@ theoremₛ ft_seed_regressive_l (hZF : M.Models ZF) {G : M.Domain → Prop} {q X
     exact eq ▸ (cap v).mp vw
   obtain_dep ⟨F, hf, spec⟩ := ft_eval_function_l I hZF
     (fun z hz => by
-      obtain_dep ⟨x, _, hx, _, _⟩ := values z hz
-      exact ⟨x, hx⟩)
+      balance via [values])
     (fun z x hz hx => (hY x).mpr ⟨z, hz, (bound z x hz hx).1⟩)
   exact ⟨F, hf, spec,
     fun z x edge => (bound z x ((spec z x).mp edge).1 ((spec z x).mp edge).2).1,

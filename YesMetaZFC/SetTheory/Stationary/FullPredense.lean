@@ -44,9 +44,7 @@ theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
   obtain_dep ⟨L,R,W,N,S,B,i,k,_,κL,_,_,_,_,_,h,_⟩ := family ω wδ
   have tx := v_transitive_l I rank
   have wκ := ed_critical_omega_l I Z hw h.embedding tx h.transitive h.critical
-  obtain_dep ⟨o,_,oω⟩ := hw.1.1
-  have oκ := h.critical.ordinal.transitive ω wκ o oω
-  have βκ := closed o β oκ ((constant o β).mpr ⟨lim.1.transitive κ κδ o oκ,rfl⟩)
+  have βκ : M.mem β κ := by chaseₛ
   have measurable := h.measurable_l Z hw rank lim κL
   obtain_dep ⟨K,rK⟩ := ZF.v_exists_l I Z h.critical.ordinal
   have haK := ZF.v_mono_l I Z rU rK (h.critical.ordinal.transitive β βκ) a haU
@@ -75,8 +73,7 @@ theoremₛ ft_woodin_rows_l {ω δ V F J a} (hw : M.IsOmega ω)
   have bV := ZF.v_mono_l I Z rW rank (lim.1.transitive L Lδ) b bW
   have row := (wd_budget_other_entry_l Z rank Lδ rW ol h other tz tW nW bW).trans
     ((wd_row_read_l Z other ps tz).symm.trans (read b))
-  exact (row.trans (and_iff_right_of_imp (fun _ => bV))).symm.trans
-    ((image b).trans (and_iff_right_of_imp (fun _ => cover b bW))).symm
+  chaseₛ
 
 /-- 任意指定低秩参数以上，可以同时反射所有临界点以下的全塔预稠密任务。 -/
 theoremₛ ft_woodin_predense_l .. (hw wd rank ha rows)

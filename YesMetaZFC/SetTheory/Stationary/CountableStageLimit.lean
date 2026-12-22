@@ -104,10 +104,7 @@ theoremₛ ct_stage_limit_l (hZF : M.Models ZF) (hE)
   obtain_dep ⟨O,X,p,H,S,π,N,Rₙ,k,system,_,limit,wf,map,ordered,labelled,onto,l,lf,lp,lt,lr,comm⟩ :=
     di_union_l hE sub directed (iso.well_founded_l (ZF.modelsKP hE))
   obtain_dep ⟨k',embedding,law,relation,unique⟩ := di_factor_embedding_l hE system limit lf (by
-    intro a b x y hab hax hby
-    obtain_dep ⟨i,_,hai⟩ := system.index.2.1 a (lf.bound_l hax).1
-    obtain_dep ⟨j,_,hbj⟩ := system.index.2.1 b (lf.bound_l hby).1
-    exact ((lt a b i j x y hai hbj hax hby).mp hab).2) (by
+    chaseₛ [system.index.2, hE]) (by
       intro a b i x y hai hbi hax hby
       exact ⟨⟨fun eq => (fn0_function_l (ZF.modelsKP hE) lf).1.2 b x y (eq ▸ hax) hby,
         fun eq => kpair_unique_l E hE.1 (lp a i x hai hax) (eq ▸ lp b i y hbi hby)⟩,

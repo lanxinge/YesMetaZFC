@@ -89,8 +89,7 @@ theoremₛ cr_sharp33_l {V F : Structure}
     (maps : Cr_sharp_common_maps_d e j l k W) (same : l D = j BN)
     (trace : Cr_sharp_ground_d e W ω δ B T σ BN) :
     ∃ C, Cr_sharp_decision_d ω δ B T σ J C ∧ C = dg ∧ Cr_sharp_chain_d e k J dg C BN D := by
-  obtain_dep ⟨C,hC⟩ := cr_sharp_decision_l hZFC hw (δ := δ) (σ := σ) (J := J) product
-  obtain_dep ⟨o,s,t,empty,cs,ct,read⟩ := hC
+  obtain_dep ⟨C, o, s, t, empty, cs, ct, read⟩ := cr_sharp_decision_l hZFC hw (δ := δ) (σ := σ) (J := J) product
   obtain_dep ⟨ji,jf,li,lf,fix⟩ := maps
   have base r (hr : M.mem r J) : E.mem (e r) BN ↔ M.mem r C := by
     constructor

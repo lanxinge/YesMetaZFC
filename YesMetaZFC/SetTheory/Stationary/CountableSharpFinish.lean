@@ -242,8 +242,7 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
   have dHeight := cr_rank_height_l hZFC h z e ei ef meas quot iso lo map ib rel
   have δD := ((dHeight (e δ)).mpr ((image_member_l e ei ef).mpr δm)).1
   obtain ⟨α,αc⟩ := (rel.right _).mp δD
-  obtain ⟨αt,regα⟩ := cs_tower_height_l hZFC h zF rel lo.transitive rank regt.isLimitOrdinal (ZFC.models_zf_l model)
-    αc j ji jf trX dX z₀ (old δ δW) regX
+  obtain ⟨αt,regα⟩ := fillₛ cs_tower_height_l via [lo.transitive, regt.isLimitOrdinal, ZFC.models_zf_l model, αc, regX]
   have ωα : (N).mem w α := (rel.compare _ _ _ _ wc αc).2.mpr
     ((image_member_l j ji jf).mp (valδ.symm ▸ (show F.mem (j (e ω)) δ₀.val from ωδ)))
   have να : (N).mem ν α := (rel.compare _ _ _ _ νc αc).2.mpr
@@ -262,11 +261,9 @@ theoremₛ cr_sharp_finish_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     induction ha with
     | intro a _ ih =>
       refine .intro _ (fun x hx => ?_)
-      obtain ⟨b,hb,rfl⟩ := (ef a x).mp hx
-      balance [ih]
+      chaseₛ
   have stdN := rel.omega_standard_l hZFC h tb space.1 wc (acE ω (acc.inv wW))
-  have short := cr_sharp_short_l nz rank within lev tc src space αt ωα regα να νsize measure large ready
-    en incr tasks bp ind zy nspace code sY sys all stdN
+  haveₛ short := cr_sharp_short_l via [bp, nspace]
   have bounds i a (edge : Entry_d M i a η) : M.MemberSubset a ρ :=
     (v_ordinal_l I h.boundRank).transitive.memberSubset (h.bound i a edge)
   obtain_dep ⟨D_H,right,long⟩ := cr_symmetric_sharp_l hZFC name h.omega std h.heights product gH k ki kf kg h.below bounds meas av

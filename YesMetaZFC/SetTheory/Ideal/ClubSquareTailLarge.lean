@@ -169,9 +169,6 @@ theoremₛ oc_shelah_omega_large_ready_l (Z : M.Models ZFC) {ω κ ν α b T G R
       obtain ⟨A,xA,cl,r⟩ := good.2 x xd ax
       exact ⟨A,xA,cl,fun y => (r y).trans ⟨fun ⟨yb,yx⟩ => ⟨((cut y).mp yb).1,yx⟩,
         fun ⟨yc,yx⟩ => ⟨(cut y).mpr ⟨yc,(bo.mem db).transitive x xd y yx⟩,yx⟩⟩⟩
-  · intro S' D' aS' id'
-    have eq := gf.1.2 α S S' aS aS'
-    subst S'
-    exact sf.1.2 i D D' id id' ▸ dir
+  · chaseₛ [gf.1, sf.1]
 
 end YesMetaZFC.SetTheory.Ideal

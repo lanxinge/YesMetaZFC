@@ -132,9 +132,8 @@ variable {M : Structure.{u}} (kp : M.Models KP) (sep : Sep_schema_d M) {X R : M.
 include kp sep
 
 theoremₛ wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, Wc_value_d X R a x := by
-  let ρ : Env M 2 := (⟨fun _ => X, fun _ => X⟩ : Env M 1).push R
   let φ : UnarySchema 2 := { code := closedₛ .existsE (wc_value_m (.bound 3) (.bound 2) (.bound 1) .newest) }
-  have hφ a : φ.denote ρ a ↔ ∃ x, Wc_value_d X R a x := by
+  have hφ a : φ.denote envₛ[R, X] a ↔ ∃ x, Wc_value_d X R a x := by
     simp only [schema_eval, φ, Formula.satisfies_exists_iff, wc_value_sat_l kp.1]; rfl
   apply (hφ a).mp
   refine_balance [wf_rel_ind_sep_l]
@@ -146,8 +145,7 @@ theoremₛ wc_value_exists_l (hw : Wf_rel_d X R) {a} (ha : M.mem a X) : ∃ x, W
   obtainₛ F, hF := ⟪⋃C⟫
   have hg := wc_union_l kp.1 sep hw (fun G hG => ((hC G).mp hG).2) hF
   have total b (hb : M.mem b X) (hba : Rd_entry_d b a R) : ∃ y, Rd_entry_d b y F := by
-    obtain_dep ⟨G, hG, hh⟩ := hC₀ b ((hD b).mpr ⟨hb, hba⟩)
-    obtain_dep ⟨hg, y, hby⟩ := hh
+    obtain_dep ⟨G, hG, hg, y, hby⟩ := hC₀ b ((hD b).mpr ⟨hb, hba⟩)
     exact ⟨y, (wc_union_entry_l hF b y).mpr ⟨G, (hC G).mpr ⟨hG, hg⟩, hby⟩⟩
   obtain_dep ⟨V, hV⟩ := rd_fun_exists_l kp .range F F F
   obtainₛ x, hx := ⟪y ∈ V | ∃ b ∈ X, rd_entry0_sat_l(b, a, R) ∧ rd_entry0_sat_l(b, y, F)⟫ via₀ kp
@@ -193,8 +191,7 @@ theoremₛ wf_of_collapse_l (hZF : M.Models ZF) {T F} (fn : Fn0_d X T F) (hg : W
   obtainₛ Z, hZ := ⟪a ∈ Y ↦ x | Rd_entry_d(a, x, F)⟫
   case total => exact fun a ha => (fn.2.1 a (hY a ha)).imp fun x hx => hx.2
   case unique =>
-    exact fun a ha x y hx hy => fn.2.2 a (hY a ha) x (fn.bound_l hx).2
-      y (fn.bound_l hy).2 hx hy
+    chaseₛ
   obtain_dep ⟨a, ha⟩ := hn
   obtain_dep ⟨x, _, hax⟩ := fn.2.1 a (hY a ha)
   obtain_dep ⟨x, hx, hm⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) ⟨x, (hZ x).mpr ⟨a, ha, hax⟩⟩

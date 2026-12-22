@@ -30,8 +30,7 @@ theoremₛ Oc_tail_d.retarget_l {U V c n l F a} (h : Oc_tail_d U c n l F a)
     Oc_tail_d V c n l F a := by
   obtain_dep ⟨nn,base,nl,ff,na,start,step⟩ := h
   refine ⟨nn,base,nl,ff.retarget_l inside,na,start,fun i hi => ?_⟩
-  obtain_dep ⟨j,jl,ij,x,_,y,_,ix,jy,xy⟩ := step i hi
-  exact ⟨j,jl,ij,x,inside i x ix,y,inside j y jy,ix,jy,xy⟩
+  chaseₛ
 
 theoremₛ Oc_tail_d.mono_l {U V c n l F a} (h) (uv : M.MemberSubset U V) :
     Oc_tail_d V c n l F a :=
@@ -100,8 +99,7 @@ theoremₛ oc_tail_exists_l (Z) {ω U a} (hw) (lim : M.IsLimitOrdinal U)
   obtain_dep ⟨ω',hw',nat⟩ := KPi.exists_omega_l (ZF.models_kpi_l Z)
   have nn := (nat n).mp ((hw'.eq_l Z.1 hw).symm ▸ nw)
   refine ⟨c,n,l,F,nn,base,nl,ff,na,⟨z,zl,zz,zc⟩,fun i hi => ?_⟩
-  obtain_dep ⟨j,jl,ij,x,xU,y,yU,_,_,_,_,_,_,ix,jy,_,_,xy,_,_⟩ := step i hi
-  balance via []
+  balance via [step i hi]
 
 theoremₛ oc_tail_cert_l (Z) {ω U c n a} (hw lim aU hc nw)
     (add : M.IsOrdinalAddition (kp_pair_l (ZF.modelsKP Z)) a c n) : ∃ l F, Oc_tail_d U c n l F a := by

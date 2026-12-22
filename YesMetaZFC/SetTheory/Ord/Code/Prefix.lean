@@ -166,8 +166,7 @@ theoremₛ oc_fold_natural_l (hZF) .. (hω) :
   · exact letₛ D := ⟪n ∈ ω |
       ∀ F c, Oc_prefix_d(n, F) → (∀ i ∈ n, ∀ a, ⟨i, a⟩[_] ∈ F →
         a ∈ ω) → Oc_fold_d(F, n, c) → c ∈ ω⟫ using I in ⟨D, hD⟩
-  · intro e he F c _ _ hc
-    exact hω.empty_mem_l hZF.1 (oc_fold_zero_l I he hc)
+  · balance [hω.empty_mem_l, hZF.1, oc_fold_zero_l]
   · intro n _ ih s hs F c hf hv hc
     obtain_dep ⟨a, ha, hfa⟩ := hf.2 n hs.predecessor_mem
     obtain_dep ⟨b, hb, hbc⟩ := oc_fold_succ_l I hZF hf.1 hs ha hfa hc

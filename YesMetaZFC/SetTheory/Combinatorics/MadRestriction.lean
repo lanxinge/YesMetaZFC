@@ -45,8 +45,7 @@ theoremₛ fe_mad_restrict_l (h : M.Models ZF) {ω A W H} (hw : M.IsOmega ω) (m
     exact ((hit a).mp ha).2 ⟨F, ff, fun x xw xa => by
       have xb := (hb x).mpr ⟨xa, xw⟩
       exact cover x xb xb⟩
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
-  obtainₛ T, family := ⟪U ∈ P | Fe_pre_family_d(f, H, U)⟫ using I
+  letₛ T := ⟪U ∈ (𝒫(ω) as P) | Fe_pre_family_d(f, H, U)⟫ using I with family
   obtainₛ (point) v, hv, read := ⟪a ∈ H ↦ U ∈ T | Fe_pull_d(f, a, U)⟫ using I
   case value =>
     intro a ha

@@ -48,8 +48,7 @@ theoremₛ sh12_countable_l {ω η L o δ V ρ K m W P R σ A α μ S}
   have std := (std_omega_acc_iff_l (ZF.modelsKP Z) hw).mp (acc.inv ωW)
   have μm := reg.isCardinal.1.transitive α αm μ μa
   obtain_dep ⟨B,T,carrier,order,O,_⟩ := ft_rank_exists_l Z hw reg.isLimitOrdinal rank
-  obtain_dep ⟨U,a,pow,cond,compatible,ctx⟩ := sh14_context_l zC hw fn woodin inc empty initial low lim rK
-    bound reg.isLimitOrdinal rank below carrier order
+  obtain_dep ⟨U,a,pow,cond,compatible,ctx⟩ := fillₛ sh14_context_l via [reg.isLimitOrdinal]
   have aB := (carrier a).mpr cond.1
   obtain_dep ⟨G,g,ga⟩ := internal_generic_l O u onto aB (fun h => KP.mem_irrefl_d (ZF.modelsKP Z) B (h ▸ aB))
   let h := ctx G g ga

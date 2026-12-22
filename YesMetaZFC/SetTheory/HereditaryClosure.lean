@@ -31,8 +31,7 @@ theoremₛ h_small_closed_l (hZFC : M.Models ZFC) {ω χ H A μ} (hω : M.IsOmeg
   obtain_dep ⟨ν, hν, hu⟩ := small_union_l I hZFC hω hχ hωχ hμ hCμ hU (fun T hTC => by
     obtain_dep ⟨x, hxA, hxT⟩ := (hC T).mp hTC
     obtain_dep ⟨S, ν, hS, hν, hs⟩ := (hH x).mp (hA x hxA)
-    have he := tc_unique_l hZF.1 hxT hS
-    exact ⟨ν, hν, he.symm ▸ hs⟩)
+    chaseₛ)
   apply (hH A).mpr
   refine_balance [ZF.hmem_of_subset_l, hχ.isLimitOrdinal]
   intro x hx

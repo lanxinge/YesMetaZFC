@@ -76,8 +76,7 @@ theoremₛ fe_diag_select_l (Z : M.Models ZFC) {ω P N C E κ a D} (hω)
     exact ⟨T, (sat i T).mpr ⟨hT, A, k, hiA, hik, fun x hx =>
       ⟨hTA x hx, fun h => ht x hx (hij x h), fun h => ht x hx (hkj x h)⟩⟩⟩)
   have pick i T (hiT : M.PairMember I i T S) := (sat i T).mp (hs i T hiT)
-  obtainₛ R, hR := ⟪ranₛ(S)⟫
-  obtainₛ Q, hQ := ⟪⋃R⟫
+  letₛ Q := ⟪⋃(ranₛ(S) as R)⟫
   have nat i T (hiT : M.PairMember I i T S) : M.MemberSubset T ω := by
     obtain ⟨_, A, _, hiA, _, h⟩ := pick i T hiT
     exact fun x hx => (hP A).mp (hC.output_mem_of_pairMember hiA) x (h x hx).1

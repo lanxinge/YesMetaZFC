@@ -33,9 +33,7 @@ set_predicate Tr_index_d / tr_index_m (H s i) in M using I :=
 /-- 序列树的全部节点从乘积的幂集一次分离。 -/
 theoremₛ tr_space_l (Z : M.Models ZF) {κ} (hκ : M.IsOrdinal κ) (D : M.Domain) :
     ∃ T, ∀ s, M.mem s T ↔ Tr_node_d I κ D s := by
-  obtainₛ P, hP := ⟪κ × D⟫ using I
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ T, hT := ⟪s ∈ Q | Tr_node_d(κ, D, s)⟫ using I
+  letₛ T := ⟪s ∈ (𝒫((κ × D as P)) as Q) | Tr_node_d(κ, D, s)⟫ using I
   refine ⟨T, fun s => (hT s).trans ?_⟩
   refine ⟨And.right, fun ⟨a, ha, hs⟩ => ⟨(hQ s).mpr ?_, ⟨a, ha, hs⟩⟩⟩
   intro p hp
@@ -63,8 +61,7 @@ theoremₛ tr_append_l (K : M.Models KP) {s a b D x} (ha)
     K I (KP.successor_isOrdinal K ha hb) hb (value := x)
   refine ⟨t, ⟨ht.2.1, ht.2.2, fun i hi => ?_⟩, h⟩
   rcases (hb i).mp hi with hi | he
-  · obtain ⟨y, hy, hi⟩ := hs.2.2 i hi
-    exact ⟨y, hy, (h i y).mpr (Or.inl hi)⟩
+  · chaseₛ
   · exact ⟨x, hx, (h i x).mpr (Or.inr ⟨K.1.eq_of_same_members i a he, rfl⟩)⟩
 
 /-- 在共同坐标上已有分歧时，继续延长任一序列都会保留不可比较性。 -/
@@ -161,8 +158,7 @@ theoremₛ tr_chain_cover_bound_l (Z) {A κ P H} (hκ)
     (cover : ∀ s, M.mem s A → ∃ i, Tr_index_d I H s i) : M.CardinalLessOrEqual I A κ := by
   let ρ : Env M 1 := ⟨fun _ => H, fun _ => H⟩
   have idx {s i} (h : Tr_index_d I H s i) : M.mem i κ := by
-    obtain ⟨_, h, _⟩ := h
-    exact hH.input_mem_of_pairMember h
+    balance [hH.input_mem_of_pairMember] via [h]
   obtainₛ g₀, fn, edge := ⟪s ∈ A ↦ i ∈ κ | Tr_index_d(H, s, i) ∧ ∀ j ∈ i, ¬ Tr_index_d(H, s, j)⟫ using I
   case total =>
     intro s hs

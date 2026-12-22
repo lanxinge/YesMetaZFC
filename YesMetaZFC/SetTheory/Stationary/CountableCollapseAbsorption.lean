@@ -302,11 +302,8 @@ theoremₛ ct_tail_absorb_l (zE)
         fun hx => ⟨e s,image_kpair_l e ef ps,hx⟩⟩).trans ((readΓ s).trans (equiv.symm.trans (edges _ _)))
   have hitK y : E.mem y K ↔ ∃ p, E.mem (e p) K ∧ e p = y := by
     constructor
-    · intro hy
-      obtain ⟨p,_,rfl⟩ := (ef B y).mp (subK y hy)
-      exact ⟨p,hy,rfl⟩
-    · rintro ⟨p,hp,rfl⟩
-      exact hp
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨K',sub',push'⟩ := ct_push_set_l Z zE e ei ef (F := Γ') hitK D R'
   have ue := image_entry_iff_l u ui uf (KP.exists_pair (ZF.modelsKP Z)) zV.1
   have same : Push_generic_d (u D) (u R') Γ A₀ = Em_generic_d u (fun p => E.mem (e p) K') := by
@@ -348,10 +345,8 @@ theoremₛ ct_tail_absorb_l (zE)
     apply propext
     apply Iff.trans _ (readH p).symm
     refine and_congr_right fun _ => exists_congr fun q => exists_congr fun a => and_congr_right fun _ => ⟨?_,?_⟩
-    · rintro ⟨qa,ap⟩
-      exact ⟨(map.domain _ _ qa).2.1,(ee _ _ _).mp qa,ap⟩
-    · rintro ⟨_,qa,ap⟩
-      exact ⟨(ee _ _ _).mpr qa,ap⟩
+    · chaseₛ [map.domain]
+    · chaseₛ
   obtain_dep ⟨p,pP,topP⟩ := long.top_l Z hw hl fa
   obtain_dep ⟨gP,isoP⟩ := map.push_extension_l Z OJ (long.order_l Z) pP topP g₀
   have bound {p q : M.Domain} (le : Fp_le_d I p q) (qC : M.mem q C)

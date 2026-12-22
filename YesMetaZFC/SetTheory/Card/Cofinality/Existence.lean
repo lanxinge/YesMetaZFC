@@ -64,8 +64,7 @@ private theoremₛ cf_record_seq_l (Z : M.Models ZF) {α κ f}
     obtain_dep ⟨c, _, cb, ci⟩ := (rank.2.2 b j ((swap j b).mp jb) i).mp ij
     obtain rfl := rank.2.1.1.2 a c i ((swap i a).mp ia) ci
     obtain_dep ⟨_, y', by'', gt⟩ := (record b).mp (hf.input_mem_of_pairMember by')
-    have e := ff.1.2 b y y' ((hh.2 b y).mp by').2 by''
-    exact e.symm ▸ gt a cb x ((hh.2 a x).mp ax).2
+    chaseₛ
   · intro x
     refine ⟨fun xa => ?_, fun ⟨y, yr, xy⟩ => ao.transitive y
       (((rr y).mp yr).elim fun _ p => gf.output_mem_of_pairMember p) x xy⟩
@@ -96,9 +95,7 @@ theoremₛ cofinality_exists_l (Z) .. (lim) :
     letₛ g := ⟪f ∘ e⟫ via eb.1.1, fi with gf, gr
     apply smaller mk
     refine ⟨g, gf, fun a ha => ?_⟩
-    obtain_dep ⟨i, y, iy, ay⟩ := co a ha
-    obtain_dep ⟨j, jm, ji⟩ := eb.2 i (fi.input_mem_of_pairMember iy)
-    exact ⟨j, y, (gr j y).mpr ⟨jm, i, ji, iy⟩, ay⟩⟩
+    chaseₛ⟩
   obtain_dep ⟨τ, g, tk, cg⟩ := cf_record_seq_l I Z lim ko fi co
   have eq : τ = κ := by
     rcases KP.ordinal_trichotomy_l kp cg.isIncreasing.1.1.1 ko with e | lt | gt

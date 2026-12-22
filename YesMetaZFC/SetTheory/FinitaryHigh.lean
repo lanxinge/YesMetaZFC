@@ -74,9 +74,7 @@ theoremₛ fc_prefix_l (im : M.MemberSubset i μ) (seq : M.IsSequenceOfLength I 
   obtainₛ U, hu := ⟪⋃L⟫
   have row B (bl : M.mem B L) := ((hl B).mp bl).elim fun j jb => rows j B jb
   refine ⟨L, U, hl, hu, ?_, ZFC.infinite_union_l I C hw inf small hu (fun B bl => (row B bl).2), ?_⟩
-  · intro x hx
-    obtain_dep ⟨B, bl, xb⟩ := (hu x).mp hx
-    exact (row B bl).1 x xb
+  · chaseₛ
   · intro x
     refine (hu x).trans ⟨?_, ?_⟩
     · rintro ⟨B, bl, xb⟩

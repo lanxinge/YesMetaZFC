@@ -48,8 +48,7 @@ theoremₛ Fc_below_d.union_l {U} (hw : M.IsOmega ω) (om wm) (size)
 
 theoremₛ Fc_below_d.insert_l {x U} (hw size)
     (add : ∀ y, M.mem y U ↔ M.mem y A ∨ y = x) : Fc_below_d I ω μ U := by
-  obtain_dep ⟨ν,vm,inf,small⟩ := size
-  exact ⟨ν,vm,inf,ZF.infinite_insert_l I Z hw inf small add⟩
+  balance [ZF.infinite_insert_l] via [size]
 
 /-- 严格递增的下标无需对应严格增大的集合。非空递增链的并仍对同一组有限元运算闭合。 -/
 theoremₛ ZF.fc_chain_closed_l {θ L U} (hw) (ot : M.IsOrdinal θ) (ne : ∃ i, M.mem i θ)
@@ -82,9 +81,7 @@ theoremₛ ZFC.fc_small_union_l {U} (size : Fc_below_d I ω μ A) (un : M.IsUnio
     (row : ∀ B, M.mem B A → Fc_below_d I ω μ B) : Fc_below_d I ω μ U := by
   obtain_dep ⟨a,am,_,sm⟩ := size
   obtain_dep ⟨b,bm,low⟩ := ZFC.regular_small_union_l I C hw wm reg am sm un (by
-    intro B ba
-    obtain_dep ⟨v,vm,_,small⟩ := row B ba
-    exact ⟨v,vm,small⟩)
+    balance via [row])
   exact fc_below_l I Z reg.isCardinal.1 wm bm low
 
 /-- 小于 μ 的任一前缀都有一个小并，且逐点等于此前已出现的元素。 -/

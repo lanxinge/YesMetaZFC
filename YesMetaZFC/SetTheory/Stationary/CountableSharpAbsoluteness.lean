@@ -47,10 +47,7 @@ theoremₛ cr_small_dense_top_l {ω η P R W o κ Q T b D σ δ r}
   have top₀ x (hx : M.mem x Q₀) := (read x b).mpr ⟨hx,b₀,top x (sub hx)⟩
   have map : Dmap_d Q₀ T₀ Q₀ Q T Q F := by
     refine dmap_of_order_l O (fun x hx _ => ⟨x,(id x x).mpr ⟨hx,rfl⟩⟩) ?_ ?_ ?_ ?_
-    · intro x y xy
-      obtain_dep ⟨hx,e⟩ := (id x y).mp xy
-      subst y
-      exact ⟨⟨hx,nz hx⟩,sub hx,nz (sub hx)⟩
+    · chaseₛ
     · exact fun x y v xy xv => ((id x y).mp xy).2.trans ((id x v).mp xv).2.symm
     · intro x y u v xu yv
       obtain_dep ⟨hx,e⟩ := (id x u).mp xu

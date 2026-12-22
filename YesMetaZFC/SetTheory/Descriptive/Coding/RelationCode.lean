@@ -285,8 +285,7 @@ theoremₛ Wo_read_d.unique_l {ω b D R D' R'}
   have eq := bc_edges_unique_l hZF rel.1 rel'.1 edges edges'
   subst U'
   have eD : D = D' := hZF.1.eq_of_same_members _ _ (fun i => (diag i).trans (diag' i).symm)
-  subst D'
-  exact ⟨rfl,rr.eq_of_pairMember_iff hZF.1 rr' (fun i j => (graph i j).trans (graph' i j).symm)⟩
+  chaseₛ
 
 /-- 任意内部可数严格关系的载体和边同时进入一个实际二值实数。 -/
 theoremₛ wo_encode_l {ω D R} (hw) (sub : M.MemberSubset D ω)

@@ -20,8 +20,7 @@ theoremₛ union_bound_l (hZFC : M.Models ZFC) {κ A U W}
     (hW : M.IsCartesianProduct I W κ κ) : M.CardinalLessOrEqual I U W := by
   obtain ⟨f, hf⟩ := hA
   let hZF := models_zf_l hZFC
-  obtainₛ P, hP := ⟪U × κ⟫ using I
-  obtainₛ K, hK := ⟪𝒫(P)⟫
+  letₛ K := ⟪𝒫((U × κ as P))⟫ using I
   let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo 𝒞 .newest (.bound 1) (.bound 2) }
   let ρ : Env M 1 := ⟨fun _ => κ, fun _ => κ⟩
   have hφ T j : φ.denote ρ T j ↔ M.IsSetInjectionFromTo I j T κ :=
@@ -108,10 +107,7 @@ theoremₛ cover_bound_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
   refine union_bound_l I hZFC (ZF.exists_compositionInjection hZF I hg hj) ?_ (fun D hD => ?_) hW
   · intro x
     constructor
-    · intro hx
-      obtain_dep ⟨i, hi, hix⟩ := ht x hx
-      obtain_dep ⟨D, _, hiD⟩ := hf.2.2 i hi
-      exact ⟨D, (hA D).mpr ⟨i, hiD⟩, (hs hiD x).mpr ⟨hx, hix⟩⟩
+    · chaseₛ
     · rintro ⟨D, hD, hx⟩
       obtain ⟨i, hiD⟩ := (hA D).mp hD
       exact ((hs hiD x).mp hx).1

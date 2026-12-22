@@ -20,17 +20,15 @@ theoremₛ power_function_bound_l (hZF : M.Models ZF) {ω κ D P F}
   obtain_dep ⟨z,empty,hz⟩ := hω.1.1
   obtain_dep ⟨o,succ,_⟩ := hω.1.2 z hz
   have ne : z ≠ o := fun eq => empty z (eq.symm ▸ succ.predecessor_mem)
-  obtainₛ two, digits := ⟪{z, o}⟫
-  obtainₛ B, binary := ⟪κ ⟶ two⟫ using I
-  obtainₛ G, nested := ⟪D ⟶ B⟫ using I
+  letₛ G := ⟪D ⟶ (κ ⟶ ({z, o} as two) as B)⟫ using I with nested
   obtainₛ K, product := ⟪κ × D⟫ using I
   obtainₛ H, flat := ⟪K ⟶ two⟫ using I
   obtainₛ Q, powerK := ⟪𝒫(K)⟫
-  have characteristic := equinumerous_powerSet_functionSpace hZF I power digits ne binary
+  have characteristic := equinumerous_powerSet_functionSpace hZF I power htwo ne hB
   have first := equinumerous_functionSpace hZF I space nested
     (Structure.Equinumerous.refl hZF I D) characteristic
-  have second := equinumerous_nestedFunctionSpace hZF I binary nested product flat
-  have third := (equinumerous_powerSet_functionSpace hZF I powerK digits ne flat).symm hZF I
+  have second := equinumerous_nestedFunctionSpace hZF I hB nested product flat
+  have third := (equinumerous_powerSet_functionSpace hZF I powerK htwo ne flat).symm hZF I
   obtain ⟨f,hf⟩ := (first.trans hZF I second).trans hZF I third
   obtainₛ id, identity := ⟪idₛ(κ)⟫ using I
   obtain ⟨j,hj⟩ := infinite_product_l I hZF hω hκ ⟨id,identity.1⟩ small product

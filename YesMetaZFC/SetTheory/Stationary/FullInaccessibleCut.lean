@@ -52,7 +52,6 @@ theoremₛ fe_inaccessible_cut_l {ω δ V P R : M.Domain} {G : M.Domain → Prop
   have low := (vr_sat_l (ZF.modelsKP ZN) trW nW ρ (.bound 1) .newest).mpr ⟨D,F,hD,hF,fun t _ => read t⟩
   have dest := (vr_sat_l (ZF.modelsKP ZE) tU nU η (.bound 1) .newest).mp
     ((move _ (v_sigma_m_freeClosed _ _ rfl rfl)).mp low)
-  obtain_dep ⟨a,b,c⟩ := sc_v_inaccessible_up_l (ZF.modelsKP ZE) limit rU incU
-  exact ⟨a,b,c,dest.absolute_l (ZF.modelsKP ZE) tU (cX.target_l Z order g iso) (fun _ _ => v_subset_mem_l K rU)⟩
+  balance [dest.absolute_l, cX.target_l, v_subset_mem_l] via [sc_v_inaccessible_up_l (ZF.modelsKP ZE) limit rU incU]
 
 end YesMetaZFC.SetTheory.Stationary

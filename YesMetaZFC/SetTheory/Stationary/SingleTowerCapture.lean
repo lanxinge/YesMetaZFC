@@ -48,8 +48,7 @@ theoremₛ ct_woodin_capture_l {ω δ V A J a} (hw : M.IsOmega ω) (woodin : Woo
     obtain_dep ⟨cut,fn',good⟩ := read n D e f nD ne nf
     exact ⟨fn', (fun x hx => ((cut x).mp hx).1 : M.MemberSubset e K),good⟩
   have cut n D e (nD : Rd_entry_d n D A) (ne : Rd_entry_d n e E) : Sp_inter_d D K e := by
-    obtain_dep ⟨f,_,nf⟩ := ff'.2.2 n (fn.input_mem_of_pairMember nD)
-    exact (read n D e f nD ne nf).1
+    chaseₛ
   obtain_dep ⟨l,R,model,rel⟩ := smdl_membership_l I Z ⟨K,(pow K).mpr (fun _ h => h)⟩
   obtain_dep ⟨u,C',Q',L,S,G,skolem⟩ := ssk_exists_l I zC hw l model.2.1
   have trK := v_transitive_l I rankK

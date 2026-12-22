@@ -96,8 +96,7 @@ private theorem not_mem_of_least_eq
   rcases hLeast with hEq | hCandEarlier
   · subst earlier
     exact hOrd.wellOrder.linear.irrefl candidate hCand hEarlierLt
-  · have hSelf := hOrd.wellOrder.linear.trans candidate hCand earlier hEarlier candidate hCand hCandEarlier hEarlierLt
-    exact hOrd.wellOrder.linear.irrefl candidate hCand hSelf
+  · balance [hOrd.wellOrder.linear.irrefl, hOrd.wellOrder.linear.trans]
 
 /--
 `left + right` 的成员恰为 `left` 的成员，或某个更早加法值 `left + index`。
@@ -351,8 +350,7 @@ theoremₛ ordinalMultiplication_mem_iff
           · obtain_dep ⟨index, hIndex, block, hBlock, remainder, hRemainder, hValue⟩ :=
               (hPreviousMembership member).mp hMemberPrevious
             exact_pack ⟨index, (hSuccessor index).mpr (Or.inl hIndex), block, hBlock, remainder, hRemainder, hValue⟩
-          · exact_pack ⟨predecessor, hPredecessorMem, previousProduct, hPreviousProduct,
-              remainder, hRemainder, hRemainderValue⟩
+          · balance via []
         · rintro ⟨index, hIndex, block, hBlock, remainder, hRemainder, hValue⟩
           rcases (hSuccessor index).mp hIndex with hIndexPredecessor | hSame
           · exact hCurrentMembership.mpr <| Or.inl <|
@@ -468,12 +466,9 @@ theoremₛ ordinalMultiplication_block_values_mem_iff
         (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hFirstIndex hFirstBlock)
         (hLeft.mem hFirstRemainder) (hLeft.mem hSecondRemainder) hFirstValue hSecondValue).mp hValueOrder⟩
     · exact Or.inl hIndexOrder
-    · have hReverseValue := ordinalMultiplication_block_lt_of_index_mem hZF 𝕀 hLeft hLeftNonempty
-        hSecondIndex hFirstIndex hReverse hSecondBlock hFirstBlock
-        hSecondRemainder hFirstRemainder hSecondValue hFirstValue
-      have hSecondValueOrdinal := ordinalAddition_isOrdinal hZF 𝕀
-        (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hSecondIndex hSecondBlock)
-        (hLeft.mem hSecondRemainder) hSecondValue
+    · haveₛ hReverseValue := ordinalMultiplication_block_lt_of_index_mem via []
+      haveₛ hSecondValueOrdinal := ordinalAddition_isOrdinal via
+        [ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hSecondIndex hSecondBlock, hLeft.mem hSecondRemainder]
       have hSelf := hSecondValueOrdinal.transitive firstValue hValueOrder secondValue hReverseValue
       exact False.elim <| hSecondValueOrdinal.wellOrder.linear.irrefl secondValue hSelf hSelf
   · rintro (hIndexOrder | ⟨hIndexEq, hRemainderOrder⟩)
@@ -496,9 +491,8 @@ theoremₛ ordinalMultiplication_block_coordinates_unique
     (hFirstValue : ℳ.IsOrdinalAddition 𝕀 value firstBlock firstRemainder)
     (hSecondValue : ℳ.IsOrdinalAddition 𝕀 value secondBlock secondRemainder) :
     firstIndex = secondIndex ∧ firstRemainder = secondRemainder := by
-  have hValueOrd := ordinalAddition_isOrdinal hZF 𝕀
-    (ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hFirstIndex hFirstBlock)
-    (hLeft.mem hFirstRemainder) hFirstValue
+  haveₛ hValueOrd := ordinalAddition_isOrdinal via
+    [ordinalMultiplication_isOrdinal hZF 𝕀 hLeft hFirstIndex hFirstBlock, hLeft.mem hFirstRemainder]
   rcases KP.ordinal_trichotomy_l (ZF.modelsKP hZF) hFirstIndex hSecondIndex with
     hIndexEq | hFirstSecond | hSecondFirst
   · subst secondIndex
@@ -507,13 +501,9 @@ theoremₛ ordinalMultiplication_block_coordinates_unique
       balance [Eq.trans, hUnique, (hUnique secondBlock hSecondBlock).symm]
     subst secondBlock
     exact ⟨rfl, by balance [ordinalAddition_right_injective, ordinalMultiplication_isOrdinal, hLeft.mem]⟩
-  · have hSelf := ordinalMultiplication_block_lt_of_index_mem hZF 𝕀 hLeft hLeftNonempty
-      hFirstIndex hSecondIndex hFirstSecond hFirstBlock hSecondBlock
-      hFirstRemainder hSecondRemainder hFirstValue hSecondValue
+  · haveₛ hSelf := ordinalMultiplication_block_lt_of_index_mem via []
     exact False.elim <| hValueOrd.wellOrder.linear.irrefl value hSelf hSelf
-  · have hSelf := ordinalMultiplication_block_lt_of_index_mem hZF 𝕀 hLeft hLeftNonempty
-      hSecondIndex hFirstIndex hSecondFirst hSecondBlock hFirstBlock
-      hSecondRemainder hFirstRemainder hSecondValue hFirstValue
+  · haveₛ hSelf := ordinalMultiplication_block_lt_of_index_mem via []
     exact False.elim <| hValueOrd.wellOrder.linear.irrefl value hSelf hSelf
 
 /--
@@ -550,8 +540,7 @@ theoremₛ ordinalDivision_existsUnique_pair
     have hDividendProduct : ℳ.mem dividend successorProduct := by
       rcases hDividendLeBlock with hEqual | hMember
       · simpa [hEqual] using hDividendBlockSuccessor
-      · have hSuccessorProductOrdinal := ordinalMultiplication_isOrdinal hZF 𝕀
-          hDivisor hDividendSuccessorOrdinal hSuccessorProduct
+      · haveₛ hSuccessorProductOrdinal := ordinalMultiplication_isOrdinal via [hSuccessorProduct]
         balance [hSuccessorProductOrdinal.transitive]
     exact ⟨dividend, (hCandidatesSemantic dividend).mpr
       ⟨(hDividendSuccessor dividend).mpr (Or.inr fun _ => Iff.rfl),
@@ -587,10 +576,7 @@ theoremₛ ordinalDivision_existsUnique_pair
   have hQuotientOrdinal := Structure.IsOrdinalMultiplication.right_isOrdinal hBlock
   refine_pack ⟨quotient, remainder, ⟨hQuotientOrdinal, hRemainder, block, hBlock, hDividendDecomposition⟩, ?_⟩
   intro otherQuotient otherRemainder hOther
-  obtain_dep ⟨hOtherQuotient, hOtherRemainder, otherBlock, hOtherBlock, otherDecomposition⟩ := hOther
-  exact ordinalMultiplication_block_coordinates_unique hZF 𝕀 hDivisor hDivisorNonempty
-    hOtherQuotient hQuotientOrdinal hOtherBlock hBlock hOtherRemainder hRemainder
-    otherDecomposition hDividendDecomposition
+  balance [ordinalMultiplication_block_coordinates_unique] via [hOther]
 
 /-- 非零序数除数给出文献形式的唯一商和唯一余项。 -/
 theoremₛ ordinalDivision_existsUnique

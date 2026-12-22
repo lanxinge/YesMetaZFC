@@ -53,15 +53,11 @@ theoremₛ wr_exists_l (hZF) {X R} (hw : Wf_rel_d X R) :
   obtain_dep ⟨F, hf, ef⟩ := ZF.exists_compositionFunction hZF I hd hh
   have val a β : M.PairMember I a β F ↔ ∃ x, Rd_entry_d a x G ∧ Rk_d I x β := by
     refine (ef a β).trans ⟨?_, ?_⟩
-    · rintro ⟨_, x, hx, hβ⟩
-      exact ⟨x, (eg a x).mp hx, ((eh x β).mp hβ).2⟩
-    · rintro ⟨x, hx, hβ⟩
-      exact ⟨(hg.bound_l hx).1, x, (eg a x).mpr hx, (eh x β).mpr ⟨(hg.bound_l hx).2, hβ⟩⟩
+    · chaseₛ
+    · chaseₛ
   refine_pack ⟨α, F, ha, hf, ?_, hf.1, hf.2.1, fun a β hab => ?_⟩
   · intro β hb
-    obtain_dep ⟨x, hx, hxb⟩ := onto β hb
-    obtain_dep ⟨a, hax⟩ := (range x).mp hx
-    exact ⟨a, (hg.bound_l hax).1, (val a β).mpr ⟨x, hax, ((eh x β).mp hxb).2⟩⟩
+    chaseₛ
   · obtain_dep ⟨x, hax, hr⟩ := (val a β).mp hab
     refine ⟨hr.ordinal I, fun γ => (rk_sup_l I hZF hr γ).trans ⟨?_, ?_⟩⟩
     · rintro ⟨y, δ, hyx, hy, hδ⟩
@@ -94,16 +90,7 @@ theoremₛ wr_unique_l (hZF) {X R F G} (hw)
       obtain ⟨ε, hε⟩ := (hf.2.1 b).mp hbX
       exact ((hf.2.2 a α ha).2 γ).mpr ⟨b, ε, hbX, hba, hε, ((hp b).mp (ih b hbX hba) ε δ hε hδ).symm ▸ hγδ⟩))
   apply hf.1.1.eq_of_pairMember_iff hZF.1 hg.1.1
-  intro a α
-  constructor
-  · intro ha
-    have hx := (hf.2.1 a).mpr ⟨α, ha⟩
-    obtain ⟨β, hb⟩ := (hg.2.1 a).mp hx
-    exact ((hp a).mp (all a hx) α β ha hb).symm ▸ hb
-  · intro ha
-    have hx := (hg.2.1 a).mpr ⟨α, ha⟩
-    obtain ⟨β, hb⟩ := (hf.2.1 a).mp hx
-    exact (hp a).mp (all a hx) β α hb ha ▸ hb
+  chaseₛ [hf.2, hg.2, hp]
 
 theoremₛ wr_countable_l (hZF) {ω X R} (hω : M.IsOmega ω)
     (hw) (hc : M.CardinalLessOrEqual I X ω) :

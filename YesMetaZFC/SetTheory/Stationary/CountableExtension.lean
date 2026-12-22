@@ -32,8 +32,7 @@ theoremₛ fe_countable_generic_l {ω m V P R a B K η i δ W} {G}
   obtain_dep ⟨Q,S,small,read,valid,hQU,H,hHU,trace,_,_,_⟩ :=
     fe_countable_trace_l hZFC hω rank carrier order generic measurable hE e inj full quot iso hδ limit low
   have above := ZF.v_mono_l 𝕀 Z₀ low rank (measurable.1.1.transitive δ hδ)
-  have lowGeneric := sh14_restriction_generic_l hZFC hω rank carrier order generic ga union members
-    power edge limit low sub above small read
+  haveₛ lowGeneric := sh14_restriction_generic_l via []
   have actual y : E.mem y H ↔ ∃ p, (M.mem p Q ∧ G p) ∧ e p = y := by
     exact (trace y).trans ⟨fun ⟨p,hp,gp,eq⟩ => ⟨p,⟨hp,gp⟩,eq⟩,
       fun ⟨p,⟨hp,gp⟩,eq⟩ => ⟨p,hp,gp,eq⟩⟩

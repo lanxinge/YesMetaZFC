@@ -124,8 +124,7 @@ theoremₛ nv_binary_step_l (Z : M.Models ZFC) {ω κ T X i A D n m S R f z o}
           rcases (nm k).mp (vf.input_mem_of_pairMember vx) with kn | ke
           · exact ((wr.2 k x).mp ((vr.2 k x).mpr ⟨kn, vx⟩)).2
           · have eq := h.1.eq_of_same_members k n ke
-            subst k
-            exact vf.1.2 n a x va vx ▸ wa
+            chaseₛ [vf.1]
         exact ⟨by balance [transfer] , by balance [transfer]⟩)⟩
   refine ⟨j, L, F, ij, jl, inj, fun t C tc => ?_, fun s B t C sb tc st => ?_⟩
   · balance via [decode ((edge t C).mp tc).2]

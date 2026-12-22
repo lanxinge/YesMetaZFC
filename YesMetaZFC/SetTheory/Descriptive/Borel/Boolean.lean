@@ -53,8 +53,7 @@ theoremₛ br_extend_l (hZF) {T R L N U A V a}
     (h) (ha : M.mem a T) (hna : ¬ M.mem a A)
     (hp : ∀ b, M.mem b T → Rd_entry_d b a R → M.mem b A) :
     ∃ C W, Br_part_d T R L N U C W ∧ M.mem a C := by
-  obtainₛ C, hC := ⟪A ∪ {a}⟫
-  obtainₛ W, hW' := ⟪b ∈ C | b ∈ V ∨ (b = a ∧ Br_step_d(T, R, L, N, U, V, a))⟫
+  letₛ W := ⟪b ∈ (A ∪ {a} as C) | b ∈ V ∨ (b = a ∧ Br_step_d(T, R, L, N, U, V, a))⟫ with hW'
   have hW b : M.mem b W ↔ M.mem b V ∨ (b = a ∧ Br_step_d T R L N U V a) :=
     (hW' b).trans
       ⟨And.right, fun h' => ⟨(hC b).mpr (h'.elim (fun hb => Or.inl (h.2.1 b hb)) (fun hb => Or.inr hb.1)), h'⟩⟩

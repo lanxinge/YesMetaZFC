@@ -48,8 +48,7 @@ variable (hZF : M.Models ZF)
 include hZF
 
 theoremₛ fn_set_l (ω X Y : M.Domain) : ∃ B, ∀ p, M.mem p B ↔ Fn_d I ω X Y p := by
-  obtainₛ P, hP := ⟪X × Y⟫ using I
-  obtainₛ B, hB := ⟪p ∈ 𝒫(P) | Fn_d(ω, X, Y, p)⟫ using I
+  letₛ B := ⟪p ∈ 𝒫((X × Y as P)) | Fn_d(ω, X, Y, p)⟫ using I
   refine ⟨B, fun p => (hB p).trans ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   intro a ha
   obtain_dep ⟨x, y, hxy⟩ := h.1.1.1 a ha
@@ -137,9 +136,7 @@ theoremₛ finite_avoid_l (hZFC : M.Models ZFC) {ω S} (hω : M.IsOmega ω) (hS 
     intro h
     exact hn ⟨i, hi, fun s hs hφ => h ⟨s, hs, hφ⟩⟩
   obtain_dep ⟨f, hf, he⟩ := uniformize_formula_l I hZFC φ ρ ht
-  have hi : M.IsSetInjectionFromTo I f ω S := ⟨hf, fun i j s his hjs =>
-    hu i j s (hf.input_mem_of_pairMember his) (hf.input_mem_of_pairMember hjs)
-      (hf.output_mem_of_pairMember his) (he i s his) (he j s hjs)⟩
+  have hi : M.IsSetInjectionFromTo I f ω S := by chaseₛ
   balance [ZF.omega_not_le_finite_l, models_zf_l, ZF.exists_compositionInjection] via [hS]
 
 end ZFC

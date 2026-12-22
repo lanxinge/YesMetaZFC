@@ -31,8 +31,7 @@ theoremₛ ZF.v_ordinal_subset_l (hZF : M.Models ZF) {α V} (hV : V_d I α V) : 
   exact (v_unfold_l I hZF hW b).mpr ⟨b, Z, hb, hZ, (sat b).mp (ih b hb) (ha.mem hb) Z hZ⟩
 
 theoremₛ ZF.v_ordinal_mem_l (hZF) {α β V} (hV : V_d I β V) (hαβ : M.mem α β) : M.mem α V := by
-  obtain_dep ⟨W, hW⟩ := v_exists_l I hZF ((v_ordinal_l I hV).mem hαβ)
-  exact (v_unfold_l I hZF hV α).mpr ⟨α, W, hαβ, hW, v_ordinal_subset_l I hZF hW⟩
+  balance [v_exists_l, v_ordinal_l, v_unfold_l, v_ordinal_subset_l]
 
 /-- 同一份实际历史中的每层方程；无需另造层级或比较两份递归。 -/
 private theoremₛ v_history_l {δ V} (hV : V_d I δ V) :

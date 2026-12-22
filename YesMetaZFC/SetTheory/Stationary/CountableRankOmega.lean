@@ -68,8 +68,7 @@ theoremₛ cr_rank_omega_point_l (hE : E.Models ZF)
       let φ : Formula 1 2 := KP.succ0_m (.bound 0) (.bound 1)
       have cl : φ.FreeClosed := KP.succ0_m_freeClosed _ _ rfl rfl
       have d := KP.succ0_delta_l (.bound (0 : Fin 2)) (.bound 1)
-      have hs := (delta0_image_l e inj full d σ).mpr
-        ((KP.succ0_sat_l hE.1 (image_env_l e σ) (.bound 0) (.bound 1)).mpr sv)
+      have hs : Formula.satisfies σ (KP.succ0_m (Term.bound 0) (Term.bound 1)) := by transferₛ from sv via e
       have ht := (cr_ground_elementary_l hZFC h φ cl σ τ (Fin.cases ir (fun _ => ip))).mp hs
       have he := (KP.succ0_sat_l hE.1 ν (.bound 0) (.bound 1)).mp
         ((rel.delta_l hZFC h tb td nb nd φ cl d τ ν (Fin.cases ry (fun _ => px))).mp ht)

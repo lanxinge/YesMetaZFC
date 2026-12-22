@@ -45,17 +45,13 @@ theoremₛ cf_cut_family_l (Z : M.Models ZF) {μ κ L F f}
     have hsub : M.MemberSubset B F := fun A ha => ((hB A).mp ha).1
     have gf := hg.isSetFunctionFromTo hf.1 hsub
     refine ⟨hsub, a, lf.output_mem_of_pairMember hia, g, ⟨gf.1, gf.2.1, ?_⟩, ?_⟩
-    · intro A hA
-      obtain ⟨_, j, hj, hAj⟩ := (hB A).mp hA
-      exact ⟨j, hj, (hg.2 A j).mpr ⟨hA, hAj⟩⟩
+    · chaseₛ
     · exact fun A B j ha hb => hf.2 A B j ((hg.2 A j).mp ha).2 ((hg.2 B j).mp hb).2
   · intro A hA
     obtain ⟨j, hj, hAj⟩ := hf.1.2.2 A hA
     obtain ⟨i, a, hia, hja⟩ := co j hj
     obtain ⟨B, _, hB⟩ := hC.2.2 i (lf.input_mem_of_pairMember hia)
     obtain ⟨b, hib, hb⟩ := (read i B).mp ((hc i B).mp hB).2
-    have he := lf.1.2 i a b hia hib
-    subst b
-    exact ⟨i, B, hB, (hb A).mpr ⟨hA, j, hja, hAj⟩⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.Combinatorics

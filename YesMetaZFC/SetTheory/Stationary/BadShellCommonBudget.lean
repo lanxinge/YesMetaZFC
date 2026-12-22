@@ -61,8 +61,7 @@ theoremₛ bh_budget_above_l (hZF : M.Models ZF) {ω δ V D a β}
     · obtain_dep ⟨S, hs⟩ := hs
       have cond : Ct_cond_d I ω V A := ⟨⟨hAV, U, S, hs.union_l I hZF hω, hs⟩,
         fun Z hZ => ((hA Z).mp hZ).2.1⟩
-      obtain_dep ⟨b, hb, hb', c, hc, hca, hcb⟩ := predense A cond
-      exact ⟨b, c, hb'.1.1, hc.1.1, fun _ _ => ⟨hb, hb', hc, hca, hcb⟩⟩
+      balance via [predense]
     · exact ⟨a, a, ha, ha, fun S hS => (hs ⟨S, hS⟩).elim⟩
   obtain_dep ⟨b, c, hb, hc, compatible⟩ := caseSplit
   obtain_dep ⟨J, hJ, ab, cb⟩ := v_joint_bound_l I hV ha hb
@@ -138,8 +137,7 @@ theoremₛ bh_common_budget_l (hZFC : M.Models ZFC) {ω δ V F A a}
         ∀ n D, M.PairMember I n D F → Bh_budget_window_d I ω β V D W := by
   let hZF := ZFC.models_zf_l hZFC
   have lim := hδ.isLimitOrdinal
-  let θ (β : M.Domain) : Env M 5 :=
-    ⟨Fin.cases F (Fin.cases a (Fin.cases β (Fin.cases V (fun _ => ω)))), fun _ => a⟩
+  let θ (β : M.Domain) := envₛ[F, a, β, V, ω]
   let ψ : BinarySchema 5 := {
     code := closedₛ .existsE (.conj (Formula.orderedPairMem 𝒞 (.bound 2) .newest (.bound 3))
       (.conj (.mem (.bound 5) (.bound 1)) (.existsE

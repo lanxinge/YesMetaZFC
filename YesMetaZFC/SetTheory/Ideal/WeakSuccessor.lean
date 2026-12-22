@@ -151,8 +151,7 @@ private theoremₛ il_append_l (kp : M.Models KP) {n m C F a}
     · exact ⟨n,s.predecessor_mem,a,aC,c⟩
   · intro i hi
     rcases (s i).mp hi with h | e
-    · obtain_dep ⟨x,hx,ix⟩ := f.2.1 i h
-      exact ⟨x,hx,(read i x).mpr (.inl ix)⟩
+    · chaseₛ
     · exact ⟨a,aC,(read i a).mpr (.inr ⟨kp.1.eq_of_same_members _ _ e,rfl⟩)⟩
   · intro i _ x hx y hy ix iy
     rcases (read i x).mp ix with e | ⟨i₁,e⟩ <;> rcases (read i y).mp iy with v | ⟨i₂,v⟩
@@ -255,9 +254,7 @@ theoremₛ il_descent_name_l (kp) (sep : Sep_schema_d M)
       intro f g nf ng
       have hn := ow.transitive l hl n (fF.bound_l nf).1
       rcases pred n hn with eq | ⟨k,hk,s⟩
-      · subst n
-        have e₁ := fF.2.2 z (fF.bound_l af).1 f (fF.bound_l nf).2 a (fF.bound_l af).2 nf af
-        balance [e₁.trans, fG.2.2, (fG.bound_l ag).1, (fG.bound_l ag).2, (fG.bound_l ng).2]
+      · chaseₛ
       · have kl := (ow.mem hl).transitive n (fF.bound_l nf).1 k s.predecessor_mem
         have km := (ow.mem hm).transitive n (fG.bound_l ng).1 k s.predecessor_mem
         obtain_dep ⟨x,_,kx⟩ := fF.2.1 k kl

@@ -105,9 +105,8 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   obtain ⟨A₀,b₀⟩ := baire_exists_l J ZL wL
   obtain_dep ⟨C,code⟩ := scode_exists_l J ZL wL
   obtain_dep ⟨Q,seq⟩ := ZF.fseq_space_exists_l J ZL wL A₀
-  obtainₛ T, labels := ⟪C × (k w)⟫ using J
-  obtainₛ J₀, prod := ⟪T × Q⟫ using J
-  have task : Cr_task_domain_d J (k w) A₀ J₀ := ⟨C,Q,T,code,seq,labels,prod⟩
+  letₛ J₀ := ⟪(C × (k w) as T) × Q⟫ using J with prod
+  have task : Cr_task_domain_d J (k w) A₀ J₀ := ⟨C,Q,T,code,seq,hT,prod⟩
   obtain_dep ⟨_,_,_,_,_,_,J₁,_,_,_,_,_,_,_,task',_,_,_,bp,_⟩ := sharp
   have dom {r : M.Domain} (h : M.mem r D) : M.mem r J₁ := ((bp r).mp h).1
   have ni : Function.Injective (Subtype.val : N.Domain → M.Domain) := fun _ _ eq => Subtype.ext eq
@@ -119,8 +118,7 @@ theoremₛ cr_good_shell_extension_l {ω χ α₀ X D Y B F κ V c R A α}
   have sign (r : L.Domain) (hr : L.mem r J₀) (s : Bool)
       (sq : if s then Cr_sharp_d ZL (k w) A₀ (k a) r else ¬ Cr_sharp_d ZL (k w) A₀ (k a) r) :
       if s then M.mem (j r) D else ¬ M.mem (j r) D := by
-    obtain_dep ⟨τ,nτ,τr⟩ := value_name_l r
-    obtain_dep ⟨S,τS,supp⟩ := nτ
+    obtain_dep ⟨τ, ⟨S,τS,supp⟩, τr⟩ := value_name_l r
     obtain_dep ⟨u,cu,_⟩ := zf_check_l N ZN (g.proper b hb).1 w
     obtain_dep ⟨v,cv,_⟩ := zf_check_l N ZN (g.proper b hb).1 a
     let ρ : Env N 3 := ⟨Fin.cases u (Fin.cases v (fun _ => τ)),fun _ => u⟩

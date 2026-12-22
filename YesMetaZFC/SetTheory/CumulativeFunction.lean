@@ -63,8 +63,7 @@ theoremₛ v_small_range_l {δ ν Z D F μ} (hcf : M.IsCofinality I ν δ)
   obtain_dep ⟨C, hc⟩ := v_exists_l I hZF (hδ.1.mem hβ)
   have values i x (hix : Rd_entry_d i x F) : M.mem x C := by
     obtain_dep ⟨α, _, hiα⟩ := hg.2.2 i (hf.input_mem_of_pairMember hix)
-    obtain_dep ⟨y, _, hiy, hy⟩ := ((spec i α).mp hiα).2
-    have hx : Rk_d I x α := hf.1.2 i y x hiy hix ▸ hy
+    have hx : Rk_d I x α := by chaseₛ
     exact (rk_mem_l I hZF hx hc).mpr ((bound α ((hS α).mpr ⟨i, hiα⟩)).elim
       (fun eq => eq.symm ▸ hγβ) (fun hαγ => (hδ.1.mem hβ).transitive γ hγβ α hαγ))
   have fc : M.IsSetFunctionFromTo I F D C := ⟨hf.1, hf.2.1,

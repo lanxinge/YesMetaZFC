@@ -51,8 +51,7 @@ theoremₛ fi_push_l (h) {D E f U} (fn : M.IsSetFunctionFromTo I f D E)
       · rintro ⟨xa, xb⟩
         obtain ⟨y, yt, xy⟩ := (ta x).mp xa
         obtain ⟨z, zc, xz⟩ := (cb x).mp xb
-        have e := fn.1.2 x y z xy xz
-        exact ⟨y, (hW y).mpr ⟨yt, e.symm ▸ zc⟩, xy⟩
+        chaseₛ
       · rintro ⟨y, yw, xy⟩
         exact ⟨(ta x).mpr ⟨y, ((hW y).mp yw).1, xy⟩, (cb x).mpr ⟨y, ((hW y).mp yw).2, xy⟩⟩
     exact ⟨W, (push W).mpr ⟨fun y hy => ((push T).mp ht).1 y ((hW y).mp hy).1, D', inter_mem_d hu au bu hD, pre⟩,

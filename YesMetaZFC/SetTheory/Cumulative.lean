@@ -51,10 +51,7 @@ namespace ZF
 /-- 对任意实际集合函数图，先前值域幂集之并都是模型内集合。 -/
 theoremₛ v_step_exists_l (hZF : M.Models ZF) {F δ} (hF : M.IsSetFunction I F) (hδ : M.IsDomainOf I δ F) :
     ∃ V, V_step_d I F V := by
-  obtainₛ A, hA := ⟪ranₛ(F)⟫
-  obtainₛ U, hU := ⟪⋃A⟫
-  obtainₛ P, hP := ⟪𝒫(U)⟫
-  obtainₛ V, hV := ⟪x ∈ P | ∃ β W, ⟨β, W⟩[_] ∈ F ∧ x ⊆ W⟫ using I
+  letₛ V := ⟪x ∈ (𝒫((⋃(ranₛ(F) as A) as U)) as P) | ∃ β W, ⟨β, W⟩[_] ∈ F ∧ x ⊆ W⟫ using I
   refine ⟨V, fun x => (hV x).trans ?_⟩
   refine ⟨And.right, fun ⟨β, W, hβ, hx⟩ => ⟨?_, β, W, hβ, hx⟩⟩
   exact (hP x).mpr (fun y hy => (hU y).mpr ⟨W, (hA W).mpr ⟨β, hβ⟩, hx y hy⟩)

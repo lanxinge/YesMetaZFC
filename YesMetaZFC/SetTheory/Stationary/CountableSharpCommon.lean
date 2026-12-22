@@ -229,8 +229,7 @@ theoremₛ cr_common_real_model_l (z : E.Models ZF) (e : M.Domain → E.Domain)
     · intro hx
       obtain ⟨p,_,rfl⟩ := (ifull B x).mp (sub x hx)
       exact ⟨p,hx,rfl⟩
-    · rintro ⟨p,hp,rfl⟩
-      exact hp
+    · chaseₛ
   obtain_dep ⟨l,li,lf,fix⟩ := cs_generic_image_l Z zF (product.order_l Z) gH i ii ifull htrace
   have lg a (ha : M.mem a W) := fix k kg a (acc.inv ha)
   have ln a (ha : M.mem a ω) := lg a (v_transitive_l I h.rank ω wW a ha)

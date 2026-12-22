@@ -66,8 +66,7 @@ theoremₛ ev_d_gt_omega_l (h) .. (hω hN)
 
 /-- 自然数函数图由可数积的子集编码。 -/
 theoremₛ ev_space_le_power_l (h) {ω N P} (hω hN) (hP : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I N P := by
-  obtainₛ X, hX := ⟪ω × ω⟫ using I
-  obtainₛ Q, hQ := ⟪𝒫(X)⟫
+  letₛ Q := ⟪𝒫((ω × ω as X))⟫ using I
   have ww : M.CardinalLessOrEqual I ω ω := ZF.exists_inclusionInjection h I (fun _ h => h)
   obtain ⟨k, hk⟩ := ZF.countable_product_l I h hω ww ww hX
   obtain ⟨g, hg⟩ := ZF.power_injection_l I h hQ hP hk

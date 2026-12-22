@@ -21,8 +21,7 @@ theoremₛ Cc_union_d.subset_of_step_l (Z : M.Models ZF) {ω P Q A N B} (hw : M.
     apply hw.induction (fun i => ∀ C, M.PairMember I i C Q → M.MemberSubset C B)
     · obtainₛ U, hU := ⟪i ∈ ω | ∀ C, ⟨i, C⟩[_] ∈ Q → C ⊆ B⟫ using I
       exact ⟨U, hU⟩
-    · intro z he C hC
-      exact hQ.1.2 z A C (hz z he) hC ▸ hAB
+    · chaseₛ
     · intro i hi ih j hji C hj
       balance [step, ih] via [hQ.2.2 i hi]
   intro x hx
@@ -34,8 +33,7 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
       (∀ e, (∀ x, ¬ M.mem x e) → M.PairMember I e A Q) ∧
       (∀ i j B C, M.SuccessorOf j i → M.PairMember I i B Q → M.PairMember I j C Q → Fc_step_d I ω T K B C) ∧
       Cc_union_d I Q N ∧ Fc_hull_d I ω X T K A N := by
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ G, hG, hg := ⟪B ∈ P ↦ C ∈ P | Fc_step_d(ω, T, K, B, C)⟫ using I
+  letₛ G := ⟪B ∈ (𝒫(X) as P) ↦ C ∈ P | Fc_step_d(ω, T, K, B, C)⟫ using I with hG, hg
   case total => exact fun B hB => (ZF.fc_step_exists_l I hZF hK ((hP B).mp hB)).elim fun C hC => ⟨C, hC.1⟩
   case unique => exact fun B _ C E hC hE => hZF.1.eq_of_same_members C E (fun x => (hC x).trans (hE x).symm)
   case bound =>
@@ -46,8 +44,7 @@ theoremₛ ZF.fc_hull_chain_l (hZF) {ω X T D K A} (hω)
       Fc_step_d I ω T K B C := ((hg B C).mp (hs i j B C hij hi hj)).2
   have mono := ZF.cc_increasing_of_successor_l I hZF hω hQ
     (fun i j B C hij hi hj x hx => (step i j B C hij hi hj x).mpr (Or.inl hx))
-  obtainₛ R, hR := ⟪ranₛ(Q)⟫
-  obtainₛ N, hN := ⟪⋃R⟫
+  letₛ N := ⟪⋃(ranₛ(Q) as R)⟫
   have hu : Cc_union_d I Q N := fun x => (hN x).trans
     ⟨fun ⟨B, hB, hx⟩ => (hR B).mp hB |>.elim fun i hi => ⟨i, B, hi, hx⟩,
       fun ⟨i, B, hi, hx⟩ => ⟨B, (hR B).mpr ⟨i, hi⟩, hx⟩⟩

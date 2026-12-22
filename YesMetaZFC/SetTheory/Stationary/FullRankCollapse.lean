@@ -33,8 +33,7 @@ theoremₛ fe_rank_collapse_l (above : M.mem ω m) (regular : M.IsRegularCardina
   have limit := regular.isLimitOrdinal
   obtain_dep ⟨F,fn,read⟩ := ft_rank_table_exists_l hZFC hω above regular strong rank carrier
   obtain_dep ⟨T,fnT,readT⟩ := fo_table_exists_l Z limit rank
-  have wf := fe_quotient_wf_l hZFC hω limit rank carrier order generic hE e inj full quot fn read fnT readT
-    above regular strong cofinal
+  haveₛ wf := fe_quotient_wf_l via []
   exact ⟨wf,wc_collapse_l (ZF.modelsKP hE) (ZF.separates_l hE) wf⟩
 
 /-- 全部构造在真实名字商扩张中实现，输出真正的传递坍塌集合与坍塌图。 -/

@@ -69,8 +69,7 @@ theorem eq_of_equinumerous {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
     hSame | hκμ | hμκ
   · exact hSame
   · exact False.elim <| hμ.2 κ hκμ hEquinumerous
-  · exact False.elim <| hκ.2 μ hμκ <|
-      hEquinumerous.symm hZF 𝕀
+  · balance [False.elim, hκ.2, hEquinumerous.symm]
 end IsCardinal
 namespace IsCardinalOf
 /-- 同一集合的两个基数见证相等。 -/

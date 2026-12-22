@@ -59,13 +59,7 @@ private theoremₛ countable_subset_bounded_l {M : Structure.{u}} (hZF : M.Model
     letₛ ran := ⟪ranₛ(s)⟫ with hran
     obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hωκ hs hran).exists_bound
     refine ⟨hκ.isCardinal.1, hCκ, b, hbκ, fun c hcC => hb c ((hran c).mpr ?_)⟩
-    obtain_dep ⟨n, hnω, hcn⟩ := hinj.1.2.2 c hcC
-    obtain_dep ⟨c', hc'κ, hnc'⟩ := hs.2.2 n hnω
-    have hcc' : c' = c := by
-      rcases ((hsread n c').mp hnc').2 with h | h
-      · balance [hinj.2, h.2]
-      · exact False.elim (h.1 ⟨c, hcC, hcn⟩)
-    exact ⟨n, hcc' ▸ hnc'⟩
+    chaseₛ
   · obtain_dep ⟨o, ho, hoω⟩ := hω.1.1
     exact ⟨hκ.isCardinal.1, hCκ, o, hκ.isCardinal.1.transitive ω hωκ o hoω,
       fun c hcC => False.elim (hne ⟨c, hcC⟩)⟩
@@ -132,13 +126,11 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
       ⟨hseqE.2.1.1.1.2.1, hseqE.2.1.1.1.2.2, fun i hi => by
         obtain_dep ⟨v, hiv⟩ := (hseqE.2.1.1.1.2.2 i).mp hi
         exact ⟨v, hseqE.2.2.2 i hi v hiv, hiv⟩⟩
-    obtain_dep ⟨P, K, hP, hK, hKcov⟩ := ccc_fn_cover_l O hZFC hU hc hb e hi he hv
-      (fn0_of_function_l hEKP hseqFn)
+    obtain_dep ⟨P, K, hP, hK, hKcov⟩ := fillₛ ccc_fn_cover_l via [fn0_of_function_l hEKP hseqFn]
     obtain_dep ⟨K_int, hK_int, readK⟩ := fn0_to_interp_l I hZF hK
     have hKSeq : M.IsSequenceOfLength I K_int δ :=
       ⟨hκ.isCardinal.1.mem hδκ, hK_int.1, hK_int.2.1⟩
-    letₛ ranK := ⟪ranₛ(K_int)⟫ with hranK
-    letₛ U_K := ⟪⋃ranK⟫ with hU_K
+    letₛ U_K := ⟪⋃(ranₛ(K_int) as ranK)⟫
     have hEachBnd : ∀ i, M.mem i δ → ∀ C, M.PairMember I i C K_int →
         M.IsBoundedSubsetOfOrdinal C κ := fun i hiδ C hiC => by
       have hiC0 := (readK i C).mp hiC
@@ -154,8 +146,7 @@ theoremₛ ccc_regular_cardinal_l {M : Structure.{u}} {B R z : M.Domain}
     obtain ⟨i, hiδ, rfl⟩ := (he δ i_E).mp hiδE
     obtain_dep ⟨C, _, hiC⟩ := hK.2.1 i hiδ
     have hi_E0 : Rd_entry_d (e i) v seqE := by
-      obtain_dep ⟨p, hp, hpi⟩ := hi_E
-      exact ⟨p, hp, hpi⟩
+      balance via [hi_E]
     have hvC := (hKcov i C hiδ hiC).2 v hi_E0
     obtain ⟨v₀, hv₀C, rfl⟩ := (he C v).mp hvC
     have hv₀UK : M.mem v₀ U_K := (hU_K v₀).mpr ⟨C, (hranK C).mpr ⟨i, (readK i C).mpr hiC⟩, hv₀C⟩

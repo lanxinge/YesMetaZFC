@@ -9,7 +9,29 @@ import YesMetaZFC.SetTheory.InnerModel.Jensen.Definable
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHull
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateOrderMacro
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateChoice
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWeakPreimage
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateGradeLink
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateMeasuredRange
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateFinitePreimage
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateClubMap
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSkolemClosure
+import YesMetaZFC.SetTheory.InnerModel.Rudimentary.Evaluation
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptability
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLevelSize
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateWitnessChain
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRowApproximation
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateCutHeight
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateHereditaryInterpretation
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAppendReading
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateQuotientSubsets
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSuccessorTest
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateRelationReduct
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSmallRelation
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateImageUnion
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAmenableImage
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateLayerReading
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateAcceptanceImage
+import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicatePrefixType
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProjectum
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateSigmaLimit
 import YesMetaZFC.SetTheory.InnerModel.Jensen.PredicateProofCodeLimit
@@ -25,6 +47,7 @@ import YesMetaZFC.SetTheory.InnerModel.DoddJensen.LowerCode
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureRegularity
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureIterableCopy
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoreSeedChoice
+import YesMetaZFC.SetTheory.InnerModel.DoddJensen.MeasureShiftBasis
 import YesMetaZFC.SetTheory.InnerModel.DoddJensen.CoveringSuccessor
 import YesMetaZFC.SetTheory.InnerModel.OD
 import YesMetaZFC.SetTheory.InnerModel.HOD
@@ -56,11 +79,37 @@ OD 与 HOD 均具有实际 Σ₂ 证书；OD 的唯一最小序数代表导出�
 HOD[A] 的有界序数关系呈现与总坍塌已构造。弱齐性力迫的 HOD/HOD[A] 比较
 另由 Model.Forcing.Internal.Homogeneous.HOD 导出；具体边界和待建内容见 InnerModel/README.md。
 相对 Jensen 层级在 KPi 上构造；任意传递基集的并类在 ZF 上满足原 ZF。
+在 ZF 中，非空旧层可在宏后继内单射到自己的序数高度，进而对任意谓词得到层大小的基数界。
+纯 Jensen 层的逐步可接受性、内部后继基数层的 ZFC⁻ 及其遗传大小刻画均在原模型中证明。
+相干的共尾有界嵌入保持极限层的可接受性，并把层内基数送到目标的层内基数。
+额外的可截取谓词有唯一的可截取像，原图对扩张语言仍为 Σ₁ 初等。
+极限层中所有集合的像之并恰是以层号像的上确界为指标的目标层。
+首次新增序数子集以前的层具有低子集一致性。可顺从见证给出的共尾部分图可逐段读回，
+在旧高度上得到每个真初段都在旧层中的短闭无界集。
 集合谓词的 J[A] 层在 KPi 上有实际 Σ₁ 定义；ZF 中任意可定义类谓词的对应层级
 由内部超限历史给出，各层可用该层上的谓词截断重建，层并包含全部序数并保存谓词迹。
 宏后继是内部有限微后继的并，微后继沿带谓词初等图保持。任意基数界内的种子
 都有实际的带谓词初等壳，传递坍塌保持谓词迹、rudimentary 闭性和内部初等性。
-谓词属于原层时，ja_step_def_iff_l 由内部名字消去刻画宏后继新增的可定义子集。
+保留非空成员和生成证书的相对闭集也满足弱凝聚。层内的无限序数编号界在基本运算扩张下保持。
+当谓词是原层的任意子集时，ja_step_def_iff_l 由内部名字消去刻画宏后继新增的可定义子集。
+Ra_append_d.def_iff_l 还处理接在载体高度处的整条新行。
+ja_first_test_l 在实际宏后继中取首次检出缺失截面的测试图。
+纯理论另按完整低阶理论和 Σ₁ 矩阵递推。Ra_def_subset_d.project_l 从载体外的
+可定义子集找到首个理论缺失级。Rth_table_d.recoded_l 逐槽翻译全部输入，
+Rth_drop_d.previous_l 由旧层的序数编号推出所有较低级投射均不低于旧高度。
+`Rth_drop_d.club_or_cut_l` 从高度处的缺失表得到短 club 或第零级的一份缺失谓词迹。
+`Rth_level_d.closed_master_l` 构造带高参数主码的旧层，并在无此 club 时证明其内部分离。
+若第零级的 κ 理论完整，`Rnm_diagram_d.subset_l` 可沿单值名字解释搬运整个内部定义。
+`Ra_power_cut_d.sigma_l` 给出任意固定旧参数域上的单值 Σ₁ 定义的共同界或短 club。
+`Ra_pr1_d.pure_l` 证明第一投射严格高于 ω 时与首行纯投射相等。
+在有界关系谓词下，`Ra_first_power_d.reduct_l` 从标准参数构造真实的第一归约。
+若尚无短 club，则同一个缺失集合的定义可以搬到带原子图的投射层。
+`Ra_power_cut_d.witness_hull_l` 在任一可截取扩张上产生低序数有界的见证壳或短 club。
+`Rth_positive_d.recover_l` 提升该壳并反射整张第二行理论。
+`Rwc_model_d.reduce_l` 在全部内部有限次数上归纳，将可定义的缺失子集化为一次严格的第一投射。
+`Ra_first_power_d.club_l` 对支撑在旧序数上的关系谓词证明首个新子集给出短 club。
+`ja_relation_approach_l` 在正则顶层中统一选出闭点，能被 κ 编号的闭点均可逼近。
+`ja_relation_number_l` 允许相应的满射来自整个 J[A] 中任意一层。
 无带可测基数的真类内模型时，`dj_cover_l` 给出任意不可数基数大小的 Dodd–Jensen 单份覆盖。
 `Dj_core_d.cover_l` 允许输入为任一 K 集合的外部子集，大小界在背景宇宙中计算。
 正则情形从同一最小反例出发。固定谓词提升排除小底集，普通短鼠的同长复制给出商的良基性。

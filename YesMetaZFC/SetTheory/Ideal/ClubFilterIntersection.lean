@@ -36,11 +36,7 @@ theoremₛ oc_filter_small_inter_l (Z : M.Models ZFC) {ω κ δ F P}
   obtain_dep ⟨C, hC, common⟩ := oc_small_inter_club_l I z hw wκ reg dκ (fn0_of_function_l k fG)
     fun i B ib => ((sat i B).mp (cols i B ib)).1
   refine ⟨C, hC, fun i A ia x hx => ?_⟩
-  have hi := (fn.bound_l ia).1
-  obtain_dep ⟨B, _, ib⟩ := fG.2.2 i hi
-  obtain_dep ⟨_, A', ia', ba⟩ := (sat i B).mp (cols i B ib)
-  have eq := (fn0_function_l k fn).1.2 i A' A ia' ia
-  exact eq ▸ ba x (((common x).mp hx).2 i B ib)
+  chaseₛ [fG.2]
 
 /-- 小指标集不必本身是序数，实际良序枚举把它化为短序列。 -/
 theoremₛ oc_filter_indexed_inter_l (Z) {ω κ δ A F P}

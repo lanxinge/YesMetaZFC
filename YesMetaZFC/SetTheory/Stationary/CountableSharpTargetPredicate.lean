@@ -369,10 +369,8 @@ theoremₛ cr_woodin_target_l {ω δ X θ V₀ Q T z b}
       g.ground_pull_l (ZF.modelsKP ZM₂) Z.1 Subtype.val i₁ f₁
     have f₂ (a : N₂.Domain) y : M.mem y a.val ↔ ∃ v : N₂.Domain, N₂.mem v a ∧ v.val = y := by
       constructor
-      · intro h
-        exact ⟨⟨y,strong.transitive a.val a.property y h⟩,h,rfl⟩
-      · rintro ⟨v,h,rfl⟩
-        exact h
+      · chaseₛ
+      · chaseₛ
     have GN₂ : Generic_d N₂ Q' T' z' (G ∘ Subtype.val) :=
       g.ground_pull_l (ZF.modelsKP ZN₂) Z.1 Subtype.val ni f₂
     obtain_dep ⟨u,ui,ue,uv,us⟩ := @em_lift_same_l M₂ M₀ ZM₂ ZM id m₂ Q₀ T₀ z₀' Q₀ T₀ z₀'

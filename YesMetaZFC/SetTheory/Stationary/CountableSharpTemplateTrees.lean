@@ -49,8 +49,7 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
   let Z := ZFC.models_zf_l CM
   let kp := ZF.modelsKP Z
   let I := kp_pair_l kp
-  obtainₛ A, pow := ⟪𝒫(F)⟫
-  obtainₛ B', prod := ⟪A × A⟫ using I
+  letₛ B' := ⟪(𝒫(F) as A) × A⟫ using I with prod
   let ρ : Env M 13 := ⟨fun i => [ω,B,L,F,H,Q,T,S,o,d,n,E,D].get i,fun _ => ω⟩
   let φ : BinarySchema 13 := {
     code := closedₛ cr_task_pair_m (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)
@@ -63,16 +62,14 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
     obtain_dep ⟨V,tr,pull⟩ := tp_prefix_pull_l Z hm words space pos
     obtain_dep ⟨U,sr,pull'⟩ := tp_prefix_pull_l Z hm words space neg
     obtain_dep ⟨p,vp⟩ := I.total V U
-    exact ⟨p,(prod p).mpr ⟨V,(pow V).mpr tr.1,U,(pow U).mpr sr.1,vp⟩,(sat c p).mpr
+    exact ⟨p,(prod p).mpr ⟨V,(hA V).mpr tr.1,U,(hA U).mpr sr.1,vp⟩,(sat c p).mpr
       ⟨V,U,e,f,h,vp,ec,fn0_of_function_l kp ff,fun x y => (read x y).trans (and_congr_right fun _ =>
         (rc_map_code_iff_l Z idx.slots).symm),⟨fn0_of_function_l kp hm.function,hm.length,hm.mono⟩,
           eval,tr,sr,pull,pull'⟩⟩)
   obtain_dep ⟨g,left⟩ := tp_left_l I Z prod
   obtain_dep ⟨J₀,f₀,left₀⟩ := ZF.fseq_compose_l I Z left.1 fJ
   obtain_dep ⟨J₁,f₁,right₁⟩ := tp_right_l I Z prod fJ
-  obtainₛ W₀, range₀ := ⟪ranₛ(J₀)⟫
-  obtainₛ W₁, range₁ := ⟪ranₛ(J₁)⟫
-  obtainₛ W, un := ⟪W₀ ∪ W₁⟫
+  letₛ W := ⟪(ranₛ(J₀) as W₀) ∪ (ranₛ(J₁) as W₁)⟫ with un
   have bound : M.CardinalLessOrEqual I X ω := ⟨E,idx.fixed⟩
   have small {J W} (fn : M.IsSetFunctionFromTo I J X A) (ran : M.IsRangeOf I W J) : M.CardinalLessOrEqual I W ω := by
     have fr := fn0_function_l kp ((fn0_of_function_l kp fn).retarget_l (fun _ y xy => (ran y).mpr ⟨_,xy⟩))
@@ -84,15 +81,15 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
     ⟨(left₀.2 c a).mpr ⟨p,cp,(left.2 p a).mpr ⟨fJ.output_mem_of_pairMember cp,b,ab⟩⟩,
       (right₁ c b).mpr ⟨p,a,cp,ab⟩⟩
   have pref {h} (p : Cr_prefix_d ω L h) : Pf_map_d I ω L h := ⟨fn0_function_l kp p.1,p.2.1,p.2.2⟩
-  refine ⟨W,ZF.countable_union_two_l I Z ba.1 (small f₀ range₀) (small f₁ range₁) un,?_,?_⟩
+  refine ⟨W,ZF.countable_union_two_l I Z ba.1 (small f₀ hW₀) (small f₁ hW₁) un,?_,?_⟩
   · intro u hu
     rcases (un u).mp hu with left | right
-    · obtain_dep ⟨c,cu⟩ := (range₀ u).mp left
+    · obtain_dep ⟨c,cu⟩ := (hW₀ u).mp left
       obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c (f₀.input_mem_of_pairMember cu)
       obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,tree,_,pull,_⟩ := pick c p cp
       have eq := f₀.1.2 c V u (legs cp vu).1 cu
       exact ⟨h,pref pf,eq ▸ tree,.inl (eq ▸ pull)⟩
-    · obtain_dep ⟨c,cu⟩ := (range₁ u).mp right
+    · obtain_dep ⟨c,cu⟩ := (hW₁ u).mp right
       obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c (f₁.input_mem_of_pairMember cu)
       obtain_dep ⟨V,U,e,f,h,vu,_,_,_,pf,_,_,tree,_,pull⟩ := pick c p cp
       have eq := f₁.1.2 c U u (legs cp vu).2 cu
@@ -101,7 +98,7 @@ theoremₛ cr_task_family_l (CM : M.Models ZFC)
     obtain_dep ⟨p,_,cp⟩ := fJ.2.2 c cx
     obtain_dep ⟨V,U,e,f,h,vu,ec,ff,read,pf,eval,tv,tu,vT,uS⟩ := pick c p cp
     obtain_dep ⟨cv,cu⟩ := legs cp vu
-    exact_pack ⟨V,U,e,f,h,(un V).mpr (.inl ((range₀ V).mpr ⟨c,cv⟩)),(un U).mpr (.inr ((range₁ U).mpr ⟨c,cu⟩)),
+    exact_pack ⟨V,U,e,f,h,(un V).mpr (.inl ((hW₀ V).mpr ⟨c,cv⟩)),(un U).mpr (.inr ((hW₁ U).mpr ⟨c,cu⟩)),
       ec,fn0_function_l kp ff,fun x y => (read x y).trans (and_congr_right fun _ => rc_map_code_iff_l Z idx.slots),
       pref pf,eval,tv,tu,vT,uS⟩
 

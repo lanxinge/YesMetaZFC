@@ -97,8 +97,7 @@ theoremₛ row_index_l (hZF : M.Models ZF) {ω J i} (hJ : Npair_d I ω J) (hi : 
   obtainₛ (point) E, he, eqn := ⟪j ∈ ω ↦ k ∈ ω | Np_d(J, i, j, k)⟫ using I
   case value =>
     intro j hj
-    obtain_dep ⟨k, hk, h⟩ := np_total_l I hJ hi hj
-    exact ⟨k, hk, h, fun _ p => np_unique_l I hJ h p⟩
+    balance [np_unique_l] via [np_total_l I hJ hi hj]
   exact ⟨E, he, fun j k => (eqn j k).trans
     ⟨And.right, fun h => ⟨(np_type_l I hJ h).2.1, h⟩⟩⟩
 
@@ -207,8 +206,7 @@ theoremₛ array_diag_l (hZF) {ω A B J} (hB)
     exact ⟨k, hik, (hr.2 k v).mpr ⟨j, (ee k j).mpr ⟨hk, ⟨i, hik⟩⟩, hjv⟩⟩
   · rintro ⟨k, hik, hkv⟩
     obtain_dep ⟨j', hkj, hjv⟩ := (hr.2 k v).mp hkv
-    obtain_dep ⟨i', hij'⟩ := ((ee k j').mp hkj).2
-    exact (np_injective_l I hJ hij' hik).2 ▸ hjv
+    chaseₛ
 
 theoremₛ row_mem_l (hZF) {ω B J i w x} (hB hJ)
     (hi : M.mem i ω) (hw : M.mem w B) (h : Row_d I J i w x) : M.mem x B := by

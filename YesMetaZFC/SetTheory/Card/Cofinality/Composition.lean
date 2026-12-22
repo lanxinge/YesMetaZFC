@@ -120,8 +120,7 @@ private theorem cofinal_composition_core_l
       obtain_dep ⟨i, hiv⟩ := (hcompRange cv).mp hcvR
       balance [hα.1.transitive, hCompFun.output_mem_of_pairMember]
   refine ⟨hCompOrd, ⟨hα.1, hCompOrd, compRange, hcompRange, hCompUnion⟩, ?_⟩
-  intro _ _ _ hv
-  balance [hCompFun.output_mem_of_pairMember]
+  chaseₛ
 /--
 若 `inner` 在 `length` 中共尾，而 `outer` 在 `α` 中共尾，则函数复合
 `outer ∘ inner` 仍在 `α` 中共尾。
@@ -175,9 +174,8 @@ theoremₛ exists_composition
   letₛ composition := ⟪outer ∘ inner⟫ via hInner.isSetFunctionFromTo, hOuter.isSetFunctionFromTo
     with hCompositionFunction, hCompositionPairs
   obtain_dep ⟨hCompOrd, hCompLim, hVal⟩ :=
-    Structure.IsCofinalOrdinalSequence.cofinal_composition_core_l hZF 𝕀 hOuter.isLimitOrdinal
-      hOuter.isSetFunctionFromTo hOuter.isLimit hOuter.isNondecreasing.2
-      hInner hCompositionFunction hCompositionPairs
+    (fillₛ Structure.IsCofinalOrdinalSequence.cofinal_composition_core_l via
+      [hOuter.isLimitOrdinal, hOuter.isSetFunctionFromTo, hOuter.isLimit, hOuter.isNondecreasing.2])
   refine ⟨composition, hOuter.isLimitOrdinal,
     ⟨hCompOrd, fun left _ right _ _ leftValue rightValue hLeftVal hRightVal => ?_⟩, hCompLim, hVal⟩
   obtain_dep ⟨_, _, _, _⟩ := (hCompositionPairs left leftValue).mp hLeftVal

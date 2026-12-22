@@ -75,8 +75,7 @@ theoremₛ Cg_tail_win_d.extend_l .. {ω X F J B W σ n s t a}
   rcases (hω.isOrdinal (ZF.modelsKP hZF)).compare_eq_l hZF.1 hi hn with eq | lt | gt
   · subst i
     have eh := hr.eq hZF.1 sf
-    have ev := ff.1.2 n v a hv last
-    exact eh.symm ▸ ev.symm ▸ move turn
+    chaseₛ
   · obtain_dep ⟨x, _, hsx⟩ := fs.2.2 i lt
     have hhx : Rd_entry_d i x h := hsx.elim fun p hp => ⟨p, hp.1, sh p hp.2⟩
     exact (KP.mem_irrefl_d (ZF.modelsKP hZF) i ((hr.2 i x).mp hhx).1).elim

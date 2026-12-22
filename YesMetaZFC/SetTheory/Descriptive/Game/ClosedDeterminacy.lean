@@ -423,8 +423,7 @@ theoremₛ cg_tail_play_l {ι} {ω X F J σ n s a} (hω : M.IsOmega ω)
     have fg₀ := fn0_of_function_l (ZF.modelsKP hZF) fg
     have total : ∃ v, φ.denote ρ g v := by
       by_cases hin : M.mem i n
-      · obtain_dep ⟨v, _, hv⟩ := fs.2.2 i hin
-        exact ⟨v, (sat g v).mpr ⟨i, hi, fg₀, Or.inl ⟨hin, hv⟩⟩⟩
+      · chaseₛ
       · by_cases hij : P i
         · exact ⟨a, (sat g a).mpr ⟨i, hi, fg₀, Or.inr ⟨hin, Or.inr ⟨hij, rfl⟩⟩⟩⟩
         · obtain_dep ⟨v, _, hv⟩ := strategy.2.1 g ((space g).mpr ⟨i, hi, fg⟩)
@@ -522,10 +521,8 @@ theoremₛ cg_battle_l {ω X F J σ τ} (hw : M.IsOmega ω)
     have hg := (space g).mpr ⟨i, hi, fg⟩
     have total : ∃ v, φ.denote ρ g v := by
       by_cases turn : M.mem i J
-      · obtain_dep ⟨v, _, hv⟩ := hs.2.1 g hg
-        exact ⟨v, (sat g v).mpr ⟨i, hi, fg₀, Or.inl ⟨turn, hv⟩⟩⟩
-      · obtain_dep ⟨v, _, hv⟩ := ht.2.1 g hg
-        exact ⟨v, (sat g v).mpr ⟨i, hi, fg₀, Or.inr ⟨turn, hv⟩⟩⟩
+      · chaseₛ
+      · chaseₛ
     obtain_dep ⟨v, hv⟩ := total
     refine ⟨v, hv, fun w hw => ?_⟩
     obtain_dep ⟨k, _, fk, hk⟩ := (sat g v).mp hv
@@ -675,11 +672,7 @@ theoremₛ cg_glue_l {ω X F J B W Z s n a K} (hω : M.IsOmega ω)
   have play := follows i hi turn h hr (fun p hp => th p (st p hp)) v hv
   rcases ((read h v).mp play).2 with ⟨no, _⟩ | ⟨y, υ, hny, hυ, move⟩
   · exact (no ⟨x, hnx⟩).elim
-  · have fh := hr.isSetFunctionFromTo ff (hω.transitive (ZF.modelsKP hZF) i hi)
-    have eq := fh.1.2 n x y hnx hny
-    subst y
-    have eq := table.1.2 x τ υ hτ hυ
-    exact eq.symm ▸ move
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive
 

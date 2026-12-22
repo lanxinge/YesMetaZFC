@@ -104,8 +104,7 @@ theoremₛ ad_axiom_sat_l {M : Structure.{u}} (hKP : M.Models KP) :
   · intro h
     obtain ⟨x⟩ := M.nonempty
     exact (Descriptive.ad_sat_l (InnerModel.kp_pair_l hKP) hKP.1 ⟨Fin.elim0, fun _ => x⟩).mp (h (fun _ => x))
-  · intro h f
-    balance [Iff.mpr, Descriptive.ad_sat_l, hKP.1]
+  · balance [Iff.mpr, Descriptive.ad_sat_l, hKP.1]
 
 end YesMetaZFC.SetTheory
 
@@ -210,12 +209,10 @@ theoremₛ gm_shift_l {ω A F z a σ} (hw : M.IsOmega ω) (hz : ∀ x, ¬ M.mem 
     refine ⟨t, ?_, ct, ?_⟩
     · obtain_dep ⟨k, hk, _, ft⟩ := cons_type_l I hZF hw hz ha hn fs ct
       exact (space t).mpr ⟨k, hk, ft⟩
-    · intro _ hu
-      exact cons_unique_l I hZF.1 ct hu
+    · balance [cons_unique_l, hZF.1]
   obtainₛ τ, fτ, values := ⟪σ ∘ C⟫ via fc, strategy
   refine ⟨τ, fτ, fun s v => (values s v).trans (and_congr_right fun hs => ?_)⟩
-  exact exists_congr fun t => and_congr_left fun _ => ((graph s t).trans
-    (⟨And.right, fun h => ⟨hs, h⟩⟩))
+  chaseₛ
 
 theoremₛ gm_shift_follows_l {b} {ω A F z a σ τ f g}
     (hw hz ha)

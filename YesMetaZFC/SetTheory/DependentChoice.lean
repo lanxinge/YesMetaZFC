@@ -34,16 +34,14 @@ theoremₛ uniformize_l (hZFC : M.Models ZFC) {X Y R}
     obtain_dep ⟨a, _, _, hu⟩ := hC T (fun w hw => ((hT w).mp hw).1) ⟨y, hy⟩
     balance [Eq.trans, hu, (hu z hz hcz).symm]
   refine ⟨F, hF, fun x y hxy => ?_⟩
-  obtain_dep ⟨T, hT, hy, _⟩ := ((he x y).mp hxy).2
-  exact ((hT y).mp hy).2
+  chaseₛ
 
 /-- 对实际二元公式直接构造内部选择函数，目标界由调用处给出的集合承载。 -/
 theoremₛ uniformize_formula_l (hZFC) {n} (φ : BinarySchema n) (ρ : Env M n)
     {X Y} (ht : ∀ x, M.mem x X → ∃ y, M.mem y Y ∧ φ.denote ρ x y) :
     ∃ F, M.IsSetFunctionFromTo I F X Y ∧ ∀ x y, M.PairMember I x y F → φ.denote ρ x y := by
   let hZF := models_zf_l hZFC
-  obtainₛ P, hP := ⟪{X, Y}⟫
-  obtainₛ W, hW := ⟪⋃P⟫
+  letₛ W := ⟪⋃({X, Y} as P)⟫
   have hx x (hx : M.mem x X) : M.mem x W := (hW x).mpr ⟨X, (hP X).mpr (Or.inl rfl), hx⟩
   have hy y (hy : M.mem y Y) : M.mem y W := (hW y).mpr ⟨Y, (hP Y).mpr (Or.inr rfl), hy⟩
   obtain_dep ⟨R, _, hr⟩ := ZF.exists_setRelationOn_of_denote hZF I φ ρ W
@@ -124,21 +122,15 @@ theoremₛ iterate_l (hZF : M.Models ZF) {ω X F a} (hω : M.IsOmega ω)
     apply hω.induction (fun i => ∀ x, M.PairMember I i x g → M.mem x X)
     · obtainₛ T, hT := ⟪i ∈ ω | ∀ y, ⟨i, y⟩[_] ∈ g → y ∈ X⟫ using I
       exact ⟨T, hT⟩
-    · intro e he x hx
-      exact hz e he x hx ▸ ha
-    · intro i hi ih j hij y hy
-      balance [hF.output_mem_of_pairMember, hs, ih] via [(hg.1.2.2 i).mp hi]
+    · chaseₛ
+    · chaseₛ [hg.1.2]
   refine ⟨g, ⟨hg.1.2.1, hg.1.2.2, fun i hi => ?_⟩, ?_, ?_⟩
-  · obtain_dep ⟨x, hx⟩ := (hg.1.2.2 i).mp hi
-    exact ⟨x, htarget i hi x hx, hx⟩
+  · chaseₛ [hg.1.2]
   · intro e he
     obtain_dep ⟨e', he', heω⟩ := hω.1.1
     have heq : e' = e := hZF.1.eq_of_same_members e' e (fun x => iff_of_false (he' x) (he x))
-    subst e'
-    obtain_dep ⟨x, hx⟩ := (hg.1.2.2 e).mp heω
-    exact hz e he x hx ▸ hx
-  · intro i j x y hij hx hy
-    exact hs i j x y hij hx hy (htarget i ((hg.1.2.2 i).mpr ⟨x, hx⟩) x hx)
+    chaseₛ [hg.1.2]
+  · chaseₛ [hg.1.2]
 
 /-- 原 ZFC 对任意内部全定义关系证明依赖选择，不需要额外 DC 合同。 -/
 theoremₛ dependent_choice_l (hZFC) {ω X R a}

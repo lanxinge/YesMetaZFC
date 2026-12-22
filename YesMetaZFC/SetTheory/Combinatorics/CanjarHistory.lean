@@ -82,8 +82,7 @@ theoremₛ ev_cof_filter_union_l (h) .. (init : IsFilter_d ω Seed)
     (proper : Proper_d Seed) (free : Ev_free_d I ω Seed)
     (seq) :
     ∃ p, IsFilter_d ω p ∧ Proper_d p ∧ Ev_free_d I ω p ∧ Ev_cof_filter_union_d I F Seed p := by
-  obtainₛ P, hP := ⟪𝒫(ω)⟫
-  obtainₛ p, hp := ⟪T ∈ P | Ev_cof_filter_at_d(F, Seed, T)⟫ using I
+  letₛ p := ⟪T ∈ (𝒫(ω) as P) | Ev_cof_filter_at_d(F, Seed, T)⟫ using I
   have read : Ev_cof_filter_union_d I F Seed p := fun T => by
     refine (hp T).trans ⟨And.right, fun data => ⟨?_, data⟩⟩
     exact (hP T).mpr (data.elim (init.1 T) (fun ⟨i, q, B, g, row, tq⟩ => (ev_cof_read_l I h seq row).filter.1 T tq))

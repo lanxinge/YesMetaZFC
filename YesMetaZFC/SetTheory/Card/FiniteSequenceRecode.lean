@@ -84,10 +84,8 @@ theoremₛ ZF.fseq_recode_l (hZF) {ω X Y A B f} (hw : M.IsOmega ω)
   · obtain_dep ⟨n, hn, fq⟩ := (sb q).mp hq
     obtain_dep ⟨p, fp, lift⟩ := ZF.fseq_lift_l I hZF hw hf.2 hn fq
     have pq : Fseq_recode_d I f p q := ⟨fq.1.1, fun i y => ⟨fun iy => by
-      obtain_dep ⟨x, _, ix⟩ := fp.2.2 i (fq.input_mem_of_pairMember iy)
-      exact ⟨x, ix, lift i x y ix iy⟩, fun ⟨x, ix, xy⟩ => by
-      obtain_dep ⟨z, _, iz⟩ := fq.2.2 i (fp.input_mem_of_pairMember ix)
-      exact hf.1.1.1.2 x z y (lift i x z ix iz) xy ▸ iz⟩⟩
+      chaseₛ, fun ⟨x, ix, xy⟩ => by
+      chaseₛ⟩⟩
     exact ⟨p, (sa p).mpr ⟨n, hn, fp⟩, (gr p q).mpr ⟨(sa p).mpr ⟨n, hn, fp⟩, pq⟩⟩
 
 end YesMetaZFC.SetTheory

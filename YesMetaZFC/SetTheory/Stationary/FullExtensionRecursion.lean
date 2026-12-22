@@ -36,8 +36,7 @@ theoremₛ fe_recursion_identity_l (hE : E.Models ZF) {X U K}
     · intro ya
       have hy := trans a ha y ya
       exact ⟨y,hy,(read y a).mpr ⟨hy,ha,ya⟩,(id y y).mpr ⟨hy,rfl⟩⟩
-    · rintro ⟨b,_,ba,by'⟩
-      exact ((id b y).mp by').2 ▸ ((read b a).mp ba).2.2
+    · chaseₛ
   intro a x ax
   exact wc_value_unique_l hE.1 (ZF.separates_l hE) wf ⟨K,graph,ax⟩ ⟨D,identity,(id a a).mpr ⟨(fn.bound_l ax).1,rfl⟩⟩
 

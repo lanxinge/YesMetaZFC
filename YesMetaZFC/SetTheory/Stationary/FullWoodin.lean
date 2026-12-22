@@ -99,9 +99,7 @@ theoremₛ fe_woodin_p_l {ω δ V P R} {G}
     obtain ⟨α,αδ⟩ := lim.2.1
     refine ⟨KP.ordinal_of_transitive_l (ZF.modelsKP hE) trans (fun x hx => ((height x).mpr hx).2),
       ⟨e α,(full δ _).mpr ⟨α,αδ,rfl⟩⟩,fun x hx => ?_⟩
-    obtain ⟨a,aδ,rfl⟩ := (full δ x).mp hx
-    obtain_dep ⟨b,bδ,ab⟩ := lim.2.2 a aδ
-    exact ⟨e b,(full δ _).mpr ⟨b,bδ,rfl⟩,(full b _).mpr ⟨a,ab,rfl⟩⟩
+    chaseₛ [lim.2]
   have rU := rt_rank_of_ordinal_subsets_l hE iso.transitive nU model δE height (by
     intro a y ha oa sub
     obtain ⟨μ,μδ,rfl⟩ := (full δ a).mp ((height a).mp ⟨ha,oa⟩)

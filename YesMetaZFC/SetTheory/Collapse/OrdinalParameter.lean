@@ -64,14 +64,11 @@ theoremₛ Mc_iso_d.ordinal_parameter_l (Z : M.Models ZF) {ω X B F p u}
   have fn := restrict.isSetFunctionFromTo gB.1.1 uB
   have jp : M.IsSetInjectionFromTo I J u p := by
     refine ⟨⟨fn.1, fn.2.1, fun x hx => ?_⟩, fun x y z xz yz => ?_⟩
-    · obtain_dep ⟨a, _, xa⟩ := fn.2.2 x hx
-      have ax := (read x a).mp ((restrict.2 x a).mp xa).2
-      exact ⟨a, (h.member a p x u ax pu).mpr hx, xa⟩
+    · chaseₛ
     · exact gB.1.2 x y z ((restrict.2 x z).mp xz).2 ((restrict.2 y z).mp yz).2
   obtain ⟨n, nw, l, nl⟩ := fin
   refine ⟨⟨n, nw, ZF.exists_compositionInjection Z I jp nl⟩, fun x hx => ?_, ?_⟩
-  · obtain_dep ⟨a, ap, ax⟩ := (origin x).mp hx
-    exact (bound ap ax).1
+  · chaseₛ
   · classical
     obtainₛ D, moved := ⟪a ∈ p | ∃ x, rd_entry0_sat_l(a, x, F) ∧ a ≠ x⟫
     by_cases ne : ∃ a, M.mem a D

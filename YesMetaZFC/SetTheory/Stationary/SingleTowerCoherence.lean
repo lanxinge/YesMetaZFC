@@ -100,8 +100,7 @@ theoremₛ ct_rank_collapse_l .. (above regular rW) (image) :
   obtain_dep ⟨A,q,C,L,quot⟩ := fe_quotient_exists_l Z ZE e ei ef order generic hH W
   have fwd (p : (ft_structure_l Z order generic).Domain) (hp : (ft_structure_l Z order generic).mem p jW) : ∃ B, (extension_l M Z P R P G).mem B C ∧ Fe_corresponds_d Z order generic e W q p B := by
     obtain_dep ⟨r,hr,eq⟩ := ct_rank_rep_l zC hw woodin rank carrier order generic above regular rW image hp
-    obtain_dep ⟨B,hB,rB⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,hr,rfl⟩)
-    exact_pack ⟨B,hB,r,hr,eq,rB⟩
+    balance via [quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,hr,rfl⟩)]
   have back (B : (extension_l M Z P R P G).Domain) (hB : (extension_l M Z P R P G).mem B C) : ∃ p, (ft_structure_l Z order generic).mem p jW ∧ Fe_corresponds_d Z order generic e W q p B := by
     obtain_dep ⟨x,xB⟩ := (quot.range B).mp hB
     obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp (quot.function.bound_l xB).1
@@ -178,9 +177,7 @@ theoremₛ ct_collapse_coherent_l {W W' : M.Domain} (sub : M.MemberSubset W W')
     intro a ha
     obtain_dep ⟨p,_,r,hr,rfl,ra⟩ := back a ha
     have hr' : Fe_bounded_d Z W' r := ⟨sub _ hr.1,hr.2.mono_target_l sub⟩
-    obtain_dep ⟨b,hb,rb⟩ := qu'.function.2.1 (e r.graph) ((qu'.representatives _).mpr ⟨r,hr',rfl⟩)
-    obtain_dep ⟨z,_,bz⟩ := is'.function.2.1 b hb
-    exact ⟨z,⟨_,b,ra,rb,bz⟩⟩
+    chaseₛ [qu', is']
   case unique =>
     intro a _ x y ax ay
     obtain_dep ⟨p,pa,px⟩ := decode ax

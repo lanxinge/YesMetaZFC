@@ -77,9 +77,7 @@ theoremₛ Cbh_d.adjoint_value_l {A R z B S w F b} (h : Cbh_d I A R z B S w F)
   obtain_dep ⟨k,sup⟩ := L.sup N sub
   obtain_dep ⟨v,hv,kv⟩ := h.function.2.2 k sup.1
   have vn : M.PairMember I v n S := (h.sup N k v sub sup kv).2 n bn.1 (by
-    intro a y ha ay
-    obtain_dep ⟨_,t,ht,tn⟩ := (members a).mp ha
-    exact h.function.1.2 a t y ht ay ▸ tn)
+    chaseₛ [h.function.1])
   obtain_dep ⟨a,ka⟩ := L.imp k z sup.1 L.bot_mem
   refine ⟨a,hb,ka.1,fun c y cy => ?_⟩
   have hc := h.function.input_mem_of_pairMember cy

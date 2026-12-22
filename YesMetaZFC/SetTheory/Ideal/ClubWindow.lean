@@ -55,26 +55,25 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
     obtainₛ S, ss := ⟪y ∈ α | Oc_omega_window_d(ω, j, y)⟫ using I
     exact ⟨S,(sat x S).mpr ⟨j,jo,⟨n,nw,p,pj,xp⟩,ss⟩⟩)
   have row x S (xs : M.PairMember I x S F) := (sat x S).mp (fr x S xs)
-  obtainₛ R, rr := ⟪ranₛ(F)⟫
-  obtainₛ B, bu := ⟪⋃R⟫
+  letₛ B := ⟪⋃(ranₛ(F) as R)⟫ with bu
   have view : Oc_window_hull_d I ω α A B := by
     intro y
     constructor
     · intro yb
       obtain ⟨S,sr,ys⟩ := (bu y).mp yb
-      obtain ⟨x,xs⟩ := (rr S).mp sr
+      obtain ⟨x,xs⟩ := (hR S).mp sr
       obtain ⟨j,jo,xj,ss⟩ := row x S xs
       exact ⟨((ss y).mp ys).1,x,ff.input_mem_of_pairMember xs,j,jo,xj,((ss y).mp ys).2⟩
     · rintro ⟨yα,x,xa,j,jo,xj,yj⟩
       obtain ⟨S,_,xs⟩ := ff.2.2 x xa
       obtain ⟨k,ko,xk,ss⟩ := row x S xs
       have eq := window (ao.mem (sub x xa)) jo ko xj xk
-      exact (bu y).mpr ⟨S,(rr S).mpr ⟨x,xs⟩,(ss y).mpr ⟨yα,eq ▸ yj⟩⟩
+      exact (bu y).mpr ⟨S,(hR S).mpr ⟨x,xs⟩,(ss y).mpr ⟨yα,eq ▸ yj⟩⟩
   refine ⟨B,view,?_,?_,?_⟩
   · intro x xa
     obtain ⟨S,_,xs⟩ := ff.2.2 x xa
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
-    exact (bu x).mpr ⟨S,(rr S).mpr ⟨x,xs⟩,(ss x).mpr ⟨sub x xa,xj⟩⟩
+    exact (bu x).mpr ⟨S,(hR S).mpr ⟨x,xs⟩,(ss x).mpr ⟨sub x xa,xj⟩⟩
   · intro y x yb yx
     obtain ⟨yα,a,aa,j,jo,aj,yj⟩ := (view y).mp yb
     have xα := ao.transitive y yα x yx.predecessor_mem
@@ -84,11 +83,11 @@ theoremₛ oc_window_hull_l (Z : M.Models ZFC) {ω κ α A μ} (hw : M.IsOmega �
     have eq := window (ao.mem yα) ko jo ⟨m,mw,p,pk,ym⟩ yj
     exact (view x).mpr ⟨xα,a,aa,j,jo,aj,eq ▸ ⟨n,nw,p,pk,xp⟩⟩
   · have fR : M.IsSetFunctionFromTo I F A R := ⟨ff.1,ff.2.1,fun x xa => (ff.2.2 x xa).imp fun S h =>
-      ⟨(rr S).mpr ⟨x,h.2⟩,h.2⟩⟩
+      ⟨(hR S).mpr ⟨x,h.2⟩,h.2⟩⟩
     have rs := ZF.ordinal_image_bound_l I h (reg.isCardinal.1.mem mk) size fR
-      (fun S sr => ((rr S).mp sr).imp fun x xs => ⟨ff.input_mem_of_pairMember xs,xs⟩)
+      (fun S sr => ((hR S).mp sr).imp fun x xs => ⟨ff.input_mem_of_pairMember xs,xs⟩)
     refine ZFC.regular_small_union_l I Z hw wk reg mk rs bu (fun S sr => ⟨ω,wk,?_⟩)
-    obtain ⟨x,xs⟩ := (rr S).mp sr
+    obtain ⟨x,xs⟩ := (hR S).mp sr
     obtain ⟨j,jo,xj,ss⟩ := row x S xs
     obtainₛ (point) g, gf, gr := ⟪y ∈ S ↦ n ∈ ω | Oc_window_index_d(ω, j, y, n)⟫ using I
     case value =>

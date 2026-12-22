@@ -65,8 +65,7 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
         Formula.satisfies_exists_iff, Formula.satisfies_orderedPairMem_iff I, I.realizes] using! hC i⟩
     · intro e he t het
       have heo := hZF.1.eq_of_same_members e o (fun x => iff_of_false (he x) (ho x))
-      have hts := hG.1.2 e t s het (hz e he)
-      exact ⟨a, hts.symm ▸ heo.symm ▸ hs⟩
+      chaseₛ
     · intro i hi ih j hij t hjt
       obtain_dep ⟨r, _, hir⟩ := hG.2.2 i hi
       obtain ⟨x, hri⟩ := ih r hir
@@ -83,10 +82,7 @@ theoremₛ indexed_iteration_l (hZF : M.Models ZF) {ω X D F a} (hω : M.IsOmega
       Formula.satisfies_orderedPairMem_iff I, I.realizes]
     rfl
   obtain_dep ⟨Q, hQ, hq⟩ := exists_setFunctionFromTo_of_denote hZF I θ δ (source := ω) (target := X) (by
-    intro i hi
-    obtain_dep ⟨s, _, his⟩ := hG.2.2 i hi
-    obtain ⟨x, hs⟩ := coords i hi s his
-    exact ⟨x, (hθ i x).mpr ⟨s, his, hs⟩⟩) (by
+    chaseₛ) (by
     intro i _ x y hx hy
     obtain_dep ⟨s, his, hs⟩ := (hθ i x).mp hx
     obtain_dep ⟨t, hit, ht⟩ := (hθ i y).mp hy

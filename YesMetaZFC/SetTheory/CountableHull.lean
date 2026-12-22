@@ -85,13 +85,11 @@ theoremₛ cc_hull_l .. (hA ha) : ∃ N,
     · obtainₛ D, hD := ⟪i ∈ ω |
         ∀ C, ⟨i, C⟩[_] ∈ Q → Formula.satisfies_cardinalLessOrEqual_iff(C, ω)⟫ using I
       exact ⟨D, hD⟩
-    · intro e he C hC
-      exact hQ.1.2 e A C (hz e he) hC ▸ ha
+    · chaseₛ
     · intro i hi ih j hji D hj
       obtain_dep ⟨C, hC, hiC⟩ := hQ.2.2 i hi
       exact cc_step_countable_l I hZFC hω hF hval ((hP C).mp hC) (ih C hiC) (step hji hiC hj)
-  obtainₛ Y, hY := ⟪ranₛ(Q)⟫
-  obtainₛ N, hN := ⟪⋃Y⟫
+  letₛ N := ⟪⋃(ranₛ(Q) as Y)⟫
   have hQY : M.IsSetFunctionFromTo I Q ω Y := ⟨hQ.1, hQ.2.1, fun i hi => by
     obtain_dep ⟨C, _, hC⟩ := hQ.2.2 i hi
     exact ⟨C, (hY C).mpr ⟨i, hC⟩, hC⟩⟩

@@ -218,8 +218,7 @@ theoremₛ cr_limit_em_image_l .. {q j f D Y BN}
           obtain_dep ⟨u,up⟩ := (range p).mp ⟨a,ap⟩
           obtain_dep ⟨s,sp⟩ := reverse u p up
           exact_pack ⟨a,p,s,ap,ax,sp⟩
-        · rintro ⟨a,p,_,ap,ax,_⟩
-          exact ⟨a,eCX ▸ kf.1.input_mem_of_pairMember ap,ax⟩
+        · chaseₛ
 
 /-- 若外层的实际标准项值低于分隔点，则同一个值已由极限模型中较早的标准项解释。 -/
 theoremₛ cr_limit_em_sh30_l {e : M.Domain → E.Domain} {q j f D : E.Domain}

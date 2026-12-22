@@ -42,8 +42,7 @@ theoremₛ Ct_copy_d.unique_l (ZE : E.Models ZF) {p} {x y}
       (py : Fe_collapse_d Z order generic e W q' f' p y) : x = y :=
     ct_collapse_coherent_l Z ZE order generic e (ZF.v_mono_l I Z rV rW sub) qu is qu' is' tr back
       (fun r hr => by
-        obtain_dep ⟨y,b,rb,_⟩ := fwd r hr
-        exact ⟨b,rb⟩) px py
+        balance via [fwd]) px py
   rcases cmp θ η (v_ordinal_l I rW) (v_ordinal_l I rS) with sub | sub
   · balance [dom]
   · balance [Eq.symm, dom]
@@ -133,17 +132,14 @@ theoremₛ ct_constant_table_l (ZE : E.Models ZF) (ei : Function.Injective e)
     obtain_dep ⟨g,gf,read⟩ := ZF.exists_constantFunction Z I (source := D) (v_transitive_l I rW T tW x hx)
     exact ⟨g,⟨by balance [fn0_of_function_l] ,fun p hp => (read p x).mpr ⟨hp,rfl⟩⟩⟩
   case unique =>
-    exact fun x _ g g' hg hg' =>
-      hg.1.ext_l Z.1 hg'.1
-        (fun p hp => ⟨x,hg.2 p hp,hg'.2 p hp⟩)
+    chaseₛ
   case bound =>
     intro x g hx hg
     obtain_dep ⟨fn,read⟩ := hg
     refine v_relation_mem_l I rW lim bW (fun p hp => ?_)
     obtain_dep ⟨a,ha,b,hb,code⟩ := fn.1 p hp
     have ab : Rd_entry_d a b g := ⟨p,code,hp⟩
-    have eq := (fn0_function_l (ZF.modelsKP Z) fn).1.2 a b x ab (read a ha)
-    exact ⟨a,dB a ha,b,eq.symm ▸ tB x hx,code⟩
+    chaseₛ
   have rep x g (xg : M.PairMember I x g K) :
       ∃ r : Ft_rep_m I G, r.graph = g ∧ Fe_bounded_d Z W r ∧ Ft_const_d I x r := by
     obtain_dep ⟨fn,read⟩ := ((kLaw x g).mp xg).2

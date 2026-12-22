@@ -52,8 +52,7 @@ theoremₛ id_trace_fin_l (Z : M.Models ZF) {ω D J X F} (hω : M.IsOmega ω)
 theoremₛ id_fin_extend_exists_l (Z) {ω D J E} (hω hJ) : ∃ L, Id_base_d D L ∧
     ∀ X, M.mem X L ↔ Id_fin_extend_d I ω D J E X := by
   let K := ZF.modelsKP Z
-  obtainₛ P, hP := ⟪𝒫(D)⟫
-  obtainₛ L, hL := ⟪X ∈ P | Id_fin_extend_d(ω, D, J, E, X)⟫ using I
+  letₛ L := ⟪X ∈ (𝒫(D) as P) | Id_fin_extend_d(ω, D, J, E, X)⟫ using I
   have read X : M.mem X L ↔ Id_fin_extend_d I ω D J E X :=
     (hL X).trans ⟨And.right, fun h => ⟨(hP X).mpr h.1, h⟩⟩
   refine ⟨L, ⟨fun X hX => ((read X).mp hX).1, ?_, ?_, ?_⟩, read⟩

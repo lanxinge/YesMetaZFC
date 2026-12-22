@@ -192,11 +192,10 @@ theoremₛ thin_exists_l (hZF) {ω A B J T K α U x} (hB hA) (hT : Atree_d I A B
   have ha : M.IsOrdinal α := hu.elim fun _ h => h.1.1.1
   obtainₛ δ, hd := ⟪succₛ(α)⟫
   have ho := KP.successor_isOrdinal (ZF.modelsKP hZF) ha hd
-  let ρ : Env M 5 := ((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push J).push T).push A).push p
   let φ : UnarySchema 5 := { code := closedₛ .existsE (.conj
     (sd_m (𝒞 := 𝒞) (.bound 6) (.bound 5) (.bound 4) (.bound 1) .newest)
     (.neg (branch_m (.bound 3) .newest (.bound 2)))) }
-  have hv β : φ.denote ρ β ↔ ∃ V, Sd_d I ω J T β V ∧ ¬ Branch_d A V p := by
+  have hv β : φ.denote envₛ[p, A, T, J, ω] β ↔ ∃ V, Sd_d I ω J T β V ∧ ¬ Branch_d A V p := by
     simp only [φ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
       sd_sat_l I hZF.1, Formula.satisfies_neg_iff, branch_sat_l]; rfl
   obtainₛ D, hD := ⟪β ∈ δ | hv(β)⟫
@@ -296,8 +295,7 @@ theoremₛ splitting_l (hZF : M.Models ZF) {ω A J U} (hω : M.IsOmega ω)
       M.MemberSubset a b ∧ M.MemberSubset a c ∧ Pin_d I ω J b c := by
     obtain_dep ⟨_, i, hpi, hi⟩ := ((ef a p).mp h).2
     obtain_dep ⟨q, _, hqa, hqi⟩ := hi.1
-    have e := hei.2 q p i hqi hpi
-    exact ((eqn p a).mp (e ▸ hqa)).2.2
+    chaseₛ
   let δ : Env M 1 := ⟨fun _ => F, fun _ => F⟩
   let χ (b : Bool) : BinarySchema 1 := {
     code := closedₛ[by cases b <;> simp -implicitDefEqProofs [Definitional.Formula.FreeClosed]] .existsE (.existsE (.conj
@@ -355,10 +353,8 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 theoremₛ split_extend_l {ω A J U L R a b} (hs : Split_d I ω A J U L R)
     (h : M.PairMember I a b L ∨ M.PairMember I a b R) : M.MemberSubset a b := by
   rcases h with h | h
-  · obtain_dep ⟨c, _, hc⟩ := hs.2.2.1.2.2 a (hs.2.1.input_mem_of_pairMember h)
-    exact (hs.2.2.2 a b c h hc).1
-  · obtain_dep ⟨c, _, hc⟩ := hs.2.1.2.2 a (hs.2.2.1.input_mem_of_pairMember h)
-    exact (hs.2.2.2 a c b hc h).2.1
+  · chaseₛ [hs.2.2.1.2, hs.2, hs.2.2]
+  · chaseₛ [hs.2.1.2, hs.2.2]
 
 theoremₛ split_grow_l (hZF : M.Models ZF) {ω A J U L R a b n m} (hω : M.IsOmega ω)
     (hJ : Npair_d I ω J) (hs) (hn : M.mem n ω) (hm : M.mem m ω)

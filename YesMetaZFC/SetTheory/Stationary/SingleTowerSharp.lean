@@ -70,8 +70,7 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
   have base x (_ : La_d t x) : Fn0_d ω ω x ↔ M.mem x B :=
     ⟨fun h => (bs.2 x).mpr (fn0_function_l (ZF.modelsKP Z) h),
       fun h => fn0_of_function_l (ZF.modelsKP Z) ((bs.2 x).mp h)⟩
-  obtain_dep ⟨D,_,family⟩ := cr_measured_sharp_family_l zC hw std tc base meas
-    (meas.1.1.transitive α αm μ μα) small
+  obtain_dep ⟨D,_,family⟩ := fillₛ cr_measured_sharp_family_l via [meas.1.1.transitive α αm μ μα]
   refine ⟨B,D,bs,(family α αm wα regα μα).1,?_⟩
   intro G generic
   let E := extension_l M Z P R P G
@@ -98,23 +97,19 @@ theoremₛ ct_sharp_compare_l {ω δ V P R θ W α ν m} (hw : M.IsOmega ω)
       φ (baire_free_l _ _ rfl rfl) σ τ (Fin.cases iu (fun _ => iv))).mpr ((baire_sat_l I Z.1 σ ..).mpr bs))
   have ev := baire_unique_l L ZN.1 nv (⟨ωN,b₀⟩ : Baire_d L u B₀)
   subst v
-  obtain_dep ⟨eReg,below⟩ := ct_rank_height_bound_l zC hw woodin rank carrier order generic e ei ef ground
-    π pi pf copies δθ regθ rW wα regα να sizeW
-  obtain_dep ⟨h,_,hE⟩ := ct_ordinals_l zC hw woodin rank carrier order generic e ei ef ground
-    π pi pf copies eReg.isCardinal.1
+  obtain_dep ⟨eReg,below⟩ := fillₛ ct_rank_height_bound_l via []
+  obtain_dep ⟨h,_,hE⟩ := fillₛ ct_ordinals_l via [eReg.isCardinal.1]
   have regH := image_regular_down_l ZN ZE π pi pf (hE.symm ▸ eReg)
   have em {a b : N.Domain} : E.mem (π a) (π b) ↔ N.mem a b := image_member_l π pi pf
   have esk := below μ μθ s is
   have sh : N.mem s h := em.mp (hE.symm ▸ esk)
   have uh : N.mem u h := em.mp (uE.symm ▸ hE.symm ▸ (image_member_l e ei ef).mpr wα)
-  obtain_dep ⟨_,_,bound⟩ := ct_ordinal_dominates_l zC hw woodin rank carrier order generic
-    e ei ef ground π pi pf copies meas.1.1 il
+  obtain_dep ⟨_,_,bound⟩ := fillₛ ct_ordinal_dominates_l via [meas.1.1]
   have hl : N.mem h l := em.mp (hE.symm ▸ bound _ ((image_member_l e ei ef).mpr αm))
   let ψ := ct_sharp_family_m (.bound (0 : Fin 5)) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
   let σ' : Env M 5 := ⟨fun i => [ω,B,μ,m,D].get i,fun _ => ω⟩
   let τ' : Env N 5 := ⟨fun i => [u,B₀,s,l,D₀].get i,fun _ => u⟩
-  have images : ∀ i, Ft_image_d Z order generic (σ'.bound i) (τ'.bound i) :=
-    Fin.cases iu (Fin.cases iv (Fin.cases is (Fin.cases il (Fin.cases iD (fun i => Fin.elim0 i)))))
+  have images : ∀ i, Ft_image_d Z order generic (σ'.bound i) (τ'.bound i) := by rowₛ
   have closed : ψ.FreeClosed := by balance [ct_sharp_family_m_freeClosed, Eq.refl]
   have fN : ∀ α, N.mem α l → N.mem u α → N.IsRegularCardinal L α → N.mem s α → Cr_sharp_club_d ZN u B₀ α D₀ :=
     (ct_sharp_family_sat_l ZN τ' ..).mp ((ft_project_elementary_l zC hw rank

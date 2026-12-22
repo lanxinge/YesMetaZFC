@@ -35,8 +35,7 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
   have upper x z (hx : M.mem x A) (hz : M.mem z A) :
       ∃ y, M.mem y A ∧ M.mem x y ∧ M.mem z y := by
     rcases hA.1.1.compare_eq_l hZF.1 (hA.2.1 x hx) (hA.2.1 z hz) with rfl | hxz | hzx
-    · obtain_dep ⟨y, hy, hzy⟩ := next x hx
-      exact ⟨y, hy, hzy, hzy⟩
+    · chaseₛ
     · obtain_dep ⟨y, hy, hzy⟩ := next z hz
       exact ⟨y, hy, (hA.1.1.mem (hA.2.1 y hy)).transitive z hzy x hxz, hzy⟩
     · obtain_dep ⟨y, hy, hxy⟩ := next x hx
@@ -53,8 +52,7 @@ theoremₛ cc_strict_cofinal_from_l (hZF : M.Models ZF) {ω A α a} (hω : M.IsO
     · exact fun _ h => h
     · exact (hA.1.1.mem (hA.2.1 w hw.1)).transitive.memberSubset hvw
   -- 最小上界唯一，故用替代取得实际转移函数，随后直接作 ZF 递归。
-  letₛ D := ⟪ω × A⟫ using I with hD
-  letₛ (point) F := ⟪p ∈ D ↦ y ∈ A | Cc_step_d(A, g, p, y)⟫ using I with hF, hf
+  letₛ (point) F := ⟪p ∈ (ω × A as D) ↦ y ∈ A | Cc_step_d(A, g, p, y)⟫ using I with hF, hf
   case value =>
     intro p hp
     obtain_dep ⟨i, hi, x, hx, hp⟩ := (hD p).mp hp

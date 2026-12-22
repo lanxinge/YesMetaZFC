@@ -68,8 +68,7 @@ theoremₛ psi_vt_bounded_image_l (Z) {ω A X τ H σ P Y υ Q B f} (hω : M.IsO
   let z := ZFC.models_zf_l Z
   obtainₛ D, d := ⟪F ∈ H | Vt_finite_nat_d(ω, F)⟫ using I
   exact tp_bounded_image_l I Z (fun U hu hn => by
-    obtain ⟨F, hFU, hFn, hFf, hFne⟩ := psi_vt_dense_l I z hω hA hΨ hτ hH hσ hu hn
-    obtain ⟨x, hx⟩ := hFne
+    obtain_dep ⟨F, hFU, hFn, hFf, x, hx⟩ := psi_vt_dense_l I z hω hA hΨ hτ hH hσ hu hn
     exact ⟨F, (d F).mpr ⟨((hσ U).mp hu).1 F hFU, hFn, hFf, x, hx, hx⟩, hFU⟩)
     (fun C hC => psi_finite_seq_acc_l I Z hω hA hΨ hτ hH hσ hP hC (fun i F h =>
       let f := ((d F).mp (hC.output_mem_of_pairMember h)).2

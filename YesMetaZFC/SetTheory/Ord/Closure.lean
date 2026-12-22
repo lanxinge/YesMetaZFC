@@ -250,9 +250,7 @@ theoremₛ normalValuesDominateInputs
     obtain_dep ⟨mv, hmv, _⟩ := hNormal.1.1 m (hLimit.1.mem hm)
     obtain_dep ⟨lv, hlv, _⟩ := hNormal.1.1 l (hLimit.1.mem hl)
     have hlvO := hNormal.1.2 l lv (hLimit.1.mem hl) hlv
-    have hmLV := le_lt hlvO (hPrevious m hm mv hmv)
-      (hNormal.2.1 m l (hLimit.1.mem hm) (hLimit.1.mem hl) hml mv lv hmv hlv)
-    exact (hUnion m).mpr ⟨lv, (hRange lv).mpr ⟨l, hl, hlv⟩, hmLV⟩
+    balance [hUnion, le_lt, hPrevious, hNormal.2.1, hLimit.1.mem]
 /--
 若两个可定义类关系在当前序数处取相同值的性质是递进的，
 则它们在所有序数输入处逐点一致。

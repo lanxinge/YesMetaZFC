@@ -320,8 +320,7 @@ theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
     exact regular.isLimitOrdinal
   have low := ZF.v_mono_l I Z rV rδ (limδ.1.transitive.memberSubset χδ)
   obtain_dep ⟨H,Y,F,U,V',pair,space',tp,tn,hδ,yδ,fδ,uδ,vδ,force,_,_,exactness,coverage⟩ :=
-    cr_initial_signed_l CM hw src tr cert wx χx ax ωχ reg str rV sub vX rel limδ rδ xδ
-      meas.1 (meas.1.1.transitive χ χm ω ωχ) rW acc space fn ba sharp good pV qV O valid
+    (fillₛ cr_initial_signed_l via [meas.1, meas.1.1.transitive χ χm ω ωχ])
   obtain_dep ⟨w₀,Wκ,hw₀,wκ,regκ,strκ,rκ,_⟩ := seq.woodin o κ row
   have eq : w₀ = ω := hw₀.eq_l Z.1 hw
   subst w₀
@@ -352,8 +351,7 @@ theoremₛ cr_collapse_trees_l {ω η o κ δ ζ m}
       wdζ wβ βζ ps order pair space' tp tn disj
   exact_pack ⟨P,Q,A,α,D,H,Y,F,U,V',Vδ,rδ,ps,order,O,ba,sharp,long,κα,αm,regα,decision,
     ⟨χ,α₀,X,T,f,C,xδ,tδ,closeδ,cδ,space,fn,club,good,fun Y h => by
-      obtain_dep ⟨elem,ωY,χY,aY,closed,_⟩ := points Y h
-      exact ⟨elem,ωY,χY,aY,closed⟩⟩,
+      balance via [points]⟩,
     pair,space',tp,tn,low _ pV,low _ qV,hδ,yδ,fδ,uδ,vδ,force,⟨Wκ,cκ,Rκ,ranked,source⟩,exactness,coverage⟩
 
 /-- 从指定坍缩高度上方的同一个 Woodin 极限选择塔高和原序列。

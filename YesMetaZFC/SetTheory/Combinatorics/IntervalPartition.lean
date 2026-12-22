@@ -151,8 +151,7 @@ theoremₛ ev_block_index_l (h) .. (hw ha) :
     refine ⟨v, ha.1.output_mem_of_pairMember mv, ZF.exists_inclusionInjection h I (fun y hy => ?_)⟩
     obtain ⟨m', u', v', nm', nu', mv', _, yv⟩ := ((pred y n).mp ((hB y).mp hy)).2
     have eq := nm.eq h.1 nm'
-    subst m'
-    exact (ha.1.1.2 m v' v mv' mv) ▸ yv
+    chaseₛ [ha.1.1]
   · exact ZF.finite_empty_l I h hw (fun x hx => ne ⟨x, hx⟩)
 
 end YesMetaZFC.SetTheory.Combinatorics

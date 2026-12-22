@@ -223,8 +223,7 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     · obtain_dep ⟨n, hn, m, hm, s, f, ff, g, gg, vf, vg, Z, zJ, sub⟩ := hDesc
       obtain_dep ⟨q, hq, h⟩ := descending n m f g hn hm s ff gg ⟨r, hr, vf⟩ ⟨r, hr, vg⟩
       obtain_dep ⟨t, ht, tr, tq⟩ := hU.directed r q hr hq
-      have tZ : M.MemberSubset t Z := fun x hx => sub x (((hR t r).mp tr).2.2 x hx)
-        (h x (((hR t q).mp tq).2.2 x hx))
+      have tZ : M.MemberSubset t Z := by chaseₛ
       exact ((hQ t).mp (hU.proper t ht).1).2 (hId.1.2.2.1 Z t zJ tZ)
   obtain_dep ⟨p₀, hp₀⟩ := hU.inhabited
   obtain_dep ⟨S, hUS, hSD⟩ := hU.meets p₀ hp₀ D_dec (fun q hq => by
@@ -289,15 +288,12 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
       exact ⟨a, ae, ((id_below_iff_l kp hR bQ).mp ab).2⟩)
   have hGoodW n Wn A (hn : M.mem n ω) (hnWn : Rd_entry_d n Wn F) (ha : M.mem A Wn) :
       Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by
-    obtain_dep ⟨E, _, ne⟩ := hE_seq.2.2 n hn
-    exact ((readEseq n E).mp ne |>.2 A).mp (refines n Wn E hn hnWn ne A ha)
+    chaseₛ [hE_seq.2]
   obtain_dep ⟨B_seq, hB_seq⟩ := hPrec S F hSeqF
   obtain ⟨x₀, hx₀B⟩ := hB_seq.2.2.2.2.2
   have hBGood : ∀ n A, M.mem n ω → Rd_entry_d n A B_seq →
       Id_good_d Q R_Q b τ_a ω F_DX R_X S n A ∧ M.mem A Q ∧ M.MemberSubset A S ∧ M.mem x₀ A := fun n A hn hnA => by
-    obtain_dep ⟨Wn, hnWn⟩ := hSeqF.2.2.1 n hn
-    have hAWn : M.mem A Wn := by balance [hB_seq.2.2.2.1]
-    have hg := hGoodW n Wn A hn hnWn hAWn
+    have hg : Id_good_d Q R_Q b τ_a ω F_DX R_X S n A := by chaseₛ [hSeqF.2.2, hB_seq.2.2.2]
     exact_pack ⟨hg, hg.1, hg.2.1, hx₀B n A hn hnA⟩
   letₛ (point) d₀ := ⟪n ∈ ω ↦ u ∈ X |
     ∃ A, Rd_entry_d(n, A, B_seq) ∧ ∃ f ∈ F_DX, Value_d(Q, R_Q, Q, b, τ_a, A, n, f) ∧ Rd_entry_d(x₀, u, f)⟫ using I with hd₀, readD₀
@@ -314,9 +310,7 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     have hA12 : A = A₂ := by balance [hB_seq.2.2.1]
     subst A₂
     have hABel : Below_d M Q R_Q Q A S := ⟨hAQ, fun he => KP.mem_irrefl_d kp Q (he ▸ hAQ), (hR A S).mpr ⟨hAQ, hSQ, hAS⟩⟩
-    have hf12 : f₁ = f₂ := val_eq hABel hn hf₁ hf₂ hv₁ hv₂
-    subst f₂
-    balance [hf1fn.2.2, (hf1fn.bound_l hx₀u).2, (hf1fn.bound_l hxf₂).2]
+    chaseₛ
   have hd0fn : Fn0_d ω X d₀ := fn0_of_function_l kp hd₀
   have hdescD₀ : Wf_desc_d R_X d₀ := fun n m un um hmn hnun hmum => by
     obtain ⟨hnω, _⟩ := hd0fn.bound_l hnun
@@ -336,15 +330,7 @@ theoremₛ id_named_descent_false_l (kp : M.Models KP) (sep : Sep_schema_d M)
     obtain_dep ⟨f₂, hf₂, hv₂, hstep2⟩ := hstep m hmω hmn
     have hAmBelAn : Below_d M Q R_Q Q Am An := ⟨hAmQ, hAmneQ, (hR Am An).mpr ⟨hAmQ, hAnQ, hAmSubAn⟩⟩
     have hv₂' : Value_d M Q R_Q Q b τ_a Am m f₂ := by balance [value_lower_l]
-    have hfm2 : fm = f₂ := val_eq hAmBelS hmω hfm hf₂ hvm hv₂'
-    subst f₂
-    obtain_dep ⟨u, v, hxu, hxv, hvu⟩ := hstep2 x₀ (hAmSubAn x₀ hx₀Am)
-    have hx₀D : M.mem x₀ D := ((hQ Am).mp hAmQ).1 x₀ hx₀Am
-    have hu : u = un := (hFDX fn hfn).2.2 x₀ hx₀D u ((hFDX fn hfn).bound_l hxu).2
-      un ((hFDX fn hfn).bound_l hxfn).2 hxu hxfn
-    have hv : v = um := (hFDX fm hfm).2.2 x₀ hx₀D v ((hFDX fm hfm).bound_l hxv).2
-      um ((hFDX fm hfm).bound_l hxfm).2 hxv hxfm
-    exact hu ▸ hv ▸ hvu
+    chaseₛ
   balance [wf_no_desc_sep_l, kp.1]
 
 /-- 实际良基弱源中，任一有界代表列的真实名称求值都不能见证泛型超幂下降。 -/

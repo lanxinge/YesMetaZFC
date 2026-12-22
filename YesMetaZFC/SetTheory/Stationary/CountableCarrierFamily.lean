@@ -29,8 +29,7 @@ theoremₛ ct_family_exists_l (hZF : M.Models ZF) {ω η L ρ K}
       ∀ i Q, M.PairMember I i Q F ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q := by
   obtainₛ B, power := ⟪𝒫(K)⟫
   let φ : BinarySchema 2 := { code := closedₛ ct_family_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 1) .newest }
-  let ρ₀ : Env M 2 := ⟨fun i => [ω,η].get i,fun _ => ω⟩
-  have read i Q : φ.denote ρ₀ i Q ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q :=
+  have read i Q : φ.denote envₛ[ω, η] i Q ↔ ∃ δ V, M.PairMember I i δ η ∧ V_d I δ V ∧ Ct_carrier_d I ω V Q :=
     readₛ ct_family_entry_sat_l I hZF.1 ..
   obtainₛ (point) F, table, graph := ⟪i ∈ ω ↦ Q ∈ B | read(i, Q)⟫ using I
   case value =>

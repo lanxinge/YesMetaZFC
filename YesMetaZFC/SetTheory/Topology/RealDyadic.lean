@@ -49,16 +49,12 @@ theoremₛ rd_dyadic_l (h : M.Models ZF) {ω} (hω : M.IsOmega ω) :
   obtain ⟨z,e,zw⟩ := hω.1.1
   obtain ⟨o,zo,_⟩ := hω.1.2 z zw
   have ne : z ≠ o := fun r => e z (r.symm ▸ zo.predecessor_mem)
-  obtainₛ D, d := ⟪{z, o}⟫
-  obtainₛ P, p := ⟪D × ω⟫ using I
-  obtainₛ W, w := ⟪𝒫(ω)⟫
-  obtainₛ X, x := ⟪P × W⟫ using I
-  obtainₛ Q, q := ⟪q ∈ X | Rd_dy_member_d(ω, z, o, q)⟫ using I
+  letₛ Q := ⟪q ∈ ((({z, o} as D) × ω as P) × (𝒫(ω) as W) as X) | Rd_dy_member_d(ω, z, o, q)⟫ using I with q
   refine ⟨z,o,Q,e,zw,ne,fun r => (q r).trans ⟨fun k => k.2,?_⟩⟩
   intro data
   have value := data
   obtain ⟨s,n,A,⟨t,c,sn⟩,tag,nw,aw,_⟩ := data
-  exact ⟨(x r).mpr ⟨t,(p t).mpr ⟨s,(d s).mpr tag,n,nw,sn⟩,A,(w A).mpr aw,c⟩,value⟩
+  exact ⟨(hX r).mpr ⟨t,(hP t).mpr ⟨s,(hD s).mpr tag,n,nw,sn⟩,A,(hW A).mpr aw,c⟩,value⟩
 
 set_predicate Rd_whole_lt_d / rd_whole_lt_m (z s n t m) in M :=
   ⟪(¬ Formula.satisfies_extensionalEq_iff_eq(s,z) ∧ Formula.satisfies_extensionalEq_iff_eq(t,z)) ∨

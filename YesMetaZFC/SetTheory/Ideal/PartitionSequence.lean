@@ -42,9 +42,7 @@ theoremₛ id_part_seq_of_dense_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have edge i j : Rd_entry_d i j R ↔ M.mem i ω ∧ M.mem j ω ∧ M.mem i j := by
     constructor
     · rintro ⟨p, hp, hpR⟩
-      obtain_dep ⟨a, ha, b, hb, hab, ab⟩ := ((hR p).mp hpR).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
-      exact ⟨ha, hb, ab⟩
+      chaseₛ
     · rintro ⟨hi, hj, hij⟩
       obtain_dep ⟨p, hp⟩ := I.total i j
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩

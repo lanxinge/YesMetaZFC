@@ -89,8 +89,7 @@ private theoremₛ rc_six_iff_l {n o c d e b S T j} (hn : Num_d 6 n) :
     · intro h
       obtain_dep ⟨i,ik⟩ := (wt_num_members_l z.1 hn k).mp (f.input_mem_of_pairMember h)
       exact ⟨i,ik,f.1.2 k _ x (actual i k ik) h⟩
-    · rintro ⟨i,ik,rfl⟩
-      balance [actual]
+    · chaseₛ
   · rintro ⟨fn,s,rfl,sh,ss⟩
     have slot (i : Fin 6) : ∃ k, Num_d i.val k ∧ Rd_entry_d k (s i) S := by
       obtain_dep ⟨k,ik⟩ := num_exists_l kp i.val
@@ -158,8 +157,7 @@ theoremₛ rc_task_map_l {ω B V o c d e n E D} (space : Baire_d I ω B) (r : V_
       obtain_dep ⟨h, ih, hw⟩ := space.1.1.2 i iw
       exact code.prefix_l z space.1 r hw oV cV dV eV ix fb fb other
         (fun _ _ _ => Iff.rfl) i ih.predecessor_mem v
-    exact ⟨fun h => (use (f.input_mem_of_pairMember h)).mp h,
-      fun h => (use (f'.input_mem_of_pairMember h)).mpr h⟩
+    chaseₛ
   refine ⟨g,fn,read,fun b b' y y' h h' s sw agree => ?_⟩
   obtain_dep ⟨u,_,p⟩ := (read b y).mp h
   obtain_dep ⟨v,_,q⟩ := (read b' y').mp h'

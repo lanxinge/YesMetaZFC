@@ -74,10 +74,8 @@ theoremₛ ft_ordinal_trace_l .. {t} (hβ)
 /-- 每个严格低于塔高的序数都有实际副本。 -/
 theoremₛ ft_ordinal_total_l (hδ : M.IsLimitOrdinal δ) {β} (hβ : M.mem β δ) :
     ∃ q : (N).Domain, Ft_ordinal_d hZFC order generic β q := by
-  obtain_dep ⟨A, Y, hA, hY, sub⟩ := ft_generic_support_l hZFC hω hδ hV carrier order generic
-    (ZF.v_ordinal_mem_l I Z hV hβ)
-  obtain_dep ⟨t, _, _, copy⟩ := ft_ordinal_rep_l hZFC hω hV carrier order generic hA hY (hδ.1.mem hβ) sub
-  exact ⟨ft_class_l Z order generic t, copy⟩
+  obtain_dep ⟨A, Y, hA, hY, sub⟩ := fillₛ ft_generic_support_l via [ZF.v_ordinal_mem_l I Z hV hβ]
+  balance via [ft_ordinal_rep_l hZFC hω hV carrier order generic hA hY (hδ.1.mem hβ) sub]
 
 /-- 同一地面序数的所有支撑与所有实际坍塌给出同一个商对象。 -/
 theoremₛ ft_ordinal_unique_l {β} {q r}

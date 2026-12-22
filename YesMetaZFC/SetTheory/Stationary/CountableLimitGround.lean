@@ -131,8 +131,7 @@ theoremₛ cr_ground_generic_l (s) {T D}
   subst d
   have hd₀ := (v_transitive_l J rank) B hB d₀ ((cr_to_high_member_l Z h.order h.generic ω η d₀ B).mp hd)
   let ψ : UnarySchema 1 := { code := closedₛ fg_selected_m (.bound 1) .newest }
-  let σ : Env (N) 1 := ⟨fun _ => F,fun _ => F⟩
-  obtain_dep ⟨g,sep⟩ := ZF.separation_exists_d NZ ψ σ d₀
+  obtain_dep ⟨g,sep⟩ := ZF.separation_exists_d NZ ψ envₛ[F] d₀
   have hg := v_subset_mem_l J rank hd₀ (fun x hx => ((sep x).mp hx).1)
   let φ : Formula 1 3 := set[3] ⟪∀ x, x ∈ ⌜Term.bound 0⌝ₛ ↔
     x ∈ ⌜Term.bound 1⌝ₛ ∧ ⌜fg_selected_m⌝ₚ(⌜Term.bound 2⌝ₛ,x)⟫

@@ -143,8 +143,7 @@ def bind {count sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth �
   size_eq := (tv_map_length _ _).trans terms.size_eq
 @[simp] theorem get_bind {count sourceDepth targetDepth : Nat} (substitution : Fin sourceDepth → Term targetDepth)
     (terms : TermVector count sourceDepth) (entry : Fin count) : (terms.bind substitution) entry = (terms entry).bind substitution := by
-  exact tv_map_get (Term.bind substitution) terms.terms.toList entry.val
-    (Eq.mp (congrArg (fun n => entry.val < n) terms.size_eq.symm) entry.isLt)
+  balance [tv_map_get]
 /-- 按 `Fin` 映射重命名参数向量中的 bound 变量。 -/
 def rename {count sourceDepth targetDepth : Nat} (indexMap : Fin sourceDepth → Fin targetDepth) (terms : TermVector count sourceDepth) :
     TermVector count targetDepth :=

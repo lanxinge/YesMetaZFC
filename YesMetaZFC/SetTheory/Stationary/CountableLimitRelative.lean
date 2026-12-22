@@ -125,8 +125,7 @@ theoremₛ cr_rank_enumeration_l (hE : E.Models ZF) (e : M.Domain → E.Domain) 
       have eq := (rel.compare p s x x px sx).1.mpr rfl
       exact (rel.compare r t y z ry tz).1.mp (bij.1.1.1.2 p r t pr (eq.symm ▸ st))
   refine_pack ⟨H',g',fun x hx => ?_,⟨⟨by balance [fn0_function_l] ,?_⟩,?_⟩,?_,readH,reads⟩
-  · obtain_dep ⟨p,pH,px⟩ := (readH _).mp hx
-    balance [Iff.mp, on, subH]
+  · chaseₛ
   · intro x y z xz yz
     obtain_dep ⟨p,r,px,rz,pr⟩ := (reads _ _).mp xz
     obtain_dep ⟨s,t,sy,tz,st⟩ := (reads _ _).mp yz

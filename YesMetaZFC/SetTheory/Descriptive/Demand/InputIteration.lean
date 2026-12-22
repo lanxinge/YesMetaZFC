@@ -86,8 +86,7 @@ theoremₛ Gi_d.agree_l {ω X K r a f g H G n} (hw)
     · obtainₛ B, bs := ⟪i ∈ ω |
         (i ∈ n ∨ i = n) → ∀ s t, rd_entry0_sat_l(i, s, H) → rd_entry0_sat_l(i, t, G) → s = t⟫
       exact ⟨B,bs⟩
-    · intro o ho _ s t hs ht
-      exact (hf.1.2 o s r hs (h.2.1 o ho)).trans (gf.1.2 o r t (g'.2.1 o ho) ht)
+    · chaseₛ [hf.1, h.2, gf.1, g'.2]
     · intro i hi ih j succ bound s t hs ht
       have hin : M.mem i n := bound.elim (fun hj => (hw.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive j hj i succ.predecessor_mem)
         (fun eq => eq ▸ succ.predecessor_mem)

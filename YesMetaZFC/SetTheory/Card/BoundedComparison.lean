@@ -35,8 +35,7 @@ theoremₛ small_infinite_bound_l {ω κ X} (hκ : M.IsUncountableCardinal I ω 
     (bound) (small : ¬ M.CardinalLessOrEqual I κ X) :
     ∃ μ, M.mem μ κ ∧ M.IsInfiniteCardinal I ω μ ∧ M.CardinalLessOrEqual I X μ := by
   have strict : M.CardinalLess I X κ := ⟨bound,fun eq => small (by
-    obtain ⟨F,fn⟩ := eq.symm hZF I
-    exact ⟨F,fn.1⟩)⟩
+    balance via [eq.symm])⟩
   obtain_dep ⟨α,hα,xα⟩ := ordinal_small_bound_l I hZF hκ.1.1 strict
   obtain_dep ⟨μ,hμ,inf,αμ,_⟩ := common_cardinal_l I hZF hκ.1.1 hκ.2 hα hα
   obtain ⟨F,fn⟩ := xα

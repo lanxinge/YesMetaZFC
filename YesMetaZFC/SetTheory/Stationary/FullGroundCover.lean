@@ -106,8 +106,7 @@ theoremₛ ft_ground_cover_l (above regular strong)
   obtain_dep ⟨T, rankT⟩ := ZF.v_exists_l I Z (limit.1.mem hβ)
   have hxT := (ZF.v_unfold_l I Z rankT x).mpr ⟨α, A, hαβ, rankA, sub⟩
   obtain_dep ⟨B, F, hBW, hFW, _, total, _, predecessors⟩ :=
-    ft_ground_transitive_cover_l hZFC hω rank carrier order generic above regular strong hk hW
-      (ZF.v_mem_l I Z rankT rank hβ) (v_transitive_l I rankT)
+    (fillₛ ft_ground_transitive_cover_l via [ZF.v_mem_l I Z rankT rank hβ, v_transitive_l I rankT])
   obtain_dep ⟨q, hqB, copy⟩ := total x hxT
   have transW := (ft_inacc_rank_model_l hZFC hω rank carrier order generic above regular strong hk hW).2.1
   exact_pack ⟨F, q, hFW, transW B hBW q hqB, copy, predecessors⟩

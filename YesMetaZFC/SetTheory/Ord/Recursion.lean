@@ -193,8 +193,7 @@ theoremₛ eq_of_restriction_eq_of_last
     rcases (hFirstLength input).mp ((hL.2.2 input).mpr ⟨output, hVal⟩) with hPrev | hSame
     · exact ((hRR.2 input output).mp (hREq ▸ (hLR.2 input output).mpr ⟨hPrev, hVal⟩)).2
     · have hIn := hExt.eq_of_same_members input previous hSame
-      subst input
-      exact hL.2.1.2 previous output lastValue hVal hLL ▸ hRL
+      chaseₛ [hL.2.1]
   exact fun i o =>
     ⟨transfer hFirst hFirstRestriction hSecondRestriction hRestrictionEq hFirstLast hSecondLast,
      transfer hSecond hSecondRestriction hFirstRestriction hRestrictionEq.symm hSecondLast hFirstLast⟩

@@ -142,9 +142,7 @@ private theoremₛ cs_present_l (z zE)
     · intro h
       exact ⟨e s,e t,sa,td,(md (em.mp (qt.function.bound_l sa).1) (em.mp (qt.function.bound_l td).1) sx ty).mpr h⟩
   have representative {a} (ha : E.mem a C) : ∃ s, M.mem s S ∧ Rd_entry_d (e s) a q ∧ ∃ x, Qval_d M B R b G s x := by
-    obtain_dep ⟨v,va⟩ := (qt.range a).mp ha
-    obtain_dep ⟨s,hs,rfl,x,sx⟩ := generate (qt.function.bound_l va).1
-    exact ⟨s,hs,va,x,sx⟩
+    chaseₛ [qt]
   have wf : Wf_rel_d C L := by
     intro U sub hU
     obtainₛ V, read := ⟪t ∈ (e S) | ∃ c ∈ U, rd_entry0_sat_l(t, c, q)⟫
@@ -204,8 +202,7 @@ private theoremₛ cs_present_l (z zE)
     obtain_dep ⟨u,p,up,pg,uw⟩ := (qval_mem_l O z g ty).mp ((out sw ty sv ax).2.mp vx)
     have hu := (supp_entry_l M supp ht up).1
     obtain_dep ⟨q,_,uq⟩ := comp.1.2.1 (e u) (em.mpr hu)
-    have same := (out uw sw uq sv).1.mpr rfl
-    exact ⟨e u,em.mpr hu,(edges.read _ _).mpr ⟨em.mpr hu,aS,e p,(hits _).mpr ⟨p,pg,rfl⟩,(ent _ _ _).mp up⟩,same ▸ uq⟩
+    chaseₛ [edges.read, hits, ent]
   · rintro ⟨u,uS,ut,uv⟩
     obtain_dep ⟨s,hs,rfl,w,sw⟩ := generate uS
     obtain_dep ⟨_,_,p,hp,edge⟩ := (edges.read _ _).mp ut
@@ -221,13 +218,10 @@ private theoremₛ cs_graph_restrict_l (z zE e ei ef)
   have em {a b} : E.mem (e a) (e b) ↔ M.mem a b := image_member_l e ei ef
   have ent := image_entry_iff_l e ei ef (KP.exists_pair (ZF.modelsKP z)) zE.1
   have subs : E.MemberSubset (e S) (e T) := fun x hx => by
-    obtain ⟨a,ha,rfl⟩ := (ef S x).mp hx
-    balance [em.mpr, sub]
+    chaseₛ
   have edge {a b} (bS : E.mem b (e S)) : Rd_entry_d a b R ↔ Rd_entry_d a b U := by
     constructor
-    · intro ab
-      obtain_dep ⟨aS,bS,h,hh,hentry⟩ := (rs.read a b).mp ab
-      exact (rt.read a b).mpr ⟨subs a aS,subs b bS,h,hh,hentry⟩
+    · chaseₛ [rs.read, rt.read]
     · intro ab
       obtain_dep ⟨aT,bT,p,ph,ap⟩ := (rt.read a b).mp ab
       obtain ⟨s,_,rfl⟩ := (ef T a).mp aT
@@ -243,13 +237,7 @@ private theoremₛ cs_graph_restrict_l (z zE e ei ef)
   refine ⟨aS,fun b bS ba => (step.1 b (subs b bS) ((edge aS).mp ba)).imp fun y by₀ => (jr.2 b y).mpr ⟨bS,by₀⟩,?_⟩
   intro y
   apply (step.2 y).trans
-  constructor
-  · rintro ⟨b,bT,ba,by₀⟩
-    have rs₀ := (edge aS).mpr ba
-    have bS := ((rs.read b a).mp rs₀).1
-    exact ⟨b,bS,rs₀,(jr.2 b y).mpr ⟨bS,by₀⟩⟩
-  · rintro ⟨b,bS,ba,by₀⟩
-    exact ⟨b,subs b bS,(edge aS).mp ba,((jr.2 b y).mp by₀).2⟩
+  chaseₛ [edge, rs.read, jr]
 
 /-- 实际 H 将原名字商满成员地呈示在背景模型中。
     每次只取包含所需名字的地面支撑，在该支撑上做内部坍塌。 -/

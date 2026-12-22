@@ -204,8 +204,7 @@ theoremₛ ct_factor_elementary_l .. (φ : Formula 0 n) (closed : φ.FreeClosed)
       (∃ y, Definitional.Semantics.satisfies Semantics.interpretation (ρ.push y) φ)
     constructor
     · intro truth
-      obtain_dep ⟨y,hy⟩ := ct_factor_witness_l hZFC hω rank upper carrier full lowOrder low highOrder high
-        φ closed ρ η map truth
+      obtain_dep ⟨y,hy⟩ := fillₛ ct_factor_witness_l via []
       exact ⟨y,by balance [Iff.mp, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩
     · rintro ⟨y,hy⟩
       exact ⟨(k) y,by balance [Iff.mpr, ih, ρ.push, η.push, Fin.cases, Eq.refl]⟩

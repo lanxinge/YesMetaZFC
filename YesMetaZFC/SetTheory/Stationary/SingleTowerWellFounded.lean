@@ -150,10 +150,7 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
       Definitional.Term.eval_weaken]
     rfl
   obtain_dep ⟨g,fg,chosen⟩ := ZFC.uniformize_formula_l J CE φ ρ (X := e ω) (Y := A) (by
-    intro i hi
-    obtain_dep ⟨b,hb,ib⟩ := ff.2.1 i hi
-    obtain_dep ⟨k,kb⟩ := (quot.range b).mp hb
-    exact ⟨k,(quot.function.bound_l kb).1,(sat i k).mpr ⟨b,ib,kb⟩⟩)
+    chaseₛ [quot])
   have fgW : E.IsSetFunctionFromTo J g (e ω) (e W) := fg.mono_target_l J (fun x hx => by
     obtain ⟨r,hr,rfl⟩ := (quot.representatives x).mp hx
     exact (image_member_l e ei ef).mpr hr.1)
@@ -191,13 +188,10 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
   let refines := Ct_carrier_d.refines_l I carrier
   let ZN := ZFC.models_zf_l (ft_models_zfc_l zC hw rank refines order generic)
   let Iₙ := kp_pair_l (ZF.modelsKP ZN)
-  obtain_dep ⟨s,_,seed,_,_,_,_⟩ := ct_generic_seed_l zC hw regular.isLimitOrdinal rank carrier order generic
-    (ZF.v_mem_l I Z rK rank hκ)
-  obtain_dep ⟨u,iu,ωN,old⟩ := ct_generic_omega_l zC hw regular.isLimitOrdinal rank carrier order generic
-    (ZF.v_ordinal_mem_l I Z rank wδ)
+  obtain_dep ⟨s,_,seed,_,_,_,_⟩ := fillₛ ct_generic_seed_l via [regular.isLimitOrdinal, ZF.v_mem_l I Z rK rank hκ]
+  obtain_dep ⟨u,iu,ωN,old⟩ := fillₛ ct_generic_omega_l via [regular.isLimitOrdinal, ZF.v_ordinal_mem_l I Z rank wδ]
   obtain_dep ⟨Y,iY⟩ := ft_image_total_l Z order generic W
-  obtain_dep ⟨F,cols⟩ := ct_named_function_l zC hw woodin rank carrier order generic e ei ef ground
-    (fn0_of_function_l (ZF.modelsKP ZE) fgW)
+  obtain_dep ⟨F,cols⟩ := fillₛ ct_named_function_l via [fn0_of_function_l (ZF.modelsKP ZE) fgW]
   have Fspec := cols u Y iu iY
   let S := ft_class_l Z order generic s
   have ne p (gp : G p) : ∃ x, M.mem x p := by
@@ -224,11 +218,10 @@ theoremₛ ct_quotient_wf_l {ω δ V P R W} (hw : M.IsOmega ω)
     obtain_dep ⟨y,iy,mem⟩ := ft_representative_member_l Z order generic r (fn0_function_l (ZF.modelsKP Z) hr.2)
     have eq := (ft_image_eq_l Z order generic ne iy iY).mpr rfl
     exact_pack ⟨r,b,h,hr,nb,kb,((Fspec.2 n r.graph i h hn hr.1 in₀ ih).mpr nk),func,fetch,eq ▸ mem⟩
-  let σ : Env N 2 := ⟨Fin.cases F (fun _ => S),fun _ => S⟩
   let χ : BinarySchema 2 := { code := closedₛ set[4] ⟪∃ h,
     ⌜rd_entry0_m⌝ₚ(⌜(.bound 1 : Term 4)⌝ₛ,h,⌜(.bound 2 : Term 4)⌝ₛ) ∧
     ⌜ct_fetch_m⌝ₚ(⌜(.bound 3 : Term 4)⌝ₛ,h,⌜(.newest : Term 4)⌝ₛ)⟫ }
-  have law i x : χ.denote σ i x ↔ ∃ h, Rd_entry_d (M := N) i h F ∧ Ct_fetch_d (M := N) S h x := by
+  have law i x : χ.denote envₛ[F, S] i x ↔ ∃ h, Rd_entry_d (M := N) i h F ∧ Ct_fetch_d (M := N) S h x := by
     simp only [χ,schema_eval,Formula.satisfies_exists_iff,Formula.satisfies_conj_iff,rd_entry0_sat_l ZN.1,
       ct_fetch_sat_l ZN,Definitional.Term.eval_weaken]
     rfl

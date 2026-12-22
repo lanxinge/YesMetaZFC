@@ -31,34 +31,18 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
     · intro eq
       subst y
       apply ext E (fv.bound_l hE).2 H (fv.bound_l hH).2
-      intro P _
-      have forward u w E H (hx : Rd_entry_d u x e) (hy : Rd_entry_d w x e)
-          (hE : Rd_entry_d u E v) (hH : Rd_entry_d w H v) (edge : Rd_entry_d P E W) : Rd_entry_d P H W := by
-        obtain_dep ⟨t, ht, htP⟩ := cover u E hE P edge
-        obtain_dep ⟨z, _, htz⟩ := fe.2.1 t ht
-        exact (relation t w P H htP hH).mp ((exact t w z x htz hy).mpr
-          ((exact t u z x htz hx).mp ((relation t u P E htP hE).mpr edge)))
-      exact ⟨by balance [forward] , by balance [forward]⟩
+      chaseₛ
     · intro eq
       subst H
       apply leftExt x (fe.bound_l hx).2 y (fe.bound_l hy).2
-      intro z _
-      have forward u w x y (hx : Rd_entry_d u x e) (hy : Rd_entry_d w y e)
-          (hE : Rd_entry_d u E v) (hH : Rd_entry_d w E v) (hz : left z x) : left z y := by
-        obtain_dep ⟨t, ht, htz⟩ := leftCover u x hx z hz
-        obtain_dep ⟨P, _, htP⟩ := fv.2.1 t ht
-        exact (exact t w z y htz hy).mp ((relation t w P E htP hH).mpr
-          ((relation t u P E htP hE).mp ((exact t u z x htz hx).mpr hz)))
-      exact ⟨by balance [forward] , by balance [forward]⟩
+      chaseₛ
   obtainₛ (point) k, fk, spec := ⟪x ∈ B ↦ E ∈ C | ∃ u ∈ A, Rd_entry_d(u, x, e) ∧ Rd_entry_d(u, E, v)⟫ using I
   case value =>
     intro x hx
     obtain_dep ⟨u, hu, hux⟩ := onto x hx
     obtain_dep ⟨E, _, huE⟩ := fv.2.1 u hu
     refine ⟨E, (fv.bound_l huE).2, ⟨u, hu, hux, huE⟩, ?_⟩
-    intro H hh
-    obtain_dep ⟨w, _, hwx, hwH⟩ := hh
-    balance [Iff.mp, kernel, Eq.refl]
+    chaseₛ
   have read x E : Rd_entry_d x E k ↔ ∃ u, M.mem u A ∧ Rd_entry_d u x e ∧ Rd_entry_d u E v :=
     (spec x E).trans (
       ⟨And.right, fun h => ⟨h.elim fun _ h => (fe.bound_l h.2.1).2, h⟩⟩)
@@ -69,12 +53,7 @@ theoremₛ rr_span_realize_l {A B e C W v : M.Domain} {base : M.Domain → M.Dom
   refine ⟨k, ⟨fk, fun x y E hx hy => ?_⟩, read, member, fun x E hx H => ⟨?_, ?_⟩⟩
   · obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
     balance [Iff.mpr, kernel, Eq.refl] via [(read y E).mp hy]
-  · intro edge
-    obtain_dep ⟨u, _, hux, huE⟩ := (read x E).mp hx
-    obtain_dep ⟨w, hw, hwH⟩ := cover u E huE H edge
-    obtain_dep ⟨y, _, hwy⟩ := fe.2.1 w hw
-    have hy := (read y H).mpr ⟨w, hw, hwy, hwH⟩
-    exact ⟨y, by balance [Iff.mpr, member] , hy⟩
+  · chaseₛ
   · balance [Iff.mp, member] via []
 
 end YesMetaZFC.SetTheory

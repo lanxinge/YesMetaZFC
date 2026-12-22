@@ -101,9 +101,7 @@ theorem exists_functionalImage {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory
     ∃ image, ∀ output,
       ℳ.mem output image ↔
         ∃ input, ℳ.mem input source ∧
-          schema.denote env input output :=
-  exists_functionalImageOn hZF schema env source hTotal
-    fun input _ => hUnique input
+          schema.denote env input output := fillₛ exists_functionalImageOn via [fun input _ => hUnique input]
 end ZF
 end SetTheory
 end YesMetaZFC

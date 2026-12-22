@@ -136,8 +136,7 @@ theoremₛ co_advance_l (hZFC : M.Models ZFC) {ω χ H η L T B : M.Domain}
       Co_link_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω η v w := by
   let Z := ZFC.models_zf_l hZFC
   let J := kp_pair_l (ZF.modelsKP Z)
-  obtain_dep ⟨hn,elementary,count,hw,he,hT,ha,δ,V,eδ,rank,haV⟩ := state
-  obtain_dep ⟨c,R,d,S,model,sub,elem⟩ := elementary
+  obtain_dep ⟨hn, ⟨c,R,d,S,model,sub,elem⟩, count, hw, he, hT, ha, δ, V, eδ, rank, haV⟩ := state
   obtainₛ identity, bijection := ⟪idₛ(ω)⟫ using J
   have naturals := ch_countable_subset_l hZFC hω regular above hH model sub elem hw hw ⟨identity,bijection.1⟩
   obtain_dep ⟨r,_,er⟩ := table.2.2 (v 0) hn

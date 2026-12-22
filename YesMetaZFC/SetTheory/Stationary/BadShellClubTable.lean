@@ -23,10 +23,8 @@ theoremₛ bh_woodin_club_table_l {ω δ V A J a} (hω : M.IsOmega ω)
   obtain_dep ⟨κ,K,U,hκ,meas,rankK,haK,pow,reflect⟩ :=
     bh_woodin_common_reflect_l hZFC hω hd rank ha fn tasks
   obtain_dep ⟨T,fs⟩ := ZF.fseq_space_exists_l I Z₀ hω U
-  obtainₛ B, hB := ⟪T ⟶ U⟫ using I
-  obtainₛ Q, hQ := ⟪U × B⟫ using I
-  let ρ : Env M 6 :=
-    ⟨Fin.cases A (Fin.cases T (Fin.cases U (Fin.cases K (Fin.cases κ (fun _ => ω))))),fun _ => A⟩
+  letₛ Q := ⟪U × (T ⟶ U as B)⟫ using I
+  let ρ := envₛ[A, T, U, K, κ, ω]
   let φ : BinarySchema 6 := {
     code := closedₛ .existsE (.existsE (.existsE
       (.conj (Formula.orderedPairMem kpair_convention_l (.bound 4) (.bound 2) (.bound 5))

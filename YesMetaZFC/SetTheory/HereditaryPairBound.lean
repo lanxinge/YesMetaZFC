@@ -55,18 +55,17 @@ theoremₛ h_pair_container_l {ω ν S} (hw : M.IsOmega ω)
     · subst t
       exact ⟨p,hp,(gg p d).mpr ⟨hp,⟨a,b,code₀,ab⟩⟩⟩
   have uν := ordinal_image_bound_l I Z inf.1.1 pν gf onto
-  obtainₛ V, vu := ⟪S ∪ U⟫
-  obtainₛ W, wp := ⟪V ∪ P⟫
-  have ws x (hx : M.mem x S) : M.mem x W := (wp x).mpr (.inl ((vu x).mpr (.inl hx)))
+  letₛ W := ⟪(S ∪ U as V) ∪ P⟫ with wp
+  have ws x (hx : M.mem x S) : M.mem x W := (wp x).mpr (.inl ((hV x).mpr (.inl hx)))
   have wt : M.TransitiveSet W := by
     intro x hx y hy
     rcases (wp x).mp hx with hv | hp
-    · rcases (vu x).mp hv with hs | hu
+    · rcases (hV x).mp hv with hs | hu
       · exact ws y (tr x hs y hy)
       · obtain_dep ⟨p,hp,xp⟩ := (un x).mp hu
         obtain_dep ⟨a,ha,b,hb,code⟩ := (prod p).mp hp
         exact ws y (((kpair_union_l M code y).mp ⟨x,xp,hy⟩).elim (fun e => e.symm ▸ ha) (fun e => e.symm ▸ hb))
-    · exact (wp y).mpr (.inl ((vu y).mpr (.inr ((un y).mpr ⟨x,hp,hy⟩))))
+    · exact (wp y).mpr (.inl ((hV y).mpr (.inr ((un y).mpr ⟨x,hp,hy⟩))))
   exact ⟨W,wt,by balance [infinite_union_two_l] ,ws,
     fun p a b ha hb code => (wp p).mpr (.inr ((prod p).mpr ⟨a,ha,b,hb,code⟩))⟩
 

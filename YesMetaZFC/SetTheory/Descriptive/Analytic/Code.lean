@@ -32,9 +32,7 @@ set_predicate An_d / an_m (ω A B J K) in M using I :=
   ⟪∃ c, bcode_sat_l(ω, A, A, c) ∧ Aden_d(ω, A, B, J, c, K)⟫
 
 theoremₛ an_proj_l {ω A B J K} : An_d I ω A B J K ↔
-    ∃ R, Borel_d I ω A A B R ∧ Pr_d I B J R K :=
-  ⟨fun ⟨c, hc, R, hR, hK⟩ => ⟨R, ⟨c, hc, hR⟩, hK⟩,
-    fun ⟨R, ⟨c, hc, hR⟩, hK⟩ => ⟨c, hc, R, hR, hK⟩⟩
+    ∃ R, Borel_d I ω A A B R ∧ Pr_d I B J R K := by balance via []
 
 set_predicate Coan_d / coan_m (ω A B J K) in M using I :=
   ⟪∃ L, An_d(ω, A, B, J, L) ∧ cm_sat_l(B, L, K)⟫

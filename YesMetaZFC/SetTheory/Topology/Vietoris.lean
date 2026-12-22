@@ -27,8 +27,7 @@ set_predicate Vt_basic_acc_d / vt_basic_acc_m (ω τ C F) in M using I :=
     ∀ k ∈ ω, ∃ i ∈ ω, k ∈ i ∧ ∃ A, Formula.satisfies_orderedPairMem_iff(i, A, C) ∧ Vt_test_d(O, G, A)⟫
 
 theoremₛ vt_space_l (Z : M.Models ZF) (X τ : M.Domain) : ∃ H, Vt_space_d X τ H := by
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ H, hH := ⟪F ∈ P | Tp_closed_d(X, τ, F) ∧ ∃ x, x ∈ F⟫
+  letₛ H := ⟪F ∈ (𝒫(X) as P) | Tp_closed_d(X, τ, F) ∧ ∃ x, x ∈ F⟫
   refine ⟨H, fun F => (hH F).trans ?_⟩
   exact ⟨fun h => (h.2).imp_right (fun h => h.imp (fun _ h => ⟨h, h⟩)),
     fun ⟨h, x, hx, _⟩ => ⟨(hP F).mpr h.1, ⟨h, x, hx⟩⟩⟩
@@ -45,8 +44,7 @@ theoremₛ vt_topology_l (Z) {ω X τ H} (hω : M.IsOmega ω)
     (hτ : Top_d X τ) (hH : Vt_space_d X τ H) :
     ∃ σ, Top_d H σ ∧ ∀ U, M.mem U σ ↔ Vt_open_d I ω H τ U := by
   let K := ZF.modelsKP Z
-  obtainₛ P, hP := ⟪𝒫(H)⟫
-  obtainₛ σ, hσ := ⟪U ∈ P | Vt_open_d(ω, H, τ, U)⟫ using I
+  letₛ σ := ⟪U ∈ (𝒫(H) as P) | Vt_open_d(ω, H, τ, U)⟫ using I
   have read U : M.mem U σ ↔ Vt_open_d I ω H τ U :=
     (hσ U).trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
   obtainₛ e, he := ⟪∅[M]⟫

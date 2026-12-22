@@ -265,8 +265,7 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
     have hc := scode_rank_mem_l ZE ba.1 regE.isLimitOrdinal rV' hwV codes
     balance [ZF.v_product_mem_l, regE.isLimitOrdinal, ZF.v_fseq_mem_l, ba.1]
   have low {z : E.Domain} (zJ : E.mem z J) : ∃ y, i y = z ∧ j (f y) = z := by
-    obtain_dep ⟨u,uV,uval⟩ := rank_name_cover_l CM hw wχ regχ strχ rV qV OM g gb k ki kf kc rV'
-      z (v_transitive_l K₀ rV' J jV _ zJ)
+    obtain_dep ⟨u,uV,uval⟩ := fillₛ rank_name_cover_l via [rV', v_transitive_l K₀ rV' J jV _ zJ]
     obtain_dep ⟨S₀,sV,us,supp⟩ := np_small_support_l Z rV regχ.isLimitOrdinal uV (qval_name_l uval)
     let v : N.Domain := ⟨u,sub _ uV⟩
     let S₁ : N.Domain := ⟨S₀,sub _ sV⟩
@@ -287,10 +286,8 @@ theoremₛ cr_small_shell_read_l {c X R d W S ω m α χ V}
   have eligible : L.mem r J₀ ↔ E.mem x J :=
     ⟨fun h => fromShell h ▸ task.mp h,fun h => task.mpr (by rw [fromExt h]; exact h)⟩
   let σ : Env L 4 := ⟨fun i => [w,a,h,r].get i,fun _ => w⟩
-  let φ := cr_sharp_m (.bound (0 : Fin 4)) (.bound 1) (.bound 2) (.bound 3)
-  have look := (cr_sharp_sat_l ZL σ (.bound 0) (.bound 1) (.bound 2) (.bound 3)).symm.trans
-    ((fe φ (cr_sharp_m_freeClosed _ _ _ _ rfl rfl rfl rfl) σ).trans
-      (cr_sharp_sat_l Z' (image_env_l f σ) (.bound 0) (.bound 1) (.bound 2) (.bound 3)))
+  have look : Cr_sharp_d ZL w a h r ↔ Cr_sharp_d Z' (f (σ.bound 0)) (f (σ.bound 1)) (f (σ.bound 2)) (f (σ.bound 3)) := by
+    transferₛ via fe
   change Cr_sharp_d ZL w a h r ↔ Cr_sharp_d Z' (f w) (f a) (f h) (f r) at look
   rw [fw,fa,fh] at look
   have inSharp {z : E.Domain} (h : E.mem z D) : E.mem z J := by

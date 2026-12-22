@@ -44,8 +44,7 @@ theoremₛ ev_tail_base_l (h : M.Models ZF) {ω} (hw : M.IsOmega ω) :
       rcases o.compare_eq_l h.1 nw kw with rfl | nk | kn
       · obtain ⟨j, jn, jw⟩ := hw.1.2 n nw
         exact ⟨j, jw, jn.predecessor_mem, jn.predecessor_mem⟩
-      · obtain ⟨j, jk, jw⟩ := hw.1.2 k kw
-        exact ⟨j, jw, (jk n).mpr (Or.inl nk), jk.predecessor_mem⟩
+      · chaseₛ
       · obtain ⟨j, jn, jw⟩ := hw.1.2 n nw
         exact ⟨j, jw, jn.predecessor_mem, (jn k).mpr (Or.inl kn)⟩
     obtain ⟨j, jw, nj, kj⟩ := upper

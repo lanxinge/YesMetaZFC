@@ -98,9 +98,7 @@ theoremₛ mc_quotient_l (hM : M.Models KPi) {X} (hc : Mc_congr_d X) :
     obtain_dep ⟨a, _, ha⟩ := (range y).mp hy
     balance via [(mc_value_equation_l hM ha z).mp hz, range]
   refine ⟨B, F, trans, ⟨fn, ?_, ?_⟩, entry⟩
-  · intro y hy
-    obtain_dep ⟨a, ha, h⟩ := (range y).mp hy
-    exact ⟨a, (entry a y).mpr ⟨ha, h⟩⟩
+  · chaseₛ
   · intro a b x y ha hb
     obtain ⟨haX, hx⟩ := (entry a x).mp ha
     obtain ⟨hbX, hy⟩ := (entry b y).mp hb

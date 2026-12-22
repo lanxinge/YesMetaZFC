@@ -17,8 +17,7 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
     ∃ W E L, M.IsCartesianProduct I W O T ∧ M.IsCartesianProduct I E W S ∧
       M.IsSetFunctionFromTo I L E H ∧ M.CardinalLessOrEqual I W ω ∧
       ∀ N, Fc_closed_d I ω W L N ↔ ∀ K, M.mem K O → Fc_closed_d I ω T K N := by
-  obtainₛ W, hW := ⟪O × T⟫ using I
-  obtainₛ E, hE := ⟪W × S⟫ using I
+  letₛ E := ⟪(O × T as W) × S⟫ using I
   have hCount := countable_product_l I hZF hω hO hT hW
   let ρ : Env M 1 := ⟨fun _ => O, fun _ => O⟩
   let φ : BinarySchema 1 := {
@@ -40,20 +39,13 @@ theoremₛ fc_family_l (hZF : M.Models ZF) {ω H S T D O} (hω : M.IsOmega ω)
     obtain ⟨p, hp⟩ := I.total t s
     obtain_dep ⟨y, _, hpy⟩ := (ho K hKO).2.2 p ((hD p).mpr ⟨t, ht, s, hs, hp⟩)
     refine ⟨y, ?_, ⟨l, s, K, t, p, hxl, hli, hp, hpy⟩, ?_⟩
-    · obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hlW
-      obtain ⟨rfl, rfl⟩ := I.injective hli hl''
-      exact (ho K hK').output_mem_of_pairMember hpy
+    · chaseₛ
     · intro z hz
       obtain_dep ⟨l', s', K', t', p', hxl', hli', hp', hpz⟩ := hz
       obtain ⟨rfl, rfl⟩ := I.injective hxl hxl'
       obtain ⟨rfl, rfl⟩ := I.injective hli hli'
       have hep := I.unique hp hp'
-      subst p'
-      obtain_dep ⟨l', hl', s', _, hx'⟩ := (hE x).mp hx
-      obtain ⟨rfl, rfl⟩ := I.injective hxl hx'
-      obtain_dep ⟨K', hK', t', _, hl''⟩ := (hW l).mp hl'
-      obtain ⟨rfl, rfl⟩ := I.injective hli hl''
-      exact (ho K hK').1.2 p y z hpy hpz
+      chaseₛ
   refine_pack ⟨W, E, L, hW, hE, hL, hCount, fun N => ⟨?_, ?_⟩⟩
   · intro hc K hKO x hx
     obtain_dep ⟨n, s, t, p, hn, hsN, ht, hp, hpx⟩ := hx

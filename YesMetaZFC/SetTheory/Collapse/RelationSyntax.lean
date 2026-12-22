@@ -67,8 +67,7 @@ theoremₛ wc_graph0_sat_l (hE) .. (ρ X R F) :
   constructor
   · intro ⟨pairs,rows⟩
     refine ⟨fun p hp => by
-      obtain_dep ⟨a,_,t,_,x,_,pair⟩ := pairs p hp
-      exact ⟨a,x,pair⟩,?_⟩
+      balance via [pairs],?_⟩
     intro a x ax
     obtain_dep ⟨p,pair,hp⟩ := ax
     obtain_dep ⟨s,hs,ha⟩ := (kpair_union_l M pair a).mpr (.inl rfl)

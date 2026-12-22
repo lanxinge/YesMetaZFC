@@ -65,8 +65,7 @@ theoremₛ cq_append_l (hZF : M.Models ZF) {ω d X Y F E}
   obtain_dep ⟨d',succ,hd'⟩ := hω.1.2 d hd
   obtainₛ P', prod' := ⟪d' × ω⟫ using I
   let φ : BinarySchema 4 := { code := closedₛ cq_entry_m (𝒞 := 𝒞) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 1) .newest }
-  let ρ : Env M 4 := ⟨fun i => [ω,d,F,E].get i,fun _ => d⟩
-  have read p y : φ.denote ρ p y ↔ ∃ i j, I.Codes p i j ∧ M.mem j ω ∧
+  have read p y : φ.denote envₛ[ω, d, F, E] p y ↔ ∃ i j, I.Codes p i j ∧ M.mem j ω ∧
       ((M.mem i d ∧ M.PairMember I p y F) ∨ (i = d ∧ M.PairMember I j y E)) :=
     readₛ cq_entry_sat_l I hZF.1 ..
   obtainₛ F', fn', graph := ⟪p ∈ P' ↦ y ∈ Y | read(p, y)⟫ using I
@@ -137,8 +136,7 @@ theoremₛ cq_pick_l (hZF) {ω d X F z₀}
   · obtain_dep ⟨n,i,j,succ,hi,hj,code⟩ := task
     have oi := hω.members_areOrdinals (ZF.modelsKP hZF) i hi
     have od := hω.members_areOrdinals (ZF.modelsKP hZF) d table.1
-    have hid := ordinal_down_l (ZF.modelsKP hZF) oi od
-      (oc_pair_left_bound_l I hZF hω hi hj code) succ.predecessor_mem
+    haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, oc_pair_left_bound_l I hZF hω hi hj code, succ.predecessor_mem]
     obtain_dep ⟨P,prod,fn⟩ := table.2
     obtain_dep ⟨p,pair⟩ := I.total i j
     obtain_dep ⟨z,hz,pz⟩ := fn.2.2 p ((prod p).mpr ⟨i,hid,j,hj,pair⟩)

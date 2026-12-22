@@ -7,8 +7,10 @@ import YesMetaZFC.SetTheory.Card.Arithmetic
 import YesMetaZFC.SetTheory.Card.Aleph
 import YesMetaZFC.SetTheory.Card.Cofinality
 import YesMetaZFC.SetTheory.Card.Properties
+import YesMetaZFC.SetTheory.Card.BoundedPower
+import YesMetaZFC.SetTheory.Card.PartialImage
 /-!
 # 基数理论入口
 统一导出等势、基数比较、初始序数基数、序数的基数代表、集合基数、Cantor 定理、
-Cantor--Bernstein 定理、基数算术、Aleph 数、共尾度及基数基础性质。
+Cantor--Bernstein 定理、基数算术、Aleph 数、共尾度、后继界及 GCH 下有界子集的计数。
 -/

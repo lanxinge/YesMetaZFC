@@ -53,12 +53,8 @@ theoremₛ or_subset_rank_restrict_l (Z) {β C D τ σ r s a i j}
   refine (hr.2.2 b k bk t).trans ((Iff.intro ?_ ?_).trans (hs.2.2 b l bl t).symm)
   · rintro ⟨v, vc, vb, vt⟩
     have vd := (cut v).mpr ⟨vc, bo.transitive b bβ v vb⟩
-    obtain_dep ⟨w, _, vw⟩ := hs.2.1.1.1.2.2 v vd
-    exact ⟨v, vd, vb, (transfer vb vt vw).symm ▸ vw⟩
-  · rintro ⟨v, vd, vb, vt⟩
-    have vc := ((cut v).mp vd).1
-    obtain_dep ⟨w, _, vw⟩ := hr.2.1.1.1.2.2 v vc
-    exact ⟨v, vc, vb, transfer vb vw vt ▸ vw⟩
+    chaseₛ [hs.2.1.1.1.2]
+  · chaseₛ [hr.2.1.1.1.2]
 
 private set_predicate Or_rank_above_d / or_rank_above_m (r a) in M using I :=
   ⟪∃ i, Formula.satisfies_orderedPairMem_iff(a,i,r) ∧ a ∈ i⟫

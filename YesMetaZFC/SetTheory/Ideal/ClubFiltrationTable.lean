@@ -29,8 +29,7 @@ private theoremₛ oc_series_seed_l (Z : M.Models ZF) {ω κ α z}
   have seed : ∃ U b, M.MemberSubset U α ∧ M.mem b κ ∧ M.CardinalLessOrEqual I U b ∧
       ((∃ W, Oc_short_cofinal_d I κ α W) → Oc_unbounded_d α U) := by
     by_cases hit : ∃ W, Oc_short_cofinal_d I κ α W
-    · obtain ⟨U,s,un,b,bk,le⟩ := hit
-      exact ⟨U,b,s,bk,le,fun _ => un⟩
+    · balance via [hit]
     · obtainₛ U, he := ⟪∅[M]⟫
       exact ⟨U,ω,fun x hx => (he x hx).elim,wk,
         ZF.exists_inclusionInjection Z I (fun x hx => (he x hx).elim),fun h => (hit h).elim⟩

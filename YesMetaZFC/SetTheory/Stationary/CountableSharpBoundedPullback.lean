@@ -72,14 +72,13 @@ theoremₛ cr_lr_bounded_trees_l {ω η o κ δ ζ m ν}
   · intro Q R qν ord G gen
     obtain_dep ⟨f,fq⟩ := qν
     obtain ⟨i,iν⟩ := νκ
-    obtainₛ S, prod := ⟪ω × Q⟫ using I
-    obtainₛ W, power := ⟪𝒫(S)⟫
-    have sκ := ZF.infinite_product_l I Z hw inf wκ (ZF.exists_compositionInjection Z I fq iν) prod
+    letₛ W := ⟪𝒫((ω × Q as S))⟫ using I with power
+    have sκ := ZF.infinite_product_l I Z hw inf wκ (ZF.exists_compositionInjection Z I fq iν) hS
     obtain_dep ⟨μ,μβ,size⟩ := ZF.strong_power_bound_l I Z strongβ κβ sκ power
     let E := extension_l M Z Q R Q G
     let ZE := preserves_zf_l ord Z gen
     let K := ZF.modelsKP ZE
-    obtain_dep ⟨e,b,U,hb,ei,ef,checks,pool,agree⟩ := lift Q R S W μ prod power (hβ μ μβ) size ord G gen
+    obtain_dep ⟨e,b,U,hb,ei,ef,checks,pool,agree⟩ := lift Q R S W μ hS power (hβ μ μβ) size ord G gen
     have wE := image_omega_kp_l e ei ef Z K hw
     have mapE := pf_map_image_l Z ZE e ei ef map
     have realE := image_fseq_l Z ZE e ei ef hw wE real

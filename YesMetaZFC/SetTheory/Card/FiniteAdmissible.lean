@@ -40,8 +40,7 @@ theoremₛ kp_finite_insert_l {ω A B a} (hw) (fA : Finite_d I ω A)
     · exact ⟨a,(ins a).mpr (.inr rfl),n,hs.predecessor_mem,tag⟩
   · intro x xB
     rcases (ins x).mp xB with xA | rfl
-    · obtain_dep ⟨y,yn,xy⟩ := f.1.2.2 x xA
-      exact ⟨y,nf y yn,(read x y).mpr (.inl xy)⟩
+    · chaseₛ
     · exact ⟨n,hs.predecessor_mem,(read _ n).mpr (.inr ⟨rfl,rfl⟩)⟩
   · intro x _ y _ z _ xy xz
     rcases (read x y).mp xy with a₀ | ⟨xa,yn⟩ <;> rcases (read x z).mp xz with b₀ | ⟨xa,zn⟩
@@ -101,8 +100,7 @@ theoremₛ kp_finite_list_l (wf : WellFounded M.mem) {ω A} (hw)
           · exact ⟨i,iQ,vi⟩
   obtain_dep ⟨D,hD⟩ := inv L
   exact ⟨D,fun x => ⟨fun xA => by
-    obtain_dep ⟨i,hi,xi⟩ := fn.1.2.2 x xA
-    exact (hD x).mpr ⟨i,(mem i).mp hi,xi⟩,
+    chaseₛ,
     fun h => ((hD x).mp h).elim fun _ hi => fn.1.input_mem_of_pairMember hi.2⟩⟩
 
 theoremₛ kp_finite_union_l (wf) {ω A B C} (hw f) (g : Finite_d I ω B) (u : ∀ x, M.mem x C ↔ M.mem x A ∨ M.mem x B) :

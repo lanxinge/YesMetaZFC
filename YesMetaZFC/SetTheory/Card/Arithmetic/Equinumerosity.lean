@@ -244,10 +244,8 @@ theoremₛ equinumerous_unionOfTwo
   obtain ⟨invLeft, hInvLeft⟩ := exists_inverseBijection hZF 𝕀 hLeft
   obtain ⟨invRight, hInvRight⟩ := exists_inverseBijection hZF 𝕀 hRight
   exact equinumerous_of_cardinalLessOrEqual hZF 𝕀
-    (exists_unionOfTwo_injection hZF 𝕀 hSourceUnion hTargetUnion hSourceDisjoint hTargetDisjoint
-      hLeft.1 hRight.1)
-    (exists_unionOfTwo_injection hZF 𝕀 hTargetUnion hSourceUnion hTargetDisjoint hSourceDisjoint
-      hInvLeft.1 hInvRight.1)
+    (fillₛ exists_unionOfTwo_injection via [hLeft.1, hRight.1])
+    (fillₛ exists_unionOfTwo_injection via [hInvLeft.1, hInvRight.1])
 /-- 固定标签的有序对行与原集合等势。 -/
 theoremₛ equinumerous_cartesianRow
     .. (hZF)
@@ -256,8 +254,7 @@ theoremₛ equinumerous_cartesianRow
       ∃ value, ℳ.mem value set ∧
         𝕀.Codes pair tag value) :
     ℳ.Equinumerous 𝕀 set row := by
-  let env : Env ℳ 1 := ⟨fun _ => tag, fun _ => Classical.choice ℳ.nonempty⟩
-  have sat := Definitional.Project.Formula.denote_orderedPairWithLeft_iff 𝕀 env
+  have sat := Definitional.Project.Formula.denote_orderedPairWithLeft_iff 𝕀 envₛ[tag]
   letₛ (point) f := ⟪value ∈ set ↦ pair ∈ row | sat(value, pair)⟫ using 𝕀 with fn, law
   case value =>
     intro value hValue
@@ -354,8 +351,7 @@ theoremₛ equinumerous_cartesianProduct_ordinalMultiplication
       ℳ.IsCartesianProduct 𝕀 cartesian left right) (hProduct :
       ℳ.IsOrdinalMultiplication 𝕀 product left right) :
     ℳ.Equinumerous 𝕀 cartesian product := by
-  let env : Env ℳ 1 := ⟨fun _ => left, fun _ => Classical.choice ℳ.nonempty⟩
-  have sat := Definitional.Project.Formula.denote_ordinalMultiplicationValue_iff 𝕀 hZF.1 env
+  have sat := Definitional.Project.Formula.denote_ordinalMultiplicationValue_iff 𝕀 hZF.1 envₛ[left]
   have coords {input a b} (hInput : ℳ.mem input cartesian) (hCode : 𝕀.Codes input a b) :
       ℳ.mem a left ∧ ℳ.mem b right := by
     obtain_dep ⟨a', ha', b', hb', hCode'⟩ := (hCartesian input).mp hInput

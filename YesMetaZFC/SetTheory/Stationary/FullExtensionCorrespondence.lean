@@ -52,8 +52,7 @@ theoremₛ Fe_corresponds_d.source_l
     {jV p B} (image : Ft_image_d hZF order generic V jV)
     (h) : (N).mem p jV := by
   obtain_dep ⟨r,hr,rfl,_⟩ := h
-  obtain_dep ⟨jW,hw,mem⟩ := ft_representative_member_l hZF order generic r
-    (fn0_function_l (ZF.modelsKP hZF) hr.2)
+  obtain_dep ⟨jW,hw,mem⟩ := fillₛ ft_representative_member_l via [fn0_function_l (ZF.modelsKP hZF) hr.2]
   exact (ft_image_eq_l hZF order generic (fun _ hq => ft_generic_point_l hZF carrier generic hq) hw image).mpr rfl ▸ mem
 
 theoremₛ fe_corresponds_backward_l ..
@@ -91,8 +90,7 @@ theoremₛ fe_corresponds_forward_l {jV p} (image : Ft_image_d Z order generic V
     (hp : (N).mem p jV) : ∃ B, E.mem B C ∧ Fe_corresponds_d Z order generic e V q p B := by
   obtain_dep ⟨r,eq,_,hr,fn⟩ := ft_rank_representative_l hZFC hω above regular strong rank carrier order generic image hp
   have bounded : Fe_bounded_d Z V r := ⟨hr,by balance [fn0_of_function_l]⟩
-  obtain_dep ⟨B,hB,rB⟩ := quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)
-  balance via []
+  balance via [quot.function.2.1 (e r.graph) ((quot.representatives _).mpr ⟨r,bounded,rfl⟩)]
 
 /-- 外延性的关键是全体前驱仍在目标秩片段内，而非只检查某组选定代表。 -/
 theoremₛ fe_quotient_extensional_l .. (image)

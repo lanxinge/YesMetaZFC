@@ -44,9 +44,7 @@ private theorem nonempty_of_equinumerous {ℳ : Structure.{u}}
     {a b : ℳ.Domain} (h : ℳ.Equinumerous 𝕀 a b) (ha : ∃ x, ℳ.mem x a) :
     ∃ y, ℳ.mem y b := by
   obtain_dep ⟨f, hf⟩ := h
-  obtain_dep ⟨x, hx⟩ := ha
-  obtain_dep ⟨y, hy, _⟩ := hf.1.1.2.2 x hx
-  exact ⟨y, hy⟩
+  chaseₛ
 
 /-- 三段单射复合图的逐点读法恢复整体单射。 -/
 private theorem comp3_inj {ℳ : Structure.{u}}
@@ -58,13 +56,7 @@ private theorem comp3_inj {ℳ : Structure.{u}}
     (hF : ℳ.IsSetFunctionFromTo 𝕀 F A D)
     (eF : ∀ a d, ℳ.PairMember 𝕀 a d F ↔
       ℳ.mem a A ∧ ∃ b, ℳ.PairMember 𝕀 a b f ∧ ∃ c, ℳ.PairMember 𝕀 b c g ∧ ℳ.PairMember 𝕀 c d h) :
-    ℳ.IsSetInjectionFromTo 𝕀 F A D := by
-  refine ⟨hF, fun a₁ a₂ d h₁ h₂ => ?_⟩
-  obtain_dep ⟨_, b₁, ab₁, c₁, bc₁, cd₁⟩ := (eF a₁ d).mp h₁
-  obtain_dep ⟨_, b₂, ab₂, c₂, bc₂, cd₂⟩ := (eF a₂ d).mp h₂
-  obtain rfl := hh.2 c₁ c₂ d cd₁ cd₂
-  obtain rfl := hg.2 b₁ b₂ c₁ bc₁ bc₂
-  exact hf.2 a₁ a₂ b₁ ab₁ ab₂
+    ℳ.IsSetInjectionFromTo 𝕀 F A D := by chaseₛ
 
 /-- 固定底数和指数基数时，基数指数的结果唯一。 -/
 theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
@@ -76,8 +68,7 @@ theoremₛ eq {ℳ : Structure.{u}} (hZF : ℳ.Models SetTheory.ZF)
   obtain_dep ⟨b₁, e₁, s₁, hb₁, he₁, hs₁, h₁⟩ := hFirst
   obtain_dep ⟨b₂, e₂, s₂, hb₂, he₂, hs₂, h₂⟩ := hSecond
   exact eq_of_space_equinumerous hZF 𝕀 h₁ h₂ <|
-    ZF.equinumerous_functionSpace hZF 𝕀 hs₁ hs₂
-      (rep_equinumerous hZF 𝕀 he₁ he₂) (rep_equinumerous hZF 𝕀 hb₁ hb₂)
+    (fillₛ ZF.equinumerous_functionSpace via [rep_equinumerous hZF 𝕀 he₁ he₂, rep_equinumerous hZF 𝕀 hb₁ hb₂])
 
 /-- `(3.5)`：乘积底数的幂等于两个幂的乘积。 -/
 theoremₛ multiplicative_base .. (hZF)
@@ -99,10 +90,8 @@ theoremₛ multiplicative_base .. (hZF)
   obtain_dep ⟨pSet₁, pSet₂, rProd, hpSet₁, hpSet₂, hrProd, hrCard⟩ := hRightPower
   letₛ normL := ⟪es ⟶ bpSet⟫ using 𝕀
   letₛ normR := ⟪(es ⟶ bs₁ as norm₁) × (es ⟶ bs₂ as norm₂)⟫ using 𝕀
-  have hL := ZF.equinumerous_functionSpace hZF 𝕀 hlSp hnormL
-    (Structure.Equinumerous.refl hZF 𝕀 es) (rep_equinumerous hZF 𝕀 hlbSet hbp)
-  have hSplit := ZF.equinumerous_functionSpaceIntoProduct hZF 𝕀
-    hnormL hnorm₁ hnorm₂ hnormR hbpSet
+  haveₛ hL := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hlbSet hbp]
+  haveₛ hSplit := ZF.equinumerous_functionSpaceIntoProduct via []
   obtain_dep ⟨m₁, hm₁⟩ := equinumerous_powerSet hZF 𝕀 hbs₁ hes hnorm₁ hFirstPower hpSet₁
   obtain_dep ⟨m₂, hm₂⟩ := equinumerous_powerSet hZF 𝕀 hbs₂ hes hnorm₂ hSecondPower hpSet₂
   have hR := ZF.equinumerous_cartesianProduct hZF 𝕀 hnormR hrProd hm₁ hm₂
@@ -129,8 +118,7 @@ theoremₛ additive_exponent .. (hZF)
   letₛ normR := ⟪(es₁ ⟶ bSet as norm₁) × (es₂ ⟶ bSet as norm₂)⟫ using 𝕀
   have hL := ZF.equinumerous_functionSpace hZF 𝕀 hlSp hnormL
     (rep_equinumerous hZF 𝕀 hesSum heSum) (Structure.Equinumerous.refl hZF 𝕀 bSet)
-  have hSplit := ZF.equinumerous_functionSpaceOverUnion hZF 𝕀
-    hnormL hnorm₁ hnorm₂ hnormR heUnion hDisj
+  haveₛ hSplit := ZF.equinumerous_functionSpaceOverUnion via []
   obtain_dep ⟨m₁, hm₁⟩ := equinumerous_powerSet hZF 𝕀 hbSet hes₁ hnorm₁ hFirstPower hpSet₁
   obtain_dep ⟨m₂, hm₂⟩ := equinumerous_powerSet hZF 𝕀 hbSet hes₂ hnorm₂ hSecondPower hpSet₂
   have hR := ZF.equinumerous_cartesianProduct hZF 𝕀 hnormR hrProd hm₁ hm₂
@@ -251,10 +239,8 @@ theoremₛ one_base .. (hZF)
     power = one := by
   obtain_dep ⟨bs, es, sp, hb, _, hsp, hRes⟩ := hPower
   letₛ normSp := ⟪es ⟶ oneSet⟫ using 𝕀
-  have h1 := ZF.equinumerous_functionSpace hZF 𝕀 hsp hnormSp
-    (Structure.Equinumerous.refl hZF 𝕀 es) (rep_equinumerous hZF 𝕀 hb hOne)
-  have h2 := ZF.equinumerous_functionSpaceIntoSingleton hZF 𝕀 hnormSp hOneSet
-  exact eq_of_space_equinumerous hZF 𝕀 hRes hOne (h1.trans hZF 𝕀 h2)
+  haveₛ h1 := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hb hOne]
+  balance [eq_of_space_equinumerous, ZF.equinumerous_functionSpaceIntoSingleton, h1.trans]
 
 /-- `(3.10)`：非空指数下，零的基数次幂等于零。 -/
 theoremₛ zero_base_of_nonempty_exponent .. (hZF)
@@ -265,10 +251,8 @@ theoremₛ zero_base_of_nonempty_exponent .. (hZF)
   obtain_dep ⟨bs, es, sp, hb, he, hsp, hRes⟩ := hPower
   have hesNonempty := nonempty_of_equinumerous he.2 hExponentNonempty
   letₛ normSp := ⟪es ⟶ zeroSet⟫ using 𝕀
-  have h1 := ZF.equinumerous_functionSpace hZF 𝕀 hsp hnormSp
-    (Structure.Equinumerous.refl hZF 𝕀 es) (rep_equinumerous hZF 𝕀 hb hZero)
-  have h2 := ZF.equinumerous_functionSpaceIntoEmpty_of_nonempty hZF 𝕀 hnormSp hesNonempty hZeroSet
-  exact eq_of_space_equinumerous hZF 𝕀 hRes hZero (h1.trans hZF 𝕀 h2)
+  haveₛ h1 := ZF.equinumerous_functionSpace via [Structure.Equinumerous.refl hZF 𝕀 es, rep_equinumerous hZF 𝕀 hb hZero]
+  balance [eq_of_space_equinumerous, ZF.equinumerous_functionSpaceIntoEmpty_of_nonempty, h1.trans]
 
 end Structure.IsCardinalExponentiation
 end SetTheory

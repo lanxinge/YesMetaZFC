@@ -96,10 +96,7 @@ theoremₛ cp_selector_exists_l (hZFC) .. (hω hd rank) :
     obtain_dep ⟨r,hr⟩ := cp_reply_exists_l hZFC hω hd rank ha dense
     exact ⟨r,(reply p r).mpr ⟨D,a,pair,hr⟩⟩)
   refine_pack ⟨A,B,F,fn,fun D a p hD ha dense pair => (member p).mpr ⟨D,a,hD,ha,pair,dense⟩,?_⟩
-  intro D a p r pair edge
-  obtain_dep ⟨D',a',pair',result⟩ := (reply p r).mp (select p r edge)
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M pair pair'
-  exact result
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_0_CapturePackage
@@ -179,8 +176,7 @@ theoremₛ cp_club_step_l {κ K U E F c₀ R₀ u C Q L D G T₀}
   have zElem : Bh_elem_d I ω U Z := ⟨c₀,R₀,eZ,TZ,low,sz,ez⟩
   have hkZ := (trace κ).mpr ⟨hκX,(power κ).mpr (ZF.v_ordinal_subset_l I Z₀ rank)⟩
   have heZ := (trace E).mpr ⟨hEX,(power E).mpr subE⟩
-  have closed := mh_trace_closed_l hZFC hω regular above hH model sub elem hFX
-    (fn0_of_function_l (ZF.modelsKP Z₀) fn) trace
+  haveₛ closed := mh_trace_closed_l via [fn0_of_function_l (ZF.modelsKP Z₀) fn]
   have extension := good Z zElem smallZ hkZ heZ closed
   obtain_dep ⟨W,⟨eU,RU,eW,RW,modelU,sw,ew⟩,smallW,zw,cap,β,P,hβ,rankP,ending⟩ := extension
   have contain : ∀ x, M.mem x X → M.mem x U → M.mem x W :=
@@ -234,8 +230,7 @@ theoremₛ cp_selector_step_l {δ V A B F D a}
   have hrX := mh_function_value_mem_l Z₀ hω (ZF.h_transitive_l I Z₀ hH) model sub elem hFX hpX
     (fn0_of_function_l (ZF.modelsKP Z₀) fn) edge
   obtain_dep ⟨count,v,members,data⟩ := select D a p r pair edge
-  have all := ch_countable_subset_l hZFC hω regular above hH model sub elem hwX hrX count
-  exact cp_data_step_l hZFC hω regular above hH model sub elem data (fun i => all (v i) (members i)) hwX haX smallX
+  balance [cp_data_step_l, ch_countable_subset_l, v, members]
 
 end YesMetaZFC.SetTheory.Stationary
 end _merged_1_CaptureStep

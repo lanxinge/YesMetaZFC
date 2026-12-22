@@ -49,11 +49,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
       Wd_budget_d C ω t p ↔ M.mem p Q ∧ Name_d M Q t ∧ Mem_force_d M Q T z p t σ := by
     constructor
     · rintro ⟨a,u,aC,au,utp⟩
-      obtain_dep ⟨_,v,s,q,av,vsq,qQ,ns,mem⟩ := (read a).mp aC
-      have uv := (kpair_injective_l M au av).2
-      subst v
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M utp vsq
-      exact ⟨qQ,ns,mem⟩
+      chaseₛ
     · rintro ⟨pQ,nt,mem⟩
       obtain_dep ⟨u,utp⟩ := (I).total t p
       obtain_dep ⟨a,au⟩ := (I).total ω u
@@ -71,10 +67,7 @@ theoremₛ cr_woodin_predicate_l {ω δ X θ V₀ Q T z b}
   have θκ : M.mem θ κ := by
     obtain_dep ⟨L,R,V,N,S,B,j,k,_,_,_,_,_,_,_,strong,_⟩ := family κ κδ
     have ωκ := ed_critical_omega_l I Z hw strong.embedding (v_transitive_l I rank) strong.transitive strong.critical
-    obtain_dep ⟨n,_,nω⟩ := hw.1.1
-    have nκ := strong.critical.ordinal.transitive ω ωκ n nω
-    have nδ := rδ.isCardinal.1.transitive κ κδ n nκ
-    exact closed n θ nκ ((fc n θ).mpr ⟨nδ,rfl⟩)
+    chaseₛ
   have ne : ω ≠ a := by
     obtain_dep ⟨n,_,hn⟩ := hw.1.1
     exact fun h => ha n (h ▸ hn)

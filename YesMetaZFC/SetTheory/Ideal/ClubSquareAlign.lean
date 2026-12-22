@@ -50,12 +50,7 @@ theoremₛ oc_shelah_align_one_l (Z : M.Models ZFC) {ω κ ν T G α β R z}
   obtain ⟨P,Pc,pr⟩ := oc_inter_club_l I h hw wk reg good.1 Qc
   refine ⟨P,⟨Pc,fun i ip => good.2 i ((pr i).mp ip).1⟩,?_⟩
   intro l lp S F D E aS bF lD lE
-  have eq := gf.1.2 α U S aU aS
-  subst S
-  have eq := gf.1.2 β V F bV bF
-  subst F
-  obtain ⟨lc,lk⟩ := (qr l).mp ((pr l).mp lp).2
-  exact ⟨by balance [u.2.2.2.1, ((kr l).mp lk).2] ,by balance [agree]⟩
+  chaseₛ [gf.1, u.2.2.2]
 
 /-- 对长度小于 λ 的初段列，同时保留归纳所得的闭集并对齐过滤。 -/
 theoremₛ oc_shelah_alignment_l (Z) {ω κ ν η T G α R z f}

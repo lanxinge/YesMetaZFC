@@ -122,11 +122,10 @@ theoremₛ bh_sat_l (hE) .. (ρ : Env M d) (ω A B α S) :
 
 theoremₛ bh_class_l (hZF : M.Models ZF) (ω A B : M.Domain) : M.IsClassFunctionOnTransfiniteSequences I (Bh_step_d I ω A B) := by
   intro F _
-  obtainₛ P, hp := ⟪𝒫(B)⟫
-  obtainₛ S, hs := ⟪K ∈ P | Bh_build_d(ω, A, B, F, K)⟫ using I
+  letₛ S := ⟪K ∈ (𝒫(B) as P) | Bh_build_d(ω, A, B, F, K)⟫ using I with hs
   have step : Bh_step_d I ω A B F S := by
     intro K
-    exact (hs K).trans ((and_congr (hp K) Iff.rfl).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩)
+    exact (hs K).trans ((and_congr (hP K) Iff.rfl).trans ⟨And.right, fun h => ⟨h.1, h⟩⟩)
   exact ⟨S, step, fun U hu => hZF.1.eq_of_same_members U S (fun K => (hu K).trans (step K).symm)⟩
 theoremₛ bh_exists_l (hZF) {ω A B α} (hα : M.IsOrdinal α) : ∃ S, Bh_d I ω A B α S := by
   have hc := bh_class_l I hZF ω A B
@@ -169,10 +168,7 @@ theoremₛ bsig_unfold_l (hZF) {ω A B α K} (hα) :
       obtain_dep ⟨W, hw⟩ := (hf.1.2.2 β).mp hb
       exact_pack ⟨β, W, L, hw, bh_unique_l I hZF hv (hf.recursionValue_of_pairMember hb hw) ▸ hl, hc⟩
   refine eqv.trans ((hs K).trans (and_congr_right fun _ => and_congr ?_ ?_))
-  · constructor
-    · exact fun ⟨β, V, hv⟩ => ⟨β, (hf.1.2.2 β).mpr ⟨V, hv⟩⟩
-    · rintro ⟨β, hb⟩
-      balance via [(hf.1.2.2 β).mp hb]
+  · chaseₛ [hf.1.2]
   · exact or_congr Iff.rfl (exists_congr fun H => and_congr_right fun _ =>
       forall_congr' fun i => forall_congr' fun C => imp_congr_right fun _ => prev C)
 
@@ -326,20 +322,15 @@ theoremₛ bn_union_family_l (hZF) {ω A S B T R N F a K P G}
     ∃ H, Bu_d I ω H K ∧ ∀ i C, M.PairMember I i C H →
       ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.PairMember I b C G := by
   obtain_dep ⟨E, he⟩ := hc
-  obtainₛ W, hw := ⟪ω ∪ P⟫
-  obtainₛ H, hh, eh := ⟪i, C ∈ W | ∃ b ∈ T, Rd_entry_d(b, a, R) ∧ ⟨b, i⟩[_] ∈ E ∧ ⟨b, C⟩[_] ∈ G⟫ using I
+  letₛ H := ⟪i, C ∈ (ω ∪ P as W) | ∃ b ∈ T, Rd_entry_d(b, a, R) ∧ ⟨b, i⟩[_] ∈ E ∧ ⟨b, C⟩[_] ∈ G⟫ using I with hh, eh
   have pair i C : M.PairMember I i C H ↔ ∃ b, M.mem b T ∧ Rd_entry_d b a R ∧ M.PairMember I b i E ∧ M.PairMember I b C G := by
     refine (eh i C).trans ⟨fun h => h.2.2, ?_⟩
     intro h
     obtain_dep ⟨b, hb, hba, hbi, hbC⟩ := h
-    exact_pack ⟨(hw i).mpr (Or.inl (he.1.output_mem_of_pairMember hbi)), (hw C).mpr (Or.inr (hg.output_mem_of_pairMember hbC)), b, hb, hba, hbi, hbC⟩
+    exact_pack ⟨(hW i).mpr (Or.inl (he.1.output_mem_of_pairMember hbi)), (hW C).mpr (Or.inr (hg.output_mem_of_pairMember hbC)), b, hb, hba, hbi, hbC⟩
   refine ⟨H, ⟨⟨hh.1, ?_⟩, ?_, ?_⟩, fun i C h => (pair i C).mp h |>.elim fun b h => ⟨b, h.1, h.2.1, h.2.2.2⟩⟩
-  · intro i C D hc hd
-    obtain_dep ⟨b, _, _, hbi, hbC⟩ := (pair i C).mp hc
-    obtain_dep ⟨c, _, _, hci, hcD⟩ := (pair i D).mp hd
-    exact hg.1.2 b C D hbC (he.2 c b i hci hbi ▸ hcD)
-  · intro i C h
-    balance [he.1.output_mem_of_pairMember] via [(pair i C).mp h]
+  · chaseₛ
+  · chaseₛ
   · intro x
     obtain_dep ⟨V, hv, _⟩ := bsem_exists_unique_l I hZF ht.wf N F x
     constructor
@@ -416,10 +407,7 @@ theoremₛ bcode_level_l (hZF : M.Models ZF) {ω X A S B c K} (hω : M.IsOmega �
         -- 子秩严格低于 δ，故并先落入 Σ⁰δ；δ < α 再给出 Π⁰α。
         by_cases ne : ∃ β, M.mem β δ
         · have low : Bsig_d I ω S B δ C := bsig_union_l I hZF hδ ne hu (by
-            intro i V hi
-            obtain_dep ⟨b, hb, hba, hbV⟩ := eu i V hi
-            obtain_dep ⟨γ, _, hbγ⟩ := hh.2.2 b hb
-            exact ⟨γ, by balance [below] , ((ep b).mp (ih b hb hba) γ V hbγ hbV).2⟩)
+            chaseₛ)
           exact ⟨by balance [bsig_mono_l, hα.transitive.memberSubset] ,
             bsig_bpi_l I hZF (hω.1.1.elim fun z h => ⟨z, h.2⟩) hα hδα low⟩
         · have empty : ∀ x, ¬ M.mem x C := by
@@ -539,22 +527,20 @@ theoremₛ open_closed_union_l (hZF : M.Models ZF) {ω X S B K} (hω : M.IsOmega
     (hc : M.CardinalLessOrEqual I S ω) (ho : Open_d S B K) :
     ∃ H, Bu_d I ω H K ∧ ∀ i C, M.PairMember I i C H → Cl_d S B C := by
   obtain_dep ⟨E, he⟩ := hc
-  obtainₛ P, hp := ⟪𝒫(B)⟫
-  obtainₛ W, hw := ⟪ω ∪ P⟫
-  obtainₛ H, hh, eh := ⟪i, C ∈ W | ∃ s ∈ S, ⟨s, i⟩[_] ∈ E ∧ Bcover_d(B, K, s) ∧ Cyl_d(B, s, C)⟫ using I
+  letₛ H := ⟪i, C ∈ (ω ∪ (𝒫(B) as P) as W) |
+    ∃ s ∈ S, ⟨s, i⟩[_] ∈ E ∧ Bcover_d(B, K, s) ∧ Cyl_d(B, s, C)⟫ using I with hh, eh
   have pair i C : M.PairMember I i C H ↔ ∃ s, M.mem s S ∧ M.PairMember I s i E ∧ Bcover_d B K s ∧ Cyl_d B s C := by
     refine (eh i C).trans ⟨fun h => h.2.2, ?_⟩
     rintro ⟨s, hs, hi, hk, hC⟩
-    exact_pack ⟨(hw i).mpr (Or.inl (he.1.output_mem_of_pairMember hi)),
-      (hw C).mpr (Or.inr ((hp C).mpr (fun x hx => ((hC x).mp hx).1))), s, hs, hi, hk, hC⟩
+    exact_pack ⟨(hW i).mpr (Or.inl (he.1.output_mem_of_pairMember hi)),
+      (hW C).mpr (Or.inr ((hP C).mpr (fun x hx => ((hC x).mp hx).1))), s, hs, hi, hk, hC⟩
   refine ⟨H, ⟨⟨hh.1, ?_⟩, ?_, ?_⟩, ?_⟩
   · intro i C D hc hd
     obtain_dep ⟨s, _, hi, _, hC⟩ := (pair i C).mp hc
     obtain_dep ⟨t, _, hj, _, hD⟩ := (pair i D).mp hd
     have e := he.2 t s i hj hi
     exact hZF.1.eq_of_same_members C D (fun x => (hC x).trans (e ▸ hD x).symm)
-  · intro i C h
-    balance [he.1.output_mem_of_pairMember] via [(pair i C).mp h]
+  · chaseₛ
   · intro x
     constructor
     · intro hx
@@ -611,20 +597,17 @@ variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpreta
 
 theoremₛ bu_trace_l (hZF : M.Models ZF) {ω X H K L} (hu : Bu_d I ω H K) (ht : Tr_d X K L) :
     ∃ G, Bu_d I ω G L ∧ ∀ i D, M.PairMember I i D G ↔ ∃ C, M.PairMember I i C H ∧ Tr_d X C D := by
-  obtainₛ P, hp := ⟪𝒫(X)⟫
-  obtainₛ W, hw := ⟪ω ∪ P⟫
-  obtainₛ G, hg, eg := ⟪i, D ∈ W | ∃ C, ⟨i, C⟩[_] ∈ H ∧ Tr_d(X, C, D)⟫ using I
+  letₛ G := ⟪i, D ∈ (ω ∪ (𝒫(X) as P) as W) | ∃ C, ⟨i, C⟩[_] ∈ H ∧ Tr_d(X, C, D)⟫ using I with hg, eg
   have pair i D : M.PairMember I i D G ↔ ∃ C, M.PairMember I i C H ∧ Tr_d X C D := by
     refine (eg i D).trans ⟨fun h => h.2.2, ?_⟩
     rintro ⟨C, hi, hd⟩
-    exact ⟨(hw i).mpr (Or.inl (hu.2.1 i C hi)), (hw D).mpr (Or.inr ((hp D).mpr (fun x hx => ((hd x).mp hx).1))), C, hi, hd⟩
+    exact ⟨(hW i).mpr (Or.inl (hu.2.1 i C hi)), (hW D).mpr (Or.inr ((hP D).mpr (fun x hx => ((hd x).mp hx).1))), C, hi, hd⟩
   refine ⟨G, ⟨⟨hg.1, ?_⟩, ?_, ?_⟩, pair⟩
   · intro i C D hc hd
     obtain_dep ⟨V, hi, hv⟩ := (pair i C).mp hc
-    obtain_dep ⟨U, hj, hw⟩ := (pair i D).mp hd
-    exact tr_unique_l hZF.1 hv (hu.1.2 i U V hj hi ▸ hw)
-  · intro i D hd
-    balance [hu.2.1] via [(pair i D).mp hd]
+    obtain_dep ⟨U, hj, hW⟩ := (pair i D).mp hd
+    exact tr_unique_l hZF.1 hv (hu.1.2 i U V hj hi ▸ hW)
+  · chaseₛ [hu.2]
   · intro x
     constructor
     · intro hx

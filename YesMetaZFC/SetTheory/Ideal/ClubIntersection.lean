@@ -121,11 +121,9 @@ private theoremₛ oc_fn_bound_l (hZF) {κ F γ}
     refine ⟨⟨hR.1, fun a b c hab hac => hG.1.2 a b c ((hR.2 a b).mp hab).2 ((hR.2 a c).mp hac).2⟩,
       fun a => ⟨fun ha => ?_, fun ⟨b, hb⟩ => ((hR.2 a b).mp hb).1⟩, fun a ha => ?_⟩
     · have haκ := ((hs a).mp ha).elim (fun h => hκ.isCardinal.1.transitive γ hγ a h) (fun he => he ▸ hγ)
-      obtain_dep ⟨b, _, hab⟩ := hG.2.2 a haκ
-      exact ⟨b, (hR.2 a b).mpr ⟨ha, hab⟩⟩
+      chaseₛ
     · have haκ := ((hs a).mp ha).elim (fun h => hκ.isCardinal.1.transitive γ hγ a h) (fun he => he ▸ hγ)
-      obtain_dep ⟨b, hb, hab⟩ := hG.2.2 a haκ
-      exact ⟨b, hb, (hR.2 a b).mpr ⟨ha, hab⟩⟩
+      chaseₛ
   letₛ ran := ⟪ranₛ(R)⟫
   obtain_dep ⟨b, hbκ, hb⟩ := (hκ.range_bounded_of_domain_mem hZF I hsκ hRs hran).exists_bound
   obtain_dep ⟨δ, hδκ, hγδ, hbδ⟩ := ordinal_max_mem_l hZF.1 hκ.isLimitOrdinal hγ hbκ

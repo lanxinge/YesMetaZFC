@@ -42,8 +42,7 @@ theoremₛ nv_split_level_l (Z : M.Models ZFC) {ω κ T X i A S f}
   have ik := (m.sequence.2.2 i).mpr ⟨A, ia⟩
   obtain ⟨k, kk, ik', jk'⟩ : ∃ k, M.mem k κ ∧ M.mem i k ∧ M.mem j k := by
     rcases ko.compare_eq_l h.1 ik jk with eq | ij | ji
-    · obtain ⟨k, kk, jk'⟩ := reg.isLimitOrdinal.2.2 j jk
-      exact ⟨k, kk, eq.symm ▸ jk', jk'⟩
+    · chaseₛ [reg.isLimitOrdinal.2]
     · obtain ⟨k, kk, jk'⟩ := reg.isLimitOrdinal.2.2 j jk
       exact ⟨k, kk, (ko.mem kk).transitive j jk' i ij, jk'⟩
     · obtain ⟨k, kk, ik'⟩ := reg.isLimitOrdinal.2.2 i ik
@@ -60,7 +59,6 @@ theoremₛ nv_split_level_l (Z : M.Models ZFC) {ω κ T X i A S f}
     ⟨fe_subset_trans_l I h hw fd (ab ▸ d.1), xf⟩⟩
   intro eq
   subst F
-  exact ne (nv_hit_unique_l I h hw (m.level a A' aa).1 ca da ec
-    (nv_almost_hit_l I h hw ((m.level k L kl).1.1 E el) fd))
+  exact ne (fillₛ nv_hit_unique_l via [(m.level a A' aa).1, ca, nv_almost_hit_l I h hw ((m.level k L kl).1.1 E el) fd])
 
 end YesMetaZFC.SetTheory.Topology

@@ -91,8 +91,7 @@ private theoremₛ ab_projection_l {ω L U Q} (q : Fn0_d ω U Q)
       · exact (kpair_injective_l M pair tag).1 ▸ sL
       · exact (kpair_injective_l M pair tag).2 ▸ tL)
   refine ⟨H,fn0_of_function_l K h,fun i b => (edge i b).trans ?_⟩
-  exact ⟨fun ⟨_,t⟩ => ((sat i b).mp t).elim fun u ⟨_,c,cL,iu,tag⟩ => ⟨u,c,iu,cL,tag⟩,
-    fun ⟨u,c,iu,cL,tag⟩ => ⟨(q.bound_l iu).1,(sat i b).mpr ⟨u,(q.bound_l iu).2,c,cL,iu,tag⟩⟩⟩
+  chaseₛ
 
 /-- 固定禁止词和关系读取地址，一次分离全部候选的下降树，并得到可数秩。
     无无限下降只对通过原禁止词的全长实数检查。 -/
@@ -112,8 +111,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
   let ψ : Delta0BinarySchema 2 := {
     code := closedₛ ab_step0_m (.bound 2) (.bound 3) .newest (.bound 1)
     delta0 := deltaₛ ab_step0_delta_l .. }
-  let σ : Env M 2 := ⟨Fin.cases ω (fun _ => L),fun _ => L⟩
-  obtain_dep ⟨R,edge⟩ := rw_rel_exists_l K ψ σ U
+  obtain_dep ⟨R,edge⟩ := rw_rel_exists_l K ψ envₛ[ω, L] U
   have rel v u : Rd_entry_d v u R ↔ M.mem v U ∧ M.mem u U ∧ Ab_step0_d ω L u v :=
     (edge.entry_l K).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ ab_step0_sat_l (hE := Z.1) ..)
   have wf : Wf_rel_d U R := wf_of_no_desc_l Z dc (fun Q q desc => by
@@ -154,8 +152,7 @@ theoremₛ ab_rank_exists_l {ω L P J one B} (hw : M.IsOmega ω) (dc : Dc_d I ω
       intro p pb
       obtain_dep ⟨i,im,a,_,tag⟩ := bFn.1 p pb
       obtain_dep ⟨n,nω,sF⟩ := word s (sFn.bound_l ms).2
-      obtain_dep ⟨v,_,iv⟩ := sF.2.1 i ((sLen m s ms).1 n nω sF i im)
-      obtain_dep ⟨e,cp,ep⟩ := iv
+      obtain_dep ⟨v, _, e, cp, ep⟩ := sF.2.1 i ((sLen m s ms).1 n nω sF i im)
       have vF : Rd_entry_d i v f := ⟨e,cp,(fs e).mpr ⟨m,s,ms,ep⟩⟩
       have eq := (fn0_function_l K ff).1.2 i v a vF ⟨p,tag,bf p pb⟩
       exact kpair_unique_l M Z.1 (eq ▸ cp) tag ▸ ep
@@ -220,8 +217,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
       ⟨ow.mem nω,fs.1,fs.2.1⟩ (ow.mem n'ω) sn (value := a)
     have fS : Fn0_d n' ω s' := fn0_of_function_l K ⟨seq.2.1,seq.2.2,fun i hi => by
       rcases (sn i).mp hi with lt | eq
-      · obtain_dep ⟨b,bω,ib⟩ := sF.2.1 i lt
-        exact ⟨b,bω,(read i b).mpr (.inl ib)⟩
+      · chaseₛ
       · exact ⟨a,aω,(read i a).mpr (.inr ⟨Z.1.eq_of_same_members i n eq,rfl⟩)⟩⟩
     have sub : M.MemberSubset s s' := by
       intro p hp
@@ -296,8 +292,7 @@ theoremₛ Ab_rank_d.bounds_l {ω L P J one B U δ F f β h} (hw)
           ∃ k, Ab_address0_d P J b c k ∧ Rd_entry_d k one f := by
         have eq := pred (ow.mem mω) mi mj
         subst j
-        have e := (fn0_function_l K tF).1.2 i a c ia jc
-        exact e ▸ order x y b a yx yb xa
+        chaseₛ
       obtain_dep ⟨s',t',n',m',v,r',n'ω,m'ω,ms,sF',tF',sf',gt',mb,pair,vr,rr⟩ :=
         push nω mω sF tF sf gt bω tag ur last
       balance [ordinal_down_l K, ord.mem, rank.ordinal.mem, (rank.function.bound_l ur).2, ih]

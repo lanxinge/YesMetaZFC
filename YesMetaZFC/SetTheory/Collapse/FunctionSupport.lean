@@ -51,10 +51,7 @@ theoremₛ fixed_of_members_l (hE) {a b} (edge : Rd_entry_d a b F)
     balance [Iff.mp, h.member, fixed]
   · intro hx
     obtain ⟨y,ey⟩ := h.onto x (ht b (h.function.bound_l edge).2 x hx)
-    have hy := (h.member y a x b ey edge).mpr hx
-    have eq := h.function.2.2 y (h.function.bound_l ey).1 x (h.function.bound_l ey).2
-      y (h.function.bound_l (fixed y hy)).2 ey (fixed y hy)
-    exact eq.symm ▸ hy
+    chaseₛ [h]
 
 /-- 常零与后继的两套成员支撑覆盖全部二值图，不要求源对幂集或分离封闭。 -/
 theoremₛ binary_fixed_l (hE) {ω z c s r v} (basis : Mc_nat_d ω z c s)

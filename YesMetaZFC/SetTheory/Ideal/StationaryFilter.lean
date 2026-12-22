@@ -46,9 +46,7 @@ theoremₛ meet_l {δ f} (dk : M.mem δ κ) (fn : Fn0_d δ U f) :
   obtain_dep ⟨D,cd,sub⟩ := oc_filter_small_inter_l C hw wk reg dk club (fn0_of_function_l k fh)
   obtain_dep ⟨x,xs,xd⟩ := stat.2 D cd
   refine ⟨x,xs,fun i A ia => ?_⟩
-  obtain_dep ⟨B,_,ab⟩ := fg.2.2 A (fn.bound_l ia).2
-  have xb := sub i B ((comp i B).mpr ⟨(fn.bound_l ia).1,A,ia,ab⟩) x xd
-  exact ((((graph A B).mp ab).2 x).mp xb).2 xs
+  chaseₛ
 
 theoremₛ press_l {A f} (au : M.mem A U)
     (down : ∀ i, M.mem i A → ∃ y, M.mem y i ∧ Rd_entry_d i y f) :

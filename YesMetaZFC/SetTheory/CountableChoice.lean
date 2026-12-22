@@ -16,8 +16,7 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
     (ht : ∀ i, M.mem i ω → ∃ x, M.mem x X ∧ Rd_entry_d i x R) :
     ∃ F, Fn0_d ω X F ∧ ∀ i x, Rd_entry_d i x F → Rd_entry_d i x R := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ W, hW := ⟪ω × X⟫ using I
-  obtainₛ D, hd := ⟪s ∈ W | ∃ i x, KPair_d(s, i, x) ∧ Rd_entry_d(i, x, R)⟫
+  letₛ D := ⟪s ∈ (ω × X as W) | ∃ i x, KPair_d(s, i, x) ∧ Rd_entry_d(i, x, R)⟫ using I with hd
   have hD s : M.mem s D ↔ ∃ i, M.mem i ω ∧ ∃ x, M.mem x X ∧ KPair_d M s i x ∧ Rd_entry_d i x R := by
     refine (hd s).trans ((and_congr (hW s) Iff.rfl).trans ⟨?_, ?_⟩)
     · rintro ⟨⟨i, hi, x, hx, hs⟩, j, y, hs', hjy⟩
@@ -66,10 +65,7 @@ theoremₛ dc_uniformize_l (hZF : M.Models ZF) {ω X R} (hω : M.IsOmega ω)
   obtainₛ (via [hG.2.2, coords]) F, hf, spec :=
     ⟪i ∈ ω ↦ x ∈ X | ∃ s, Rd_entry_d(i, s, G) ∧ KPair_d(s, i, x)⟫ using I
   case unique =>
-    intro i _ x y hx hy
-    obtain_dep ⟨s, his, hs⟩ := hx
-    obtain_dep ⟨t, hit, ht⟩ := hy
-    exact (I.injective hs (hG.1.2 i t s hit his ▸ ht)).2
+    chaseₛ
   exact ⟨F, by balance [fn0_of_function_l] , fun i x hx => (val i x ((spec i x).mp hx).2).2⟩
 
 theoremₛ dc_uniformize_formula_l (hZF) {n} (φ : BinarySchema n) (ρ : Env M n)

@@ -67,8 +67,7 @@ theoremₛ dg_counter_l {ω} (hw : M.IsOmega ω) (U₁ U₂ x S : M.Domain) :
   obtain_dep ⟨G,legal,_⟩ := cg_legal_l (ZF.modelsKP hZF) F L
   obtainₛ J, turns := ⟪n ∈ ω | ¬ Gm_even_d(ω, n)⟫ using I
   obtainₛ B, runs := ⟪ω ⟶ V⟫ using I
-  obtain_dep ⟨W,O,payoff,complement,opened⟩ := cg_payoff_l hZF ω V F L J B
-  balance via []
+  balance via [cg_payoff_l hZF ω V F L J B]
 
 variable {ω U₁ U₂ x S V F L G J B W O : M.Domain}
 
@@ -241,8 +240,7 @@ theoremₛ Dg_first_win_d.mono_nodes_l {ω U₁ U₂ S T x y} (hw : M.IsOmega ω
     exact (old.checks p).mpr ⟨hp,e,heω,fp,Or.inl he⟩
   refine_pack ⟨V,F,L',G',J,B,W',O',σ,old,win.1,?_⟩
   intro f hf follows hW
-  exact win.2 f hf follows (old.payoff.mono_l hZF game.payoff hw game.space ((game.runs f).mp hf).1
-    hf zero sub unchanged hW)
+  exact win.2 f hf follows (fillₛ old.payoff.mono_l via [hZF, game.payoff, game.space, ((game.runs f).mp hf).1])
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -291,8 +289,7 @@ theoremₛ Dg_counter_d.reply_round_l
   have odd : ¬ Gm_even_d I ω m := fun hmEven =>
     ((gm_even_successor_l I hZF hw hn d₁.length_successor).mp hmEven) even
   have own : M.mem m J := (game.turns m).mpr ⟨hm,odd⟩
-  have h₂R := control.step m h₁ z' h₂ hm h₁R hz'V (fn0_of_function_l (ZF.modelsKP hZF) f₁)
-    end₂ (Or.inr ⟨own,value⟩)
+  haveₛ h₂R := control.step .. hm h₁R hz'V (fn0_of_function_l (ZF.modelsKP hZF) f₁) end₂ (Or.inr ⟨own,value⟩)
   have check₂ := ((game.checks h₂).mp (game.legal.current_l ((control.positions h₂).mp h₂R).1)).2
   obtain_dep ⟨l,_,fl,check₂⟩ := check₂
   have eq := fl.domain_eq_l hZF.1 (fn0_of_function_l (ZF.modelsKP hZF) f₂)
@@ -410,10 +407,7 @@ theoremₛ Dg_counter_d.reply_extend_l
   have eu := ga'.1.2 k u z pu hitA
   subst u
   obtain_dep ⟨v,pv,appendB⟩ := tg_graph_extend_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) succ gb gb' subb
-  have ev := gb'.1.2 k v z' pv hitB
-  subst v
-  exact_pack ⟨k',n',h₁,h₂,z',s',a',b',succ,hk',hn',next,f₂,h₂R,end₁,end₂,value,hz',rest,node,
-    fa',fb',weave',appendA,appendB⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.Descriptive
 
@@ -704,9 +698,7 @@ theoremₛ Dg_counter_d.weave_run_l
       · intro iy
         obtain_dep ⟨j,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I i (ord i hi)
         have hj := ZF.ordinalAddition_mem_omega hZF I hw hi hi add
-        obtain_dep ⟨z,_,jz⟩ := hf.2.1 j hj
-        have eq := fe.1.2 i z y (evenExact i j z hi add jz) iy
-        exact ⟨j,add,eq ▸ jz⟩
+        chaseₛ
       · balance [evenExact] via []
     · intro i hi y
       exact (graph i y).trans (

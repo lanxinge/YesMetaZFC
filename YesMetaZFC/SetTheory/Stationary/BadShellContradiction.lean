@@ -86,8 +86,7 @@ theoremₛ bh_target_contradiction_l {ω χ H c R X d S δ κ L V R₀ A₀ V₀
   obtain_dep ⟨_,_,mv,mn,map,_,zn⟩ := strong.models
   have hEN := map.1.1.output_mem_of_pairMember imageE
   obtain_dep ⟨Z',K',β,P,Y,a,W,g,iz,ik,hβ,rankP,sy,ey,zy,_,hYN,hgN,gi,hbY,hitY,ending,_,_,_⟩ :=
-    ch_target_end_l hZFC hω regular above hH model sub elem hwX smallX strong rank limit rankV limitL hκL
-      rankK power imageU trace restrict hqX target skolem hDX hGX hbU hbX htb hit hEN hbE
+    (fillₛ ch_target_end_l via [])
   have badImage := bh_bad_image_l Z₀ hω rank limit strong rankK power subE bad ik imageU imageE iz
   let nn : Nonempty {x // M.mem x N} := ⟨⟨ω,strong.omega_mem⟩⟩
   let 𝒩 := rt_model_l N nn
@@ -161,14 +160,13 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
   obtain_dep ⟨u,C,Q,D,F₀,G,skolem⟩ := ssk_exists_l I hZFC hω e mt.2.1
   obtain_dep ⟨χ,H,B,regular,above,hH,bh,smallB,hwB,hqB,hDB,hGB,hVH⟩ := fj_environment_l hZFC hω ω q D G V
   have ht := ZF.h_transitive_l I Z₀ hH
-  obtainₛ B₁, addA := ⟪B ∪ {A}⟫
-  obtainₛ B₂, addb := ⟪B₁ ∪ {b}⟫
-  have old : M.MemberSubset B B₂ := fun x hx => (addb x).mpr (Or.inl ((addA x).mpr (Or.inl hx)))
-  have haB₂ := (addb A).mpr (Or.inl ((addA A).mpr (Or.inr rfl)))
+  letₛ B₂ := ⟪(B ∪ {A} as B₁) ∪ {b}⟫ with addb
+  have old : M.MemberSubset B B₂ := fun x hx => (addb x).mpr (Or.inl ((hB₁ x).mpr (Or.inl hx)))
+  have haB₂ := (addb A).mpr (Or.inl ((hB₁ A).mpr (Or.inr rfl)))
   have hbB₂ := (addb b).mpr (Or.inr rfl)
-  have smallB₂ := ZF.countable_insert_l I Z₀ hω (ZF.countable_insert_l I Z₀ hω smallB addA) addb
+  have smallB₂ := ZF.countable_insert_l I Z₀ hω (ZF.countable_insert_l I Z₀ hω smallB hB₁) addb
   have b₂H : M.MemberSubset B₂ H := fun x hx => ((addb x).mp hx).elim
-    (fun h => ((addA x).mp h).elim (bh x) (fun eq => eq ▸ ht V hVH A hAV))
+    (fun h => ((hB₁ x).mp h).elim (bh x) (fun eq => eq ▸ ht V hVH A hAV))
     (fun eq => eq ▸ ht V hVH b hb.1.1)
   obtain_dep ⟨c,R',mh,mr⟩ := smdl_membership_l I Z₀ ⟨ω,bh ω hwB⟩
   have model : Smem_d I c H R' := ⟨mh,mr⟩
@@ -179,9 +177,7 @@ theoremₛ bh_stationary_incompatible_l {ω δ κ L V R A₀ V₀ N S B₀ i κ'
     fun hx => ((union x).mp hx.2).elim fun z hz => hitA.2.2 z hz.1 x hz.2 hx.1⟩
   have eu : M.MemberSubset E U := fun x hx => (power x).mpr (v_transitive_l I rankK x (subE x hx))
   have e'u' := (map.subset_l Z₀ hω vt strong.transitive mv mn imageE imageU).mp eu
-  exact bh_target_contradiction_l hZFC hω regular above hH model sx ex (bx ω (old ω hwB)) count
-    strong rank limit rankV limitL hκL rankK power imageU subE imageE trace ((bad Z).mp hZA)
-    restrict (bx q (old q hqB)) target skolem (bx D (old D hDB)) (bx G (old G hGB))
-    (e'u' b hbE) hbX htb hitb hbE
+  exact fillₛ bh_target_contradiction_l via
+    [bx ω (old ω hwB), (bad Z).mp hZA, bx q (old q hqB), bx D (old D hDB), bx G (old G hGB), e'u' b hbE]
 
 end YesMetaZFC.SetTheory.Stationary

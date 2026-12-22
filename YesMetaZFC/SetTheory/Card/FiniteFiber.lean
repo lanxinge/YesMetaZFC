@@ -67,10 +67,7 @@ theoremₛ ZFC.finite_fiber_card_l (Z : M.Models ZFC) {ω X Y f} (hω)
   have union : M.IsUnionOf X D := by
     intro x
     refine ⟨?_,?_⟩
-    · intro hx
-      obtain ⟨y,hy,xy⟩ := fn.2.2 x hx
-      obtain ⟨V,_,yv⟩ := g.2.2 y hy
-      exact ⟨V,(d V).mpr ⟨y,yv⟩,(fiber yv x).mpr ⟨hx,xy⟩⟩
+    · chaseₛ
     · rintro ⟨V,vd,xv⟩
       obtain ⟨y,yv⟩ := (d V).mp vd
       exact ((fiber yv x).mp xv).1

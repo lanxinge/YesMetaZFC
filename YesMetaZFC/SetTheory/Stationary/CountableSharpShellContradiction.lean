@@ -223,8 +223,7 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
     simpa only [qeq,teq,xeq] using coded.image_l ZN ZE.1 π pi pf
   obtain_dep ⟨smallG,c₀,k,l,A,J₀,D,_,A₁,_,D₁,_,hsub,hc,ki,kf,kc,li,lf,base,
     reg,reg₁,_,_,ba₀,ba₁,dom,_,sharp₀,sharp₁,_,_,_,_,agree,_⟩ :=
-    cr_shell_sharp_l CM hw seq height empty row lim bound below meas acc κa αm wa regα strα rU bU sU
-      prod rK pK rK' χκ rV sub qV tV O OQ g gb i ii ifull ic hF
+    (fillₛ cr_shell_sharp_l via [])
   -- 先独立取得塔扩张的完整 sharp，再与原地面 sharp 的塔像识别。
   have aeq₁ := baire_unique_l J ZE.1 ba₁ ba
   subst A₁
@@ -290,9 +289,7 @@ theoremₛ cr_shell_witness_false_l {N : Structure.{v}} {ω η B S L o κ P R : 
     have a₀ : Formula.satisfies ζ φ := (lr_rel_anchor_sat_l ⟨_,cr_query_force_closed_l s⟩ ζ _ _).mpr (eqv ▸ rel)
     have a₁ := (delta0_image_l π pi pf (lr_rel_delta_l ..) ζ).mp a₀
     have eq : (image_env_l π ζ).bound = (image_env_l i ρ).bound := by
-      funext j
-      exact Fin.cases xeq (Fin.cases qeq (Fin.cases teq (Fin.cases weq (Fin.cases aeq
-        (Fin.cases beq (Fin.cases τeq (Fin.cases peq (fun j => Fin.elim0 j)))))))) j
+      rowₛ
     have cl : φ.FreeClosed := by balance [lr_rel_closed_l, cr_query_force_closed_l, Eq.refl]
     have a₂ := (delta0_image_l i ii ifull (lr_rel_delta_l ..) ρ).mpr
       ((Formula.closed_env_l φ cl eq).mp a₁)

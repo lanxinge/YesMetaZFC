@@ -40,8 +40,7 @@ theoremₛ ZF.fc_slice_l (hZF : M.Models ZF) {ω X S T D G i} (hω : M.IsOmega �
     have hFF := fseq_end_rebuild_l I hZF.1 hEnd hF'
     subst F'
     have hkk := I.unique hk' hpair
-    subst k''
-    balance [hG.1.2]
+    chaseₛ
   refine ⟨K, hK, edge, fun N hiN hN x hx => ?_⟩
   obtain_dep ⟨n, f, l, k, hn, hf, hl, hk, hx⟩ := hx
   obtain_dep ⟨l', f', F, k', hk', hEnd, hpair, hx⟩ := ((edge k x).mp hx).2

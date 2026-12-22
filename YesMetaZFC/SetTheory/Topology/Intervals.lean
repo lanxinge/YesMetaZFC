@@ -99,8 +99,7 @@ theoremₛ psi_vt_interval_bounded_l (Z : M.Models ZFC) {ω A X τ H σ P Y υ R
     (lower upper cover) (hf : Tp_cont_d I H Y σ υ f) :
     ∃ n a b, M.PairMember I n a l ∧ M.PairMember I n b u ∧
       ∀ x y, M.PairMember I x y f → ¬ M.PairMember I y a R ∧ ¬ M.PairMember I b y R := by
-  obtain ⟨_, B, hB, be, bspec⟩ := tp_interval_exhaust_l I (ZFC.models_zf_l Z)
-    hυ ord hl hu rays lower upper cover
+  obtain ⟨_, B, hB, be, bspec⟩ := fillₛ tp_interval_exhaust_l via [ZFC.models_zf_l Z]
   obtain ⟨n, S, hS, h⟩ := psi_vt_bounded_image_l I Z hω hA hΨ hτ hH hσ hP blocks hB be hf
   obtain ⟨a, b, ha, hb, hs⟩ := bspec n S hS
   exact ⟨n, a, b, ha, hb, fun x y hxy => ((hs y).mp (h x y hxy)).2⟩

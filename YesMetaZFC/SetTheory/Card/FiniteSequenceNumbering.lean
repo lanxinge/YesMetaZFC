@@ -25,8 +25,7 @@ theoremₛ fseq_snoc_unique_l (hE : Extensional M) {Q J L m F z w}
   have he := hQ.2 x b d hb hd
   subst d
   have he := I.unique hp hq
-  subst q
-  balance [hJ.2]
+  chaseₛ
 
 theoremₛ fseq_snoc_injective_l (hE) {Q J L A X W κ m n F G z}
     (hQ : M.IsSetInjectionFromTo I Q X κ) (hJ : M.IsSetInjectionFromTo I J W κ)

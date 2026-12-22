@@ -117,8 +117,7 @@ theoremₛ cr_sharp_measured_trees_l {ω η o κ δ ζ m β}
     have eq := kpair_unique_l M Z.1 jc' hj'
     subst j'
     have xb := graph x hx q b hq pack
-    have xy := (compose x y).mpr ⟨hx,b,xb,(read b y).mpr ⟨bA,j,root⟩⟩
-    have eq := fu.1.2 x v y xv xy
+    have eq : v = y := by chaseₛ
     subst v
     exact ⟨fun ⟨j',h',dj'⟩ => h.mp ((root.read.unique_l Z h').symm ▸ dj'),fun hx => ⟨j,root.read,h.mpr hx⟩⟩
 

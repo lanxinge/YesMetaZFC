@@ -26,9 +26,7 @@ theoremₛ psi_ad_not_nat_l (Z : M.Models ZF) {ω A a} (hA : Fe_ad_d I ω A)
 theoremₛ psi_space_l (Z) .. (hω : M.IsOmega ω) (hA) :
     ∃ X τ, Psi_space_d I ω A X τ ∧ Top_d X τ := by
   let K := ZF.modelsKP Z
-  obtainₛ X, hX := ⟪ω ∪ A⟫
-  obtainₛ P, hP := ⟪𝒫(X)⟫
-  obtainₛ τ, hτ := ⟪U ∈ P | Psi_open_d(ω, A, X, U)⟫ using I
+  letₛ τ := ⟪U ∈ (𝒫((ω ∪ A as X)) as P) | Psi_open_d(ω, A, X, U)⟫ using I
   have read U : M.mem U τ ↔ Psi_open_d I ω A X U :=
     (hτ U).trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩
   obtainₛ o, ho := ⟪∅[M]⟫
@@ -110,8 +108,7 @@ theoremₛ psi_dense_nat_l (Z) {ω A X τ U} (hA hΨ) (hU : M.mem U τ) (hne : �
 theoremₛ psi_ad_clopen_l (Z) {ω A X τ a} (hω hA hΨ ha) :
     ∃ V, M.mem V τ ∧ Tp_closed_d X τ V ∧ ∀ x, M.mem x V ↔ x = a ∨ M.mem x a := by
   let K := ZF.modelsKP Z
-  obtainₛ S, hS := ⟪{a}⟫
-  obtainₛ V, hV := ⟪S ∪ a⟫
+  letₛ V := ⟪({a} as S) ∪ a⟫
   have read x : M.mem x V ↔ x = a ∨ M.mem x a := (hV x).trans (or_congr (hS x) Iff.rfl)
   obtainₛ o, ho := ⟪∅[M]⟫
   have hv := psi_mix_open_l I Z hA hΨ (fun x hx => ((hS x).mp hx).symm ▸ ha) (hA.1 a ha).1 hV

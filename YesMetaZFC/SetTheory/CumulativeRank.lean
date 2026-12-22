@@ -33,8 +33,7 @@ theoremₛ ZF.v_cover_l (hZF : M.Models ZF) (x : M.Domain) : ∃ α V, V_d I α 
   obtain ⟨V, hV⟩ := v_exists_l I hZF hβo
   have hyV : M.MemberSubset y V := by
     intro z hz
-    obtain_dep ⟨α, hαA, hα⟩ := hA z hz
-    obtain_dep ⟨W, hW, hzW⟩ := hα
+    obtain_dep ⟨α, hαA, W, hW, hzW⟩ := hA z hz
     have hαB := (hB α).mpr ⟨hαA, v_ordinal_l I hW⟩
     exact v_mono_l I hZF hW hV (fun i hi => (hβ i).mpr ⟨α, hαB, hi⟩) z hzW
   obtainₛ γ, hγ := ⟪succₛ(β)⟫

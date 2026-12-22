@@ -151,8 +151,7 @@ theorem satisfies_forallClosure_iff
     ∀ bound : Fin depth → ℳ.Domain,
         satisfies ({ bound := bound, free := free } : Env ℳ depth) formula :=
   by
-    simpa [satisfies, Formula.forallClosure] using (Definitional.Semantics.satisfies_forallClosure_iff
-        Semantics.interpretation free formula)
+    balance [Definitional.Semantics.satisfies_forallClosure_iff]
 /-- 任意参数向量上的外延等同原子语义。 -/
 theorem satisfies_atom_extensionalEq_iff
     {ℳ : Structure.{v}} {depth : Nat} (env : Env ℳ depth) (hStage : coreSignature.stage CoreAtom.extensionalEq < 1) (arguments : TermVector 2 depth) :

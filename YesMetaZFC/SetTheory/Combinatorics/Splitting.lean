@@ -83,9 +83,7 @@ theoremₛ sp_split_exists_l (Z) {ω X} (hω) (hX : M.MemberSubset X ω)
   obtainₛ g, hg, comp := ⟪f ∘ d⟫ via hd.1, hf.1.1
   have ig : M.IsSetInjective I g := by
     intro p q x hp hq
-    obtain ⟨_, i, hpi, hix⟩ := (comp p x).mp hp
-    obtain ⟨_, j, hqj, hjx⟩ := (comp q x).mp hq
-    exact hd.2 p q i hpi (hf.1.2 i j x hix hjx ▸ hqj)
+    chaseₛ
   obtain ⟨a, ha, haω⟩ := hω.1.1
   obtain ⟨b, hb, hbω⟩ := hω.1.2 a haω
   have range c (hc : M.mem c ω) : ∃ T, M.MemberSubset T X ∧ ¬ Finite_d I ω T ∧
@@ -206,8 +204,7 @@ theoremₛ sp_small_unsplit_on_l (Z : M.Models ZF) {ω P κ F a X} (hω)
     exact Z.1.eq_of_same_members B D (fun i => (((sat A B).mp hB) i).trans (((sat A D).mp hD) i).symm)) (by
     intro A B hA hB
     exact (read B).mpr ⟨(hP B).mpr (fun i hi => by
-      obtain ⟨x, _, h⟩ := (((sat A B).mp hB) i).mp hi
-      exact hf.1.1.input_mem_of_pairMember h), A, hA, (sat A B).mp hB⟩)
+      balance [hf.1.1.input_mem_of_pairMember] via [(((sat A B).mp hB) i).mp hi]), A, hA, (sat A B).mp hB⟩)
   have sur : M.IsSetSurjectiveOnto I g F G := fun B hB => by
     obtain ⟨_, A, hA, h⟩ := (read B).mp hB
     exact ⟨A, hA, (hgr A B).mpr ⟨hA, (sat A B).mpr h⟩⟩

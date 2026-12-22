@@ -65,12 +65,11 @@ theoremₛ ZF.fc_seed_finite_l (hZF) {ω X T Q K A B N} (hω)
     obtain_dep ⟨L, hl⟩ := fc_seed_exists_l I hZF hω hK hAX
       (fun x hx => ((hp x).mp hx).elim (fun i hix => hBX x (hs.output_mem_of_pairMember hix)))
     exact ⟨P, L, hp, hl⟩
-  obtainₛ P, power := ⟪𝒫(X)⟫
-  obtainₛ D, raw := ⟪L ∈ P | Fc_finite_seed_d(ω, X, T, K, A, B, L)⟫ using I
+  letₛ D := ⟪L ∈ (𝒫(X) as P) | Fc_finite_seed_d(ω, X, T, K, A, B, L)⟫ using I with raw
   have spec L : M.mem L D ↔ Fc_finite_seed_d I ω X T K A B L := by
     refine (raw L).trans ⟨And.right, fun h => ?_⟩
     obtain_dep ⟨n, s, P₁, hn, hs, hp₁, hl⟩ := h
-    exact_pack ⟨(power L).mpr hl.2.2.1, n, s, P₁, hn, hs, hp₁, hl⟩
+    exact_pack ⟨(hP L).mpr hl.2.2.1, n, s, P₁, hn, hs, hp₁, hl⟩
   obtain_dep ⟨z, hz, hzω⟩ := hω.1.1
   have empty : M.IsSetFunctionFromTo I z z B :=
     ⟨(Structure.IsSequenceOfLength.empty I hz).2.1, (Structure.IsSequenceOfLength.empty I hz).2.2,

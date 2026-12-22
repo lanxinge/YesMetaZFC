@@ -33,8 +33,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP Z)
 private theoremₛ ft_count_injection_choice_l {ω A X} (union : M.IsUnionOf X A)
     (small : ∀ a, M.mem a A → M.CardinalLessOrEqual I a ω) :
     ∃ S F, M.IsSetFunctionFromTo I F A S ∧ ∀ a f, Rd_entry_d a f F → M.IsSetInjectionFromTo I f a ω := by
-  obtainₛ P, prod := ⟪X × ω⟫ using I
-  obtainₛ S, power := ⟪𝒫(P)⟫
+  letₛ S := ⟪𝒫((X × ω as P))⟫ using I with power
   let ρ : Env M 1 := ⟨fun _ => ω,fun _ => ω⟩
   let φ : BinarySchema 1 := { code := closedₛ Formula.isInjectionFromTo kpair_convention_l .newest (.bound 1) (.bound 2) }
   have read a f : φ.denote ρ a f ↔ M.IsSetInjectionFromTo I f a ω :=
@@ -45,7 +44,7 @@ private theoremₛ ft_count_injection_choice_l {ω A X} (union : M.IsUnionOf X A
     refine ⟨f,(power f).mpr (fun p hp => ?_),(read a f).mpr fi⟩
     obtain_dep ⟨x,n,pair⟩ := fi.1.1.1 p hp
     have edge : Rd_entry_d x n f := ⟨p,pair,hp⟩
-    exact (prod p).mpr ⟨x,(union x).mpr ⟨a,ha,fi.1.input_mem_of_pairMember edge⟩,
+    exact (hP p).mpr ⟨x,(union x).mpr ⟨a,ha,fi.1.input_mem_of_pairMember edge⟩,
       n,fi.1.output_mem_of_pairMember edge,pair⟩)
   exact ⟨S,F,fn,fun a f edge => (read a f).mp (choice a f edge)⟩
 
@@ -72,13 +71,9 @@ private theoremₛ ft_count_mark_refine_l {ω δ V A X S F x q} (hw : M.IsOmega 
     refine ⟨n, sub n (wX n nw), ⟨a, ha, f, cap, af, xn⟩, ?_⟩
     rintro m ⟨b, _, g, tb, bg, xm⟩
     have ab := Sp_inter_d.unique_l Z.1 cap tb
-    subst b
-    have fg := fn.1.2 a f g af bg
-    subst g
-    exact (choice a f af).1.1.2 x n m xn xm
+    chaseₛ
   obtain_dep ⟨n,T,_,tstat,hT⟩ := fs_normal_l I h hw cstat hK (fun t n tn => by
-    obtain_dep ⟨ht,hn⟩ := (graph t n).mp tn
-    exact ((hB t).mp ((hC t).mp ht).1).2 n (color hn))
+    chaseₛ)
   have tq : M.MemberSubset T q := fun t ht => cq t ((hT t).mp ht).1
   obtain_dep ⟨tcond,tq'⟩ := ft_stationary_refine_l I Z hw rank ⟨qV,Y,P,uy,stat⟩ uy tq tstat
   have reads t (ht : M.mem t T) := ((graph t n).mp ((hT t).mp ht).2).2
@@ -127,9 +122,8 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
     obtain rfl := Sp_inter_d.unique_l Z.1 (Sp_inter_d.comp_l sa cv ca) (Sp_inter_d.comp_l sa' cw ca')
     obtain rfl := fn.1.2 a f f' af af'
     exact ⟨a,f,choice a f af,xf,yf⟩
-  obtainₛ D, prod := ⟪X × ω⟫ using I
-  obtainₛ W, w := ⟪Q ∪ D⟫
-  obtainₛ L, _rel, law := ⟪q, v ∈ W | ∃ x n, KPair_d(v, x, n) ∧ Ft_count_mark_d(A, X, F, q, x, n)⟫ using I
+  letₛ L := ⟪q, v ∈ (Q ∪ (X × ω as D) as W) |
+    ∃ x n, KPair_d(v, x, n) ∧ Ft_count_mark_d(A, X, F, q, x, n)⟫ using I with _rel, law
   obtain_dep ⟨H,hit,_⟩ := gen.value_set_l Z O e ground
   have read x n (hx : M.mem x X) (hn : M.mem n ω) :
       (E.mem (e n) (e ω) ∧ ∃ q, E.mem q H ∧ ∃ v, E.mem v (e D) ∧ KPair_d E v (e x) (e n) ∧ Rd_entry_d q v (e L)) ↔ ∃ q, G q ∧ Ft_count_mark_d A X F q x n := by
@@ -145,9 +139,9 @@ theoremₛ ft_countable_condition_l {ω δ V Q R A X} (hw rank) (carrier : Ft_re
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M p pair
       exact ⟨q₀,gq,mark⟩
     · rintro ⟨q,gq,mark⟩
-      have vD := (prod v).mpr ⟨x,hx,n,hn,pair⟩
-      have qL := (law q v).mpr ⟨(w q).mpr (Or.inl (gen.proper q gq).1),
-        (w v).mpr (Or.inr vD),⟨x,n,pair,mark⟩⟩
+      have vD := (hD v).mpr ⟨x,hx,n,hn,pair⟩
+      have qL := (law q v).mpr ⟨(hW q).mpr (Or.inl (gen.proper q gq).1),
+        (hW v).mpr (Or.inr vD),⟨x,n,pair,mark⟩⟩
       exact ⟨em.mpr hn,e q,(hit _).mpr ⟨q,gq,rfl⟩,e v,em.mpr vD,
         image_kpair_l e ef pair,(ee _ _ _).mp qL⟩
   obtainₛ f, ff, graph := ⟪x ∈ (e X) ↦ n ∈ (e ω) |

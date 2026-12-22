@@ -60,10 +60,9 @@ theoremₛ S1_binary.comp_sat_l (hKP) .. (φ ψ ρ) (x y : M.Domain) :
   · rintro ⟨z, hz, hy⟩
     obtain_dep ⟨w, hw⟩ := (φ.sat_l ρ x z).mp hz
     obtain_dep ⟨v, hv⟩ := (ψ.sat_l ρ z y).mp hy
-    obtainₛ P, hp := ⟪{z, w}⟫
-    obtainₛ T, ht := ⟪P ∪ {v}⟫
-    exact_pack ⟨T, z, (ht z).mpr (Or.inl ((hp z).mpr (Or.inl rfl))), w,
-      (ht w).mpr (Or.inl ((hp w).mpr (Or.inr rfl))), v, (ht v).mpr (Or.inr rfl), hw, hv⟩
+    letₛ T := ⟪({z, w} as P) ∪ {v}⟫ with ht
+    exact_pack ⟨T, z, (ht z).mpr (Or.inl ((hP z).mpr (Or.inl rfl))), w,
+      (ht w).mpr (Or.inl ((hP w).mpr (Or.inr rfl))), v, (ht v).mpr (Or.inr rfl), hw, hv⟩
 
 noncomputable def S1_binary.image {n} (φ : S1_binary n) : S1_binary n where
   matrix := {

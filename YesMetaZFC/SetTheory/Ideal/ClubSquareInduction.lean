@@ -52,8 +52,7 @@ theoremₛ oc_shelah_ready_l (Z : M.Models ZFC) {ω κ ν T G R z}
               (ZF.exists_compositionInjection h I (fc.isSetInjectionFromTo h I) ei)).elim
         exact oc_shelah_omega_large_ready_l I Z hw wk reg no αν bα sum (e ▸ cf) Tt gf gd prior
     · obtain ⟨η,cf⟩ := ZF.cofinality_exists_l I h lim
-      exact oc_shelah_no_tail_ready_l I Z hw wk reg no αν cf
-        ((oc_short_limit_cf_l I Z ko cf).mp ((Tt α).mp at').2) Tt gf gd dense prior
+      exact fillₛ oc_shelah_no_tail_ready_l via [(oc_short_limit_cf_l I Z ko cf).mp ((Tt α).mp at').2, prior]
   intro α at' lim
   have good : Oc_shelah_ind_d I ω κ ν T G α :=
     Classical.byContradiction fun h => none ⟨α,(bad α).mpr ⟨((Tt α).mp at').1,h⟩⟩

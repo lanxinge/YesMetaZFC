@@ -61,8 +61,7 @@ theoremₛ fe_pseudointersection_l (Z : M.Models ZF) {ω P C} (hω : M.IsOmega �
     obtain ⟨i, hix⟩ := (ran x).mp hx
     obtain ⟨_, B, hiB, hxB⟩ := point hix
     rcases o.compare_eq_l Z.1 (hf.input_mem_of_pairMember hix) hn with he | he | he
-    · subst i
-      exact hC.1.2 n B A hiB hnA ▸ hxB
+    · chaseₛ
     · exact (h (bound i x he hix)).elim
     · balance [hdec]
 

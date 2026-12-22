@@ -182,11 +182,7 @@ theoremₛ id_diagonal_union_l (hZF) {κ J F}
   obtain_dep ⟨A, hAJ, hβA⟩ := hF.2.1 β hβκ
   apply hT.2
   apply hb.2.2.1 A T hAJ
-  intro ξ hξT
-  obtain ⟨_, hξβ⟩ := (fiber ξ).mp hξT
-  obtain_dep ⟨A', hβA', hξA'⟩ := ((read ξ β).mp hξβ).2.1.2
-  have eq := hF.2.2 β hβκ A' (hF.bound_l hβA').2 A hAJ hβA' hβA
-  exact eq ▸ hξA'
+  chaseₛ
 
 end
 

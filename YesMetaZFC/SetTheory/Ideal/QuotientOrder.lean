@@ -24,9 +24,7 @@ theoremₛ id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
   have hr p q : Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q := by
     constructor
     · rintro ⟨r, pr, hr⟩
-      obtain_dep ⟨a, ha, b, hb, ab, sub⟩ := ((hR r).mp hr).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M pr ab
-      exact ⟨ha, hb, sub⟩
+      chaseₛ
     · rintro ⟨hp, hq, pq⟩
       obtain_dep ⟨r, pr⟩ := (kp_pair_l hKP).total p q
       exact ⟨r, pr, (hR r).mpr ⟨(hB r).mpr ⟨p, hp, q, hq, pr⟩, p, hp, q, hq, pr, pq⟩⟩
@@ -34,8 +32,7 @@ theoremₛ id_quotient_order_l (hKP : M.Models KP) (Q : M.Domain) : ∃ R,
     fun p q r hp _ hr' hpq hqr => (hr p r).mpr ⟨hp, hr', fun x hx =>
       ((hr q r).mp hqr).2.2 x (((hr p q).mp hpq).2.2 x hx)⟩,
     fun p _ hp => False.elim (KP.mem_irrefl_d hKP Q ((hr p Q).mp hp).2.1)⟩, fun r hr => ?_⟩
-  obtain_dep ⟨p, _, q, _, pq, _⟩ := ((hR r).mp hr).2
-  exact ⟨p, q, pq⟩
+  chaseₛ
 
 theoremₛ id_below_iff_l (hKP) {Q R p q}
     (hR : ∀ p q, Entry_d M p q R ↔ M.mem p Q ∧ M.mem q Q ∧ M.MemberSubset p q)
@@ -226,9 +223,7 @@ theoremₛ id_part_of_enum_l (kp : M.Models KP) (sep : Sep_schema_d M)
   have rel i j : Rd_entry_d i j R ↔ M.mem i α ∧ M.mem j α ∧ M.mem i j := by
     constructor
     · rintro ⟨p, hp, hpR⟩
-      obtain_dep ⟨a, ha, b, hb, hab, ab⟩ := ((hR p).mp hpR).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hab
-      exact ⟨ha, hb, ab⟩
+      chaseₛ
     · rintro ⟨hi, hj, hij⟩
       obtain_dep ⟨p, hp⟩ := I.total i j
       exact ⟨p, hp, (hR p).mpr ⟨(hP₀ p).mpr ⟨i, hi, j, hj, hp⟩, i, hi, j, hj, hp, hij⟩⟩

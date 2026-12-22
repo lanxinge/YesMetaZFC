@@ -75,10 +75,9 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
     ((hr.2.2 q β hqb).2 α).mpr ⟨p, α, hp, he, hpa, Or.inl rfl⟩
   have select i (hi : M.mem i D) : ∃ H, M.IsSetFunctionFromTo I H T κ ∧
       ∀ a α, M.PairMember I a α H ↔ M.mem a T ∧ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
-    let η : Env M 2 := (⟨fun _ => F, fun _ => F⟩ : Env M 1).push i
     let ψ : BinarySchema 2 := { code := closedₛ .existsE (.conj (𝒞.code .newest (.bound 2) (.bound 3))
       (Formula.orderedPairMem 𝒞 .newest (.bound 1) (.bound 4))) }
-    have ep a α : ψ.denote η a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
+    have ep a α : ψ.denote envₛ[i, F] a α ↔ ∃ p, I.Codes p a i ∧ M.PairMember I p α F := by
       simp only [ψ, schema_eval, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
         I.satisfies_code_iff, Formula.satisfies_orderedPairMem_iff I]; rfl
     obtainₛ (point) H, hh, eh := ⟪a ∈ T ↦ α ∈ κ | ep(a, α)⟫ using I
@@ -101,7 +100,6 @@ theoremₛ wr_gap_l (hZF : M.Models ZF) {ω T R} (hω : M.IsOmega ω)
   refine ⟨below px ((edge pp qq).mpr ⟨px, qx, Or.inr ⟨rfl, rfl, rfl⟩⟩) hpa hqb, ?_⟩
   intro b γ _ hba hc
   obtain_dep ⟨_, r, rr, hrg⟩ := (eh b γ).mp hc
-  have rx := hf.input_mem_of_pairMember hrg
-  exact below rx ((edge rr pp).mpr ⟨rx, px, Or.inl ⟨rfl, rfl, hba⟩⟩) hrg hpa
+  chaseₛ
 
 end YesMetaZFC.SetTheory

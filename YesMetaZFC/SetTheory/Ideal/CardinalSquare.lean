@@ -47,10 +47,7 @@ theoremₛ oc_club_rank_acc_l (h) {ν D r β η} (vo : M.IsOrdinal ν)
   have later x (xr : M.mem x R) : ∃ y, M.mem y R ∧ M.mem x y := by
     obtain ⟨xd, xb⟩ := (rr x).mp xr
     obtain ⟨i, iv, xi⟩ := rf.2.2 x xd
-    obtain ⟨j, je, ij⟩ := lim.2.2 i ((rank.2.2 β η be i).mpr ⟨x, xd, xb, xi⟩)
-    obtain ⟨y, yd, yb, yj⟩ := (rank.2.2 β η be j).mp je
-    obtain ⟨x', _, x'y, x'i⟩ := (rank.2.2 y j yj i).mp ij
-    exact ⟨y, (rr y).mpr ⟨yd, yb⟩, rank.2.1.1.2 x' x i x'i xi ▸ x'y⟩
+    chaseₛ [lim.2, rank.2, rank.2.1.1]
   obtainₛ U, uu := ⟪⋃R⟫
   have uβ : M.MemberSubset U β := fun x xu =>
     ((uu x).mp xu).elim fun y ⟨yr, xy⟩ => bo.transitive y ((rr y).mp yr).2 x xy

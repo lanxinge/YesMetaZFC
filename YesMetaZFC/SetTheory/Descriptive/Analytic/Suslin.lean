@@ -135,8 +135,7 @@ theoremₛ an_closed_l (hZF : M.Models ZF) {ω A B J K} (hB : Baire_d I ω B)
         (eqn p).mpr ⟨(hB.2 p).mpr hpf, q, hqB,
           ⟨x, y, w, u, r, hxf, hyf, hwf, huf, (hB.2 r).mp hrB, hyw, hxu, hxy, hrw⟩, hqC⟩⟩
     · rintro ⟨hxB, u, p, huB, _, hxu, hpD⟩
-      obtain_dep ⟨_, q, hqB, ac, hqC⟩ := (eqn p).mp hpD
-      obtain_dep ⟨x', y, w, u', v, hxf, hyf, hwf, huf, hvf, _, hp, hxy, hvw⟩ := ac
+      obtain_dep ⟨_, q, hqB, ⟨x', y, w, u', v, hxf, hyf, hwf, huf, hvf, _, hp, hxy, hvw⟩, hqC⟩ := (eqn p).mp hpD
       obtain_dep ⟨ex, eu⟩ := rp_injective_l I hZF.1 hJ ((hB.2 x).mp hxB) ((hB.2 u).mp huB) hxf huf hxu hp
       subst x' u'
       have hvB := (hB.2 v).mpr hvf
@@ -492,8 +491,7 @@ theoremₛ separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : B
     · obtain_dep ⟨c, hc, ht, _⟩ := sm_exists_l I hZF hB.1 hA he hg hT.1.1 hU.1.1 (by
         intro u v q d hu su hv sv pq hd
         have edge := child hr cp pr hu su hv sv pq
-        obtain_dep ⟨e, heC, heG⟩ := ready q edge.1 edge.2
-        exact hg.2 q e d heG hd ▸ (hC e).mp heC)
+        chaseₛ)
       exact ⟨c, (hC c).mpr ht, (hp G r c).mpr ⟨a, b, pr, Or.inl ⟨cp, hc⟩⟩⟩
     · obtain_dep ⟨s, t, ps⟩ := fp_decode_l I hZF hA hJ (hT.1.1 a ha)
       obtain_dep ⟨c, hc⟩ := bbasic_exists_l I (ZF.modelsKP hZF) s
@@ -509,9 +507,7 @@ theoremₛ separation_recursion_l (hZF : M.Models ZF) {ω A B J T U K L} (hB : B
     rcases hc with ⟨cp, hc⟩ | ⟨cp, s, t, ps, hc⟩ <;> rcases hd with ⟨cq, hd⟩ | ⟨cq, x, y, px, hd⟩
     · apply sm_unique_l I hZF.1 hc
       refine_balance [Iff.mpr, sm_congr_l]
-      intro u v q e hu su hv sv pq
-      have edge := child hr cp pr hu su hv sv pq
-      exact eqn q e edge.1 edge.2
+      chaseₛ
     · exact (cq cp).elim
     · exact (cp cq).elim
     · exact bbasic_unique_l I hZF.1 hc ((fp_unique_l I hZF.1 hJ px ps).1 ▸ hd)

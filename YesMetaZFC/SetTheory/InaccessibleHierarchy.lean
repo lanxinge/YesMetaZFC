@@ -63,8 +63,7 @@ theoremₛ inaccessible_level_small_l (hZFC : M.Models ZFC) {ω δ α V}
       exact ⟨β, U, hβ, hU, (hP x).mp hx⟩⟩
   refine_balance [small_union_l]
   intro P hp
-  obtain_dep ⟨β, hβ, hp⟩ := (hb P).mp hp
-  obtain_dep ⟨U, hU, hP⟩ := hp
+  obtain_dep ⟨β, hβ, U, hU, hP⟩ := (hb P).mp hp
   balance [ZF.strong_power_bound_l] via [(sat β).mp (ih β hβ) (hr.isCardinal.1.transitive a ha β hβ) U hU]
 
 /-- 不可达秩层的每个元素都有严格较小的基数界。 -/

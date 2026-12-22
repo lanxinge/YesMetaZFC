@@ -86,14 +86,13 @@ theoremₛ ev_common_of_two_l (h) {ω P U V f g Q} (hw : M.IsOmega ω)
     obtain ⟨Y, hy⟩ := fe_pull_exists_l I h gf S
     have cell {v F} (pre : Fe_pull_d I v S F) : Fi_fiber_d I v j F := fun x => (pre x).trans
       ⟨fun ⟨y, hy, xy⟩ => (hs y).mp hy ▸ xy, fun xj => ⟨j, (hs j).mpr rfl, xj⟩⟩
-    obtainₛ W, hw' := ⟪X ∪ Y⟫
-    obtainₛ V, hV := ⟪W ∪ {j}⟫
+    letₛ V := ⟪(X ∪ Y as W) ∪ {j}⟫
     have vf := ZF.finite_insert_l I h hw (ZF.finite_union_l I h hw (ft j X (cell hx))
-      (gt j Y (cell hy)) hw') hV
+      (gt j Y (cell hy)) hW) hV
     exact ZF.finite_subset_l I h vf (fun x hx' => by
       rcases ((read x j).mp ((ht x).mp hx')).2 with ⟨_, xj⟩ | ⟨_, xj⟩ | ⟨_, _, eq⟩
-      · exact (hV x).mpr (Or.inl ((hw' x).mpr (Or.inl ((cell hx x).mpr xj))))
-      · exact (hV x).mpr (Or.inl ((hw' x).mpr (Or.inr ((cell hy x).mpr xj))))
+      · exact (hV x).mpr (Or.inl ((hW x).mpr (Or.inl ((cell hx x).mpr xj))))
+      · exact (hV x).mpr (Or.inl ((hW x).mpr (Or.inr ((cell hy x).mpr xj))))
       · exact (hV x).mpr (Or.inr eq))
   obtain ⟨Q₁, tq₁, _⟩ := fi_push_ultra_l I h tf hu
   obtain ⟨Q₂, tq₂, _⟩ := fi_push_ultra_l I h tf hv

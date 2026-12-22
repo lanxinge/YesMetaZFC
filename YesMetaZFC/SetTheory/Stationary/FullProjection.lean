@@ -29,8 +29,7 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
     obtainₛ f, hf, _ := ⟪A₀ ↦ o⟫ using I via ho
     have countA₀ : M.CardinalLessOrEqual I A₀ ω := ⟨f, hf, fun x y _ hx hy =>
       ((ha x).mp (hf.input_mem_of_pairMember hx)).trans ((ha y).mp (hf.input_mem_of_pairMember hy)).symm⟩
-    obtain_dep ⟨P, G, hP, hG, trace⟩ := ft_rules_l I hZFC hω hT hD hK countL
-      hA₀Y countA₀ sub ((ha u).mpr rfl) hu hA.1
+    obtain_dep ⟨P, G, hP, hG, trace⟩ := fillₛ ft_rules_l via [(ha u).mpr rfl, hA.1]
     obtain_dep ⟨G₀, hG₀, refineClosed⟩ := fc_scalar_l I hZF hω hA.1 hP hG
     obtain_dep ⟨a, haA, haG⟩ := hA.2.2.2 G₀ hG₀
     have haX := hA.2.1 a haA
@@ -42,8 +41,7 @@ theoremₛ fs_lift_closed_l (hZFC : M.Models ZFC) {ω X Y S T A F}
     obtainₛ B, hB := ⟪A₀ ∪ a⟫
     have hBY : M.MemberSubset B Y := fun x hx => ((hB x).mp hx).elim (hA₀Y x) (haY x)
     obtain_dep ⟨C, hC, _⟩ := ZFC.cc_all_l I hZFC hω Y
-    obtain_dep ⟨E, hE, hBE, hEc⟩ := ZFC.fc_club_hull_l I hZFC hω hT hD hK countL hC hBY
-      (ZF.countable_union_two_l I hZF hω countA₀ hca hB)
+    obtain_dep ⟨E, hE, hBE, hEc⟩ := fillₛ ZFC.fc_club_hull_l via [ZF.countable_union_two_l I hZF hω countA₀ hca hB]
     have hNE := hull.2.2.2.2 E
       (fun x hx => hBE x ((hB x).mpr (Or.inl hx)))
       (fun x hx => hBE x ((hB x).mpr (Or.inr hx))) hEc

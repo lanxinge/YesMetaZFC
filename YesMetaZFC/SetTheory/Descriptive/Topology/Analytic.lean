@@ -114,8 +114,7 @@ universe u
 variable {M : Structure.{u}} {𝒞 : OrderedPairConvention} (I : 𝒞.Interpretation M)
 
 theoremₛ an_collection_l (hZF : M.Models ZF) (ω A B J : M.Domain) : ∃ C, ∀ K, M.mem K C ↔ An_d I ω A B J K := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ C, hC := ⟪K ∈ P | An_d(ω, A, B, J, K)⟫ using I
+  letₛ C := ⟪K ∈ (𝒫(B) as P) | An_d(ω, A, B, J, K)⟫ using I
   refine ⟨C, fun K => (hC K).trans
     ⟨And.right, fun h => ⟨?_, h⟩⟩⟩
   obtain_dep ⟨_, _, R, _, hk⟩ := h

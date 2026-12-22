@@ -39,8 +39,7 @@ theoremₛ bh_chain_union_l (hZFC : M.Models ZFC) {ω H E P} (hω : M.IsOmega ω
     constructor
     · rintro ⟨X,hX,hx⟩
       balance via [(range X).mp hX]
-    · rintro ⟨i,X,edge,hx⟩
-      exact ⟨X,(range X).mpr ⟨i,edge⟩,hx⟩)
+    · chaseₛ)
   have count := ZFC.cc_union_countable_l I hZFC hω fnA cc (by
     intro X hX
     obtain ⟨i,edge⟩ := (range X).mp hX

@@ -35,8 +35,7 @@ theoremₛ ev_space_unbound_l (Z : M.Models ZF) {ω N} (hω : M.IsOmega ω)
     obtain ⟨b, hb, hib⟩ := gf.2.2 i hi
     obtain ⟨a, ha, _⟩ := hω.1.2 b hb
     refine ⟨a, ?_, ⟨b, hib, ha⟩, ?_⟩
-    · obtain ⟨s, hs, hsw⟩ := hω.1.2 b (gf.output_mem_of_pairMember hib)
-      exact Structure.SuccessorOf.eq Z.1 ha hs ▸ hsw
+    · chaseₛ
     · intro c hc
       obtain ⟨d, hd, hcd⟩ := hc
       have he := gf.1.2 i b d hib hd

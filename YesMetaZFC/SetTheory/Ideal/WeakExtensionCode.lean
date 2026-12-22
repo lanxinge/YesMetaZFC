@@ -63,8 +63,7 @@ theoremₛ il_weak_extension_code_l {c N R H} (ground : Smem_d I c N R)
         let a : L.Domain := ⟨s,inside s hs⟩
         obtain_dep ⟨_,_,p,hp,ent⟩ := (edges.read s t.val).mp st
         have pN : M.mem p N := by
-          obtain_dep ⟨r,pr,rt⟩ := ent
-          obtain_dep ⟨_,b,_,hb,hr⟩ := pr
+          obtain_dep ⟨r, ⟨_,b,_,hb,hr⟩, rt⟩ := ent
           exact trans b (trans r (trans t.val t.property r rt) b ((hr b).mpr (Or.inr rfl))) p
             ((hb p).mpr (Or.inr rfl))
         let b : L.Domain := ⟨p,pN⟩

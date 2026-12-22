@@ -45,8 +45,7 @@ theoremₛ Wc_map_d.graph_l {A R B F : M.Domain} (h : Wc_map_d A R B F) : Wc_gra
   refine ⟨hA, fun b hb _ => (h.function.2.1 b hb).imp fun y hy => hy.2, fun y => ⟨?_, ?_⟩⟩
   · intro hy
     balance [Iff.mp, h.equation, h.transitive]
-  · rintro ⟨b, hb, hr, hf⟩
-    exact (h.equation a hA x hB ha y (h.function.bound_l hf).2).mpr ⟨b, hb, hr, hf⟩
+  · chaseₛ [h]
 
 theoremₛ wc_map_exists_l (hZF : M.Models ZF) {A R : M.Domain} (hw : Wf_rel_d A R) :
     ∃ B F, Wc_map_d A R B F := by

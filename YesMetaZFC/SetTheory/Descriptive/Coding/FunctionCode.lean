@@ -40,8 +40,7 @@ theoremₛ nv_encode_l (hZF : M.Models ZF) {ω T E G z} (he : M.IsSetInjectionFr
   · rintro ⟨i, hai, hiv⟩
     have hi := (hD i).mpr ⟨a, hai⟩
     have hiv := ((ew.2 i v).mp hiv).2.elim And.right (fun h => (h.1 hi).elim)
-    obtain_dep ⟨_, b, hib, hbv⟩ := (ep i v).mp hiv
-    exact he.2 b a i ((ek i b).mp hib) hai ▸ hbv
+    chaseₛ
   · intro hav
     obtain_dep ⟨i, hiω, hai⟩ := he.1.2.2 a ha
     have hi := (hD i).mpr ⟨a, hai⟩

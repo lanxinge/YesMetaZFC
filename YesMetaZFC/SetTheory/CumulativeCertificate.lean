@@ -41,9 +41,7 @@ theoremₛ vc_sound_l (hKP : M.Models KP) {a X B F} (h : ∀ t, Vc_d a X B F t) 
     obtain_dep ⟨P, hP⟩ := res0_exists_l hKP F b B
     have hr := res0_restriction_l hKP (h X).2.1 hP
     refine ⟨P, hr, fun t => ((h t).2.2.1 b hb Y (hf.output_mem_of_pairMember hY) hY).trans ?_⟩
-    exact ⟨fun ⟨c, hc, Z, _, hz, ht⟩ => ⟨c, Z, (hr.2 c Z).mpr ⟨hc, hz⟩, ht⟩,
-      fun ⟨c, Z, hz, ht⟩ => ⟨c, ((hr.2 c Z).mp hz).1, Z,
-        hf.output_mem_of_pairMember ((hr.2 c Z).mp hz).2, ((hr.2 c Z).mp hz).2, ht⟩⟩
+    chaseₛ
   · intro t
     exact ((h t).2.2.2).trans ⟨fun ⟨b, _, Y, _, hy, ht⟩ => ⟨b, Y, hy, ht⟩,
       fun ⟨b, Y, hy, ht⟩ => ⟨b, hf.input_mem_of_pairMember hy, Y, hf.output_mem_of_pairMember hy, hy, ht⟩⟩

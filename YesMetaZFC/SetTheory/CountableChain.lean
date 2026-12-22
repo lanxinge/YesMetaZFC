@@ -68,8 +68,7 @@ theoremₛ cc_fseq_bound_l (hZF) {ω P Q N} (hω hQ) (hm : Cc_increasing_d I Q) 
     rcases (hn i).mp hi with hi | hi
     · exact hBD y (hgB.output_mem_of_pairMember ((hG.2 i y).mpr ⟨hi, hy⟩))
     · have he := hZF.1.eq_of_same_members i m hi
-      subst i
-      exact (hf.1.2 m x y hFx hy) ▸ hCD x hxC
+      chaseₛ [hf.1]
 
 end ZF
 end YesMetaZFC.SetTheory

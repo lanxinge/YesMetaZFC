@@ -112,8 +112,7 @@ theoremₛ ft_generic_common_l {a b} (ha : G a) (hb : G b) :
 theoremₛ ft_eq_refl_l (r : Ft_rep_m I G) : Ft_eq_d I r r := by
   have hr := ft_le_refl_l r.union
   refine ⟨r.condition, r.generic, hr, hr, fun z hz => ?_⟩
-  obtain_dep ⟨x, hx⟩ := r.eval_total_l I hZF.1 hr hz
-  exact ⟨x, x, hx, hx, rfl⟩
+  balance via [r.eval_total_l I hZF.1 hr hz]
 
 theoremₛ Ft_eq_d.symm_l {r s : Ft_rep_m I G} (h : Ft_eq_d I r s) : Ft_eq_d I s r := by
   obtain_dep ⟨a, ha, hr, hs, h⟩ := h

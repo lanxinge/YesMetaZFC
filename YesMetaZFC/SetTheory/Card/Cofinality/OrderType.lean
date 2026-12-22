@@ -45,8 +45,7 @@ theoremₛ exists_membershipWellOrderType_of_subsetOrdinal
       rcases hLeast value hValue with hSame | hLV
       · exact Or.inl hSame
       · exact Or.inr <| (hRelation least value).mpr ⟨by balance [hSubset], hSubset value hValue, hLV⟩
-  obtain_dep ⟨orderType, hOrderType, _⟩ := wellOrderType_existsUnique hZF 𝕀 hOrder
-  exact ⟨relation, orderType, hRelation, hOrder, hOrderType⟩
+  balance via [wellOrderType_existsUnique hZF 𝕀 hOrder]
 end ZF
 namespace Structure.IsCofinalSubset
 /--

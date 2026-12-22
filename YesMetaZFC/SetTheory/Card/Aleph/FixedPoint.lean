@@ -67,8 +67,7 @@ theoremₛ ZFC.aleph_fixed_cf_l (Z : M.Models ZFC) {ω κ} (hw : M.IsOmega ω)
     obtain ⟨y, jy⟩ := (seq.1.2.2 j).mp jk
     exact (bb x).mpr ⟨y, (sr y).mpr ⟨j, jy⟩, inc ij ix jy⟩
   have lim : M.IsLimitOrdinal B := ⟨bo, by
-    obtain ⟨i, ik⟩ := reg.isLimitOrdinal.2.1
-    exact ((seq.1.2.2 i).mp ik).imp fun _ ix => inB ix,
+    chaseₛ [reg.isLimitOrdinal.2, seq.1.2],
     fun x xb => by
       obtain ⟨y, ys, xy⟩ := (bb x).mp xb
       obtain ⟨j, jy⟩ := (sr y).mp ys

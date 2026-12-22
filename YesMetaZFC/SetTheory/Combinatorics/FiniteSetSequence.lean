@@ -71,8 +71,7 @@ theoremₛ bl_thinning_l (Z : M.Models ZFC) {ω P C R} (hω) (hP : M.IsPowerSetO
         M.mem j J ∧ M.MemberSubset D J := by
   let z := ZFC.models_zf_l Z
   let K := ZF.modelsKP z
-  obtainₛ Q, hQ := ⟪ω × P⟫ using I
-  obtainₛ S, hS := ⟪s ∈ Q | Bl_stage_d(ω, C, s)⟫ using I
+  letₛ S := ⟪s ∈ (ω × P as Q) | Bl_stage_d(ω, C, s)⟫ using I
   have stage s : M.mem s S ↔ Bl_stage_d I ω C s := by
     refine (hS s).trans ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain ⟨i, hi, D, code, hd, _⟩ := h

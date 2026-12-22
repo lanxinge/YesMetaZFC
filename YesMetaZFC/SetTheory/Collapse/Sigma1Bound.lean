@@ -23,8 +23,7 @@ theoremₛ s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y}
   let hM := ZF.models_kpi_l hZF
   let I := kp_pair_l hKP
   obtain ⟨T, hT⟩ := (φ.sat_l ρ A Y).mp hy
-  obtainₛ S, hS := ⟪A ∪ {A}⟫
-  obtainₛ Q, hQ := ⟪S ∪ {Y}⟫
+  letₛ Q := ⟪(A ∪ {A} as S) ∪ {Y}⟫
   have hq := ZF.infinite_insert_l I hZF hω hκ (ZF.infinite_insert_l I hZF hω hκ ha hS) hQ
   obtainₛ P, hP := ⟪Q ∪ {T}⟫
   obtain_dep ⟨α, U, hU, hpU⟩ := ZF.v_cover_l I hZF P
@@ -43,10 +42,8 @@ theoremₛ s1_value_bound_l (hZFC : M.Models ZFC) {ω κ A Y}
   have hnB := hf.nonempty_l hs.nonempty
   let ξ : Env (rt_model_l X hs.nonempty) 2 :=
     ⟨Fin.cases ⟨Y, hQX Y hYQ⟩ (fun _ => ⟨A, hQX A hAQ⟩), fun _ => ⟨A, hQX A hAQ⟩⟩
-  let η : Env (rt_model_l U hs.target_nonempty_l) 2 :=
-    ⟨Fin.cases ⟨Y, hQU Y hYQ⟩ (fun _ => ⟨A, hQU A hAQ⟩), fun _ => ⟨A, hQU A hAQ⟩⟩
-  let ζ : Env (rt_model_l B hnB) 2 :=
-    ⟨Fin.cases ⟨Z, hZB⟩ (fun _ => ⟨A, haB⟩), fun _ => ⟨A, haB⟩⟩
+  let η := envₛ[(rt_model_l U hs.target_nonempty_l) | Y, A]
+  let ζ := envₛ[(rt_model_l B hnB) | Z, A]
   have hlocal : ∃ t, φ.matrix.toUnarySchema.denote η t := by
     refine ⟨⟨T, hTU⟩, (UnarySchema.denote_iff φ.matrix.toUnarySchema η _).mpr ?_⟩
     apply (rt_model_delta_l htU hs.target_nonempty_l φ.matrix.delta0 (η.push ⟨T, hTU⟩)).mpr

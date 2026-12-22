@@ -496,8 +496,7 @@ theoremₛ exists_wellOrderCollapseFunction
       exact ⟨p, hCode, (hFunctionMembers p).mpr ⟨c, hc, (hGraph c p).mpr ⟨v, hv, hCode⟩⟩⟩
   have hRel : ℳ.IsSetRelation 𝕀 function := fun p hp => by
     obtain_dep ⟨c, _, hg⟩ := (hFunctionMembers p).mp hp
-    obtain_dep ⟨v, _, hc⟩ := (hGraph c p).mp hg
-    exact ⟨c, v, hc⟩
+    balance via [(hGraph c p).mp hg]
   have hFn : ℳ.IsSetFunction 𝕀 function := ⟨hRel, fun c v₁ v₂ h₁ h₂ => by
     obtain_dep ⟨hc, hv₁⟩ := (hPairMember c v₁).mp h₁
     obtain_dep ⟨_, _, hU⟩ := hValues c hc
@@ -601,8 +600,7 @@ theoremₛ wellOrderCollapseValue_existsUnique
     obtain_dep ⟨preds, hPreds⟩ := exists_wellOrderPredecessorSet hZF 𝕀 relation carrier current
     have hPV : ∀ p, ℳ.mem p preds → property p := fun p hp =>
       let d := (hPreds p).mp hp; hPrevious p d.1 d.2
-    obtain_dep ⟨fn, hFn⟩ := exists_wellOrderCollapseFunction hZF 𝕀 hOrder
-      (hPreds.isInitialSegment hOrder hCurrent) hPV
+    obtain_dep ⟨fn, hFn⟩ := fillₛ exists_wellOrderCollapseFunction via [hPreds.isInitialSegment hOrder hCurrent]
     obtain_dep ⟨v, hRange⟩ := exists_range_of_setFunction hZF 𝕀 hFn.1 hFn.2.1
     refine ⟨v, ⟨preds, fn, hPreds, hFn, hRange⟩, fun other ⟨op, of, hop, hof, hor⟩ => ?_⟩
     obtain_dep rfl := hop.eq hZF.1 hPreds
@@ -665,9 +663,8 @@ theoremₛ isOrdinal
       obtain_dep ⟨a, ha, hal⟩ := inv hl
       obtain_dep ⟨b, hb, hbm⟩ := inv hm
       obtain_dep ⟨c, hc, hcr⟩ := inv hr
-      have rel := hOrder.trans ha hb hc
-        ((hFn.relation_iff_mem hZF 𝕀 hOrder hal hbm).mpr hlm)
-        ((hFn.relation_iff_mem hZF 𝕀 hOrder hbm hcr).mpr hmr)
+      haveₛ rel := hOrder.trans via
+        [(hFn.relation_iff_mem hZF 𝕀 hOrder hal hbm).mpr hlm, (hFn.relation_iff_mem hZF 𝕀 hOrder hbm hcr).mpr hmr]
       exact (hFn.relation_iff_mem hZF 𝕀 hOrder hal hcr).mp rel
     compare := fun l hl r hr => by
       obtain_dep ⟨a, ha, hal⟩ := inv hl
@@ -764,8 +761,7 @@ theoremₛ exists_wellOrderRealization_of_ordinalInjection
       fun c hc v hcv m => ⟨fun hm => ?_, fun ⟨p, _, hpc, hpv⟩ => ?_⟩⟩
     · obtain_dep ⟨p, hp, hpv⟩ := hInv.2 m (hα.transitive v (hInv.1.1.output_mem_of_pairMember hcv) m hm)
       exact ⟨p, hp, (hRel p c).mpr ⟨hp, hc, m, v, hpv, hcv, hm⟩, hpv⟩
-    · obtain_dep ⟨_, _, oa, ob, ha, hb, hm⟩ := (hRel p c).mp hpc
-      exact (hInv.1.1.1.2 p oa m ha hpv) ▸ (hInv.1.1.1.2 c ob v hb hcv) ▸ hm
+    · chaseₛ
   exact ⟨carrier, rel, hCSub, hRelOn, hOrder, inv, hCollapse, hInvRange⟩
 end ZF
 end SetTheory

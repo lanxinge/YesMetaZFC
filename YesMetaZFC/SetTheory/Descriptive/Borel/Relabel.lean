@@ -31,8 +31,7 @@ theoremₛ bpack_unique_l {c T R N F T' R' N' F'} (h : Bpack_d I c T R N F)
   obtain_dep ⟨p', q', hc', hp', hq'⟩ := k
   obtain ⟨rfl, rfl⟩ := I.injective hc hc'
   obtain ⟨rfl, rfl⟩ := I.injective hp hp'
-  obtain ⟨rfl, rfl⟩ := I.injective hq hq'
-  exact ⟨rfl, rfl, rfl, rfl⟩
+  balance via [I.injective]
 
 theoremₛ bpack_ext_l {c d T R N F} (h) (k : Bpack_d I d T R N F) : c = d := by
   obtain_dep ⟨p, q, hc, hp, hq⟩ := h
@@ -526,8 +525,7 @@ theoremₛ bgraft_value_l (hZF) ..
       obtain_dep ⟨_, hU⟩ := bsub_valid_l I hH hc
       obtain_dep ⟨W, hW, _⟩ := bsem_exists_unique_l I hZF hU.wf Q G x
       have hzW := (bgraft_eval_l I hZF hω hA hz hH hG hc hD hW z (bsub_root_l I hZF.1 hz hH hc) b hb).mp hbD
-      obtain_dep ⟨c, hic, hp⟩ := hc
-      exact ⟨i, c, hic, by balance [Iff.mpr, bsat_root_l]⟩
+      balance via [hc]
     · rintro ⟨i, c, hic, hx⟩
       obtain_dep ⟨hi, U, V, Q, G, hp, hU⟩ := hH.2 i c hic
       have hc : Bsub_d I H i U V Q G := ⟨c, hic, hp⟩
@@ -757,17 +755,14 @@ theoremₛ bcode_relabel_l (hZF : M.Models ZF) {ω A S Q c H}
       (∀ s t, M.mem s S → M.PairMember I s t H → (M.MemberSubset t y ↔ M.MemberSubset s x)) →
       (Bsat_d I ω A Q d y ↔ Bsat_d I ω A S c x) := by
   obtain_dep ⟨T, R, N, F, hp, hc⟩ := hc
-  obtainₛ W, hW := ⟪T ∪ Q⟫
-  obtainₛ G, hG, he := ⟪a, t ∈ W | ∃ s, ⟨a, s⟩[_] ∈ F ∧ ⟨s, t⟩[_] ∈ H⟫ using I
+  letₛ G := ⟪a, t ∈ (T ∪ Q as W) | ∃ s, ⟨a, s⟩[_] ∈ F ∧ ⟨s, t⟩[_] ∈ H⟫ using I with hG, he
   have pair a t : M.PairMember I a t G ↔ ∃ s, M.PairMember I a s F ∧ M.PairMember I s t H := by
     refine (he a t).trans
       ⟨fun h => h.2.2, fun ⟨s, hs, ht⟩ => ?_⟩
     exact ⟨(hW a).mpr (Or.inl (hc.leaf a s hs).1), (hW t).mpr (Or.inr (hH.output_mem_of_pairMember ht)), s, hs, ht⟩
   have fn : M.IsSetFunction I G := by
     refine ⟨hG.1, fun a t u ht hu => ?_⟩
-    obtain_dep ⟨s, hs, ht⟩ := (pair a t).mp ht
-    obtain_dep ⟨r, hr, hu⟩ := (pair a u).mp hu
-    exact hH.1.2 s t u ht (hc.leaf_fn.2 a r s hr hs ▸ hu)
+    chaseₛ [hH.1, hc.leaf_fn]
   have dom a : (∃ t, M.PairMember I a t G) ↔ ∃ s, M.PairMember I a s F := by
     constructor
     · rintro ⟨t, ht⟩

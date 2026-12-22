@@ -116,8 +116,7 @@ theoremₛ rs_code_unique_l (z) {ω B n m s t b}
       obtain ⟨rfl,rfl⟩ := oc_pair_injective_l I z pair p
       exact ft.1.2 i u' u iu' iu ▸ j'y'
     have eq : r = u := fr.1.1.eq_of_pairMember_iff z.1 fu.1.1 (fun j y => ⟨same j y,fun jy => by
-      obtain_dep ⟨v,_,jv⟩ := fr.2.2 j (fu.input_mem_of_pairMember jy)
-      exact (fu.1.2 j v y (same j v jv) jy) ▸ jv⟩)
+      chaseₛ⟩)
     exact eq.symm ▸ iu
   have read i k := (sc i k).trans (tc i k).symm
   exact fs.1.1.eq_of_pairMember_iff z.1 ft.1.1 (fun i r =>

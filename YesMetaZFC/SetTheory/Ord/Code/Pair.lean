@@ -135,8 +135,7 @@ theoremₛ oc_at_value_l (hZF) .. (ha hr hp hc) :
 theoremₛ oc_at_ordinal_l (hZF) .. (h) : M.IsOrdinal c := by
   obtain_dep ⟨ha, X, R, hr, hp, hc⟩ := h
   have ho := hr.isSetCodedWellOrder hZF ha
-  obtain_dep ⟨t, ht, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
-  obtain_dep ⟨F, hf, hF⟩ := ht
+  obtain_dep ⟨t, ⟨F, hf, hF⟩, _⟩ := ZF.wellOrderType_existsUnique hZF I ho
   have hh := oc_at_function_l I hZF ha hr hf hp ⟨ha, X, R, hr, hp, hc⟩
   exact (show M.IsWellOrderType I R X t from ⟨F, hf, hF⟩).isOrdinal hZF I ho |>.mem ((hF c).mpr ⟨p, hh⟩)
 

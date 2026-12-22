@@ -50,8 +50,6 @@ theoremₛ ZF.ordinal_image_bound_l (hZF : M.Models ZF) {κ A B F} (hκ : M.IsOr
   obtain ⟨_, hy⟩ := (edge y n).mp e₂
   obtain_dep ⟨a, ha, hax⟩ := hx.2.1
   obtain_dep ⟨b, hb, hby⟩ := hy.2.1
-  have he := hG.2 a b n ha hb
-  subst b
-  balance [hF.1.2]
+  chaseₛ
 
 end YesMetaZFC.SetTheory

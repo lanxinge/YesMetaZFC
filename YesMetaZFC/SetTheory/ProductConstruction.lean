@@ -127,8 +127,7 @@ theorem exists_cartesianProduct
       𝕀 env leftValue first).mp hFirst pair]
     rw [(Definitional.Project.Formula.denote_cartesianRow_iff
       𝕀 env leftValue second).mp hSecond pair]
-  rcases exists_functionalImageOn hZF (Definitional.Project.BinarySchema.cartesianRow 𝒞)
-      env left hTotal hUnique with
+  rcases (fillₛ exists_functionalImageOn via [hTotal]) with
     ⟨rows, hRows⟩
   rcases KP.exists_union (modelsKP hZF) rows with
     ⟨product, hProduct⟩
@@ -141,8 +140,7 @@ theorem exists_cartesianProduct
     rcases ((Definitional.Project.Formula.denote_cartesianRow_iff
           𝕀 env leftValue row).mp hRow pair).mp hPairRow with
       ⟨rightValue, hRightValue, hCode⟩
-    exact ⟨leftValue, hLeftValue,
-      rightValue, hRightValue, hCode⟩
+    balance via []
   · rintro ⟨leftValue, hLeftValue,
       rightValue, hRightValue, hCode⟩
     rcases hTotal leftValue hLeftValue with ⟨row, hRow⟩

@@ -45,8 +45,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
   have total : ∀ i, M.mem i ω → ∃ y, θ.denote (ρ.push i) y := by
     apply hω.induction (fun i => ∃ y, θ.denote (ρ.push i) y)
     · let φ : UnarySchema 3 := { code := .existsE θ.code }
-      obtain ⟨C, hC⟩ := separation_exists_d hZF φ ρ ω
-      exact ⟨C, fun i => by simpa only [schema_read, φ, Formula.satisfies_exists_iff] using! hC i⟩
+      balance [separation_exists_d]
     · intro e he
       obtain_dep ⟨y, hy, hay⟩ := hn a ha
       exact ⟨y, (hθ e y).mpr ⟨hy, hay, fun j hj => (he j hj).elim⟩⟩
@@ -99,8 +98,7 @@ theoremₛ cc_cofinal_sequence_l (hZF : M.Models ZF) {ω β A a} (hω : M.IsOmeg
   have hAγ x (hx : M.mem x A) : M.mem x γ := by
     balance via [hn x hx, hγ]
   have hγlim : M.IsLimitOrdinal γ := ⟨hγo, ⟨a, hAγ a ha⟩, fun x hx => by
-    obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
-    exact ⟨y, hAγ y hy, hxy⟩⟩
+    chaseₛ⟩
   have cof x (hx : M.mem x γ) : ∃ i y, M.PairMember I i y F ∧ M.mem x y := by
     obtain_dep ⟨y, hy, hxy⟩ := (hγ x).mp hx
     obtain_dep ⟨i, hi, hyi⟩ := hG.1.2.2 y hy

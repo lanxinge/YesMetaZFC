@@ -228,8 +228,7 @@ private theoremₛ cc_capture_step_l (z) ..
     · intro hx
       obtain ⟨p,_,rfl⟩ := (uf C x).mp (H₂C x hx)
       exact ⟨p,(gOld p).mpr ((H₂read p).mp hx),rfl⟩
-    · rintro ⟨p,gp,rfl⟩
-      exact (H₂read p).mpr ((gOld p).mp gp)
+    · chaseₛ
   obtain_dep ⟨H₁,subH₁,proj,gh,iso⟩ := ct_tail_absorb_l h z₂ ctx.omega hk hl kl letter ⟨ω,Kκ.2⟩
     ctx.heights nl kn short.stage long.stage tailSize g' w wi wf wg ww wκ space u ui uf value₂ subK₁ OJ orderJ gK₁
   -- 把长滤子的同一份规范接受表送回上方背景。
@@ -239,8 +238,7 @@ private theoremₛ cc_capture_step_l (z) ..
     · intro hx
       obtain ⟨p,gp,rfl⟩ := (hits x).mp ((inter x).mp hx).1
       exact ⟨p,⟨(image_member_l e ei ef).mp ((inter _).mp hx).2,gp⟩,rfl⟩
-    · rintro ⟨p,⟨pT,gp⟩,rfl⟩
-      exact (inter _).mpr ⟨(hits _).mpr ⟨p,gp,rfl⟩,(image_member_l e ei ef).mpr pT⟩
+    · chaseₛ
   obtain_dep ⟨H',subH',readH'⟩ := ct_subsets_lift_l Z z OT gT u ug e ei ef tHit subH₁
   have same' : (fun p => E.mem (e p) H') = (fun p => W₂.mem (u p) H₁) := funext fun p => propext (readH' p)
   let F := fun p => E.mem (e p) H'
@@ -369,8 +367,7 @@ theoremₛ cc_capture_generic_l (z) ..
     ∃ q H n C R₀ b σ, g q ∧ KPair_d E q (e n) H ∧ M.mem n ω ∧
       Fp_stage_d Z ω η n C R₀ b ∧ Fn_value_d Z e C R₀ C ω σ (fun p => E.mem (e p) H) x := by
   obtainₛ D, prod := ⟪ω × ω⟫ using I
-  obtainₛ J, tables := ⟪D × B⟫ using I
-  obtainₛ A, pow := ⟪𝒫(J)⟫
+  letₛ A := ⟪𝒫((D × B as J))⟫ using I with pow
   obtainₛ D₀, sep := ⟪p ∈ S |
     ∃ i H, KPair_d(p, i, H) ∧ ∃ t ∈ ⌜e A⌝ₛ, ∀ d ∈ ⌜e D⌝ₛ, (d ∈ x ↔ ∃ p ∈ H, rd_entry0_sat_l(d, p, t))⟫
   have table {q H : E.Domain} {n C R₀ b : M.Domain} (qS : E.mem q S) (pair : KPair_d E q (e n) H)
@@ -386,7 +383,7 @@ theoremₛ cc_capture_generic_l (z) ..
       (fun D hD => (power D).mpr (fun p hp => (hD.1 p hp).1))
     exact ⟨hn,cc_real_table_l h z ei ef
       (fun p hp => (product.conditions p).mpr ⟨n,hn,(stage.stage.conditions p).mp hp⟩)
-      (stage.stage.order_l Z) prod tables pow (fun p hp => (gH.proper p hp).1) gC fx⟩
+      (stage.stage.order_l Z) prod hJ pow (fun p hp => (gH.proper p hp).1) gC fx⟩
   obtain_dep ⟨p,gp⟩ := gen.inhabited
   obtain_dep ⟨q,gq,qD⟩ := gen.meets p gp D₀ (by
     intro r hr

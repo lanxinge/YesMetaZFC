@@ -35,9 +35,7 @@ theoremₛ il_weak_named_subset_down_l (kp : M.Models KP) (kn : N.Models KP)
     rw [image_entry_iff_l j ji jf (KP.exists_pair kp) kn.1 a r D, eD]
     constructor
     · rintro ⟨p, c, hp⟩
-      obtain_dep ⟨a', r', c', f⟩ := ((hA p).mp hp).2
-      obtain ⟨rfl, rfl⟩ := kpair_injective_l N c c'
-      exact f
+      chaseₛ
     · intro f
       obtain_dep ⟨p, c⟩ := (kp_pair_l kn).total (j a) (j r)
       have pP := (im p).mpr ⟨j a, (image_member_l j ji jf).mpr aS, j r, (image_member_l j ji jf).mpr rB, c⟩

@@ -76,8 +76,7 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     have hW := ((h.carrier r.condition).mp (h.generic.proper r.condition r.generic.2).1).1
     obtain_dep ⟨μ,hμ,small⟩ := ZFC.inaccessible_member_small_l hZFC h.omega above reg strong h.rank hW
     have fw := fn.mono_target_l sub
-    obtain_dep ⟨_,_,_,graph⟩ := ZF.v_small_function_l Z reg hμ small hW h.rank (fn0_function_l (ZF.modelsKP Z) fw)
-    exact ⟨graph,fw⟩
+    balance via [ZF.v_small_function_l Z reg hμ small hW h.rank (fn0_function_l (ZF.modelsKP Z) fw)]
   have source (r : Ft_rep_m I (fun p => M.mem p Q ∧ G p)) (fn : Fn0_d r.condition B r.graph) :
       ∃ p : (N).Domain, (N).mem p s ∧ ft_class_l Z h.order h.generic (lift r) = (k) p := by
     obtain_dep ⟨t,rt⟩ := (cover r.condition).mp r.generic.1
@@ -126,9 +125,7 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     intro c hc
     obtain_dep ⟨u,uc⟩ := (low.range c).mp hc
     obtain ⟨r,fr,rfl⟩ := (low.reps u).mp (low.function.bound_l uc).1
-    obtain_dep ⟨p,ps,rp⟩ := source r fr
-    obtain_dep ⟨x,px⟩ := (rel.left p).mp (subN p ps)
-    exact ⟨x,code px r fr rp uc⟩
+    chaseₛ [rel.left]
   case unique => exact fun _ _ _ _ hx hy => (compare hx hy).1.mp rfl
   case bound =>
     intro c x _ cx
@@ -137,11 +134,8 @@ theoremₛ cr_bounded_collapse_l (zE : E.Models ZF) (e : M.Domain → E.Domain)
     refine ⟨trY,by balance [fn0_of_function_l] ,?_,?_,?_⟩
     · intro x hx
       obtain_dep ⟨p,ps,px⟩ := (readY x).mp hx
-      obtain_dep ⟨r,fr,rp⟩ := represent ps
-      obtain_dep ⟨c,cC,rc⟩ := low.function.2.1 (e r.graph) ((low.reps _).mpr ⟨r,fr,rfl⟩)
-      exact ⟨c,cC,(law c x).mpr ⟨cC,code px r fr rp rc⟩⟩
-    · intro a _ b _ x _ ax bx
-      exact (compare ((law a x).mp ax).2 ((law b x).mp bx).2).1.mpr rfl
+      chaseₛ [low]
+    · chaseₛ
     · intro a _ b _ x _ y _ ax by₀
       exact (compare ((law a x).mp ax).2 ((law b y).mp by₀).2).2
   exact ⟨Y,(cr_collapse_transitive_l zE tr zV iso).1,readY⟩
@@ -169,8 +163,7 @@ theoremₛ cr_rank_in_p_l (zE e ei ef above reg strong)
   obtain_dep ⟨β,B,βm,rank,sub⟩ := (ZF.v_unfold_l I Z h.rank r.graph).mp rW
   have trB := v_transitive_l I rank
   have fB : Fn0_d r.condition B r.graph := fn.retarget_l (fun {i y} iy => by
-    obtain_dep ⟨d,pair,hd⟩ := iy
-    obtain_dep ⟨u,v,_,hv,hdv⟩ := pair
+    obtain_dep ⟨d, ⟨u,v,_,hv,hdv⟩, hd⟩ := iy
     exact trB v (trB d (sub d hd) v ((hdv v).mpr (Or.inr rfl))) y ((hv y).mpr (Or.inr rfl)))
   obtain_dep ⟨b',ib'⟩ := cr_image_total_l hZFC h B
   obtain_dep ⟨t,it,mem⟩ := ft_representative_member_l Z h.order h.generic r (fn0_function_l (ZF.modelsKP Z) fB)

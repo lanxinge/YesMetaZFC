@@ -266,10 +266,8 @@ theoremₛ ordinalIterationOperator_isClassFunctionOnTransfiniteSequences (hZF �
 theoremₛ ordinalIteration_isClassFunctionOnOrdinals (hZF 𝕀)
     {parameterCount} (env function hFunction) :
     ℳ.IsClassFunctionOnOrdinals ((function.ordinalIteration 𝒞).denote env) := by
-  simpa [BinarySchema.ordinalIteration] using
-    transfiniteRecursion_isClassFunctionOnOrdinals
-      hZF 𝕀 env (function.ordinalIterationOperator 𝒞)
-      (ordinalIterationOperator_isClassFunctionOnTransfiniteSequences hZF 𝕀 env function hFunction)
+  balance [transfiniteRecursion_isClassFunctionOnOrdinals, function.ordinalIterationOperator,
+    ordinalIterationOperator_isClassFunctionOnTransfiniteSequences]
 /-- 从零序数开始的迭代关系在每个序数处存在唯一值。 -/
 theoremₛ ordinalIteration_existsUnique (hZF 𝕀)
     {parameterCount} (env function hFunction)
@@ -388,8 +386,7 @@ theoremₛ ordinalIteration_limit_iff (hZF 𝕀)
               ℳ.IsOrdinalIteration 𝕀 (function.denote env) index member) ∧
           ℳ.IsUnionOf selected range := by
     apply Structure.IsRecursionValue.limit_range hSelected
-    · intro sequence output hSequence hOutput
-      exact ordinalIteration_limit_elim hZF 𝕀 hLimit hSequence hOutput
+    · balance [ordinalIteration_limit_elim]
     · intro index hIndex first second hFirst hSecond
       exact unique_val_eq
         (ordinalIteration_existsUnique hZF 𝕀 env function hFunction (hLimit.1.mem hIndex))
@@ -504,8 +501,7 @@ theoremₛ normalFunction_exists_limitFixedPoint (hZF 𝕀)
       ∃ index current, ℳ.mem index ω ∧
         ℳ.IsOrdinalIteration 𝕀 (function.denote env) index current ∧ ℳ.mem elem current := by
     obtain_dep ⟨current, hCurrentRange, hElemCurrent⟩ := (hUnion elem).mp hElem
-    obtain_dep ⟨index, hIndex, hCurrent⟩ := (hRange current).mp hCurrentRange
-    exact ⟨index, current, hIndex, hCurrent, hElemCurrent⟩
+    balance via [(hRange current).mp hCurrentRange]
   -- 每个有限阶段都能推进到下一阶段，并由严格递增性得到当前值属于下一值。
   have exists_nextIterationValue
       {index current : ℳ.Domain} (hIndex : ℳ.mem index ω)
@@ -557,13 +553,11 @@ theoremₛ normalFunction_exists_limitFixedPoint (hZF 𝕀)
         exists_nextIterationValue hIndex hCurrent
       have hFunctionValueNext : ℳ.mem functionValue next :=
         hNormal.2.1 input current (hFixedOrdinal.mem hInputFixed)
-          (ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1
-            (hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex) hCurrent)
+          (fillₛ ordinalIteration_isOrdinal via [hNormal.1, hω.members_areOrdinals (ZF.modelsKP hZF) index hIndex])
           hInputCurrent functionValue next hInputFunction hCurrentFunction
       have hNextOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env function hNormal.1
         (hω.members_areOrdinals (ZF.modelsKP hZF) successor hSuccessorOmega) hNext
-      exact mem_fixed_of_mem_iter hSuccessorOmega hNext
-        (hNextOrdinal.transitive functionValue hFunctionValueNext member hMemberFunctionValue)
+      balance [mem_fixed_of_mem_iter, hNextOrdinal.transitive]
     · intro hMember
       obtain_dep ⟨index, current, hIndex, hCurrent, hMemberCurrent⟩ := unwrap_mem_fixed hMember
       obtain_dep ⟨successor, next, hSuccessorOmega, _, hNext, hCurrentFunction, hCurrentNext⟩ :=
@@ -611,8 +605,7 @@ theoremₛ exists_epsilonNumber (hZF 𝕀)
   obtain_dep ⟨epsilon, hIteration, _, hFixed⟩ :=
     normalFunction_exists_limitFixedPoint hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞) hNormal hω hInitialGrowth
   have hFixedExponentiation := (BinarySchema.denote_ordinalExponentiation_iff 𝕀 hZF.1 env epsilon epsilon).mp hFixed
-  have hEpsilonOrdinal := ordinalIteration_isOrdinal hZF 𝕀 env (BinarySchema.ordinalExponentiation 𝒞)
-    hNormal.1 hωOrdinal hIteration
+  haveₛ hEpsilonOrdinal := ordinalIteration_isOrdinal via [hNormal.1]
   exact ⟨epsilon, hEpsilonOrdinal, hFixedExponentiation⟩
 /-- ZF 中存在最小的以 `ω` 为底的序数幂不动点。 -/
 theoremₛ epsilonZero_exists (hZF 𝕀)
@@ -640,10 +633,7 @@ theoremₛ epsilonZero_exists (hZF 𝕀)
   · have hCandidateBound : ℳ.mem candidate bound := by
       balance [hBoundOrdinal.transitive, hEpsilonData.1]
     have hCandidateCandidates := (hCandidatesSemantic candidate).mpr ⟨hCandidateBound, hCandidate⟩
-    rcases hLeast candidate hCandidateCandidates with hLeastEq | hEpsilonCandidate
-    · subst candidate
-      exact False.elim <| hEpsilonData.2.1.wellOrder.linear.irrefl epsilon hCandidateEpsilon hCandidateEpsilon
-    · exact False.elim <| ordinal_not_mem_cycle hEpsilonData.2.1 hEpsilonCandidate hCandidateEpsilon
+    balance via [hLeast]
 /-- 给定 `ω` 后，最小 epsilon 数唯一。 -/
 theoremₛ epsilonZero_unique (𝕀)
     {ω first second} (hFirst : ℳ.IsEpsilonZero 𝕀 ω first) (hSecond : ℳ.IsEpsilonZero 𝕀 ω second) :

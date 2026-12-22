@@ -6,6 +6,7 @@ import YesMetaZFC.SetTheory.Collapse.RelationIso
 import YesMetaZFC.SetTheory.Collapse.RelationBounded
 import YesMetaZFC.SetTheory.Collapse.RelationMap
 import YesMetaZFC.SetTheory.Collapse.FunctionSupport
+import YesMetaZFC.SetTheory.Collapse.Club
 
 /-! # 模型内部隶属子结构的 Mostowski 坍塌
 

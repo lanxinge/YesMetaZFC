@@ -29,17 +29,14 @@ theoremₛ sc_code_exists_l (hZF : M.Models ZF) {ω X c₀ c₁ i n s}
     (h₀ : M.mem c₀ X) (h₁ : M.mem c₁ X) (hs : M.IsSetFunctionFromTo I s n X) :
     ∃ t, Sc_code_d I ω X c₀ c₁ i s t := by
   obtainₛ p, hp, constant := ⟪i ↦ c₀⟫ using I via h₀
-  obtain_dep ⟨j, q, hj, hq, ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
-  obtain_dep ⟨j', i', ending⟩ := ending
+  obtain_dep ⟨j, q, hj, hq, j', i', ending⟩ := ZF.fseq_end_exists_l I hZF hω hi hp h₁
   have eq := ending.source.2.2.2.eq hZF.1 hq.2.1
   subst j'
   have eq := ending.prefix_sequence.2.2.2.eq hZF.1 hp.2.1
   subst i'
   obtain_dep ⟨k, t, hk, add, ht, cut, tail⟩ := ZF.fseq_join_l I hZF hω hj hn hq hs
   refine_pack ⟨t, hi, n, j, k, hn, hj, hk, ending.length_successor, add, hs, ht, ?_, ?_, tail⟩
-  · intro a ha
-    exact ((cut.2 a c₀).mp ((ending.prefix_restriction.2 a c₀).mp
-      ((constant a c₀).mpr ⟨ha, rfl⟩)).2).2
+  · chaseₛ [cut, ending.prefix_restriction, constant]
   · exact ((cut.2 i c₁).mp ending.last_value).2
 
 theoremₛ Sc_code_d.mono_l {ω X Y c₀ c₁ i s t} (sub : M.MemberSubset X Y)
@@ -146,8 +143,7 @@ theoremₛ sc_function_exists_l (hZF : M.Models ZF) {ω X S D K z c₀ c₁}
       · obtain_dep ⟨ei, es⟩ := sc_code_unique_l I hZF hω ne code code'
         subst i' s'
         have eq := I.unique hp hp'
-        subst p'
-        balance [hK.1.2]
+        chaseₛ
       · exact (nocode ⟨i, s, code⟩).elim
     · rcases hy with ⟨one, _⟩ | ⟨i, s, p, code, _, _⟩ | ⟨_, _, rfl⟩
       · exact (none one).elim

@@ -99,8 +99,7 @@ theoremₛ cr_sharp_bounded_trees_l ..
   intro B R S W μ prod power hμ bound ord G gen
   obtain_dep ⟨b,hb⟩ := gen.inhabited
   obtain_dep ⟨e,checks,full,inj⟩ := check_map_l ord Z gen hb
-  obtain_dep ⟨U',lift,_,exact'⟩ := rq_forcing_complements_l CM ord gen hb inj full checks hw oχ wχ hμ
-    prod power bound seqs index small pool chart budget pair' words'
+  obtain_dep ⟨U',lift,_,exact'⟩ := fillₛ rq_forcing_complements_l via []
   exact_pack ⟨e,b,U',hb,inj,full,checks,lift,exact' pair words tree nodes (fun x fx => (truth x fx).2.2)⟩
 
 end YesMetaZFC.SetTheory.Stationary

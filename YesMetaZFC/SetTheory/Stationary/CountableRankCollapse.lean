@@ -281,8 +281,7 @@ theoremₛ cr_rank_collapse_l (hE : E.Models ZF)
     constructor
     · intro hp
       obtain_dep ⟨y,py⟩ := (left p).mp hp
-      obtain_dep ⟨x,_,yx⟩ := collapse.function.2.1 y ((right y).mpr ⟨p,py⟩)
-      exact ⟨x,y,py,yx⟩
+      balance via [collapse.function.2.1 y ((right y).mpr ⟨p,py⟩)]
     · rintro ⟨x,y,py,_⟩
       exact (left p).mpr ⟨y,py⟩
   have right' x : E.mem x D ↔ ∃ p, Cr_rank_copy_d hZFC h e q j F p x := by

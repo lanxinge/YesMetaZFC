@@ -38,8 +38,7 @@ private theoremₛ co_edge_sat_l (hE : Extensional M) .. (ρ : Env M n) (ω η r
         Co_link_d I (ω.eval ρ) (η.eval ρ) v w := by
   rw [co_edge_read_l I hE, Co_edge_fields_d]
   constructor
-  · rintro ⟨v,left,right,link⟩
-    exact ⟨(fun i => v (i.castAdd 3)),(fun i => v (i.natAdd 3)),left,right,link⟩
+  · balance via []
   · rintro ⟨v,w,left,right,link⟩
     refine ⟨Fin.addCases (m := 3) (n := 3) (motive := fun _ => M.Domain) v w,?_,?_,?_⟩
     · simpa only [Fin.addCases_left] using left
@@ -219,9 +218,7 @@ theoremₛ Co_run_d.union_l (hZFC : M.Models ZFC) {ω η T H g Q}
       exact (run.keep_l J Z hω ij hr hs vr ws).1)
   refine_pack ⟨A,Y,union,fun X => (range X).trans ?_,elem,count⟩
   constructor
-  · rintro ⟨i,edge⟩
-    obtain_dep ⟨r,v,hr,vr,eq⟩ := decode edge
-    exact_pack ⟨i,r,v,hr,vr,eq⟩
+  · chaseₛ
   · rintro ⟨i,r,v,hr,vr,rfl⟩
     exact ⟨i,(entry i (v 1)).mpr ⟨r,hr,v,vr,rfl⟩⟩
 

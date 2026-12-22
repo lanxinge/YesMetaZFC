@@ -93,10 +93,8 @@ theoremₛ oc_shelah_ladder_l (Z) {ω κ ν α η T W}
     obtain ⟨j,jb⟩ := (rr b).mp br
     classical
     by_cases jl : M.IsLimitOrdinal j
-    · obtain ⟨_,_,_,_,pc⟩ := ZF.cf_normal_prefix_l I fc norm jl jb
-      exact pc.isLimitOrdinal
-    · obtain ⟨f,fc⟩ := ((view b).mp (select j b jb jl)).2.2.hasCofinalSequence
-      exact fc.isLimitOrdinal
+    · balance via [ZF.cf_normal_prefix_l I fc norm jl jb]
+    · balance via [((view b).mp (select j b jb jl)).2.2.hasCofinalSequence]
   · intro j b jb χ wχ case' hyp
     obtain ⟨p,bf,cf'⟩ := hyp
     classical

@@ -192,8 +192,7 @@ theoremₛ ds_open_whole_l (hZF : M.Models ZF) ..
 theoremₛ ds_topology_l (hZF) ..
     (hω : M.IsOmega ω) (hB hS) :
     ∃ τ, Top_d B τ ∧ ∀ U, M.mem U τ ↔ Open_d S B U := by
-  obtainₛ P, hP := ⟪𝒫(B)⟫
-  obtainₛ τ, hτ := ⟪U ∈ P | Open_d(S, B, U)⟫
+  letₛ τ := ⟪U ∈ (𝒫(B) as P) | Open_d(S, B, U)⟫
   have ht U : M.mem U τ ↔ Open_d S B U := by
     have h := hτ U
     exact h.trans ⟨And.right, fun h => ⟨(hP U).mpr h.1, h⟩⟩

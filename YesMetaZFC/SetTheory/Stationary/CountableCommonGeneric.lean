@@ -136,11 +136,8 @@ theoremₛ cc_extend_l (z : E.Models ZF) {e : M.Domain → E.Domain}
   have sub' : E.MemberSubset H' (e B) := fun x hx => ((sep x).mp hx).1
   have mem' x : E.mem x H' ↔ ∃ r, E.mem (e r) H' ∧ e r = x := by
     constructor
-    · intro hx
-      obtain ⟨r,_,rfl⟩ := (ef B x).mp (sub' x hx)
-      exact ⟨r,hx,rfl⟩
-    · rintro ⟨r,hr,rfl⟩
-      exact hr
+    · chaseₛ
+    · chaseₛ
   obtainₛ D', pd := ⟪𝒫(C')⟫
   obtain_dep ⟨q,qp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e l) H'
   have qS := (poset.conditions q).mpr ⟨l,C',R',b',D',H',lw,large,pd,qp,
@@ -194,12 +191,10 @@ private theoremₛ cc_accept_dense_l (z) ..
   have fc := (stage.stage.conditions c).mp (old.proper c hc).1
   have sub : M.MemberSubset n l := by
     intro i hi
-    obtain_dep ⟨x,ix⟩ := (fc.domain i).mp hi
-    exact (fd.domain i).mpr ⟨x,((cut.2 i x).mp ix).2⟩
+    chaseₛ [fc.domain, fd.domain]
   obtain_dep ⟨C',R',b',large⟩ := product.stage_l Z h.omega hl h.heights
   have dC := (large.stage.conditions d).mpr fd
-  obtain_dep ⟨q,H',qp,pair',gd⟩ := cc_extend_l hZFC h z ei ef hits inc product poset hp pair
-    stage pow gH low large sub hn hl dC cut hc
+  obtain_dep ⟨q,H',qp,pair',gd⟩ := fillₛ cc_extend_l via []
   balance via []
 
 /-- 任何已接受前缀的较短限制本身仍是共同偏序的条件，且保留同一个低塔来源。 -/
@@ -233,17 +228,13 @@ private theoremₛ cc_project_condition_l (z) ..
   have read c : E.mem (e c) H' ↔ M.mem c C ∧ ∃ p, E.mem (e p) H ∧ Entry_d M p c T := by
     apply (project _).trans
     refine and_congr (image_member_l e ei ef) ⟨?_,?_⟩
-    · rintro ⟨p,hp,pc⟩
-      obtain ⟨q,_,rfl⟩ := (ef B p).mp (sub p hp)
-      exact ⟨q,hp,(ee _ _ _).mpr pc⟩
-    · rintro ⟨p,hp,pc⟩
-      exact ⟨e p,hp,(ee _ _ _).mp pc⟩
+    · chaseₛ
+    · chaseₛ
   have keep c : E.mem (e c) H' ↔ E₀.mem (j c) y' := by
     apply (read c).trans
     apply Iff.trans _ (value _).symm
     refine and_congr (image_member_l j ji jf).symm ⟨?_,?_⟩
-    · rintro ⟨p,hp,pc⟩
-      exact ⟨j p,(tr p).mp hp,(je _ _ _).mp pc⟩
+    · chaseₛ
     · rintro ⟨p,hp,pc⟩
       obtain ⟨q,_,rfl⟩ := (jf B p).mp (yB p hp)
       exact ⟨q,(tr q).mpr hp,(je _ _ _).mpr pc⟩
@@ -264,8 +255,7 @@ private theoremₛ cc_project_condition_l (z) ..
     · intro hx
       obtain ⟨p,_,rfl⟩ := (ef C x).mp ((project x).mp hx).1
       exact ⟨p,hx,rfl⟩
-    · rintro ⟨p,hp,rfl⟩
-      exact hp
+    · chaseₛ
   obtainₛ D', power := ⟪𝒫(C)⟫
   obtain_dep ⟨p,pp⟩ := (kp_pair_l (ZF.modelsKP z)).total (e n) H'
   have pS := (poset.conditions p).mpr ⟨n,C,R₀,b,D',H',nw,small,power,pp,
@@ -323,10 +313,7 @@ theoremₛ cc_union_generic_l (z) ..
         ((image_member_l j ji jf).mpr hx)⟩
   obtain_dep ⟨D,family⟩ := dense_family_l Z B T B
   have gH := (filter (k D)).mpr (by
-    intro p hp X hx _
-    obtain ⟨D₀,hD,rfl⟩ := (kf D X).mp hx
-    obtain_dep ⟨_,_,r,_,_,_,_,_,_,_,_,rD,rH⟩ := meet D₀ ((family D₀).mp hD)
-    exact ⟨k r,rH,(image_member_l k ki kf).mpr rD⟩)
+    chaseₛ)
   refine_pack ⟨j,ji,jf,gnd,H,sub,gH.ground_global_l Z zF.1 k ki kf (product.order_l Z)
     (fun D hd => (family D).mpr hd),read,restrict,?_⟩
   intro n hn

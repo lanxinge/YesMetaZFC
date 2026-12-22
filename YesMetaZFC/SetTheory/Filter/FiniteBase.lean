@@ -65,8 +65,7 @@ theoremₛ fi_filter_finite_meet_l (h) {ω D p H} (hw) (hp : IsFilter_d D p)
 theoremₛ fi_finite_base_l (h) {ω D μ S} (hw)
     (μi : M.IsInfiniteCardinal I ω μ) (size : M.CardinalLessOrEqual I S μ) :
     ∃ B, (∀ U, M.mem U B ↔ Fi_finite_base_d I ω D S U) ∧ M.CardinalLessOrEqual I B μ := by
-  obtainₛ P, hP := ⟪𝒫(D)⟫
-  obtainₛ B, hB := ⟪U ∈ P | Fi_finite_base_d(ω, D, S, U)⟫ using I
+  letₛ B := ⟪U ∈ (𝒫(D) as P) | Fi_finite_base_d(ω, D, S, U)⟫ using I
   have base U : M.mem U B ↔ Fi_finite_base_d I ω D S U := by
     exact (hB U).trans ((and_congr (hP U) Iff.rfl).trans ⟨And.right, fun hu =>
       ⟨fun x hx => (hu.elim fun H h => ((h.2.2 x).mp hx).1), hu⟩⟩)

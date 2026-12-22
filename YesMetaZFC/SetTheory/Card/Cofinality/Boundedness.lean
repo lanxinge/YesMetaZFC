@@ -200,10 +200,7 @@ theoremₛ range_bounded_of_domain_mem
   letₛ lengthToCf := ⟪length ↪ cf⟫ using 𝕀 via hLengthSubsetcf with hLengthToCf
   letₛ cardinalToCf := ⟪lengthToCf ∘ cardinalToLength⟫ via hCardinalToLength.1.1, hLengthToCf.1
   have hCardinalToCf : ℳ.IsSetInjectionFromTo 𝕀 cardinalToCf ν cf := ⟨hcardinalToCf, fun a₁ a₂ c h₁ h₂ => by
-    obtain_dep ⟨_, b₁, ab₁, bc₁⟩ := (ecardinalToCf a₁ c).mp h₁
-    obtain_dep ⟨_, b₂, ab₂, bc₂⟩ := (ecardinalToCf a₂ c).mp h₂
-    obtain rfl := hLengthToCf.2 b₁ b₂ c bc₁ bc₂
-    exact hCardinalToLength.1.2 a₁ a₂ b₁ ab₁ ab₂⟩
+    chaseₛ⟩
   have hνcf : ℳ.mem ν cf := by
     rcases hν.1.eq_or_mem_of_cardinalLessOrEqual hZF 𝕀 hCofinality.isCardinal ⟨cardinalToCf, hCardinalToCf⟩ with
       rfl | hνcf
@@ -220,8 +217,7 @@ theoremₛ range_bounded_of_domain_mem
   have hCompositionRange : ℳ.IsRangeOf 𝕀 range composition := fun output =>
     ⟨fun hOutput => by
       obtain_dep ⟨middle, hMiddleOutput⟩ := (hRange output).mp hOutput
-      obtain_dep ⟨input, hInput, hInputMiddle⟩ := hCardinalToLength.2 middle (hFunction.input_mem_of_pairMember hMiddleOutput)
-      exact ⟨input, (eComp input output).mpr ⟨hInput, middle, hInputMiddle, hMiddleOutput⟩⟩,
+      chaseₛ,
     fun ⟨_, hIO⟩ => by
       obtain_dep ⟨_, middle, _, hMO⟩ := (eComp _ output).mp hIO
       exact (hRange output).mpr ⟨middle, hMO⟩⟩

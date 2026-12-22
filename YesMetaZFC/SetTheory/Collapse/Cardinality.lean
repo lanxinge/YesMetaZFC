@@ -27,11 +27,7 @@ theoremₛ Mc_iso_d.pull_injection_l (hKP : M.Models KP) {X B F A G} (h : Mc_iso
     obtain_dep ⟨b, hb, hab⟩ := hg.1.2.2 a ha
     obtain ⟨x, hx⟩ := h.onto b hb
     exact ⟨x, (sat a x).mpr ⟨b, hb, hab, hx⟩⟩) (by
-      intro a _ x y hx hy
-      obtain_dep ⟨b, _, hab, hxb⟩ := (sat a x).mp hx
-      obtain_dep ⟨c, _, hac, hyc⟩ := (sat a y).mp hy
-      have eq := hg.1.1.2 a b c hab hac; subst c
-      balance [h.injective]) (by
+      chaseₛ [h]) (by
         intro a _ x hx
         obtain_dep ⟨b, _, _, hxb⟩ := (sat a x).mp hx
         exact (h.function.bound_l hxb).1)
