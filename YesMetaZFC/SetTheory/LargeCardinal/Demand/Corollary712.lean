@@ -512,8 +512,7 @@ theoremₛ Td_run_step_d.even_real_l {g : Fin 10 → M.Domain} {v w : Fin 66 →
     (step : Td_run_step_d hZF g x (fun i => v (i.castAdd 47)) (fun i => w (i.castAdd 47))
       (fun i => v (Fin.natAdd 19 i)) (fun i => w (Fin.natAdd 19 i)))
     (even : Gm_even_d I (g 0) (v 12)) : Td_real_d I w (v 12) x := by
-  obtain_dep ⟨_,_,_,_,_,j,_,e,e',edge,_,images,_⟩ := step.2
-  obtain_dep ⟨u,points,head,h,t,y,z,xz,digit⟩ := images
+  obtain_dep ⟨_, _, _, _, _, j, _, e, e', edge, _, ⟨u,points,head,h,t,y,z,xz,digit⟩, _⟩ := step.2
   have map := next.tree.diagram.elementary (v 5) (w 5) j (v 2) (v 0) (v 1) (w 2) (w 0) (w 1)
     edge (e'.2.2.1 _ _ (e.2.2.1 _ _ old.node)) next.node old.model next.model
   have origin := next.tree.diagram.elementary (g 2) (w 5) (w 3) (g 1) (g 3) (g 4) (w 2) (w 0) (w 1)
@@ -672,8 +671,7 @@ theoremₛ Td_fixed_gp_d.retract_l {c X E o R z x y C} {μ}
   have eq0 : (w 0).val = (v 0).val := map.1.1.1.2 _ _ _ (iw 0) omega
   have transported := (frame.native_map_l hZF hw source.1 target.1 map native native' iw).mem_l
     hZF target nt native' hw eq0
-  obtain_dep ⟨_,_,fixedπ⟩ := retract.fixed_l hZF hw trans nt source target map
-    (v 0).property fixedA letters (v 6).property hR (v 10).property original.inputs sub
+  obtain_dep ⟨_,_,fixedπ⟩ := fillₛ retract.fixed_l via [(v 0).property, (v 6).property, (v 10).property, original.inputs]
   have eqA : (w 1).val = (v 1).val := map.1.1.1.2 _ _ _ (iw 1) fixedA
   have eqπ : (w 10).val = (v 10).val := map.1.1.1.2 _ _ _ (iw 10) fixedπ
   have eqW : (w 14).val = S := map.1.1.1.2 _ _ _ (iw 14) image
@@ -736,8 +734,7 @@ theoremₛ Td_choice_d.next_real_l (h : Td_choice_d hZF g A r X D K)
     {n u x p t} (state : Td_state_code_d hZF g u) (index : Rt_coord_d (12 : Fin 66) u n)
     (pair : (I).Codes p u x) (entry : Rd_entry_d p t K) :
     ∃ y, M.mem y A ∧ Td_real_record_d I t n y := by
-  obtain_dep ⟨next,v,w,cv,cw,_,edge⟩ := h.step u x t p state pair entry
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,succ,_⟩ := edge
+  obtain_dep ⟨next, v, w, cv, cw, _, _, _, _, _, _, _, _, _, _, _, succ, _⟩ := h.step u x t p state pair entry
   have eq := index.read_l v cv
   have inside : M.mem n (w 12) := eq ▸ (show M.mem (v 12) (w 12) from succ.predecessor_mem)
   obtain_dep ⟨y,hy,real⟩ := (next.read_l hZF cw).real_total_l hZF root letters inside
@@ -836,8 +833,7 @@ theoremₛ Td_choice_d.follows_play_l (h : Td_choice_d hZF g A r X D K)
   have eq : play = f := (fn0_function_l (ZF.modelsKP hZF) played.1).1.1.eq_of_pairMember_iff hZF.1 ff.1.1 (by
     intro n y
     refine ⟨fun ny => same n (played.1.bound_l ny).1 y ny,fun ny => ?_⟩
-    obtain_dep ⟨z,_,nz⟩ := played.1.2.1 n (input.bound_l ny).1
-    exact (ff.1.2 n z y (same n (input.bound_l ny).1 z nz) ny) ▸ nz)
+    chaseₛ [played.1.2, ff.1])
   exact eq ▸ played
 
 end YesMetaZFC.SetTheory.LargeCardinal

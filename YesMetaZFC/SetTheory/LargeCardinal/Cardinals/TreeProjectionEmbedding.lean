@@ -78,11 +78,7 @@ end
 theoremₛ Tp_chart_d.map_l {N : Structure.{v}} (ZN : N.Models ZF)
     {e : M.Domain → N.Domain} (el : Pe_d e) {w H A F T : M.Domain}
     (tree : Tp_chart_d Z w H A F T) : Tp_chart_d ZN (e w) (e H) (e A) (e F) (e T) := by
-  let ρ : Env M 5 := ⟨fun i => [w,H,A,F,T].get i,fun _ => w⟩
-  let η := image_env_l e ρ
-  let φ := tp_chart_m (.bound 0 : Term 5) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have cl : φ.FreeClosed := by balance [tp_chart_m_freeClosed, Eq.refl]
-  exact (tp_chart_sat_l ZN η ..).mp ((el φ cl ρ).mp ((tp_chart_sat_l Z ρ ..).mpr tree))
+  transferₛ from tree via el
 
 /-- 传递模型中的树对模型内旧实数的投影判断，在背景中精确成立。
     反向使用实数截面树的实际秩。 -/
@@ -133,15 +129,9 @@ theoremₛ Tp_chart_d.real_image_l {ω c X R d Y S j : M.Domain}
   have ex := map.1.1.1.2 x.val _ _ (read x) xj
   have right := (chart.map_l ZL ZN el).external_l Z dst ty C' (w'.symm ▸ hw)
   have left := chart.external_l Z src tx C (weq.symm ▸ hw)
-  let ρ : Env L 5 := ⟨fun i => [w,A,F,T,x].get i,fun _ => w⟩
-  let η := image_env_l e ρ
-  let φ := tp_projection_m (.bound 0 : Term 5) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
-  have cl : φ.FreeClosed := by balance [tp_projection_closed_l, Eq.refl]
-  have elem : Tp_projection_d K w w A F T x ↔ Tp_projection_d J (e w) (e w) (e A) (e F) (e T) (e x) :=
-    (tp_projection_sat_l K ZL.1 ρ (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)).symm.trans
-      ((el φ cl ρ).trans (tp_projection_sat_l J ZN.1 η (.bound 0) (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)))
+  have elem : Tp_projection_d K w w A F T x ↔ Tp_projection_d J (e w) (e w) (e A) (e F) (e T) (e x) := by
+    transferₛ via el
   have h₀ := left.2 x (weq.symm ▸ fx)
-  have h₁ := right.2 (e x) (w'.symm ▸ ex.symm ▸ fx)
-  exact ⟨by simpa only [w'] using right.1, by simpa only [weq,w',ex] using h₀.symm.trans (elem.trans h₁)⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

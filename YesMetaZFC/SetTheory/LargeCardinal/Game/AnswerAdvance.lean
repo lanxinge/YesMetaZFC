@@ -35,15 +35,9 @@ theoremₛ tg_answer_build_l (p : Tg_params_d M.Domain)
     C, V, W, r, m, q, f, j, b, z, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6,
     event, move, pair, fn, next, last, elastic, below, ?_, query, program, ?_⟩
   · apply (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l (ρ := _) (η := _) ?_).mp request
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun a => Fin.elim0 a))))) i
+    rowₛ
   · apply (Formula.closed_env_l tg_reply0_m tg_reply0_closed_l (ρ := _) (η := _) ?_).mp reply
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun a => Fin.elim0 a)))))))))))))))))))))) i
+    rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -88,7 +88,6 @@ theoremₛ Td_setup_d.issue_control_l (hZFC) .. (ρ : Env M d)
   let I := kp_pair_l (ZF.modelsKP hZF)
   simp only [td_issue_control_m, td_issue_control_fields_m,Formula.satisfies_forall_iff,Formula.satisfies_imp_iff,
     td_aux_fields_sat_l hZF,td_issue_result_sat_l I hZF.1,Definitional.Term.eval_weaken]
-  intro n h a aux
   balance [setup.issue_payload_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -311,11 +310,7 @@ theoremₛ td_control_issue_l (ρ : Env M 19) (control : Formula.satisfies ρ td
       ρ.bound 14,ρ.bound 15,ρ.bound 16,ρ.bound 17,ρ.bound 18,n,h,a,
       ℓ,k,κ,u,d',q',N',m',B,U,E,g₀,g₁,g₂,g₃,b,z,s₀,s₁,s₂,s₃,s₄,s₅,s₆,j].get i,ρ.free⟩
   have head : ∀ i : Fin 19, ψ.bound (i.castAdd 28) = ρ.bound i := by
-    intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))))))) i
+    rowₛ
   refine_pack ⟨ψ,head,rfl,rfl,rfl,rfl,(td_issued_sat_l I hZF.1 ψ).mpr
     ⟨?_,hn,hj,fn,position,clock,event,⟨move,hk,hκ,arity,hd,hq,hN,hm,request.1,ee,program⟩,?_⟩⟩
   · exact (Formula.closed_env_l td_control0_m td_control0_closed_l (funext head)).mpr control
@@ -542,10 +537,7 @@ theoremₛ Smap_d.demand_rank_step_l
   -- 同一公式运输秩证书与旧历史的秩值，保证下降所比较的是原值的像。
   have valid : Formula.satisfies ν φ := (Formula.satisfies_conj_iff ..).mpr
     ⟨(cg_rank0_sat_l hN ..).mpr rank,(rd_entry0_sat_l hN.1 ..).mpr value⟩
-  have images : ∀ i, Rd_entry_d (ν.bound i).val (η.bound i).val j :=
-    Fin.cases (points 0) (Fin.cases (points 12) (Fin.cases (points 18)
-      (Fin.cases iα (Fin.cases iF (Fin.cases (points 20) (Fin.cases ia (fun i => Fin.elim0 i)))))))
-  have moved := (smap_source_l I hZF hΩ mx my map φ closed ν η images).mp valid
+  have moved : Formula.satisfies η φ := by transferₛ from valid along j
   obtain_dep ⟨rank',value'⟩ := (Formula.satisfies_conj_iff ..).mp moved
   have rank' : Cg_rank_d (ι'.bound 0) (ι'.bound 12) (ι'.bound 18) β' G' :=
     (cg_rank0_sat_l hP ..).mp rank'

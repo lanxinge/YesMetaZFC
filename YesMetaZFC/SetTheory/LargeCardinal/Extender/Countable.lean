@@ -57,10 +57,7 @@ theoremₛ ep_countable_l {ω κ L X R F J O Z A p T S q C W}
   obtainₛ (via [ec_project_unique_l hZF ff]) V, vs, P, pf, ps :=
     ⟪a ∈ J ↦ r | Ec_project_d(ω, κ, L, X, R, F, Z, a, r)⟫ using I
   case total =>
-    intro a ha
-    obtain_dep ⟨c, _, hc⟩ := hz.2.1 a ha
-    obtain_dep ⟨n, D, U, G, r, C, V, hn, ha, hd, hu, hg, mp⟩ := models a c hc
-    exact ⟨r, ⟨c, n, D, U, G, C, V, hc, hn, ha, hd, hu, hg, mp⟩⟩
+    balance via [hz.2.1, models]
   have proj a r (hr : Rd_entry_d a r P) := ((ps a r).mp hr).2
   obtainₛ B, legal := ⟪v ∈ H |
     ∃ E, ∃ a f r B u, KPair_d(v, a, f) ∧ Rd_entry_d(a, r, P) ∧ Rd_entry_d(f, B, r) ∧ KPair_d(u, a, B) ∧ Rd_entry_d(u, E, q)⟫

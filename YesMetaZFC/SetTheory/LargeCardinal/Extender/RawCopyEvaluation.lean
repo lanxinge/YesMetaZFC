@@ -55,8 +55,7 @@ private theoremₛ Er_eval_d.class_l
     ⟨((dc s).mp hs).1, trans d ((carrier d.val).mp (fk.1.input_mem_of_pairMember hdy)).2
       ⟨s, ((dc s).mp hs).1⟩ ((dc s).mp hs).2⟩
   have ft := fn0_of_function_l (ZF.modelsKP hZF) (rt.isSetFunctionFromTo fk.1 inside)
-  obtain_dep ⟨ff', g, graph, x, B, px, hgB, hxE⟩ := value.function_l hZF numbers en ny ey U u a f d b trans
-    carrier fk pred code ff pair dc ft rt hdy hbb hff
+  obtain_dep ⟨ff', g, graph, x, B, px, hgB, hxE⟩ := fillₛ value.function_l via []
   obtain_dep ⟨_, table⟩ := system.codes
   have hB := (ep_at_read_l table hao quotient.code.1).mp (system.at_l (limit.projection.bound_l hxE).1 px)
   balance via []
@@ -96,8 +95,7 @@ theoremₛ Er_eval_d.copy_node_l
   obtain_dep ⟨o, n₀, v, D, i, t, y, U₀, G, p₀, C₀, W₀, B, x, g, frame, px, hxE, hB, hg, fn, graph⟩ :=
     value.class_l hZF numbers en nx ex U u a f m d b ξ ℓ e trans carrier fk pred code fa ds ff pair hbb hff system limit
   obtain_dep ⟨o', n₁, v', D', i', t', y', U₁, G', p₁, C₁, W₁, B', x', g', frame', px', hxE', hB', hg', _, graph'⟩ :=
-    value'.class_l hZF numbers' en' ny ey U' u' a' f' m' d' b' ξ' ℓ' e' trans' carrier' fk' pred'
-      code' fa' ds' ff' pair' hbb' hff' system' limit'
+    (fillₛ value'.class_l via [])
   have eq := frame.2.1.domain_eq_l hZF.1 sa
   subst n₀
   have eq := frame'.2.1.domain_eq_l hZF.1 sa'

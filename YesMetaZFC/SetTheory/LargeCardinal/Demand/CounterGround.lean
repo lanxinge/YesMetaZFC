@@ -57,9 +57,8 @@ theoremₛ td_counter_ground_l
   have faN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fa))
   have fbN := fn0_of_function_l (ZF.modelsKP hN) (imageFn (fn0_function_l (ZF.modelsKP hM) fb))
   obtain_dep ⟨kN,nN,h₁,h₂,zN,sN,aN,bN,succN,hkN,_,addN,f₂,h₂C,end₁,end₂,value,hzN,
-    restN,nodeN,faN',fbN',woven,appendA,appendB⟩ := game.reply_extend_l hN hwN control
-      ((image_member_l e hi he).mpr hk) ((image_member_l e hi he).mpr hn)
-      (image_nat_add_l hM hN e hi he hw hk add) fh hh faN fbN weave ((image_member_l e hi he).mpr hz)
+    restN,nodeN,faN',fbN',woven,appendA,appendB⟩ := fillₛ game.reply_extend_l via [(image_member_l e hi he).mpr hk,
+      (image_member_l e hi he).mpr hn, image_nat_add_l hM hN e hi he hw hk add, (image_member_l e hi he).mpr hz]
   -- 新长度和新字母均来自同一次回复；后继与加法唯一性识别其原像。
   obtain_dep ⟨k',succ,hk'⟩ := hw.1.2 k hk
   have ek := (image_successor_l (hEN := hN.1) e hi he hM.1 succ).eq hN.1 succN

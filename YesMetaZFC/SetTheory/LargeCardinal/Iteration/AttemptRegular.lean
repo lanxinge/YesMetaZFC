@@ -24,7 +24,6 @@ theoremₛ ja_failure_l {ω T Q G E Y W z π c₀ X₀ V₀ d η}
   have root := tree.root z hz
   obtain_dep ⟨A, R, _, _, space, _, _, rank⟩ := ja_counterexample_rank_l hZF tree.omega (ZFC.dc_l I hZFC tree.omega)
     tree.diagram en hz root mx (tree.sources z c₀ root) my pi bad
-  obtain_dep ⟨H, regular⟩ := wr_regular_l hZFC tree.omega ho rank
-  exact ⟨U, A, R, H, en, space, regular⟩
+  balance via [wr_regular_l hZFC tree.omega ho rank]
 
 end YesMetaZFC.SetTheory.LargeCardinal

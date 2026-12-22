@@ -80,9 +80,7 @@ theoremₛ ab_kernel_read_l {M : Structure.{u}} (I : kpair_convention_l.Interpre
   let ρ : Env (smdl_structure_l I (R := R) source.1.2.1) 7 :=
     ⟨Surface.sp_cons ω (Surface.sp_cons A (Surface.sp_cons P (Surface.sp_cons U
       (Surface.sp_cons n (Surface.sp_cons C (Surface.sp_cons T Fin.elim0)))))), fun _ => ω⟩
-  exact (ab_rel_decode_l ab_native_m ab_native_closed_l I source trans ρ
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))).trans
+  exact (ab_rel_decode_l ab_native_m ab_native_closed_l I source trans ρ (by rowₛ)).trans
     (ab_native_sat_l native ρ)
 
 variable {M : Structure.{u}} (I : kpair_convention_l.Interpretation M)

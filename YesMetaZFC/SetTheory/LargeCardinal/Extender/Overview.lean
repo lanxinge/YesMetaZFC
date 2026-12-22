@@ -16,6 +16,16 @@ import YesMetaZFC.SetTheory.LargeCardinal.Extender.SourceSuccessors
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.OmegaClosed
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.SetCopy
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.RankLift
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedFirstCollapse
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.IndexedFullDomain
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedHeight
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedActiveDomain
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedHereditary
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedAlternative
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.DerivedStations
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.ShiftLevel
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.ShiftCoordinates
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.CountableSection
 
 /-! # 扩展器理论的公共入口
 
@@ -24,6 +34,34 @@ ZF 中的有限支撑预扩展器、短扩展器、原公式与语义、实际�
 现有源超幂系统与良基极限直接消费 Ex_short_d；源装配的 ZFC 边界单独保留。
 woodin_rank_strength_l 按 ν 选择实际不可达 L>ν，恢复整个 V_L 覆盖、谓词一致性及完整谓词初等嵌入。
 不可达选择消费原武丁测度的正则性和强极限性证明；同一目标缺少某个 L 的子集，最大强度恰为 L。
+`It_ultra_d.hull_l` 与 `It_ultra_d.trace_l` 从实际超幂恢复支撑表示与测度测试。
+`Eg_hull_d.index_l` 计算生成元无界时的目标后继及其遗传大小截面。
+`Eg_hull_d.squash_l` 在相干的后继索引层上给出带活动谓词的低名字解释，
+`Iq_read_d.truth_l` 把原一阶公式翻译为压扁层中等价的公式。
+`Eg_hull_d.indexed_club_l` 从片段的出现高度直接构造短 club 和它的全部旧截面，
+并证明行号与临界点的内部后继具有相同的外部共尾度。
+`Eg_hull_d.indexed_domain_l` 识别共尾像的测试域，完整应答等价于在该内部后继处连续。
+`Eg_hull_d.indexed_total_l` 证明使用源内代表且输入基数不高于临界点时的完整应答。
+`eg_derived_quotient_l` 从低层的有界嵌入构造零次长商的名字及关系，良基时得到共尾嵌入、
+全部支撑测试和逐点低段等式。`Ew_raw_d.los_l` 对任意代表给出有界 Łoś 定理。
+`eg_derived_low_l` 直接构造共同低层上的良基坍塌，`Eg_hull_d.derived_section_l` 计算共同后继的像。
+`Ew_raw_d.wf_l` 用可数闭壳的一次反射排除原始商的下降链。`eg_h_derived_l` 在正则遗传层中
+取壳，并从可接受层的局部后继构造同一测度表在所有幂集一致作用段上的良基零次商。
+`Ew_raw_d.indexed_wf_l` 证明固定小表中的全部代表构成良基子关系。单参数生成时，任何下降列
+给出共同后继上的可数共尾列。`eg_approach_quotient_l` 对内部可逼近壳返回传递商，或两站间的连续回拉。
+`Ew_raw_d.reduce_l` 从共尾性恢复下方整个作用段，上方两商同时良基且良基时坍塌相同，或同时不良基。
+`Ew_raw_d.descend_l` 将给定下降列逐项拉到早站。`Ew_reduction_d.cut_l` 识别早站低段与共同后继。
+`eg_h_second_l` 先取壳链，再对平稳子族选站。`eg_second_l` 在所有单参数生成作用段上给出同一张测度表。
+非可数共尾度时，`Ew_section_d.bounded_l` 从两根的有界图表恢复任一指定内部性质的可数见证。
+`Ew_raw_d.shift_level_l` 从名字移位恢复良基性、常值方块和基数保持。`Ew_raw_d.copy_l`
+在可数闭壳导出的零次长商中同步实现可数子模型的有限基、谓词截面及基数测试。
+`Ew_raw_d.pair_l` 同时反射两根并固定共同点。`Ew_section_d.countable_l` 取同一个可数壳，
+使两根的下图在共同低层的整个原像上相同。
+`Eg_hull_d.first_collapse_l` 应用于接行后继中的首次满射，另一支在压扁层上给出首个纯理论缺失级。
+若两高度相等且没有短 club，则缺失发生在第零级，并且充分长的完整限制片
+均属于接行后继而不属于原载体。两份结构的较低级整表均可截回旧层。
+原活动结构还给出真实的 Σ₁ 投射及全部旧参数域上的单值定义界或短 club。
+
 `Ex_strength_d` 保留源内实际有界超幂及求值图；原强度公式随完整初等图搬运，
 `realize_l` 在指定超幂中读出相对最大强度，未把像支撑当作背景不可达基数。
 同一入口还构造所属模型中的原始不可达性与短扩展器判断；不可达性沿完整初等图及严格极限秩截断保持。

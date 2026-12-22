@@ -354,8 +354,7 @@ theoremₛ Ic_common_d.continue_candidate_l
   have aD := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
   obtain_dep ⟨a,_,ia⟩ := sourceSlice.injection.1.2.2 A₀ aD
   have ea := left.1.1.1.2 A₀ a (ι.bound 6).val.val (sourceSlice.root A₀ a ia) alphabet
-  have letters : Rd_entry_d (ι.bound 6).val.val Vγ R :=
-    ea ▸ (sourceSlice.image a).mpr ⟨A₀,aD,ia⟩
+  have letters : Rd_entry_d (ι.bound 6).val.val Vγ R := by chaseₛ [sourceSlice.image]
   obtain_dep ⟨ψ,χ,queries,coords,node,low,play,valid,same⟩ :=
     tg_issued_query_scope_l hN omega fs nc ι rankG limitG wi omegaSlice letters issued
   have chi0 : (χ.bound 0).val = (ρ.bound 13).val := congrArg Subtype.val ((same 0).trans (links 3).symm)

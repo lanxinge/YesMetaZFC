@@ -198,9 +198,8 @@ theoremₛ Ag_branch_d.prefix_generic_l {Ω c X R z Q G b f F K : M.Domain} (hΩ
   have pullEq : Pull_generic_d N' (e Γ) H' = (fun q => M.mem q.val K) := by
     rw [← movedH,map.pull_image_l native.1 r.native.1 e elem H (covers p.Q fixedQ pointQ),same,movedK]
   have accepted : H' (e a) := movedH ▸ (show Em_generic_d e H (e a) from ⟨a,ha,rfl⟩)
-  have iso := map'.toReg_map_d.dense_ground_l r.native
-    (em_order_l native.1 r.native.1 e elem p.small_order) (stage'.order_l r.native)
-    map'.functional generic' accepted map'.dense
+  haveₛ iso := map'.toReg_map_d.dense_ground_l via
+    [r.native, em_order_l native.1 r.native.1 e elem p.small_order, stage'.order_l r.native, map'.functional, map'.dense]
   exact_pack ⟨e,elem,values,ew,em,stage',generic',movedK ▸ small',pullEq ▸ iso⟩
 
 /-! ## 8.5 吸收后继的有限条件兑现

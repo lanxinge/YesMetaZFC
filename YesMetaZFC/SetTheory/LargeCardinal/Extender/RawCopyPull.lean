@@ -33,14 +33,7 @@ theoremₛ er_support_image_l {ω c X R c' Y S σ ℓ ℓ' L L' n a}
   have assign : Smap_assign_d I n σ a a' := fun i hi x y hix hxy => (graph i y).mpr ⟨hi, x, hix, hxy⟩
   refine ⟨a', (fn0_of_function_l (ZF.modelsKP hZF) fn').retarget_l bound, assign,
     fun i y => (graph i y).trans ⟨And.right, fun ⟨x, hix, hxy⟩ => ⟨(fa.bound_l hix).1, x, hix, hxy⟩⟩, ?_⟩
-  constructor
-  · intro injective i j y hiy hjy
-    obtain_dep ⟨_, x, hix, hxy⟩ := (graph i y).mp hiy
-    obtain_dep ⟨_, z, hjz, hzy⟩ := (graph j y).mp hjy
-    exact injective i j x hix (map.1.2 z x y hzy hxy ▸ hjz)
-  · intro injective i j x hix hjx
-    obtain_dep ⟨y, _, hxy⟩ := map.1.1.2.2 x (fn.output_mem_of_pairMember hix)
-    exact injective i j y (assign i (fa.bound_l hix).1 x y hix hxy) (assign j (fa.bound_l hjx).1 x y hjx hxy)
+  chaseₛ
 
 /-- 每个原索引自动取得实际目标支撑及两端规范分量码。 -/
 theoremₛ Er_graph_d.copy_index_l
@@ -310,8 +303,7 @@ private theoremₛ er_copy_pull_l
   have py : Rf_ext_d I Y S := by balance [copy.extensional_l hZF]
   have ex := ext.native_l I mx.2.1
   have ey := ext'.native_l I my.2.1
-  obtain_dep ⟨hmm, hnn, hrr⟩ := er_factor_image_l hZF hω mx my map ext m n ℓ f₀ f₁ r m' n' ℓ' f₀' f₁' r'
-    hℓ hf₀ hf₁ fa fb fr factor fa' fb' fr' factor' inj
+  obtain_dep ⟨hmm, hnn, hrr⟩ := fillₛ er_factor_image_l via []
   have space := (er_space_native_l I mx.2.1 ex ξ m d).mpr ds
   have spaceE := (er_space_native_l I mx.2.1 ex ξ n e).mpr es
   have hdd := space.image_unique_l I hZF hω mx my map ey hξ hmm ((er_space_native_l I my.2.1 ey ξ' m' d').mpr ds')

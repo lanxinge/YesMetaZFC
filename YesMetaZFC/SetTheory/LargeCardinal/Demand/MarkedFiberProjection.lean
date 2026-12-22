@@ -98,9 +98,7 @@ theoremₛ Td_fiber_product_d.projection_l
     have left := td_fiber_left_l Z read fq fw sync.aux sync.alphabet bq zip cols
     have eq := real.1.1.1.eq_of_pairMember_iff Z.1 left.1.1.1 (fun i v => (real.2 i v).trans (left.2 i v).symm)
     subst x'
-    obtain_dep ⟨wp,complete⟩ := (prod.branch w x h k fw cols).mpr
-      ⟨b,a,fn0_of_function_l kp fb,fn0_of_function_l kp fa,zip,bp⟩
-    balance via []
+    balance [fn0_of_function_l] via [(prod.branch w x h k fw cols).mpr]
   · rintro ⟨w,h,k,fw,wp,cols,complete⟩
     obtain_dep ⟨b,a,fb,fa,zip,bp⟩ := (prod.branch w x h k fw cols).mp ⟨wp,complete⟩
     have bf := fn0_function_l kp fb

@@ -128,9 +128,7 @@ theoremₛ measurable_fully_jonsson_reflect_l {𝒞 : OrderedPairConvention} (J 
   obtain_dep ⟨card, ω', _, hω', above, _, _, _⟩ := measurable
   have eq : ω' = ω := hω'.eq_l Z.1 hω
   subst ω'
-  obtain_dep ⟨full, C, large, points, unbounded⟩ :=
-    nm_fully_jonsson_reflect_l hZFC hω above card.1 hU nonprincipal complete normal
-  balance via []
+  balance via [nm_fully_jonsson_reflect_l hZFC hω above card.1 hU nonprincipal complete normal]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_FullyJonsson

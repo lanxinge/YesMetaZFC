@@ -19,9 +19,7 @@ theoremₛ Td_sync_tree_d.mark_map_l {ω H S F T} {μ}
   obtainₛ m, fm, comp := ⟪f ∘ g⟫ via fg, ff
   have image {a u v b k} (aS : M.mem a S) (ab : KPair_d M a b v) (vu : KPair_d M v u k) :
       Rd_entry_d a u m := by
-    have av := (read a b v aS ab).2
-    have uv := (slot v u k (fg.output_mem_of_pairMember av) vu).1
-    exact (comp a u).mpr ⟨aS,v,av,uv⟩
+    chaseₛ
   refine ⟨m,fm,fun n w h fw wh i u => ⟨?_,?_⟩⟩
   · intro iu
     obtain_dep ⟨z,iz,zu⟩ := (wh.2 i u).mp iu

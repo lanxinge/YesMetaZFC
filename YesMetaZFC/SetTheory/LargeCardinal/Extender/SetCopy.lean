@@ -71,8 +71,7 @@ theoremₛ ep_set_support_l
   have small_agree : Ea_agree_d ω κ' Z Y := fun n D B hn hd sub => ⟨by balance [cover] ,inside B⟩
   have fs := family'.transfer_l small_agree
   have pull E x y (hEx : Rd_entry_d E x g) (hEy : Rd_entry_d E y t) : Rd_entry_d x y k := by
-    obtain_dep ⟨x',hEx',hx'y⟩ := (conjugate.2 E y).mp hEy
-    exact hg.1.1.1.2 E x' x hEx' hEx ▸ hx'y
+    chaseₛ
   have lift E H x y (hEx : Rd_entry_d E x g) (hEH : Rd_entry_d E H τ) (hHy : Rd_entry_d H y ν) :=
     pull E x y hEx ((factor.2 E y).mpr ⟨H,hEH,hHy⟩)
   have copied a a' f f' x y (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π)
@@ -129,11 +128,8 @@ theoremₛ ep_set_support_l
       simpa only [eqL,eqL'] using endpoint
     · balance [below]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) Γ (bound Γ gt)).elim
-  have tr := smap_delta_l I hZF source.omega ambient.transitive hZ' hz hz' hj₁ (n := 1)
-    (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
-    ⟨fun _ => Y,fun _ => Y⟩ ⟨fun _ => Y',fun _ => Y'⟩ (fun _ => hY)
-  have hY' := (Formula.satisfies_isTransitive_iff _ _).mp
-    (tr.mp ((Formula.satisfies_isTransitive_iff _ _).mpr small.transitive))
+  have hY' : M.TransitiveSet Y' := by
+    transferₛ from small.transitive along j₁ using [source.omega, ambient.transitive]
   have subsets := ep_copy_subsets_l hZFC source small ambient inside owner owner' hm hs hπ h₀ h₁ hσ
     hκπ hκσ hLσ hFσ maps family coherent family' coherent' system limit model hP mdl hg
     (fun x => ⟨fun hx => (bij.2 x hx).imp fun _ h => h.2,fun ⟨_,hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩)
@@ -193,8 +189,7 @@ theoremₛ ep_set_factor_l
   obtain_dep ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,system₂,limit₂,model₂,_⟩ := ep_ultrapower_l hZF small fs cs
   obtain_dep ⟨τ,_,_,hτ,_,_,copy,_,_,_⟩ := ep_copy_l hZF source small hm hs hπ hκ owner owner'
     h₀ h₁ hσ theory hω hL hF family fs coherent cs maps system limit model system₂ limit₂ model₂
-  obtain_dep ⟨v,hv,values⟩ := ep_set_inclusion_l hZFC ambient target small family' coherent' system₁ limit₁ model₁
-    hz hz' hg₁ hj₁ constants₁ square₁ hs hs' hY cover system₂ limit₂ model₂
+  obtain_dep ⟨v,hv,values⟩ := fillₛ ep_set_inclusion_l via []
   obtain_dep ⟨k,hk,ks⟩ := smap_comp_l I hZF hτ hv
   have copied a a' f f' E x (haa : Rd_entry_d a a' σ) (hff : Rd_entry_d f f' π)
       (rep : Ep_repr_d q a f E) (value : Ep_value_d q₁ g₁ a' f' x) : Rd_entry_d E x k := by
@@ -279,15 +274,10 @@ theoremₛ ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c
         ∀ x x', M.mem x Γ → Rd_entry_d x x' σ → Rd_entry_d x x' k := by
   have loc' := loc.map_l hZF source.omega h₀.1 h₁.1 hσ
     (hσ.omega_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hκσ hLσ hFσ
-  have power' := (sc_power_iff_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ).mp power
-  obtain_dep ⟨P₀, hP₀, pow₀⟩ := power K₀ owner.finite.mem_l
-  obtain_dep ⟨P₁, hP₁, pow₁⟩ := power' K₁ owner'.finite.mem_l
   have reverse : Ea_agree_d ω κ H X := fun n D B hn hd sub => (agree n D B hn hd sub).symm
   have reverse' : Ea_agree_d ω κ' H' Z := fun n D B hn hd sub => (agree' n D B hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP₀ pow₀)).transfer_l reverse
-  have family' := (loc'.measures_l hZF owner'.omega (owner'.read_source_l hZF) owner'.code owner'.theory
-    (sf_finite_power_l hZF owner'.omega owner'.transitive owner'.code owner'.theory (owner'.finite_l (ZF.modelsKP hZF)) hP₁ pow₁)).transfer_l reverse'
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
+  have family' := (loc'.measures_l hZF owner'.omega (owner'.read_source_l hZF) owner'.code owner'.theory).transfer_l reverse'
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have coherent' := (loc'.coherent_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF reverse'
   have hP := ultra.transitive_l hZF mdl.1
@@ -308,10 +298,7 @@ theoremₛ ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c
       (ambient.cardinal_small.mono_mem_l I hz ambient.omega_mem ambient.below))
   obtain_dep ⟨J₂,O₂,U₂,A₂,p₂,T₂,V₂,q₂,e₂,C₂,W₂,τ,v,t,system₂,limit₂,model₂,hτ,hv,ht,
       copy,values,raw_copy,raw_square,factor⟩ :=
-    ep_set_factor_l hZFC source small ambient target hm hs hz hz' hs' hπ hκπ
-      owner.transitive owner'.transitive h₀ h₁ hσ owner.theory owner.omega_mem hLσ hFσ
-      family family' coherent coherent' maps system limit model constants
-      system₁ limit₁ model₁ hg₁ hj₁ constants₁ square₁ hY cover
+    (fillₛ ep_set_factor_l via [owner.transitive, owner'.transitive, owner.theory, owner.omega_mem])
   obtainₛ inv, bi, inverse := ⟪invₛ(g)⟫ via bij
   have back := smap_of_iso_l I hZF source.omega mdl.1 model bi (fun x y E H hx hy =>
     ((mdl.2 x y).trans ⟨And.right ∘ And.right, fun h =>
@@ -322,15 +309,9 @@ theoremₛ ep_set_copy_l {ω κ κ' K K' K₂ K₀ K₁ L L' X R Y S H Q H' Q' c
   -- 同一原坍塌与刚构造的 k 共轭；固定因子的支撑证明不再另选复制。
   have conjugate : It_comp_d g k t := by
     refine ⟨ht.1.1.1.1,fun E y => ⟨?_,?_⟩⟩
-    · intro hEy
-      obtain_dep ⟨x,hx,hEx⟩ := bij.1.1.2.2 E (ht.1.1.input_mem_of_pairMember hEy)
-      exact ⟨x,hEx,(ks x y).mpr ⟨hx,E,(inverse x E).mpr hEx,hEy⟩⟩
+    · chaseₛ
     · rintro ⟨x,hEx,hxy⟩
       obtain_dep ⟨_,E',hxE',hE'y⟩ := (ks x y).mp hxy
       exact (bij.1.2 E E' x hEx ((inverse x E').mp hxE')).symm ▸ hE'y
-  exact ⟨k,hk,ep_set_support_l hZFC source small ambient owner owner' agree agree' power
-    hm hs hz hz' hs' hπ hκπ h₀ h₁ hσ hκσ hLσ hFσ maps loc hlim level cover
-    family coherent family' coherent' system limit model mdl hP wc bij hg hj constants square
-    system₁ limit₁ model₁ hZ' wc₁ bij₁ hg₁ hj₁ constants₁ square₁ hY
-    system₂ limit₂ hτ.1.1 hv.1.1 copy values factor conjugate hk raw_copy raw_square⟩
+  exact ⟨k,hk,(fillₛ ep_set_support_l via [hτ.1.1, hv.1.1])⟩
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -94,18 +94,10 @@ theoremₛ nm_curry_reflect_l (hZFC b)
   let φ : Formula 1 3 := nm_measure_atom_m b (.bound 2) (.bound 1) .newest
   have closed : φ.FreeClosed := nm_measure_atom_closed_l b
   let row : Fin 3 → M.Domain := fun i => [g',f',u].get i
-  let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) 3 :=
-    ⟨fun i => [⟨L,old.map.projection.output_mem_of_pairMember gp⟩,
-      ⟨B,old.map.projection.output_mem_of_pairMember fp⟩,⟨A,old.map.projection.output_mem_of_pairMember up⟩].get i,
-      fun _ => ⟨A,old.map.projection.output_mem_of_pairMember up⟩⟩
-  let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 3 :=
-    ⟨fun i => [⟨G₁,collapse.1.1.output_mem_of_pairMember gj⟩,
-      ⟨F₁,collapse.1.1.output_mem_of_pairMember fj⟩,⟨U₁,collapse.1.1.output_mem_of_pairMember uj⟩].get i,
-      fun _ => ⟨U₁,collapse.1.1.output_mem_of_pairMember uj⟩⟩
-  have reps : ∀ i, Rd_entry_d (row i) (ρ.bound i).val p :=
-    Fin.cases gp (Fin.cases fp (Fin.cases up (fun i => i.elim0)))
-  have moved : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
-    Fin.cases gj (Fin.cases fj (Fin.cases uj (fun i => i.elim0)))
+  let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | L, B, A]
+  let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | G₁, F₁, U₁]
+  have reps : ∀ i, Rd_entry_d (row i) (ρ.bound i).val p := by rowₛ
+  have moved : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have actual := (smap_source_l I Z hw old.code dst.1 collapse φ closed ρ η moved).trans
     (nm_measure_atom_read_l Z b ty dst η)
   refine (nm_curry_atom_l Z b hw hκ wκ measure hn hm space hd he v w ff fg cf cg).trans ?_
@@ -113,8 +105,7 @@ theoremₛ nm_curry_reflect_l (hZFC b)
   refine exists_congr fun Q => and_congr_right fun hQ => forall_congr' fun s => imp_congr_right fun hs => ?_
   constructor
   · rintro ⟨h,hh,k,hk,sh,sk,read⟩
-    let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
-      ⟨fun i => [⟨k,owned k hk⟩,⟨h,owned h hh⟩,⟨U,uX⟩].get i,fun _ => ⟨U,uX⟩⟩
+    let ζ := envₛ[(smdl_structure_l I (R := R) src.1.2.1) | k, h, U]
     exact ⟨ζ,Fin.cases sk (Fin.cases sh (Fin.cases (const s (ultra.1.1 Q hQ s hs)) (fun i => i.elim0))),
       (nm_measure_atom_read_l Z b tx src ζ).mpr read⟩
   · rintro ⟨ζ,values,read⟩
@@ -159,12 +150,8 @@ theoremₛ nm_power_domain_l (hZFC)
     simp -implicitDefEqProofs [nm_domain_m,Formula.isFunction,Formula.isDomain,
       Formula.isRelation,Formula.orderedPairMem,Definitional.Formula.FreeClosed]
   let row : Fin 2 → M.Domain := Fin.cases f (fun _ => u)
-  let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) 2 :=
-    ⟨Fin.cases ⟨B,old.map.projection.output_mem_of_pairMember fp⟩
-      (fun _ => ⟨A,old.map.projection.output_mem_of_pairMember up⟩),fun _ => ⟨A,old.map.projection.output_mem_of_pairMember up⟩⟩
-  let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 2 :=
-    ⟨Fin.cases ⟨F₁,collapse.1.1.output_mem_of_pairMember fj⟩
-      (fun _ => ⟨κ₁,collapse.1.1.output_mem_of_pairMember uj⟩),fun _ => ⟨κ₁,collapse.1.1.output_mem_of_pairMember uj⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | B, A]
+  let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | F₁, κ₁]
   have real := (smap_source_l I Z hw old.code dst.1 collapse nm_domain_m closed ρ η (Fin.cases fj (fun _ => uj))).trans
     (nm_domain_read_l Z ty dst η)
   refine real.symm.trans ((rp_full_source_l hZFC hw ultra src.1 old functions nm_domain_m closed row ρ
@@ -174,8 +161,7 @@ theoremₛ nm_power_domain_l (hZFC)
   constructor
   · rintro ⟨ζ,val,sat⟩
     have us : Rd_entry_d s (ζ.bound 1).val u := val 1
-    have eq := (fn0_function_l kp (old.map.functions u (old.map.projection.input_mem_of_pairMember up))).1.2
-      s (ζ.bound 1).val κ us su
+    have eq : (ζ.bound 1).1 = κ := by chaseₛ [old.map, ζ.bound]
     exact ⟨_,val 0,eq ▸ (nm_domain_read_l Z tx src ζ).mp sat⟩
   · rintro ⟨F,sF,hF⟩
     have FX := (old.map.functions f (old.map.projection.input_mem_of_pairMember fp) |>.bound_l sF).2
@@ -193,9 +179,7 @@ theoremₛ nm_power_subset_l (hZFC)
   let φ : Formula 1 2 := Formula.subset .newest (.bound 1)
   have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,Formula.subset,Definitional.Formula.FreeClosed]
   have delta : φ.IsDelta0 := .atom _ _ _
-  let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 2 :=
-    ⟨Fin.cases ⟨x₁,target.1.1.output_mem_of_pairMember fj⟩ (fun _ => ⟨κ₁,target.1.1.output_mem_of_pairMember uj⟩),
-      fun _ => ⟨κ₁,target.1.1.output_mem_of_pairMember uj⟩⟩
+  let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | x₁, κ₁]
   have sat : Formula.satisfies η φ := by transferₛ from sub via dst
   obtain_dep ⟨H,hH,read⟩ := (nm_power_formula_l Z hZFC hw ultra src.1 dst.1 functions old target φ closed
     (Fin.cases f (fun _ => u)) η (Fin.cases ⟨B,fp,fj⟩ (fun _ => ⟨A,up,uj⟩))).mp sat
@@ -220,17 +204,10 @@ theoremₛ nm_power_constant_l (hZFC)
   have closed : φ.FreeClosed := by simp -implicitDefEqProofs [φ,rs_const_m]
   have delta : φ.IsDelta0 := .forallMem _ (rd_entry0_delta_l ..)
   let row : Fin 3 → M.Domain := fun i => [g,f,u].get i
-  let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) 3 :=
-    ⟨fun i => [⟨L,old.map.projection.output_mem_of_pairMember gp⟩,
-      ⟨B,old.map.projection.output_mem_of_pairMember fp⟩,⟨A,old.map.projection.output_mem_of_pairMember up⟩].get i,
-      fun _ => ⟨A,old.map.projection.output_mem_of_pairMember up⟩⟩
-  let η : Env (smdl_structure_l I (R := K) dst.1.2.1) 3 :=
-    ⟨fun i => [⟨h₁,collapse.1.1.output_mem_of_pairMember gj⟩,
-      ⟨x₁,collapse.1.1.output_mem_of_pairMember fj⟩,⟨κ₁,collapse.1.1.output_mem_of_pairMember uj⟩].get i,
-      fun _ => ⟨κ₁,collapse.1.1.output_mem_of_pairMember uj⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | L, B, A]
+  let η := envₛ[(smdl_structure_l I (R := K) dst.1.2.1) | h₁, x₁, κ₁]
   have reps : ∀ i, Rd_entry_d (row i) (ρ.bound i).val p := Fin.cases gp (Fin.cases fp (Fin.cases up (fun i => i.elim0)))
-  have moved : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j :=
-    Fin.cases gj (Fin.cases fj (Fin.cases uj (fun i => i.elim0)))
+  have moved : ∀ i, Rd_entry_d (ρ.bound i).val (η.bound i).val j := by rowₛ
   have transfer := (smap_source_l I Z hw old.code dst.1 collapse φ closed ρ η moved).trans
     ((smem_delta_image_l I dst ty delta η).trans (rs_const_sat_l Z.1 ..))
   apply transfer.mp
@@ -240,9 +217,7 @@ theoremₛ nm_power_constant_l (hZFC)
   obtain_dep ⟨x,h,sx,sh,c⟩ := values s hs
   have xX := (old.map.functions f (old.map.projection.input_mem_of_pairMember fp) |>.bound_l sx).2
   have hX := (old.map.functions g (old.map.projection.input_mem_of_pairMember gp) |>.bound_l sh).2
-  let ζ : Env (smdl_structure_l I (R := R) src.1.2.1) 3 :=
-    ⟨fun i => [⟨h,hX⟩,⟨x,xX⟩,⟨κ,κX⟩].get i,fun _ => ⟨κ,κX⟩⟩
-  exact ⟨ζ,
+  exact ⟨envₛ[(smdl_structure_l I (R := R) src.1.2.1) | h, x, κ],
     Fin.cases sh (Fin.cases sx (Fin.cases (const s (ultra.1.1 W hW s hs)) (fun i => i.elim0))),
     by transferₛ from c via src using [Z.1]⟩
 

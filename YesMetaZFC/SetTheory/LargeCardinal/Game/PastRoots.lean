@@ -71,7 +71,6 @@ theoremₛ Tg_past_roots_d.push_l {ω n H n' H' X b G o Cᵣ γ Z i Y R μ K η 
     have ei : i₀ = i := congrFun eq 0; have eY : Y₀ = Y := congrFun eq 1
     have eR : R₀ = R := congrFun eq 2
     have eC : C₀ = C := congrFun eq 6; have eV : V₀ = V := congrFun eq 8; have eq' : q₀ = q := congrFun eq 9
-    subst i₀ Y₀ R₀ C₀ V₀ q₀
-    exact ⟨⟨π, edge, image, anchor⟩, high⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

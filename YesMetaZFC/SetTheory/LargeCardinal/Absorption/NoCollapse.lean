@@ -91,8 +91,7 @@ theoremₛ Ag_guard_d.reply_l {ω b τ g U H Γ D V B F n a v r₀}
       by_cases first : i = b
       · obtain_dep ⟨r, hr, _, safe⟩ := pick start
         exact ⟨r, hr, safe, fun ne => (ne first).elim⟩
-      · obtain_dep ⟨r, hr, decr, safe⟩ := pick ((guard.names i t it).2 first)
-        exact ⟨r, hr, safe, fun _ => decr⟩
+      · balance via [pick ((guard.names i t it).2 first)]
     obtain_dep ⟨r,hr,safe,decr⟩ := choose
     have ord (x hx) := hw.members_areOrdinals (ZF.modelsKP hZF) x hx
     refine ⟨r, bound r hr, fun d' a' v' ea ev => guard.append_l hZF hw hn fa fv ea ev
@@ -498,12 +497,9 @@ theoremₛ Ag_witness_d.guard_node_l .. {p}
     (fh : Fn0_d n (j s.A) h) (fa : Fn0_d n (j p.D) a) (fv : Fn0_d n (j s.V) v)
     (sub : N.MemberSubset h f) (guard : Ag_guard_d (j p.b) (j τ) g (j p.U) H (j Γ) a v) :
     Tg_node_d J n (j s.S) h a v ∧ Fn0_d n (j s.V₀) v := by
-  obtain_dep ⟨k,h₀,hk,fh₀,eqk,eqh⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
-    (fn0_function_l (ZF.modelsKP hN) fh)
-  obtain_dep ⟨l,a₀,_,fa₀,eql,eqa⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
-    (fn0_function_l (ZF.modelsKP hN) fa)
-  obtain_dep ⟨m,v₀,_,fv₀,eqm,eqv⟩ := image_finite_function_pull_l hM hN j inj full hw hw' hn
-    (fn0_function_l (ZF.modelsKP hN) fv)
+  obtain_dep ⟨k,h₀,hk,fh₀,eqk,eqh⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l (ZF.modelsKP hN) fh]
+  obtain_dep ⟨l,a₀,_,fa₀,eql,eqa⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l (ZF.modelsKP hN) fa]
+  obtain_dep ⟨m,v₀,_,fv₀,eqm,eqv⟩ := fillₛ image_finite_function_pull_l via [fn0_function_l (ZF.modelsKP hN) fv]
   have eq := inj (eql.trans eqk.symm)
   subst l
   have eq := inj (eqm.trans eqk.symm)
@@ -588,8 +584,7 @@ theoremₛ Ag_witness_d.reply_l {ω κ δ X : M.Domain} {p : Ag_forcing_d hZF ω
   refine_pack ⟨Γ, B, F, table, prod, fn0_of_function_l (ZF.modelsKP hNZF) fn, ?_⟩
   intro d r z s pair zs
   obtain_dep ⟨d',r',pair',good⟩ := (sat z s).mp (read z s zs)
-  obtain ⟨rfl,rfl⟩ := J.injective pair pair'
-  exact good
+  chaseₛ
 
 end
 
@@ -716,8 +711,7 @@ theoremₛ Ag_witness_d.round_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d h
   obtain_dep ⟨m, h₁, d, hm, sn, f₁, h₁R, e₁, hd⟩ := game.first_round_l hN hw' control hn fh hh ⟨k, hk, add⟩
   obtain_dep ⟨k', a', v', r, u, hk', sk, fa', fv', minimal, fu, cut, ea, ev, hr₀, node, guard'⟩ :=
     w.extend_guard_l hM hN j inj full hw hw' run table prod fn reply hk fa fv guard hd
-  obtain_dep ⟨n', h₂, add', f₂fn, weave', h₂R, sub, ne⟩ := ag_control_advance_l hN hw' game control
-    hk hn add hm sn sk hk' fh f₁ h₁R e₁ fa fv fa' minimal ea ev weave hr₀ cut node
+  obtain_dep ⟨n', h₂, add', f₂fn, weave', h₂R, sub, ne⟩ := fillₛ ag_control_advance_l via []
   exact ⟨h₂, h₂R, ⟨k', n', a', v', hk', add', f₂fn, fa', fv', weave', guard'⟩, sub, ne⟩
 
 end
@@ -811,8 +805,7 @@ theoremₛ Ag_witness_d.tagged_step_l {ω κ δ X : M.Domain} {p : Ag_forcing_d 
   have tc' := tc.append_l hN fa fc ea ec Da
   have tv' := tv.append_l hN fv fd ev ed Rr
   have node' := (retag.node_l hN hk' fu fa' minimal fc' fd' tc' tv').mp node
-  obtain_dep ⟨n', h₂, add', f₂fn, weave', h₂R, sub, ne⟩ := ag_control_advance_l hN hw' game control
-    hk hn add hm sn sk hk' fh f₁ h₁R e₁ fc fd fc' fd' ec ed weave hR₀ cut node'
+  obtain_dep ⟨n', h₂, add', f₂fn, weave', h₂R, sub, ne⟩ := fillₛ ag_control_advance_l via []
   exact ⟨h₂, h₂R, ⟨k', n', a', v', c', d', hk', add', f₂fn, fa', minimal, tc', tv', weave', guard'⟩, sub, ne⟩
 
 end

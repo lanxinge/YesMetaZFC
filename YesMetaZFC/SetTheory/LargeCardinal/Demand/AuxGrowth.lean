@@ -48,14 +48,12 @@ theoremₛ td_aux_growth_save_l (I : kpair_convention_l.Interpretation M) {X R j
   have raw := (rr_truth_native_l I nx td_aux_growth0_m td_aux_growth0_closed_l η.bound).mpr valid
   have vals : (fun i => (η.bound i).val) =
       td_aux_growth_values_d (fun i => (q i).val) (fun i => (ψ.bound i).val) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+    funext (by rowₛ)
   exact ⟨fun i => (q i).val,points,Eq.mp (congrArg (Rr_truth_d I X R td_aux_growth0_m) vals) raw⟩
 
 theoremₛ td_aux_growth_values_map_l {α : Type u} {β : Type v} (f : α → β) (q : Fin 4 → α) (w : Fin 62 → α) :
     (fun i => f (td_aux_growth_values_d q w i)) = td_aux_growth_values_d (fun i => f (q i)) (fun i => f (w i)) :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))
+  by rowₛ
 
 section
 variable (I : kpair_convention_l.Interpretation M) (hE : Extensional M)

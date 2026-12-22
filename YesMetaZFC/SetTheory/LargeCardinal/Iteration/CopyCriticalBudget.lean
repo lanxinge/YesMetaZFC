@@ -25,16 +25,14 @@ theoremₛ Ic_history_d.fixed_budget_l
       M.mem ξ W ∧ ∀ k g, It_map_d G' k j g → ∀ x, M.mem x ξ ∨ x = ξ → Rd_entry_d x x g := by
   let kp := ZF.modelsKP Z
   let diag := hist.diagram
-  obtain_dep ⟨_,_,_,r₀⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,s₀,h₀,_,_,m₀⟩ := r₀
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, s₀, h₀, _, _, m₀⟩ := hist.row_l Z root
   have aX := m₀.1.1.input_mem_of_pairMember aξ
   have ξW₀ := s₀.source.transitive A₀ h₀ ξ (m₀.1.1.output_mem_of_pairMember aξ)
   have point {W x : M.Domain} (tr : M.TransitiveSet W) (h : M.mem ξ W) (hx : M.mem x ξ ∨ x = ξ) : M.mem x W :=
     hx.elim (tr ξ h x) (fun e => e.symm ▸ h)
   have refl {j X A π z V α g} (atj : Ic_at_d H j X A π z V α) (h : M.mem ξ V)
       (jg : It_map_d G' j j g) (x : M.Domain) (hx : M.mem x ξ ∨ x = ξ) : Rd_entry_d x x g := by
-    obtain_dep ⟨_,_,jz,row⟩ := hist.row_l Z atj
-    obtain_dep ⟨_,_,R,_,_,_,_,_,m,_,src,_,_,_,_⟩ := row
+    obtain_dep ⟨_, _, jz, _, _, R, _, _, _, _, _, m, _, src, _, _, _, _⟩ := hist.row_l Z atj
     have map := diag.elementary j j g z V R z V R jg jz jz m.1 m.1
     obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (point src.source.transitive h hx)
     exact (diag.identity j g jg x y xy).symm ▸ xy
@@ -69,8 +67,7 @@ theoremₛ Ic_history_d.fixed_budget_l
               intro x hx
               obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (point sW.source.transitive kfix.1 hx)
               exact (fixed g x y (ki ▸ hg) xy).symm ▸ xy
-            · obtain_dep ⟨κ',ℓ',F',κκ',_,_,ultra,ag,qual⟩ := hist.steps i j k
-                Y D σ u U β X A π z W α C B ψ v V γ p κ ℓ F g succ pred ai ak aj hp payload hg
+            · obtain_dep ⟨κ',ℓ',F',κκ',_,_,ultra,ag,qual⟩ := fillₛ hist.steps via []
               obtain_dep ⟨Rᵧ,Sᵧ,S,dy,_,_,mY,mD,mU,_,sU,_,_,_,σmap⟩ := owner
               obtain_dep ⟨c',Y',R',C',q,γ',V',t,ic',mY',oq,slice,lower⟩ := raw i p κ ℓ F hp payload
               have ce := tree.diagram.model_function.2 i c' cY ic' ic
@@ -79,8 +76,7 @@ theoremₛ Ic_history_d.fixed_budget_l
               obtain_dep ⟨a',_,aa'⟩ := slice.injection.1.2.2 a aD
               have a'κ := lower a' ((slice.endpoint.2.2 a').mpr ⟨a,aX,aγ,aa'⟩)
               obtain_dep ⟨q',oq'⟩ := diag.map_l Z ((hist.order o i).mpr ⟨tree.diagram.order.root_l Z empty i hi,hi⟩)
-              have a'ξ := hist.squares o i X₀ A₀ π₀ z₀ W₀ α₀ Y D σ u U β q q' root ai oq oq'
-                a ξ a' ξ aξ (slice.root a a' aa') (ifix.2 o q' oq' ξ (.inr rfl))
+              haveₛ a'ξ := hist.squares via [slice.root a a' aa', ifix.2 o q' oq' ξ (.inr rfl)]
               have below := ((mD.2 ξ κ').mp ((σmap.relation_l I Z tree.omega mY mD.1 a'ξ κκ').mp a'κ)).2.2
               obtain_dep ⟨S',_,_,mU',loc,_,_⟩ := qual
               have eq := (smdl_unique_l I mU'.1 mU.1).2
@@ -93,10 +89,7 @@ theoremₛ Ic_history_d.fixed_budget_l
                 (sc_ordinal_small_l Z tree.omega sU.source.transitive mU sU.source.theory hκU oκ)
               have rev : Ea_agree_d ω κ' U W := fun n A B hn hd sub => (ag n A B hn hd sub).symm
               obtain ⟨K𝓌,aW⟩ := rev.subset_l.alphabet_l Z aU sW.source oκ
-              obtain_dep ⟨_,op,_,_⟩ := sU.read_l Z
-              obtain_dep ⟨P,pU,sets⟩ := op Kᵤ aU.finite.mem_l
-              have measures := (loc.measures_l Z aU.omega (aU.read_source_l Z) aU.code aU.theory
-                (sf_finite_power_l Z aU.omega aU.transitive aU.code aU.theory (aU.finite_l kp) pU sets)).transfer_l rev
+              have measures := (loc.measures_l Z aU.omega (aU.read_source_l Z) aU.code aU.theory).transfer_l rev
               obtain_dep ⟨κ'',_,κκ''⟩ := map.1.1.2.2 κ' aW.cardinal_mem
               have crit := ultra.critical_l Z aW measures aU ag loc pre.1.2.2.2.2.1 mW mV κκ''
               exact fun x hx => crit.fixed x (hx.elim (crit.ordinal.transitive ξ below x) (fun eq => eq.symm ▸ below))

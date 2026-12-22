@@ -134,8 +134,7 @@ theoremₛ ea_test_delta_l .. (p κ i r s) : (ea_test_m p κ i r s).IsDelta0 := 
 theoremₛ ea_test_sat_l (hE : Extensional M) .. (ρ : Env M d) (p κ i r s) :
     Formula.satisfies ρ (ea_test_m p κ i r s) ↔ Ea_test_d p (κ.eval ρ) (i.eval ρ) (r.eval ρ) (s.eval ρ) := by
   rw [ea_test_formula_read_l p hE]
-  exact exists_congr fun x => ⟨fun ⟨hx, y, hy, hi, hr, ht⟩ => ⟨y, hx, hy, hi, hr, ht⟩,
-    fun ⟨y, hx, hy, hi, hr, ht⟩ => ⟨hx, y, hy, hi, hr, ht⟩⟩
+  balance via []
 
 theoremₛ ea_test_read_l (p) {n κ s i r x y} (hs : Fn0_d n κ s)
     (hi : Rd_entry_d i x s) (hr : Rd_entry_d r y s) : Ea_test_d p κ i r s ↔ if p then x = y else M.mem x y := by
@@ -314,8 +313,7 @@ set_predicate Ex_bp_at_d / ex_bp_at_m (κ n i A s x) in M :=
 noncomputable def Ex_bp_d (κ n i A B : M.Domain) : Prop := ∀ s, M.mem s B ↔ Fn0_d n κ s ∧ ∃ x, Ex_bp_at_d κ n i A s x
 
 theoremₛ ex_bp_exists_l (hZF : M.Models ZF) (κ n i A : M.Domain) : ∃ B, Ex_bp_d κ n i A B := by
-  obtainₛ D, hD := ⟪n ⟶ κ⟫ using (kp_pair_l (ZF.modelsKP hZF))
-  obtainₛ B, hb := ⟪s ∈ D | ∃ y, Ex_bp_at_d(κ, n, i, A, s, y)⟫
+  letₛ B := ⟪s ∈ (n ⟶ κ as D) | ∃ y, Ex_bp_at_d(κ, n, i, A, s, y)⟫ using (kp_pair_l (ZF.modelsKP hZF)) with hb
   refine ⟨B, fun s => (hb s).trans (and_congr ?_ Iff.rfl)⟩
   exact (hD s).trans ⟨by balance [fn0_of_function_l], by balance [fn0_function_l]⟩
 
@@ -548,8 +546,7 @@ theoremₛ es_pre_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L S F}
   obtainₛ P, hP := ⟪𝒫(κ)⟫
   obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h ht hY hc (hLk κ hκL) hP
     (v_power_mem_l I hX hδ hc.source hP)
-  have hcard := ed_cardinal_l I hZF hc.ordinal hu hn
-    (ed_complete_l I hZF hω h hY hX hδ hc hc.image (hLk κ hκL) hU)
+  haveₛ hcard := ed_cardinal_l via [I, hc.ordinal, ed_complete_l I hZF hω h hY hX hδ hc hc.image (hLk κ hκL) hU]
   refine_pack ⟨hω, hcard, hωκ, hL, hκL, hF.1, by balance [es_measures_l] ,
     by balance [es_coherent_l] , ?_,
     by balance [es_atoms_l] ,
@@ -738,8 +735,7 @@ theoremₛ ex_restrict_l (hZF : M.Models ZF) {ω κ L F μ}
       rcases (hmn r).mp (hb.bound_l hrx).1 with hr | he
       · obtain_dep ⟨y, hy, hry⟩ := ha.2.1 r hr
         have hry' : Rd_entry_d r y b := hry.elim fun p hp => ⟨p, hp.1, hab p hp.2⟩
-        have e := hb.2.2 r (hb.bound_l hrx).1 y (hb.bound_l hry').2 x (hb.bound_l hrx).2 hry' hrx
-        exact e ▸ hy
+        chaseₛ
       · have e := hZF.1.eq_of_same_members r n he
         subst r
         exact hb.2.2 n (hb.bound_l hnβ).1 β (hb.bound_l hnβ).2 x (hb.bound_l hrx).2 hnβ hrx ▸ hβμ

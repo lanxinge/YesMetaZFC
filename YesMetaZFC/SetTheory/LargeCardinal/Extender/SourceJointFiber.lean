@@ -173,8 +173,7 @@ theoremₛ ec_source_meet_l {ω κ K X R L F S P A B n c U D}
   refine ⟨C, hCX, ultra.upward W C hWU hCX (fun s hs => ((read s).mp hs).1) (fun s hs =>
     (read s).mpr ⟨ultra.base.bounds W hWU s hs, ?_⟩), read⟩
   intro i a E hi hia hiE
-  obtain_dep ⟨Z, _, hiZ⟩ := hh.2.1 i hi
-  exact ((row i Z a E hiZ hia hiE s).mp (meet i Z hi hiZ s hs)).2
+  chaseₛ
 
 /-- 同一源内函数图收集全部层；每层满足原共同纤维接口。 -/
 theoremₛ ec_source_levels_l {ω κ K X R L F S P A B f}
@@ -239,11 +238,10 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F V S P A B}
+theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F S P A B}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
     (branches : Sc_branch_d ω Y) (loc : It_local_d I ω Y R' κ L F)
-    (hV : M.mem V Y) (power : FilterZF.Source_d Y K' V)
     (hP : M.mem P X) (hAX : M.mem A X) (hBX : M.mem B X)
     (seq : Fseq_space_d I ω L S) (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
     (large : ∀ i a E U, Rd_entry_d i a A → Rd_entry_d i E B → Rd_entry_d a U F → M.mem E U) :
@@ -251,8 +249,7 @@ theoremₛ es_source_joint_fiber_l {ω κ K X R K' Y R' L F V S P A B}
       (∀ i a j x, Rd_entry_d i a A → Rd_entry_d j x a → ∃ n, Rd_entry_d n x f) ∧
       ∀ i a E, Rd_entry_d i a A → Rd_entry_d i E B → ∃ r, M.mem r E ∧ Ec_eval_d ω κ L f g a r := by
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV power)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have ordinal := (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).2
   have local_copy := loc

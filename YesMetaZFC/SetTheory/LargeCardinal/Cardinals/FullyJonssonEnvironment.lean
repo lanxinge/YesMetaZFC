@@ -29,9 +29,7 @@ theoremₛ fj_environment_l {ω} (hω : M.IsOmega ω) (κ U W F L : M.Domain) :
     obtain_dep ⟨B, hb, sizeB⟩ := singleton b
     exact ZF.countable_union_two_l I Z hω sizeA sizeB
       (fun x => (pair x).trans (or_congr (ha x).symm (hb x).symm))
-  obtainₛ A, hA := ⟪{κ, U}⟫
-  obtainₛ D, hD := ⟪{W, F}⟫
-  obtainₛ B, hB := ⟪A ∪ D⟫
+  letₛ B := ⟪({κ, U} as A) ∪ ({W, F} as D)⟫
   have size := ZF.countable_union_two_l I Z hω (pair_count κ U A hA) (pair_count W F D hD) hB
   obtainₛ P, hP := ⟪{B, L}⟫
   obtain_dep ⟨χ, H, regular, above, rank, hPH⟩ := ZFC.h_cover_l I hZFC hω P

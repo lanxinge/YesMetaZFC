@@ -181,10 +181,7 @@ theoremₛ tg_restart_read_l (kernel : Tg_kernel_d M)
   obtain_dep ⟨v, seed⟩ := tg_restart_l ρ χ ε π old candidate recovered prog labels same hw hl pw pn below
   obtain_dep ⟨a', round⟩ := tg_successor_read_l _ seed (kernel.renew_l _ seed)
   refine_pack ⟨π, ?_, v, seed, a', round⟩
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
+  rowₛ
 
 /-- 标签值域来自实际请求，恢复节点的函数域唯一性确定同一个元数。 -/
 theoremₛ tg_restart_labels_l (hK : M.Models KP) {C} (hC : M.TransitiveSet C)

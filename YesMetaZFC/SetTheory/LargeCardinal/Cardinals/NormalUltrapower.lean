@@ -49,8 +49,7 @@ include hU
 
 theoremₛ nu_eq_refl_l (f) : Nu_eq_d I U f f := by
   refine ⟨κ, hU.2.1, fun ξ hξ => ?_⟩
-  obtain ⟨x, hx⟩ := f.total_l I hξ
-  exact ⟨x, x, hx, hx, rfl⟩
+  balance via [f.total_l]
 
 theoremₛ Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
     (b : Nu_eq_d I U g h) : Nu_eq_d I U f h := by
@@ -58,9 +57,7 @@ theoremₛ Nu_eq_d.trans_l {f g h : Nu_rep_m I κ} (a : Nu_eq_d I U f g)
   obtain_dep ⟨B, hB, b⟩ := b
   obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  obtain_dep ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
-  obtain_dep ⟨y', z, gy', hz, yz⟩ := b ξ (cb ξ hξ)
-  exact ⟨x, z, fx, hz, by balance [xy.trans, Eq.trans, g.function.2]⟩
+  chaseₛ [g.function]
 
 theoremₛ Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U f f') : Nu_atom_d I U R f' g := by
@@ -68,9 +65,7 @@ theoremₛ Nu_atom_d.left_l {R : M.Domain → M.Domain → Prop} {f f' g : Nu_re
   obtain_dep ⟨B, hB, b⟩ := b
   obtain_dep ⟨C, hC, ca, cb⟩ := hU.2.2.2 A B hA hB
   refine ⟨C, hC, fun ξ hξ => ?_⟩
-  obtain_dep ⟨x, y, fx, gy, xy⟩ := a ξ (ca ξ hξ)
-  obtain_dep ⟨x', z, fx', fz, xz⟩ := b ξ (cb ξ hξ)
-  exact ⟨z, y, fz, gy, (f.function.2 ξ x x' fx fx').trans xz ▸ xy⟩
+  chaseₛ [f.function]
 
 theoremₛ Nu_atom_d.right_l {R : M.Domain → M.Domain → Prop} {f g g' : Nu_rep_m I κ}
     (a : Nu_atom_d I U R f g) (b : Nu_eq_d I U g g') : Nu_atom_d I U R f g' :=

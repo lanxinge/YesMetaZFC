@@ -62,9 +62,7 @@ theoremₛ It_ultra_d.high_cut_return_l
     obtain_dep ⟨f',_,fv⟩ := ret.1.1.2.2 f₀ fN
     have entry := (ret.entry_l Z source.omega nt vt mn mv aa xy fv).mp ax
     have fσ := ((cut.2 f f').mp ((comp.2 f f').mpr ⟨f₀,ff,fv⟩)).2
-    obtain_dep ⟨z,z₀,z'⟩ := (square.2 f f').mp fσ
-    have ez := (up.elementary_l Z mp.1 mu.1).1.1.1.2 f z f₀ z₀ ((lower.2 f f₀).mp ff).2
-    have ff' : Rd_entry_d f₀ f' τ := ez ▸ z'
+    have ff' : Rd_entry_d f₀ f' τ := by chaseₛ
     obtain_dep ⟨y',_,yy⟩ := tau.1.1.2.2 x (ut N nU x hx)
     have entry' := (tau.entry_l Z source.omega ut yt mu my (seeds a a' ei aa) yy ff').mp ax
     obtain_dep ⟨_,B,bP,fb⟩ := high.function_l Z (high.transitive X xP f hf)
@@ -77,8 +75,7 @@ theoremₛ It_ultra_d.high_cut_return_l
   have restriction : M.IsRestrictionOf I η τ N := by
     refine ⟨ret.1.1.1.1,fun x y => ⟨fun xy => ⟨ret.1.1.input_mem_of_pairMember xy,move x y xy⟩,?_⟩⟩
     rintro ⟨hx,xy⟩
-    obtain_dep ⟨y',_,xy'⟩ := ret.1.1.2.2 x hx
-    exact tau.1.1.1.2 x y' y (move x y' xy') xy ▸ xy'
+    chaseₛ
   balance via []
 
 /-- 吸收所用的同一扩展器还搬运高层正规测度。低秩段及其返回图原样

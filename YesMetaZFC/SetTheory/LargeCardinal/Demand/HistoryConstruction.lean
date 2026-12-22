@@ -104,8 +104,7 @@ noncomputable def td_aux_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : For
 
 theoremₛ td_aux_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (td_aux_m p n h v) ↔ Td_aux_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [td_aux_m, Td_aux_d, Tg_params_d.values_map_l] using
-    (td_aux_fields_sat_l hZF ρ p.values_l n h v)
+  balance [td_aux_fields_sat_l]
 
 
 
@@ -173,9 +172,7 @@ theoremₛ td_reply_sat_l (hKP : M.Models KP) .. (ρ : Env M d)
   have eq : (fun i : Fin 7 => (Term.bound (Fin.natAdd 16 i) : Term 23).eval
       (Definitional.Env.substitute ρ (fun i => [ω,q,n,m,κ,τ,U,E,Dw,u,w,b,z,pp,pb,ph,
         σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i))) = (fun i => (σ i).eval ρ) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   rw [eq]
   rfl
 
@@ -218,8 +215,7 @@ noncomputable def td_answer_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : 
 
 theoremₛ td_answer_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (td_answer_m p n h v) ↔ Td_answer_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [td_answer_m, Td_answer_d, Tg_params_d.values_map_l] using
-    (td_answer_fields_sat_l hZF ρ p.values_l n h v)
+  balance [td_answer_fields_sat_l]
 
 
 
@@ -292,8 +288,7 @@ noncomputable def td_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s k N β a 
 
 theoremₛ td_dense_hit_sat_l .. (ρ p) (ℓ s k N β a b v₀ w₀ E q : Term d) :
     Formula.satisfies ρ (td_dense_hit_m p ℓ s k N β a b v₀ w₀ E q) ↔ Td_dense_hit_d hZF (p.map_l (fun t => t.eval ρ)) (ℓ.eval ρ) (s.eval ρ) (k.eval ρ) (N.eval ρ) (β.eval ρ) (a.eval ρ) (b.eval ρ) (v₀.eval ρ) (w₀.eval ρ) (E.eval ρ) (q.eval ρ) := by
-  simpa only [td_dense_hit_m, Td_dense_hit_d, Tg_params_d.values_map_l] using
-    (td_dense_hit_fields_sat_l hZF ρ p.values_l ℓ s k N β a b v₀ w₀ E q)
+  balance [td_dense_hit_fields_sat_l, Tg_params_d.values_map_l, p.values_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -322,8 +317,7 @@ noncomputable def td_step_m {d} (p : Tg_params_d (Term d)) (i h v : Term d) : Fo
 
 theoremₛ td_step_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (i h v : Term d) :
     Formula.satisfies ρ (td_step_m p i h v) ↔ Td_step_d hZF (p.map_l (fun t => t.eval ρ)) (i.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [td_step_m, Td_step_d, Tg_params_d.values_map_l] using
-    (td_step_fields_sat_l hZF ρ p.values_l i h v)
+  balance [td_step_fields_sat_l, Tg_params_d.values_map_l, p.values_l]
 
 @[simp] theoremₛ td_step_closed_l .. (p i h v)
     (hp : p.closed_l) (h0 : i.freeSupport = []) (h1 : h.freeSupport = []) (h2 : v.freeSupport = []) : (td_step_m p i h v).FreeClosed := by
@@ -393,9 +387,7 @@ noncomputable def Td_histories_d (p : Tg_params_d M.Domain) (X F L : M.Domain) :
 theoremₛ td_histories_l (p : Tg_params_d M.Domain) {X} (hω : M.IsOmega p.ω) :
     ∃ F L, Td_histories_d hZF p X F L := by
   obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
-  let ρ : Env M 13 := ⟨Fin.cases X (Fin.cases p.Q (Fin.cases p.P (Fin.cases p.E (Fin.cases p.ν
-    (Fin.cases p.S (Fin.cases p.A (Fin.cases p.δ (Fin.cases p.c (Fin.cases p.b (Fin.cases p.a
-      (Fin.cases p.e (fun _ => p.ω)))))))))))), fun _ => p.ω⟩
+  let ρ := envₛ[X, p.Q, p.P, p.E, p.ν, p.S, p.A, p.δ, p.c, p.b, p.a, p.e, p.ω]
   let q : Tg_params_d (Term 14) := ⟨.bound 13, .bound 12, .bound 11, .bound 10, .bound 9, .bound 8,
     .bound 7, .bound 6, .bound 5, .bound 4, .bound 3, .bound 2⟩
   let φ : UnarySchema 13 := {

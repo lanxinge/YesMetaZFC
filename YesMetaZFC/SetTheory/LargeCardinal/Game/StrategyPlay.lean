@@ -69,8 +69,7 @@ theoremₛ Tg_run_code_d.choice_l {ω c o C γ Z A S r}
   refine ⟨X,D,K,⟨initial,name,mem,prod,by balance [fn0_of_function_l] ,?_⟩⟩
   intro n s x t p run name pair entry
   obtain_dep ⟨vt,act⟩ := steps s x t p pair entry ((valid s).mpr ⟨n,run,name⟩)
-  obtain_dep ⟨k,m,old,succ,next,edge,move⟩ := (action s x t).mp act
-  obtain_dep ⟨v,code,_,eq⟩ := old
+  obtain_dep ⟨k, m, ⟨v,code,_,eq⟩, succ, next, edge, move⟩ := (action s x t).mp act
   obtain_dep ⟨w,pack,_,eq'⟩ := run
   have kn : k = n := by balance [eq.symm.trans, Eq.trans, congrFun, rt_tuple_inj_l]
   exact_pack ⟨m,kn ▸ succ,next,((valid t).mp vt).choose_spec.2,edge,kn ▸ move⟩
@@ -157,8 +156,7 @@ theoremₛ Tg_run_choice_d.strategy_l {ω c o C γ Z A S r X D K a F}
     refine ⟨y, ?_, hy, ?_⟩
     · obtain_dep ⟨n,_,_,_,_,_,q,_,_,_,_,_,_,real,last⟩ := hy
       exact ((real.function_l I).bound_l last).2
-    · intro y' hy'
-      exact h.response_unique_l hZF hw ho fs.1 hy hy'
+    · balance [h.response_unique_l, fs.1]
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -219,11 +217,9 @@ theoremₛ Tg_run_choice_d.play_l {ω c o C γ Z A S r X D K a F σ f H}
       have entry : Rd_entry_d i v f := by
         rcases (succ i).mp (fq.input_mem_of_pairMember iv) with hi | eq
         · obtain_dep ⟨l,k,d⟩ := endt
-          have kn := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
-          exact ((cut.2 i v).mp ((d.prefix_restriction.2 i v).mpr ⟨kn.symm ▸ hi,iv⟩)).2
+          chaseₛ [cut, d.prefix_restriction]
         · have eq := hZF.1.eq_of_same_members i n eq
-          subst i
-          exact (fq.1.2 n v y iv last).symm ▸ yz.symm ▸ nz
+          chaseₛ
       obtain_dep ⟨p',pair',hp'⟩ := entry
       exact kpair_unique_l M hZF.1 pair' pair ▸ hp'
   exact fun n u s nu real => all n (run.1.bound_l nu).1 u s nu real

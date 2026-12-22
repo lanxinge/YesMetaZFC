@@ -91,8 +91,7 @@ theoremₛ nm_tail_run_l
         have cl' := Sc_collection_d.pull_l I Z hw clW m'.1 target.terminal.1
           (smem_ext_l I m'.1 m'.2 t' Z.1) extW er'
         obtain_dep ⟨b,N,R',f,ν,h,model,nt,ef,eν,eh,rh,square,read,up⟩ :=
-          nm_tail_copy_eval_l Z hw t' t₀ t₁ tw m' m₀ m₁ target.terminal eπ ej el₀ el₁ commute xd uu dK av
-            oD th' cl' normal comp (next i α v P H hs iv iP αH)
+          (fillₛ nm_tail_copy_eval_l via [target.terminal, next i α v P H hs iv iP αH])
         refine ⟨⟨b,N,R',h,model,nt,eh,rh⟩,up K vP.2.1,up U₀ vP.2.2.1,Or.inr (fun z hz => ?_),?_⟩
         · obtain_dep ⟨y,yz⟩ := (rh z).mp hz
           balance via [(read y z).mp yz, rg₁]
@@ -100,8 +99,7 @@ theoremₛ nm_tail_run_l
           rcases (hs j).mp hj with h | h
           · exact up z (vP.2.2.2.2 j h Q jQ z hz)
           · obtain_dep rfl := Z.1.eq_of_same_members j i h
-            obtain_dep rfl := seq.2.1.2 j Q P jQ iP
-            exact up z hz
+            chaseₛ [seq.2.1]
       · letₛ F₀ := ⟪F ↾ α⟫ using I with cut
         have dom : M.IsDomainOf I α F₀ := fun i =>
           ⟨fun hi => ((seq.2.2 i).mp (seq.1.transitive α αβ i hi)).imp

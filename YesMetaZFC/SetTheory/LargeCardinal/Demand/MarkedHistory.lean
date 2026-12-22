@@ -223,8 +223,7 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
     exact_pack ⟨s,w,(rq.eq Z.1 rp) ▸ qs,tuple,inside,cut⟩
   have tests {n v i k} (nv : Rd_entry_d n v J) (vk : KPair_d M v i k) :
       ∃ u b, It_prefix_decode_d ν v u ∧ KPair_d M u i b ∧ M.mem i B ∧ M.mem n i := by
-    obtain_dep ⟨u,dec,test⟩ := code.row n v nv
-    obtain_dep ⟨j,l,b',vl,uj,b'l⟩ := dec
+    obtain_dep ⟨u, ⟨j,l,b',vl,uj,b'l⟩, test⟩ := code.row n v nv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vk vl
     obtain_dep ⟨j,b,m,c,X',R,w,z,d,A',S',e,ub,ib,ni,_⟩ := test
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M uj ub
@@ -248,8 +247,7 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
     have jw := branch.subset j jb
     have ip := rp.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) i iw)
     have jq := rq.isSetFunctionFromTo ff (hw.transitive (ZF.modelsKP Z) j jw)
-    have sub := ds_prefix_mono_l I ip jq.1 rp rq
-      ((hw.isOrdinal (ZF.modelsKP Z)).mem jw |>.transitive.memberSubset ij)
+    haveₛ sub := ds_prefix_mono_l via [jq.1, (hw.isOrdinal (ZF.modelsKP Z)).mem jw |>.transitive.memberSubset ij]
     obtain_dep ⟨s,w,qs,tuple,inside,cut⟩ := record jw rq
     have edge := branch.forward_l union.tree.diagram.order ib jb (.inr ij)
     exact_pack ⟨p,i,q,j,s,w 7,up,vq,sub,ij,qs,⟨w,tuple,rfl⟩,(cut.order i j inside).mp edge⟩
@@ -268,8 +266,7 @@ theoremₛ Td_mark_tree_d.prefix_codes_l {g}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M up uq
     obtain_dep ⟨_,_,_,_,ib,_⟩ := tests nv vl
     obtain_dep ⟨s',w,ps',tuple,inside,cut⟩ := record (branch.subset i ib) rq
-    obtain rfl := table.function.1.2 p s s' ps ps'
-    balance via []
+    chaseₛ [table]
 
 set_option genCtorIdx false in set_option genInjectivity false in set_option genSizeOf false in
 /-- 固定策略的原运行参数、响应表以及由该表分离出的实际标记历史树。 -/
@@ -327,7 +324,6 @@ theoremₛ Td_mark_pool_d.run_trace_l {ω o c X C V B A₀ S₀ x ν N J f H}
     (fn0_function_l (ZF.modelsKP Z) pool.choice.function).1 ff run union b code'
   refine ⟨h,pool.time ▸ fh,path,pool.time ▸ exactness,fun n u v q i j k nu nv up vk => ?_⟩
   obtain_dep ⟨v',q',i',k',nv',vk',uq',_⟩ := (read n u).mp nu
-  obtain rfl := code.function.1.2 n v v' nv nv'
-  exact (kpair_injective_l M up uq').2.trans (kpair_injective_l M vk vk').1.symm
+  chaseₛ [code]
 
 end YesMetaZFC.SetTheory.LargeCardinal

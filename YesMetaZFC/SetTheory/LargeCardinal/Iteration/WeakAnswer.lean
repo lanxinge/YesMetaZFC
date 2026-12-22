@@ -124,8 +124,7 @@ theoremₛ Wi_state_d.successor_l {ω α ξ T Q G a A S P θ c T₀ Q₀ G₀ E�
   obtain ⟨π, hπ⟩ := (h.returns.domain ξ).mp hα.predecessor_mem
   have embed := h.returns.elementary ξ π c X R hπ hc mx.1
   obtain_dep ⟨B, L, D, p, F, V, r, d, N, W, H, σ, branch, system, limit, mn, cone, ready, hs, projects, j, hj, square, ls, wfN⟩ :=
-    it_copyable_return_l hZFC tree copy
-      mx sx.transitive (h.count ξ c X R hc mx.1.1) ho rank ma embed
+    (fillₛ it_copyable_return_l via [sx.transitive, h.count ξ c X R hc mx.1.1])
   have wfBranch := It_branch_d.wf_of_limit_l hZF tree.diagram hw branch system ls limit mn wfN
   obtain_dep ⟨en, enumerated⟩ := tree.ja_enum_l hZFC mx.1 (h.count ξ c X R hc mx.1.1)
   have count := cone.countable_enum_l hZF hw tree.diagram branch.subset
@@ -204,8 +203,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
       ∀ x y, Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
     have entries x y : Rd_entry_d x y C ↔ ∃ i s T Q G P, Rd_entry_d i s H ∧ Rd_quad_d s T Q G P ∧ Rd_entry_d x y (wi_pick Q G P k) := by
       refine ⟨fun ⟨r, pair, hr⟩ => ?_, fun ⟨i, s, T, Q, G, P, hs, pack, r, pair, hr⟩ => ?_⟩
-      · obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hr⟩ := (cs r).mp hr
-        exact ⟨i, s, T, Q, G, P, hs, pack, r, pair, hr⟩
+      · balance via [(cs r).mp hr]
       · exact ⟨r, pair, (cs r).mpr ⟨i, s, T, Q, G, P, hs, pack, hr⟩⟩
     refine ⟨⟨fun r hr => ?_, fun x y z hy hz => ?_⟩, entries⟩
     · obtain_dep ⟨i, s, T, Q, G, P, hs, pack, hr⟩ := (cs r).mp hr
@@ -305,14 +303,12 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     exact st.sources i c hc
   have diagram : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G := by
     refine_pack ⟨order, qf, qdom, fun i c hc => ?_, gf, gdom, ?_, ?_, ?_⟩
-    · obtain_dep ⟨X, R, _, mx, _⟩ := sources i c hc
-      exact ⟨X, R, mx.1⟩
+    · balance via [sources]
     · intro i j f c X R d Y W hf hc hd mx my
       obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
       have edge := gold hj' st hβ.predecessor_mem hf
       have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-      exact st.diagram.elementary i j f c X R d Y W edge
-        ((qold hj' st hi).mp hc) ((qold hj' st hβ.predecessor_mem).mp hd) mx my
+      exact fillₛ st.diagram.elementary via [(qold hj' st hi).mp hc, (qold hj' st hβ.predecessor_mem).mp hd]
     · intro i f hf x y hxy
       obtain_dep ⟨k, s, U, Q', G', P', hs, pack, hf⟩ := (edge i i f).mp hf
       obtain_dep ⟨_, _, st⟩ := read hs pack
@@ -339,8 +335,7 @@ theoremₛ Wi_history_d.union_l {ω a A S α D H} (hist : Wi_history_d hZF ω a 
     obtain_dep ⟨β, U, Q', G', P', hβ, hj', st⟩ := stage j (bounds hf).2.1
     have edge := gold hj' st hβ.predecessor_mem hf
     have hi := (st.diagram.order.bound i j (st.diagram.map_bound_l hZF edge)).1
-    exact st.returns.commute i j f u v edge ((pold hj' st hi).mp hu)
-      ((pold hj' st hβ.predecessor_mem).mp hv) x y z hxy hyz
+    exact fillₛ st.returns.commute via [(pold hj' st hi).mp hu, (pold hj' st hβ.predecessor_mem).mp hv]
 
 end
 

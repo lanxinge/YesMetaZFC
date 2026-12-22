@@ -121,8 +121,7 @@ theoremₛ Tg_raw_iteration_run_d.archive_unique_l
   have hn := (u.archive.2.2 n).mpr ⟨q,hq⟩
   rcases (u.tree.omega.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare m hm n hn with same | mn | nm
   · have same := hZF.1.eq_of_same_members m n same
-    subst n
-    exact ⟨rfl,u.archive.2.1.2 m p q hp hq⟩
+    chaseₛ [u.archive.2.1]
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) right.i (eq ▸ h.archive_order_l hZF u left right hp hq cp cq mn)).elim
   · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) left.i (eq.symm ▸ h.archive_order_l hZF u right left hq hp cq cp nm)).elim
 
@@ -237,8 +236,7 @@ theoremₛ Tg_raw_iteration_run_d.archive_growth_l
   obtain_dep ⟨a,b,ca,cb,_⟩ := step
   obtain_dep ⟨_,l,hl,iv⟩ := hv.read_l I hZF.1 u.archive.2.1.2 old_entry old_tuple ca
   obtain_dep ⟨_,k,hk,iw⟩ := hw.read_l I hZF.1 u.archive.2.1.2 new_entry new_tuple cb
-  have between := u.tree.diagram.elementary old.i row.i j old.c old.X old.R row.c row.X row.R
-    edge old_node new_node old_model new_model
+  haveₛ between := u.tree.diagram.elementary via []
   have left := cone.elementary old.i l old.c old.X old.R hl old_node old_model
   have right := cone.elementary row.i k row.c row.X row.R hk new_node new_model
   balance [step₀.image_l, cone.commute, old.i, row.i, u.tree.omega, between.1.1, left.1.1.1]
@@ -285,9 +283,8 @@ private theorem Tg_raw_iteration_run_d.even_trace_l
       fun p hp => (u.columns 2 p).mpr ⟨v, i, s, hs, ps, hp⟩,
       row.model, ⟨_, _, q.context, q.numbers⟩, q.record, q.values⟩
   · intro i j s t succ hs ht
-    obtain_dep ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, strict, _⟩ :=
-      h.steps i j s t succ hs ht
-    obtain_dep ⟨z, hz, ne, sub⟩ := strict
+    obtain_dep ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, ⟨z, hz, ne, sub⟩,
+      _⟩ := h.steps i j s t succ hs ht
     exact ⟨v, w, ps, pt, k, z, edge, control, hz, ne, fun x _ => sub x⟩
 
 theoremₛ Tg_raw_iteration_run_d.limit_values_l
@@ -435,8 +432,7 @@ theoremₛ Tg_raw_archive_tail_d.cofinal_l (hE : Extensional M)
   obtain_dep ⟨z, hz, _, node, later⟩ := tail
   apply branch.cofinal_of_tail_l hE ordinal hz node
   intro y hy zy
-  obtain_dep ⟨m, r, row, entry, pack, index, _⟩ := later y hy zy
-  obtain_dep ⟨t, pair, _⟩ := pack
+  obtain_dep ⟨m, r, row, entry, ⟨t, pair, _⟩, index, _⟩ := later y hy zy
   have pair : KPair_d M r row.i t := pair
   exact ⟨m, r, t, entry, index ▸ pair⟩
 

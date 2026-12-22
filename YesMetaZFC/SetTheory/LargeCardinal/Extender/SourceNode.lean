@@ -51,10 +51,8 @@ theoremₛ ep_bad_desc_bound_l {ω κ K L X R F J O Z A p T S q c C W d Y V j W'
   obtain_dep ⟨T₁, hT₁, hTT⟩ := hσ.1.1.2.2 T₀ hT₀
   obtain_dep ⟨H', hH', hHH⟩ := hj.1.1.2.2 H hH
   have hBH' := (compose B H').mpr ⟨hB, H, hBH, hHH⟩
-  let ρ : Env (smdl_structure_l I (R := R) code.1.2.1) 2 :=
-    ⟨Fin.cases ⟨B, hB⟩ (fun _ => ⟨T₀, hT₀⟩), fun _ => ⟨B, hB⟩⟩
-  let η : Env (smdl_structure_l I (R := V) target.1.2.1) 2 :=
-    ⟨Fin.cases ⟨H', hH'⟩ (fun _ => ⟨T₁, hT₁⟩), fun _ => ⟨H', hH'⟩⟩
+  let ρ := envₛ[(smdl_structure_l I (R := R) code.1.2.1) | B, T₀]
+  let η := envₛ[(smdl_structure_l I (R := V) target.1.2.1) | H', T₁]
   have hs : Formula.satisfies ρ (sb_hull_m (.bound 1) .newest) := by transferₛ from hull via code using [source]
   have image := (smap_source_l I hZF source.omega code.1 target.1 hσ (sb_hull_m (.bound 1) .newest)
     (by simp -implicitDefEqProofs) ρ η (Fin.cases hBH' (fun _ => hTT))).mp hs
@@ -82,11 +80,11 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W d N V j}
+theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F J O Z A p T S q c C W d N V j}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (hDC : Dc_d I ω) (branches : Sc_branch_d ω X) (cover : Sc_cover_d X) (power : Sc_power_d X)
     (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
-    (owner_branches : Sc_branch_d ω Y) (hP : M.mem P Y) (owner_power : FilterZF.Source_d Y K' P)
+    (owner_branches : Sc_branch_d ω Y)
     (loc : It_local_d I ω Y R' κ L F)
     (system : Ep_system_d I ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (model : Smdl_d I c C W) (elementary : Di_elementary_d I ω O A p T S)
@@ -94,8 +92,7 @@ theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W 
     (target : Smem_d I d N V) (hj : Smap_d I ω c d C N j)
     (onto : ∀ y, M.mem y N → ∃ x, Rd_entry_d x y j) : Sc_branch_d ω N := by
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP owner_power)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have local_copy := loc
   obtain_dep ⟨_, _, hL, hF, _⟩ := local_copy
   obtain_dep ⟨b, code⟩ := source.code
@@ -118,7 +115,7 @@ theoremₛ It_local_d.branch_l {ω κ K X R K' Y R' L F P J O Z A p T S q c C W 
         (sourceRel x y (source.transitive B hB x hx) (source.transitive B hB y hy)).symm
     obtain_dep ⟨P₀, G, D, V₀, Q₀, s, pool, hV₀, _, _, edges, hs, fs, ds⟩ := ep_bounded_desc_l hZF hDC source branches power family
       (inside L hL) (inside F hF) hB hR₀ restriction observed observed_limit fg dg bounded
-    obtain_dep ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hP owner_power hB hR₀ observed.indices pool hV₀ hs fs
+    obtain_dep ⟨v, fv, dv⟩ := loc.realize_desc_l hZF source owner inside agree owner_branches hB hR₀ observed.indices pool hV₀ hs fs
       (fun i j u v hij hiu hjv => ((edges v u).mp (ds i j u v hij hiu hjv)).2.2)
     have wfB : Wf_rel_d B R₀ := by
       intro H sub ne
@@ -143,17 +140,17 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ It_local_d.node_l {ω κ K X R K' Y R' L F P}
+theoremₛ It_local_d.node_l {ω κ K X R K' Y R' L F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K' Y R')
     (branches : Sc_branch_d ω X) (hierarchy : Sc_hierarchy_d X) (power : Sc_power_d X) (cover : Sc_cover_d X)
     (small : Sh_source_d (ZF.modelsKP hZF) ω X) (inside : M.MemberSubset Y X) (agree : Ea_agree_d ω κ X Y)
-    (owner_branches : Sc_branch_d ω Y) (hP : M.mem P Y) (owner_power : FilterZF.Source_d Y K' P)
+    (owner_branches : Sc_branch_d ω Y)
     (loc : It_local_d I ω Y R' κ L F) : ∃ N S b d j K₀,
       Ep_successor_d hZF ω κ L X R F N S ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b d j ∧
       Smem_d I b X R ∧ Smem_d I d N S ∧ Smap_d I ω b d X N j ∧ Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K₀ N S ∧
       Sc_branch_d ω N ∧ Sc_hierarchy_d N ∧ Sc_power_d N ∧ Sc_cover_d N ∧ Sh_source_d (ZF.modelsKP hZF) ω N := by
   obtain_dep ⟨J, O, Z, A, p, T, V, q, c, C, W, system, limit, model, _, elementary, collapse⟩ :=
-    loc.limit_l hZFC source owner branches cover power inside agree owner_branches hP owner_power
+    loc.limit_l hZFC source owner branches cover power inside agree owner_branches
   obtain_dep ⟨_, b, i, N, e, _, d, S, j, hm, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, K₀, target⟩ := collapse
   have next : Ep_successor_d hZF ω κ L X R F N S := ⟨J, O, Z, A, p, T, V, q, c, C, W, d, e,
     system, limit, model, hn, ht, wc, bij, he⟩
@@ -161,7 +158,7 @@ theoremₛ It_local_d.node_l {ω κ K X R K' Y R' L F P}
     hm, hn, system, limit, model, wc, bij, he, hi, constants, hj, hj.1.1.1.1,
     fun x y => (js x y).trans ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
   exact_pack ⟨N, S, b, d, j, K₀, next, ultra, hm, hn, hj, target,
-    loc.branch_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power inside agree owner_branches hP owner_power
+    loc.branch_l hZF source owner (ZFC.dc_l I hZFC source.omega) branches cover power inside agree owner_branches
       system limit model elementary ht target.omega_mem (target.algebra_l (ZF.modelsKP hZF)) hn he (fun y hy => (bij.2 y hy).imp fun _ h => h.2),
     (sc_hierarchy_iff_l hZF source.omega source.transitive ht hm hn hj).mp hierarchy,
     (sc_power_iff_l hZF source.omega source.transitive ht hm hn hj).mp power,

@@ -24,7 +24,7 @@ private theoremₛ it_wf_of_smap_l {ω c d X R Y S j} (hw : M.IsOmega ω)
 theoremₛ It_active_d.return_collapse_l
     {ω c d b j p κ L F X R Y S K K' N T w V W η π}
     (owner : Ep_source_d I ω ω K X R) (parent : Ep_source_d I ω ω K' Y S)
-    (mx : Smem_d I c X R) (my : Smem_d I d Y S) (power : Sc_power_d X)
+    (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (payload : It_payload_d p κ L F) (active : It_active_d Z ω c d b j p)
     (mn : Smdl_d I b N T) (mv : Smem_d I w V W) (ret : Smap_d I ω b w N V η)
     (square : It_comp_d j η π) :
@@ -39,8 +39,7 @@ theoremₛ It_active_d.return_collapse_l
   obtain_dep ⟨loc,agree,K₀,J,O,Z₀,A,q,T₀,T₂,r,N₀,T',source,system,limit,model,ji,constants⟩ :=
     active.system_l Z owner parent mx my payload
   obtain_dep ⟨rfl,rfl⟩ := (smdl_unique_l I model mn).imp Eq.symm Eq.symm
-  have family := (loc.measures_l Z hw src ⟨c,mx⟩ owner.theory
-    (fun _ D _ hD _ => power D hD)).transfer_l agree
+  have family := (loc.measures_l Z hw src ⟨c,mx⟩ owner.theory).transfer_l agree
   have coherent := (loc.coherent_l Z src ⟨c,mx⟩).transfer_l Z agree
   have atoms := loc.atoms_l Z src ⟨c,mx⟩
   have ord := loc.ordinals_l kp owner.transitive ⟨c,mx⟩
@@ -56,9 +55,7 @@ theoremₛ It_active_d.return_collapse_l
   obtain_dep ⟨τ,tp,back⟩ := it_comp_elementary_l Z eg ret
   have back' : It_comp_d f τ η := by
     refine ⟨ret.1.1.1.1,fun x y => ⟨?_,?_⟩⟩
-    · intro xy
-      obtain_dep ⟨v,_,xv⟩ := ef.1.1.2.2 x (ret.1.1.input_mem_of_pairMember xy)
-      exact ⟨v,xv,(back.2 v y).mpr ⟨x,(inv x v).mpr xv,xy⟩⟩
+    · chaseₛ
     · rintro ⟨v,xv,vy⟩
       obtain_dep ⟨u,vu,uy⟩ := (back.2 v y).mp vy
       exact bj.1.2 x u v xv ((inv u v).mp vu) ▸ uy
@@ -71,7 +68,7 @@ theoremₛ It_active_d.return_collapse_l
 同一个后继进入新模型，原后继经坍塌后正是其低秩段。 -/
 theoremₛ It_active_d.measured_raw_return_l
     {ω c d b j p κ L F X R Y S K K' N T w V W η π e U R₀ c₀ P S₀ σ α κ₀ m₀}
-    (owner parent mx my power payload active mn mv) (vt : M.TransitiveSet V)
+    (owner parent mx my payload active mn mv) (vt : M.TransitiveSet V)
     (ret square)
     (mp : Smem_d I c₀ P S₀) (pt : M.TransitiveSet P)
     (k u : (smdl_structure_l I (R := S₀) mp.1.2.1).Domain) (measure : Nm_measure_d k u)
@@ -88,7 +85,7 @@ theoremₛ It_active_d.measured_raw_return_l
     ∃ k₁ u₁ : (smdl_structure_l I (R := S₁) m₁.1.2.1).Domain,
       Rd_entry_d k₁.val κ₀ τ₁ ∧ Rd_entry_d u₁.val m₀ τ₁ ∧ Vr_d P₁ k₁.val N₁ ∧ Nm_measure_d k₁ u₁ := by
   obtain_dep ⟨K₀,source,family,coherent,atoms,normal,ordκ,ordL,a,N₁,T₁,i,τ,f,ml,lt,ultra,ef,bj,rl,cf,cr,comp⟩ :=
-    active.return_collapse_l hZFC owner parent mx my power payload mn mv ret square
+    active.return_collapse_l hZFC owner parent mx my payload mn mv ret square
   have hw := owner.omega
   have ut := v_transitive_l I rankU
   have wP := pt Y yP ω parent.omega_mem
@@ -97,11 +94,9 @@ theoremₛ It_active_d.measured_raw_return_l
   obtain_dep ⟨K₁,R₁,full⟩ := ic_regular_model_l hZFC hw wα regU rankU
   obtain_dep ⟨e₁,mt₁⟩ := full.source.code
   obtain_dep ⟨_,rfl⟩ := smem_unique_l I Z.1 mt₁ mt
-  obtain_dep ⟨K₂,high⟩ := full.source.pull_l Z pt wP mp mt map
-    (pt Y yP κ source.cardinal_mem) ordκ source.below
+  obtain_dep ⟨K₂,high⟩ := fillₛ full.source.pull_l via [Z, pt Y yP κ source.cardinal_mem, source.below]
   obtain_dep ⟨l,P₁,S₁,I₁,τ₁,m₁,trans,up,back,commute,nP,ic,tc,_,k₁,u₁,_,_,kr,ur,vr,_,nm⟩ :=
-    ultra.measured_return_l hZFC source my ml family coherent atoms normal ordκ ordL high mp k u
-      measure yP rank mt ut map kk uu reg mv vt rl comp cut
+    (fillₛ ultra.measured_return_l via [])
   exact_pack ⟨a,N₁,T₁,i,τ,f,ml,lt,ef,bj,rl,cf,cr,l,P₁,S₁,I₁,τ₁,m₁,trans,
     up.elementary_l Z mp.1 m₁.1,back,commute,nP,ic,tc,k₁,u₁,kr,ur,vr,nm⟩
 
@@ -203,7 +198,6 @@ theoremₛ It_tree_d.collapse_activity_l
   obtain_dep ⟨κ,L,F,κ',L',F',i,p',K,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩ :=
     active.collapse_l Z (tree.sources ξ c oc) (tree.sources k d pc) mx my mn mx' my' mn' cx cy cn fx fy fn
       (ZF.modelsKP (ZFC.models_zf_l (zX.native_l I Z tree.omega))) power
-  exact_pack ⟨X,R,Y,S,N,U,c',X',R',d',Y',S',b',N',U',κ,L,F,κ',L',F',i,p',K,mx,my,mn,
-    mx',my',mn',cx,cy,cn,fx,fy,fn,pay,kk,ll,ff,pay',edge,loc,agree,source,family,coherent,ultra,square⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

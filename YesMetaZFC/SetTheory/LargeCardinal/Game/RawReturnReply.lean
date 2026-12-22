@@ -117,8 +117,7 @@ theoremₛ Tg_image_at_d.return_reply_l
     Eq.mp (congrArg (fun x : Pn.Domain => Rd_entry_d x.val (ε.bound i).val t) (values i)) (points i)
   have carry (x : Pn.Domain) i a (hx : Pn.mem x β) (hi : Rd_entry_d x (vals i) j)
       (ha : Rd_entry_d a x.val t₀) : Rd_entry_d a (ε.bound i).val j₃ := by
-    have hi : Rd_entry_d x (ψ.bound i).val j := Eq.mp (congrArg (fun y => Rd_entry_d x y j) (values i).symm) hi
-    exact (commute x (ψ.bound i).val a (ε.bound i).val hx hi (back x a hx ha)).mp (points i)
+    chaseₛ
   have pj := ultra.elementary_l native mx.1 my.1
   have pt := ultra.transitive_l native my.1
   have iw := pj.omega_l (kp_pair_l hP) native source.omega source.transitive pt mx my source.omega_mem

@@ -31,8 +31,7 @@ private theoremₛ ab_measured_branch_comp_l
       (points x hx) zt' f₁f₀).mp xz₀
     exact ⟨z, xz₀, (cut.2 z t).mpr ⟨hz, retW.1.1.1.2 x t' t xt' xt ▸ zt'⟩⟩
   · rintro ⟨z, xz, zt⟩
-    obtain_dep ⟨y, xy, yz⟩ := (square.2 x z).mp xz
-    have hx : M.mem x X₁ := eX ▸ root.1.1.input_mem_of_pairMember xy
+    have hx : M.mem x X₁ := by chaseₛ
     exact (test.map.entry_l Z hw test.transitive vt test.model test.target
       (points x hx) ((cut.2 z t).mp zt).2 f₁f₀).mp xz
 
@@ -83,22 +82,17 @@ theoremₛ ab_measured_limit_compare_l
     · rintro ⟨x,y,xy,yt⟩
       obtain_dep ⟨b,yb,bt⟩ := (square.2 y t).mp yt
       obtain_dep ⟨a,ha⟩ := (both t).mpr ⟨x,b,(sσ.2 x b).mpr ⟨y,xy,yb⟩,bt⟩
-      obtain_dep ⟨z,az,zt⟩ := (jπ.2 a t).mp ha
-      exact ⟨a,z,az,zt⟩
+      chaseₛ
   have same t : (∃ a, Rd_entry_d a t η) ↔ ∃ a, Rd_entry_d a t η' := by
     constructor
     · rintro ⟨a,ha⟩
       obtain_dep ⟨i,j,x,ij,xa⟩ := cone.cover a (ret.1.1.input_mem_of_pairMember ha)
       obtain_dep ⟨f,f',if₀,_,compare⟩ := matchrow i ((cone.domain i).mpr ⟨j,ij⟩)
-      have eq := cone.function.2 i j f ij if₀
-      obtain_dep ⟨_,a',_,a't⟩ := (compare t).mp ⟨x,a,eq ▸ xa,ha⟩
-      exact ⟨a',a't⟩
+      chaseₛ [cone.function]
     · rintro ⟨a,ha⟩
       obtain_dep ⟨i,j,x,ij,xa⟩ := lim.cover a (returned.1.1.input_mem_of_pairMember ha)
       obtain_dep ⟨f,f',_,if₁,compare⟩ := matchrow i ((lim.domain i).mpr ⟨j,ij⟩)
-      have eq := lim.function.2 i j f' ij if₁
-      obtain_dep ⟨_,a',_,a't⟩ := (compare t).mpr ⟨x,a,eq ▸ xa,ha⟩
-      exact ⟨a',a't⟩
+      chaseₛ [lim.function]
   letₛ A := ⟪ranₛ(η)⟫ via ret.1.1 with ra
   exact nm_range_return_unique_l Z hw mn lim.model target nt lim.transitive ret returned ra
     (fun t => (ra t).trans (same t))
@@ -197,15 +191,13 @@ theoremₛ ab_measured_real_limit_l
   have ⟨eN,eη⟩ := ab_measured_limit_compare_l hZFC test hw hω mv fn
     (fun i p ip => by obtain_dep ⟨pre,x,_,row⟩ := rows i p ip; exact ⟨pre,x,row⟩) graph
     cone mn nt ret' (fun i p r s a ip ps ar => by
-      obtain_dep ⟨iq,_,j,ij,commute⟩ := law i p r s a ip ps ar
-      exact ⟨iq,j,ij,commute⟩) lim Y.property ret cut comp
+      chaseₛ) lim Y.property ret cut comp
   subst N' η'
   obtain_dep ⟨c,Y₁,S₁,τ,model,trans,mem,back,restriction,nV,k,u,kk,uu,rk,nm⟩ := high
   have wV := ret.1.1.output_mem_of_pairMember
     (ret.omega_l I Z hw lim.transitive (v_transitive_l I rankV) lim.model mv lim.inside.1)
   have wκ := ZF.v_ordinal_height_l Z rankV (hw.isOrdinal (ZF.modelsKP Z)) wV
-  obtain_dep ⟨n₁,N₁,D₁,f,tail⟩ := nm_tail_step_l hZFC hw model trans mt lim.model lim.inside.1
-    rankU regU rankV regκ wκ measure back kk uu nV rk ordinal support
+  obtain_dep ⟨n₁,N₁,D₁,f,tail⟩ := fillₛ nm_tail_step_l via [hw, lim.model, lim.inside.1]
   have ⟨β,F₀,H₁,K,U₀,b₀,P₁,S₀,r,e,W₁,dW,T₁,p,g,k₀,u₀,N₂,n₂,D₂,f₂,
     bs,seq,lH,good,mW,mP,tP,er,rr,ee,ke,ue,kr,ur,nN,hN,vr,height,mN,tN,elem,cut₂,fix⟩ := tail.1
   obtain_dep ⟨tc,w,a,q,g,ew,ea,eq,eg,prod,name,gen,reals⟩ :=

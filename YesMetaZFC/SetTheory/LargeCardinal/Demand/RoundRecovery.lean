@@ -61,9 +61,7 @@ theoremₛ td_round_realize_l (ρ : Env M 62) (old : Formula.satisfies ρ td_rou
   obtain_dep ⟨a,compiled⟩ := (ts_numeric0_sat_l hZF _).mp program
   have slots : (fun i => (σ i).eval η) =
       (fun i => [η.bound 10,η.bound 11,η.bound 12,η.bound 13,η.bound 14,η.bound 15,η.bound 16].get i) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have compiled : Ts_program_d hZF (η.bound 0) (η.bound 1) (η.bound 7)
       (fun i => (σ i).eval η) a (η.bound 8) := by
     rw [slots]
@@ -160,8 +158,7 @@ theoremₛ td_return_recovery_l
     td_two_graph_recovery_l hZF empty next record.height_end last included nodeQuery maxQuery
       rankHeight treeHeight rootS ⟨fr.1,fr.2.1⟩ record.root record.height fa fb alphabet disjoint chosen pair record.values
       nodeMember maxMember witness
-  exact_pack ⟨ν,Z,c',H,r',a',b',z',π,hν,hZ,model',actual,permutation,moved,succ,root',last',labels,node,
-    by balance via []⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -300,7 +300,6 @@ theoremₛ td_answer_control_l .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     td_answer_fields_sat_l hZF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff,
     tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
-  intro i hi n hn h hh v fn div answer
   balance [rules.answer_l, setup.answer_member_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -376,7 +375,6 @@ theoremₛ td_aux_control_l (hZF) .. (ρ : Env M d) (p) (X F L G J σ R : Term d
     rd_entry0_sat_l hZF.1, fseq_end_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     Formula.satisfies_isSuccessor_iff, td_aux_fields_sat_l hZF, tg_event_sat_l (kp_pair_l (ZF.modelsKP hZF)) hZF.1,
     Definitional.Term.eval_weaken]
-  intro i hi n hn h hh fn div
   balance [rules.aux_l]
 
 

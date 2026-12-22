@@ -37,9 +37,7 @@ noncomputable def Tg_params_d.values_l {α : Type u} (p : Tg_params_d α) : Fin 
   fun i => [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q].get i
 
 theoremₛ Tg_params_d.values_map_l {α : Type u} {β : Type v} (p : Tg_params_d α) (f : α → β) :
-    (p.map_l f).values_l = fun i => f (p.values_l i) := by
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0)))))))))))) i
+    (p.map_l f).values_l = fun i => f (p.values_l i) := by rowₛ
 
 /-- 十二个游戏参数之后依次代入时刻、历史和当前值。 -/
 noncomputable def tg_move_args_l {α : Type u} (p : Fin 12 → α) (n h v : α) (i : Fin 15) : α :=
@@ -115,8 +113,7 @@ noncomputable def tg_continue_m {d} (ω e a c δ n h ℓ t κ k N U D u : Term d
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hu : u.freeSupport = []) :
     (tg_continue_m ω e a c δ n h ℓ t κ k N U D u).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_continue0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, he, ha, hc, hd, hn, hh, hl, ht, hk, hj, hN, hU, hD, hu, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_continue_sat_l .. (ρ : Env M d) (ω e a c δ n h ℓ t κ k N U D u) :
     Formula.satisfies ρ (tg_continue_m ω e a c δ n h ℓ t κ k N U D u) ↔ Tg_continue_d hZF
@@ -178,8 +175,7 @@ noncomputable def tg_aux_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : For
 
 theoremₛ tg_aux_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (tg_aux_m p n h v) ↔ Tg_aux_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [tg_aux_m, Tg_aux_d, Tg_params_d.values_map_l] using
-    (tg_aux_fields_sat_l hZF ρ p.values_l n h v)
+  balance [tg_aux_fields_sat_l]
 
 
 
@@ -246,9 +242,7 @@ theoremₛ tg_reply_sat_l .. (ρ : Env M d) (ω l n κ τ U D W u w b z r q h σ
   have eq : (fun i : Fin 7 => (Term.bound (Fin.natAdd 15 i) : Term 22).eval
       (Definitional.Env.substitute ρ (fun i => [ω, l, n, κ, τ, U, D, W, u, w, b, z, r, q, h,
         σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i))) = (fun i => (σ i).eval ρ) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   rw [eq]
   rfl
 end ReplyRead
@@ -289,8 +283,7 @@ noncomputable def tg_answer_m {d} (p : Tg_params_d (Term d)) (n h v : Term d) : 
 
 theoremₛ tg_answer_sat_l .. (ρ) (p : Tg_params_d (Term d)) (n h v) :
     Formula.satisfies ρ (tg_answer_m p n h v) ↔ Tg_answer_d hZF (p.map_l (fun t => t.eval ρ)) (n.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [tg_answer_m, Tg_answer_d, Tg_params_d.values_map_l] using
-    (tg_answer_fields_sat_l hZF ρ p.values_l n h v)
+  balance [tg_answer_fields_sat_l]
 
 
 
@@ -332,9 +325,7 @@ theoremₛ tg_reply_source_l {d} (ρ : Env N d) (ω l n κ τ U D W u w b z r q 
   have code := ts_subtype_source_l hKP hX nx _ _ _ _ _ _ _ _ _ _ _ _ code
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at drop code
   have eq : (fun i => (s i).eval ε |>.val) = (fun i => (σ i).eval ρ |>.val) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have code : Ts_subtype_d (ω.eval ρ).val (l.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
       (n.eval ρ).val (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (s i).eval ε |>.val)
       (z.eval ρ).val v.val := code

@@ -53,8 +53,7 @@ variable {M : Structure.{u}}
 
 theoremₛ tg_dense_hit_defined_l (hZF : M.Models ZF) (p : Tg_params_d M.Domain) (ℓ s t k N β g a₀ b₀ E : M.Domain) :
     Defined_d M (Tg_dense_hit_d hZF p ℓ s t k N β g a₀ b₀ E) := by
-  let ρ : Env M 22 := ⟨fun i => [p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q,
-    ℓ, s, t, k, N, β, g, a₀, b₀, E].get i, fun _ => p.ω⟩
+  let ρ := envₛ[p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, ℓ, s, t, k, N, β, g, a₀, b₀, E]
   let a : Tg_params_d (Term 23) := ⟨.bound 1, .bound 2, .bound 3, .bound 4, .bound 5, .bound 6,
     .bound 7, .bound 8, .bound 9, .bound 10, .bound 11, .bound 12⟩
   let φ : UnarySchema 22 := {

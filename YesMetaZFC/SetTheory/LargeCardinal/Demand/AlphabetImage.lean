@@ -38,11 +38,7 @@ theoremₛ Smap_d.demand_alphabet_l {ω c X R d Y S j}
   let η : Env (smdl_structure_l I (R := S) my.2.1) 4 := ⟨w,fun _ => w 0⟩
   have transfer (φ : Formula 1 4) (closed : φ.FreeClosed) :=
     smap_source_l I hZF hw mx my map φ closed ρ η points
-  have targetAlphabet : Td_alphabet_d (w 0) (w 1) (w 2) :=
-    (td_alphabet_sat_l targetExt η (.bound 0) (.bound 1) (.bound 2)).mp
-      ((transfer (td_alphabet_m (.bound 0) (.bound 1) (.bound 2))
-        (by simp -implicitDefEqProofs)).mp
-          ((td_alphabet_sat_l ext ρ (.bound 0) (.bound 1) (.bound 2)).mpr alphabet))
+  have targetAlphabet : Td_alphabet_d (w 0) (w 1) (w 2) := by transferₛ from alphabet along j
   -- 不交性量化目标的全部成员，而不只检查旧字母的像。
   let φ : Formula 1 4 := .forallE (.imp (.mem .newest (.bound 2)) (.neg (.mem .newest (.bound 3))))
   have original : Formula.satisfies ρ φ := by
@@ -73,8 +69,7 @@ theoremₛ Smap_d.demand_alphabet_unique_l
     (target : Td_alphabet_d (w 0) A B) :
     (w 1 = A) ∧ (w 2 = B) ∧
       (smdl_structure_l I (R := S) my.2.1).mem (w 3) A := by
-  obtain_dep ⟨transported, _, chosen'⟩ := Smap_d.demand_alphabet_l hZF hw mx my map
-    ext v w points alphabet disjoint chosen
+  obtain_dep ⟨transported, _, chosen'⟩ := fillₛ Smap_d.demand_alphabet_l via []
   obtain_dep ⟨eqA, eqB⟩ := Td_alphabet_d.ext_l targetExt transported target
   exact ⟨eqA, eqB, eqA ▸ chosen'⟩
 

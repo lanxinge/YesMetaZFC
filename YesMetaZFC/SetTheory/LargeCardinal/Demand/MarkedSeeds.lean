@@ -248,8 +248,7 @@ theoremₛ Td_seed_table_d.capture_l (CM)
   obtain_dep ⟨a,_,i,iw,ui⟩ := (alphabet u).mp uY
   obtain_dep ⟨_,X₁,A₁,π₁,z₁,W₁,α₁,first,_,iz,row⟩ := hist.at_l Z iw
   obtain_dep ⟨_,_,S₁,_,_,_,_,_,m₁,_,work₁,_,_,_,_⟩ := row
-  obtain_dep ⟨_,_,oz,row₀⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,work₀,_,_,_,_⟩ := row₀
+  obtain_dep ⟨_, _, oz, _, _, R, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
   obtain_dep ⟨g,hg⟩ := hist.diagram.map_l Z (hist.diagram.order.root_l Z empty i iw)
   have e₁ := hist.diagram.elementary o i g z W R z₁ W₁ S₁ hg oz iz mW.1 m₁.1
   obtain_dep ⟨β,βW,γβ⟩ := e₁.1.1.2.2 γ γW
@@ -335,8 +334,7 @@ theoremₛ Td_seed_fiber_d.transport_l (CM)
   have vu := fk.1.2 m v₀ v (push sk mv₀) (push sk mv)
   have uu := fk.1.2 n u₀ u (push sk₀ nu₀) (push sk₀ nu)
   have ij₀ := (kpair_injective_l M (vu ▸ vj₀) vj).2
-  have ii₀ := (kpair_injective_l M (uu ▸ ui₀) ui).2
-  have ix : Rd_entry_d i y l := ii₀ ▸ iy
+  have ix : Rd_entry_d i y l := by chaseₛ
   have jx' : Rd_entry_d j x l := ij₀ ▸ jx
   obtain_dep ⟨a₁,B₀,V₀,H₀,Q₀,G₀,_,_,trace,hist,root,other⟩ := p.marked_run_l Z CM work empty fk path
   obtain_dep ⟨_,j',w,vj',jv,same,_⟩ := Td_mark_work_d.agree_l Z lf cut other (push incl mv) (push sk mv)

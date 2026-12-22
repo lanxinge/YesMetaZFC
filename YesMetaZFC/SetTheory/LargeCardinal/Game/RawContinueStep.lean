@@ -93,8 +93,7 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
   subst t₀
   have target := certificate root
   have hP := ZF.modelsKP (ZFC.models_zf_l (target.native_l I hZF tree.omega))
-  have rootComp : It_comp_d q j q' := ⟨rootMap.1.1.1.1,fun x Z => (rootGraph x Z).trans
-    ⟨And.right,fun ⟨y,xy,yZ⟩ => ⟨parent.1.1.input_mem_of_pairMember xy,y,xy,yZ⟩⟩⟩
+  have rootComp : It_comp_d q j q' := by chaseₛ
   have targetContext : Rd_entry_d Cᵣ Cₛ q' := (rootComp.2 Cᵣ Cₛ).mpr ⟨Cₚ,oldContext,iCₛ⟩
   -- 已选证书的延伸闭包只改原树；同一 payload 的支撑随即进入原列。
   obtain_dep ⟨_,_,_,extend⟩ := build.2 root
@@ -107,8 +106,7 @@ theoremₛ Er_rank_cut_at_d.continue_step_l
       (fun i c hi => (tree.diagram.model_domain i).mpr ⟨c,hi⟩) old next.move_function
       move payload (extension.2.2.1 n b hb) mn
       ((extension.2.2.2.1 o n qN hm.predecessor_mem).mpr currentOrigin) slice below
-  have eq₀ := agreement.injection.1.1.2 w.val w₀ wₚ hww₀ omegaPoint
-  have eq₁ := embed.1.1.1.2 wₚ w₁ wₛ (eq₀ ▸ omegaEdge) iwₛ
+  have eq₁ : w₁ = wₛ := by chaseₛ [agreement.injection.1.1, embed.1.1.1]
   have numbers : Rr_layer_d I ω P Rₚ wₛ z₁ := eq₁ ▸ newNumbers
   have iw : Rd_entry_d w.val wₛ g₁ := eq₁ ▸ hww₁
   -- 当前根图只经旧方块及逆图进入旧前驱；不假定它与原活动边直接复合。

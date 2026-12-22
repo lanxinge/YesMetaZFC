@@ -40,7 +40,6 @@ theoremₛ Tg_image_at_d.reply_pool_l
   obtain_dep ⟨rankX, source, _, _, _, _, hQW, loc, _, _, mx, my, ultra, critical, _, hκ',
     iU, iD, iu, _, reply⟩ := image
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (fun _ D _ hD _ => sc_v_power_l (ZF.modelsKP hZF) height rankX D hD)
   have hj := ultra.elementary_l hZF mx.1 my.1
   have yt := ultra.transitive_l hZF my.1
   have hβX := ZF.v_mem_l I hZF rank rankX below

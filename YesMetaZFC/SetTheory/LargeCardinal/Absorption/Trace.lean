@@ -80,14 +80,13 @@ theoremₛ ag_game_l {ω Q T} (hw : M.IsOmega ω) (X : M.Domain) (O : Cond_order
     ∃ D P A F R, Ag_game_d hZF ω X Q T D P A F R ∧
       ∀ E, M.mem E D ↔ Dense_set_d M Q T Q E := by
   obtain_dep ⟨D,dense⟩ := dense_family_l hZF Q T Q
-  letₛ P := ⟪X × Q⟫ using I with pair
-  letₛ A := ⟪P ∪ D⟫ with alphabet
+  letₛ A := ⟪(X × Q as P) ∪ D⟫ using I with alphabet
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I hZF hw A
   letₛ R := ⟪s ∈ F | ag_pos_sat_l(ω, X, Q, T, D, s)⟫ using I with legal
   have full : M.mem Q D := (dense Q).mpr
     ⟨fun _ hq => ⟨hq,fun eq => KP.mem_irrefl_d (ZF.modelsKP hZF) Q (eq ▸ hq)⟩,
       fun q hq nz => ⟨q,below_refl_l O hq nz,hq⟩⟩
-  exact_pack ⟨D,P,A,F,R,⟨fun E => (dense E).mp,full,pair,alphabet,space,legal⟩,dense⟩
+  exact_pack ⟨D,P,A,F,R,⟨fun E => (dense E).mp,full,hP,alphabet,space,legal⟩,dense⟩
 
 theoremₛ Ag_game_d.tree_l {ω X Q T D P A F R}
     (game : Ag_game_d hZF ω X Q T D P A F R) : Tree_d F R :=
@@ -145,8 +144,7 @@ theoremₛ ag_pos_image_l {ω X Q T D h} (hw : M.IsOmega ω) (rel : M.IsSetRelat
     obtain_dep ⟨q₀,hq₀,rfl⟩ := (full Q q).mp hq
     refine_pack ⟨x₀,q₀,hx₀,hq₀,pair.mpr xq,fun i E ni iE => ?_⟩
     have accepted := hit (j i) (j E) (succ.mp ni) ((entry i E h).mp iE)
-    exact ⟨mem_l.mp accepted.1,fun k a x p ik ka ap =>
-      (entry q₀ p T).mpr (accepted.2 (j k) (j a) (j x) (j p) (succ.mp ik) ((entry k a _).mp ka) (pair.mp ap))⟩
+    chaseₛ
 
 theoremₛ Ag_game_d.image_l {ω X Q T D P A F R}
     (game : Ag_game_d hM ω X Q T D P A F R) (hw) (hw' : N.IsOmega (j ω)) :
@@ -223,10 +221,7 @@ theoremₛ Ag_pos_d.append_l {ω X Q T D A n s t a}
   · have eq := hZF.1.eq_of_same_members k n eq
     subst k
     have eq := d.source.2.2.1.2 n v a kv d.last_value
-    subst v
-    refine ⟨fun even => ?_,move.2⟩
-    obtain_dep ⟨x,q,hx,hq,pair,h⟩ := move.1 even
-    exact_pack ⟨x,q,hx,hq,pair,hit (Or.inr rfl) h⟩
+    chaseₛ
 
 /-- 偶数回合命中前一稠密集；非首轮同时加强前一小条件。 -/
 theoremₛ Ag_game_d.first_move_l {ω X Q T D P A F R n s}
@@ -285,8 +280,7 @@ theoremₛ Ag_game_d.pruned_l ..
     · have full := game.full
       exact ⟨Q,(game.alphabet Q).mpr (Or.inr full),fun yes => (even yes).elim,fun _ => full⟩
   obtain_dep ⟨a,ha,first,second⟩ := move
-  obtain_dep ⟨t,ht,end'⟩ := game.extend_legal_l hZF hw hn fs hs ha ⟨first,second⟩
-  exact ⟨t,ht,a,end'⟩
+  balance via [game.extend_legal_l hZF hw hn fs hs ha ⟨first,second⟩]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -304,8 +298,7 @@ local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 private theoremₛ ag_odd_index_l {ω n} (hw : M.IsOmega ω)
     (hn : M.mem n ω) (odd : ¬ Gm_even_d I ω n) :
     ∃ k j, M.mem k ω ∧ M.IsOrdinalAddition I j k k ∧ M.SuccessorOf n j := by
-  obtain_dep ⟨j,_,succ,even⟩ := ag_odd_pred_l hZF hw hn odd
-  balance via [even]
+  balance via [ag_odd_pred_l hZF hw hn odd]
 
 private theoremₛ ag_odd_unique_l {ω n k j k' j'} (hw)
     (hk : M.mem k ω) (add : M.IsOrdinalAddition I j k k) (succ : M.SuccessorOf n j)
@@ -403,10 +396,7 @@ theoremₛ Ag_game_d.coordinates_l ..
     refine ⟨a, ?_, ⟨n,add,na⟩, ?_⟩
     · obtain_dep ⟨x,p,hx,hp,pair,_⟩ := (rules n a na).1 ⟨k,hk,add⟩
       exact (game.pair a).mpr ⟨x,hx,p,hp,pair⟩
-    · intro b hb
-      obtain_dep ⟨m,add',mb⟩ := hb
-      have eq := (unique n add).trans (unique m add').symm
-      exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 n a b na (eq.symm ▸ mb)
+    · chaseₛ
   obtain_dep ⟨x,q,fx,fq,coords⟩ := ZF.function_coords_l I hZF fg
     (fun a ha => ((game.pair a).mp ha).elim fun x h => h.2.elim fun p hp => ⟨x,p,h.1,hp.1,hp.2⟩)
   exact ⟨x,q,fn0_of_function_l (ZF.modelsKP hZF) fx,fn0_of_function_l (ZF.modelsKP hZF) fq,
@@ -423,10 +413,7 @@ theoremₛ Ag_game_d.coordinate_read_l {ω X Q T D P A F R f x q}
   obtain_dep ⟨n,add,_⟩ := ZF.ordinalAddition_existsUnique hZF I k (hw.members_areOrdinals (ZF.modelsKP hZF) k hk)
   obtain_dep ⟨a,_,na⟩ := ff.2.1 n (ZF.ordinalAddition_mem_omega hZF I hw hk hk add)
   obtain_dep ⟨y',p',_,_,pair,_⟩ := ((game.branch_rules_l hZF hw ff branch) n a na).1 ⟨k,hk,add⟩
-  have points := coords k n a y' p' hk add na pair
-  have ey := (fn0_function_l (ZF.modelsKP hZF) fx).1.2 k y' y points.1 ky
-  have ep := (fn0_function_l (ZF.modelsKP hZF) fq).1.2 k p' p points.2 kp
-  exact ⟨n,a,add,na,ey ▸ ep ▸ pair⟩
+  chaseₛ
 
 /-! ## 小条件列递降并命中指定枚举
 
@@ -464,16 +451,14 @@ theoremₛ Ag_game_d.chain_meets_l {e}
     (∀ k l p r, M.SuccessorOf l k → Rd_entry_d k p q → Rd_entry_d l r q → Entry_d M r p T) ∧
       ∀ E, M.mem E D → ∃ k p, Rd_entry_d k p q ∧ M.mem p E := by
   refine ⟨fun k l p r succ kp lr => ?_,?_⟩
-  · obtain_dep ⟨_,_,_,_,_,_,_,h⟩ := game.round_l hZF hw ff branch fx fq coords succ kp lr
-    exact h
+  · balance via [game.round_l hZF hw ff branch fx fq coords succ kp lr]
   · intro E hE
     obtain_dep ⟨k,hk,kE⟩ := onto E hE
     obtain_dep ⟨l,succ,hl⟩ := hw.1.2 k hk
     obtain_dep ⟨p,_,kp⟩ := fq.2.1 k hk
     obtain_dep ⟨r,_,lr⟩ := fq.2.1 l hl
     obtain_dep ⟨n,m,E',add,sn,mE',rE',_⟩ := game.round_l hZF hw ff branch fx fq coords succ kp lr
-    obtain_dep rfl := (fn0_function_l (ZF.modelsKP hZF) ef).1.2 k E' E (schedule k n m E' hk add sn mE') kE
-    exact ⟨l,r,lr,rE'⟩
+    chaseₛ
 
 end
 

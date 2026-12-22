@@ -72,10 +72,7 @@ theoremₛ nm_support_finite_limit_l {ω ℓ G A R E q C T} (hw : M.IsOmega ω)
   obtain_dep ⟨L,B,p,F,V,_,_,_,_,sys,_,_,_,_,order,tags,_,e,fe,tag,move,rel,_⟩ := di_union_l Z bounds directed quot.wf
   have stage i x : (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i J ∧ M.mem x i := by
     constructor
-    · rintro ⟨a,ai,ax⟩
-      obtain_dep ⟨j,hj,y,hy,ay⟩ := (tags a).mp (sys.index.bound_l ai).1
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ay (tag a i x ai ax)
-      exact ⟨hj,hy⟩
+    · chaseₛ
     · rintro ⟨hi,hx⟩
       obtain_dep ⟨a,ax⟩ := (I).total i x
       have ha := (tags a).mpr ⟨i,hi,x,hx,ax⟩
@@ -118,26 +115,17 @@ theoremₛ nm_stage_iso_l
     obtain_dep ⟨x, _, ax⟩ := inj.1.2.2 a ha
     obtain_dep ⟨b, bx⟩ := (same x).mp ⟨a, ax⟩
     refine ⟨b, ik.1.input_mem_of_pairMember bx, ⟨x, ax, bx⟩, ?_⟩
-    rintro c ⟨y, ay, cy⟩
-    exact ik.2 b c x bx ((inj.1.1.2 a x y ax ay).symm ▸ cy)
+    chaseₛ
   have table a b : Rd_entry_d a b i ↔ ∃ x, Rd_entry_d a x j ∧ Rd_entry_d b x k :=
     (tab a b).trans ⟨fun h => h.2,fun h =>
       ⟨inj.1.input_mem_of_pairMember h.choose_spec.1,h⟩⟩
   have bi : M.IsSetBijectionFromTo I i C' Y := ⟨⟨fi,fun a b y ay by₀ => by
-    obtain_dep ⟨u,au,yu⟩ := (table a y).mp ay
-    obtain_dep ⟨v,bv,yv⟩ := (table b y).mp by₀
-    exact inj.2 a b u au ((ik.1.1.2 y u v yu yv).symm ▸ bv)⟩,fun b hb => by
-    obtain_dep ⟨x,_,bx⟩ := ik.1.2.2 b hb
-    obtain_dep ⟨a,ax⟩ := (same x).mpr ⟨b,bx⟩
-    exact ⟨a,inj.1.input_mem_of_pairMember ax,(table a b).mpr ⟨x,ax,bx⟩⟩⟩
+    chaseₛ⟩,fun b hb => by
+    chaseₛ⟩
   have elem := smap_of_iso_l I Z hw model stage.1 bi (fun a b x y ax by₀ => by
-    obtain_dep ⟨u,au,xu⟩ := (table a x).mp ax
-    obtain_dep ⟨v,bv,yv⟩ := (table b y).mp by₀
-    exact (atoms a b u v au bv).trans (rel x y u v xu yv).symm)
+    chaseₛ)
   refine ⟨i,bi,elem,fun a b x ab bx => ?_⟩
-  obtain_dep ⟨y,ay,by₀⟩ := (table a b).mp ab
-  have eq := ik.1.1.2 b y x by₀ ((proj b x).mpr ⟨fi.output_mem_of_pairMember ab,bx⟩)
-  exact eq ▸ ay
+  chaseₛ
 
 /-- 定向图的实际分量与给定支撑上的有限幂约化幂同构。
 用两张图在原商中的同一像确定这张同构。 -/
@@ -171,8 +159,7 @@ theoremₛ nm_support_stage_model_l
   obtainₛ g, fg, _ := ⟪D ↦ b⟫ using I via hb
   obtain_dep ⟨c',p',C',T',model⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨g,(ff g).mpr fg⟩ R
-  obtain_dep ⟨j,inj,chart,atoms,range⟩ := nm_component_embedding_l Z hw hκ wκ hℓ measure space funs
-    hn fb inc aℓ full pow hb ff model terms edge diag eqv source.2 quot
+  obtain_dep ⟨j,inj,chart,atoms,range⟩ := fillₛ nm_component_embedding_l via [source.2]
   obtain_dep ⟨i,bi,elem,move⟩ := nm_stage_iso_l Z hw sys lim stage model.code inj atoms
     (fun x => (range x).trans ((exists_congr fun _ => and_comm).trans ((read x).symm.trans
       ((and_iff_right hH).symm.trans (row H x).symm))))
@@ -196,8 +183,7 @@ theoremₛ nm_component_cone_l
   obtain_dep ⟨J,L,B,p,F,V,e,⟨sys,lim,carriers,_,row,_,_⟩,elm⟩ := finite
   obtain_dep ⟨H,read⟩ := nm_support_subset_l Z quot (s := A)
   obtain_dep ⟨b,hb⟩ := source.1.2.1
-  obtain_dep ⟨j,inj,chart,atoms,range⟩ := nm_component_embedding_l Z hw hκ wκ hℓ measure space funs
-    hn bf inc aℓ full pow hb ff model terms edge diag eqv source.2 quot
+  obtain_dep ⟨j,inj,chart,atoms,range⟩ := fillₛ nm_component_embedding_l via [source.2]
   obtainₛ v, iv := ⟪invₛ(f)⟫ via bf
   have hH := (carriers H).mpr ⟨A,⟨n,hn,v,iv.1⟩,aℓ,read⟩
   have same x := (range x).trans ((exists_congr fun _ => and_comm).trans (read x).symm)
@@ -210,9 +196,7 @@ theoremₛ nm_component_cone_l
   obtain_dep ⟨k,ek,table⟩ := di_elementary_limit_l Z hw sys lim elm stage target
   obtain_dep ⟨l,el,comp⟩ := smap_comp_l I Z ei ek
   have eq : l = j := (fn0_of_function_l kp el.1.1).ext_l Z.1 (fn0_of_function_l kp inj.1) (fun a ha => by
-    obtain_dep ⟨x,_,ax⟩ := el.1.1.2.2 a ha
-    obtain_dep ⟨_,b,ab,bx⟩ := (comp a x).mp ax
-    exact ⟨x,ax,move a b x ab ((table b x).mp bx).2⟩)
+    chaseₛ)
   exact ⟨j,eq ▸ el,chart,range⟩
 
 /-- 同一有限支撑定向图上的原过渡是完整初等的。
@@ -270,10 +254,7 @@ theoremₛ nm_support_finite_elementary_l (hZFC : M.Models ZFC)
       obtain_dep ⟨hx,b,xb,by₀⟩ := (cf x y).mp xy
       obtain_dep ⟨_,a,xa,ab⟩ := (cw x b).mp xb
       have hy := ef.1.1.output_mem_of_pairMember xy
-      obtain_dep ⟨z,_,xz⟩ := lim.projection.2.1 x ((stage₀.2.1 x).mp hx).1
-      obtain_dep ⟨r,_,yr⟩ := lim.projection.2.1 y ((stage₁.2.1 y).mp hy).1
-      have eq := cu a b z r ab (ck a x z ((inv x a).mp xa) xz) (ck' b y r by₀ yr)
-      exact ⟨hx,hy,(move x y H₀ H₁ z r ((stage₀.2.1 x).mp hx).2 ((stage₁.2.1 y).mp hy).2 xz yr).mpr ⟨le,eq⟩⟩
+      chaseₛ [lim.projection.2, stage₀.2, stage₁.2]
     refine ⟨f,ef,fun x y => ⟨forward,fun ⟨hx,hy,xy⟩ => ?_⟩⟩
     obtain_dep ⟨z,hz,xz⟩ := ef.1.1.2.2 x hx
     exact sys.unique x z y H₁ ((stage₁.2.1 z).mp hz).2 ((stage₁.2.1 y).mp hy).2 (forward xz).2.2 xy ▸ xz

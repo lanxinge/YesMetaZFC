@@ -74,8 +74,7 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
       ((Formula.satisfies_isOmega_iff ρ .newest).mpr (rt_omega_l trans nx hZF.1 ω hw)))
   obtain_dep ⟨ν,B₀,_,_,low,p,s,z,H,x,f,_,_,_,_,_,ρ₀,γ,T₁,Q,G,E₀,b,_,_,_,_,_,_,_,r,η,
       factor,commute,countN,theory,_,height,e,elem,values,fixed,product',name',fa',generic',same⟩ :=
-    ag_height_preserve_l hZFC hw certificate source trans count rank target embed hwN woodin rankδ small
-      fa product name generic hβ countβ
+    (fillₛ ag_height_preserve_l via [])
   let N' := smdl_structure_l I (R := r.W) r.target.1.2.1
   have eqω : (e ω).val = ω.val := fixed ω (((source.2 ω.val B₀.val).mp (low ω (List.mem_cons.mpr (Or.inl rfl)))).2.2)
   have hw' : M.IsOmega (e ω).val := eqω.symm ▸ hw
@@ -87,9 +86,7 @@ theoremₛ ag_height_det_l {φ : Formula 1 4} (hc : φ.FreeClosed)
     (fun _ y edge => naturals y (real.bound_l edge).2)
   have eqa : (e a₀).val = a₀.val := r.map.1.1.1.2 _ _ _ (values a₀) aa
   -- 返回方块识别第一大基数的真实像；无需把可数源中的 κ₀ 当作背景不可数基数。
-  obtain_dep ⟨t,kt,tk⟩ := (commute.2 κ₀.val K).mp image
-  have eqt := r.map.1.1.1.2 _ _ _ kt (values κ₀)
-  have image' : Rd_entry_d (e κ₀).val K η := eqt ▸ tk
+  have image' : Rd_entry_d (e κ₀).val K η := by chaseₛ [r.map]
   have binary' : Bc_binary_d (e ω) (e a₀) := by
     transferₛ from binary via elem using [native.1, r.native.1] reading bc_binary_sat_l
   have empty' : ∀ a, ¬ N'.mem a (e o) := by

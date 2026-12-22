@@ -77,7 +77,6 @@ theoremₛ tg_answer_control_l .. (ρ : Env M d) (p) (X F L G J σ R : Term d)
     tg_answer_fields_sat_l hZF, Formula.satisfies_exists_iff, Formula.satisfies_conj_iff,
     fseq_end_sat_l I hZF.1, Formula.satisfies_mem_iff, Formula.satisfies_isSuccessor_iff,
     tg_event_sat_l I hZF.1, Definitional.Term.eval_weaken]
-  intro i hi n hn h hh v fn div answer
   balance [rules.answer_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -239,9 +238,7 @@ theoremₛ Tg_setup_d.reset_input_l {p} {X n h a ℓ κ u}
       b, program, z, κ₀, p.e, p.e, p.e, g₀, g₁, g₂, g₃, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6].get i
   have slots : (Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
       (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6))))))) = σ := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have valid : Formula.satisfies (⟨v', fun _ => p.ω⟩ : Env M 38) tg_seed0_m := by
     simp only [tg_seed0_m, tg_seed_sat_l hZFC, Tg_seed_native_d]
     obtain_dep ⟨hδν, Y₀, rank₀, hS⟩ := setup.low.read_l hZF setup.limit.1
@@ -249,8 +246,7 @@ theoremₛ Tg_setup_d.reset_input_l {p} {X n h a ℓ κ u}
       woodin, setup.low, root, hk, hl, hN, height, rank, model, type, language, drop, elastic,
       first, last, set, node, slots.symm ▸ prog, hk, ⟨v_ordinal_l I rank₀, hδν, Y₀, rank₀, hS⟩, ft⟩
   refine_pack ⟨v', valid, ?_, rfl, rfl, rfl, rfl, rfl, data, ee, slots.symm ▸ pdata, ?_⟩
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
+  · rowₛ
   · intro zero
     rcases growth with ⟨_, hA⟩ | ⟨j, _, _, _, _, _, succ, _⟩
     · exact hA
@@ -299,8 +295,7 @@ noncomputable def tg_reset_result_m {d} (ω e δ S ν E P a n A : Term d) : Form
     (ha : a.freeSupport = []) (hn : n.freeSupport = [])
     (hA : A.freeSupport = []) : (tg_reset_result_m ω e δ S ν E P a n A).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_reset_result0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, he, hd, hS, hν, hE, hP, ha, hn, hA, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ Tg_setup_d.reset_result_l (hZFC : M.Models ZFC) {p} {X n h a ℓ κ u}
     (setup : Tg_setup_d hZFC p X) (woodin : Woodin_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) p.δ)
@@ -527,8 +522,7 @@ noncomputable def tg_control_params_l : Tg_params_d (Term 19) := ⟨.bound 0, .b
 
 theoremₛ tg_control_prefix_l :
     (fun i : Fin 12 => (Term.bound (i.castAdd 7) : Term 19)) = tg_control_params_l.values_l := by
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))))))))))) i
+  rowₛ
 
 noncomputable def tg_control0_m : Formula 1 19 := tg_control_fields_m Term.bound
 
@@ -624,17 +618,11 @@ theoremₛ tg_control_query_l (ρ : Env M 19) (ε : Env M 5)
   obtain_dep ⟨x, c, key, entry, l, n, B, U, D, r, m, b, h, q, a, v, hl, hn, row, codes, tail, language, _, _, base⟩ := packet
   refine_pack ⟨B, U, D, r, m, b, h, q, l, n, ⟨x, c, a, v, key, entry, row, codes, tail⟩, hl, hn, ?_, ?_⟩
   · apply (Formula.closed_env_l tg_reply_language0_m tg_reply_language0_closed_l (ρ := _) (η := _) ?_).mp language
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
+    rowₛ
   · apply (tg_query_row_iff_l _).mpr
     refine ⟨?_, hl, hn⟩
     apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l (ρ := _) (η := _) ?_).mp base
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
+    rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -772,10 +760,7 @@ theoremₛ tg_issued_start_l (I : kpair_convention_l.Interpretation M) (hE : Ext
     fseq_end_sat_l I hE, tg_aux_fields_m, Formula.satisfies_bind]
   refine ⟨ρ.bound 1, endt, ?_⟩
   apply (Formula.closed_env_l tg_aux0_m tg_aux0_closed_l (ρ := _) (η := _) ?_).mp aux
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))))))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -817,9 +802,7 @@ theoremₛ tg_control_start_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_c
     a, ρ.bound 1, ρ.bound 6].get i, ρ.free⟩
   have prepared : Formula.satisfies ε tg_reset_result0_m := by
     apply (Formula.closed_env_l tg_reset_result0_m tg_reset_result0_closed_l (ρ := _) (η := ε) ?_).mp prepared
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))) i
+    rowₛ
   obtain_dep ⟨v, body⟩ := (rt_exists_sat_l (n := 38) ε tg_reset_body0_m).mp prepared
   obtain_dep ⟨seed, links⟩ := (Formula.satisfies_conj_iff ..).mp body
   have seed : Formula.satisfies (⟨v, ρ.free⟩ : Env M 38) tg_seed0_m :=
@@ -835,10 +818,7 @@ theoremₛ tg_control_start_l (ρ : Env M 19) (valid : Formula.satisfies ρ tg_c
     ℓ, tg_issued_start_l I hE ρ ⟨v, ρ.free⟩ a h ℓ j control hj fn next clock event endt ?_ seed hw he hd hk ht move elastic program⟩
   simp only [tg_aux_fields_m, Formula.satisfies_bind] at aux
   apply (Formula.closed_env_l tg_aux0_m tg_aux0_closed_l (ρ := _) (η := _) ?_).mp aux
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))))))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -975,10 +955,7 @@ theoremₛ tg_position_issue_l (ρ : Env M 22) (valid : Formula.satisfies ρ (tg
   refine ⟨ρ.bound 20, endt, ?_⟩
   simp only [tg_aux_fields_m, Formula.satisfies_bind] at original
   apply (Formula.closed_env_l tg_aux0_m tg_aux0_closed_l (ρ := _) (η := _) ?_).mp original
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -1059,8 +1036,7 @@ theoremₛ tg_position_next_l (ρ valid)
     have e₂₀ : (tg_position_env_d χ n t j).bound 20 = t := right 1
     refine_pack ⟨θ, fun i => (head i).trans (left i), num.trans e₁₉, valid, e₂₀ ▸ e₁₇ ▸ value, ?_⟩
     apply (Formula.closed_env_l _ (by simp -implicitDefEqProofs) (ρ := _) (η := _) ?_).mp hist
-    funext i
-    exact Fin.cases e₀ (Fin.cases rfl (Fin.cases e₂₀ (Fin.cases rfl (fun a => Fin.elim0 a)))) i
+    rowₛ
   by_cases even : Gm_even_d I (ρ.bound 0) (ρ.bound 19)
   · obtain_dep ⟨t, j, n, endt, hj, hn, _, succ, fn, position, clock, _⟩ := step.1 even x hx
     have next := tg_position_build_l I hE 0 χ n t j state.control hn hj fn position clock

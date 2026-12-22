@@ -42,8 +42,7 @@ theoremₛ rq_forcing_family_l {ω P Q F W U A τ κ}
   let J := kp_pair_l KE
   obtain_dep ⟨L,i,θ,C,D,Λ,Q',F',seq,index,budget,chart,_,pair',words',complements⟩ :=
     rq_measured_complements_l Z CM hw small pow size oκ τκ wκ pool
-  obtain_dep ⟨U',pool',count,all⟩ := rq_forcing_complements_l CM O gen gb ei ef ec hw oκ wκ μκ prod pow' size'
-    seq index small pool chart budget pair' words'
+  obtain_dep ⟨U',pool',count,all⟩ := fillₛ rq_forcing_complements_l via []
   have hw' := image_omega_kp_l e ei ef Z KE hw
   have truth (T : M.Domain) (tW : M.mem T W) x (hx : Fn0_d ω ω x) :
       Tp_projection_d I ω ω Q F T x ↔ Td_measured_projection_d ω P Q T U x :=

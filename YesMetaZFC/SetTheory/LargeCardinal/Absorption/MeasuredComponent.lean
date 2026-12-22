@@ -38,8 +38,7 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
   obtain_dep ⟨en,es⟩ := smdl_unique_l I mn₀.1 mn.1
   subst X₀ R₀ N₀ S₀
   intro n a D U hn ha hD hU B B' sub BB
-  obtain_dep ⟨a₁,r,ha₁,cover⟩ := ep_support_cover_l Z source.omega system hn ha
-  obtain_dep ⟨m,l,_,hm,hr,h₁,hcomp⟩ := cover
+  obtain_dep ⟨a₁, r, ha₁, m, l, _, hm, hr, h₁, hcomp⟩ := ep_support_cover_l Z source.omega system hn ha
   have em := hcomp.1.domain_eq_l Z.1 ha
   subst m
   obtain_dep ⟨D₁,_,ds⟩ := source.space_l Z hm
@@ -70,9 +69,8 @@ theoremₛ It_ultra_d.seed_measure_l {ω κ K L X R F c d j N S}
     · rintro ⟨B₀,hB₀,rel⟩
       refine ultra₁.upward B₀ Z₀ hB₀ ?_ (fun s hs => ((pull s).mp hs).1 |> (ds s).mpr) ?_
       · let φ : UnarySchema 2 := { code := closedₛ nm_seed_pull_m (.bound 1) (.bound 2) .newest }
-        let ρ : Env M 2 := ⟨Fin.cases B (fun _ => g),fun _ => B⟩
         obtain_dep ⟨Z₁,hZ₁,tr₀⟩ := sc_separate_source_l I Z source.omega source.transitive mx source.theory φ
-          (deltaₛ nm_seed_pull_delta_l ..) ρ (Fin.cases hB (fun _ => hg)) (source.space_mem_l Z hm ds)
+          (deltaₛ nm_seed_pull_delta_l ..) envₛ[B, g] (Fin.cases hB (fun _ => hg)) (source.space_mem_l Z hm ds)
         have tr s : M.mem s Z₁ ↔ M.mem s D₁ ∧ Nm_seed_pull_d B g s :=
           (tr₀ s).trans (and_congr_right fun _ => readₛ nm_seed_pull_sat_l Z.1 ..)
         have eq := Z.1.eq_of_same_members Z₀ Z₁ fun s => (pull s).trans
@@ -194,8 +192,7 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
   have aA : M.mem a A := (as a).mpr (.inl rfl)
   have aV := (hv A).mpr ⟨(hQ A).mpr ⟨aY',fun s hs => ((as s).mp hs).elim (fun h => h ▸ ha) (fun h => h ▸ ha)⟩,aA⟩
   have value {f B x} (fr : Rd_entry_d f B r) (ax : Rd_entry_d a x f) : Rd_entry_d x B i := by
-    have hfun := mod.map.functions f (mod.map.projection.input_mem_of_pairMember fr)
-    have hx := (hfun.bound_l ax).2
+    have hx : M.mem x Y := by chaseₛ [mod.map]
     obtain_dep ⟨g,hg,gx⟩ := constant x hx
     obtain_dep ⟨B',_,gr⟩ := mod.map.projection.2.2 g hg
     have eq := (rp_kernel_l I Z.1 v.base mod.map fr gr).mpr ⟨A,aV,fun s hs => by
@@ -205,8 +202,7 @@ theoremₛ ep_seed_component_l {ω c d X R Y S π D D' a P U G b p C T}
     exact (ci x B).mpr ⟨hx,g,hg,gx,eq.symm ▸ gr⟩
   have onto B (hB : M.mem B E) : ∃ x, M.mem x Y ∧ Rd_entry_d x B i := by
     obtain_dep ⟨f,fr⟩ := (mod.map.range B).mp hB
-    obtain_dep ⟨x,hx,ax⟩ := (mod.map.functions f (mod.map.projection.input_mem_of_pairMember fr)).2.1 a ha
-    exact ⟨x,hx,value fr ax⟩
+    chaseₛ [mod.map]
   obtain_dep ⟨k,bj,inv⟩ := ZF.exists_inverseBijectionWithPairs Z I ⟨ei.1,onto⟩
   have ek : Smap_d I ω z d E Y k := smap_of_iso_l I Z hw mod.code my.1 bj
     (fun x y a b xa yb => (ei.relation_l I Z hw my.1 mod.code ((inv x a).mp xa) ((inv y b).mp yb)).symm)

@@ -96,8 +96,7 @@ theoremₛ It_branch_d.host_successor_sequence_l
   intro k
   have hn := internal_num_spec_l (M := M) (hKP := ZF.modelsKP hZF) k
   have hnk := num_mem_l hZF.1 hw hn
-  have hs := ext_eval_spec_l fn
-    (internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k) hnk
+  haveₛ hs := ext_eval_spec_l via []
   exact ⟨hs.1, ⟨internal_num_l (M := M) (hKP := ZF.modelsKP hZF) k, hn, hs.2⟩⟩
 
 /-! ## 内部 ω 的外部可数枚举
@@ -227,8 +226,7 @@ theoremₛ It_cone_d.owner_code_front_of_internal_countable_l
           It_owner_code_d P Ec Q y
             ((codeCount.enum
               (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l m).1).1) e n := by
-  let codeCount := Bk_countable.of_internal_countable_l
-    hZF0 hω wf count nonempty
+  let codeCount := fillₛ Bk_countable.of_internal_countable_l via []
   exact ⟨codeCount, It_cone_d.owner_code_front_auto_l hZF0 diagram inside en cone transitive hA branch codeCount⟩
 
 /-! ## 外部单调共尾分支序列

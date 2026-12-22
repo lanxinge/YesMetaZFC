@@ -116,9 +116,8 @@ theoremₛ ep_raw_map_l {ω c X R c' Y S j₀ κ L N F Γ cΓ RΓ k D E u v P Q 
     read s w x y hsw ((hv.2 s x).mp hsx).2 ((hu.2 w y).mp hwy).2
   have push := ec_raw_push_l hZF hω mx.1 theory model hj ext d e ⟨p, hp⟩ fp fu fv ft dv comm
     hP hQ inside us vs coherent hm hn hr hb hra haU hbV hD hE ts
-  obtain_dep ⟨H, j, hH, spec, embed, lift⟩ := rc_projection_embedding_l hZFC hω
-    (rf_ext_mem_l I hZF.1 hX mx) mx.1 theory model hj
-    d e ⟨p, hp⟩ (collect model.2.1 d μ₀ f₀ small₀) (collect model.2.1 e μ₁ f₁ small₁) fp fu fv du dv comm hP hQ hU hV push hG₀ hG₁ model₀ model₁
+  obtain_dep ⟨H, j, hH, spec, embed, lift⟩ := fillₛ rc_projection_embedding_l via
+    [rf_ext_mem_l I hZF.1 hX mx, mx.1, collect model.2.1 d μ₀ f₀ small₀, collect model.2.1 e μ₁ f₁ small₁]
   have pull f g (hfg : Rd_entry_d f g H) : Ep_pull_d κ Y m n r f g :=
     ep_pull_of_comp_l hD hE ft (model₀.map.functions f (hH.input_mem_of_pairMember hfg)) ts ((spec f g).mp hfg).2.2
   have any B C (hBC : Rd_entry_d B C j) f (hf : M.mem f B) : ∃ g, M.mem g C ∧ Ep_pull_d κ Y m n r f g := by

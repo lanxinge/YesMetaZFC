@@ -30,8 +30,7 @@ theoremₛ Smap_d.tree_space_l {ω c X R d N W j w A F S A' F' S'}
   have tree : Rr_truth_d I N W (tree_m (.bound 1) .newest)
       (Fin.cases S' (fun _ : Fin 1 => F')) := closed.map_l I hZF hw source target.1 map
     (by simp -implicitDefEqProofs) (Fin.cases iS (fun _ => iF))
-  let ρ : Env M 2 := ⟨Fin.cases S' (fun _ => F'),fun _ => S'⟩
-  exact ⟨finite,(tree_sat_l ρ (.bound 1) .newest).mp
+  exact ⟨finite,(tree_sat_l envₛ[S', F'] (.bound 1) .newest).mp
     ((rr_truth_mem_l I nt target (tree_m (.bound 1) .newest)
       (.conj (.atom ..) (.forallMem _ (.forallMem _ (.imp (.atom ..) (.mem ..)))))
       (Fin.cases S' (fun _ : Fin 1 => F'))).mp tree).2⟩

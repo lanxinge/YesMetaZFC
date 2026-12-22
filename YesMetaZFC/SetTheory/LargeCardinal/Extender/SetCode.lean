@@ -84,14 +84,12 @@ theoremₛ Ea_subset_d.function_l {ω κ K X R K' Y S n D f}
       exact .conj (.mem _ _) (.existsMem _ (.conj (.atom _ _ _) (rd_entry0_delta_l ..)))) ρ
     (Fin.cases hAY (Fin.cases (target.transitive ω target.omega_mem n hn) (fun _ => target.cardinal_mem)))
     (target.space_mem_l hZF hn hD) target.cardinal_mem (fun t ht => by
-      obtain_dep ⟨x, hx, htx⟩ := hf.2.1 t ht
-      exact ⟨x, hx, (sat t x).mpr ((read t x).mp htx).2⟩)
+      chaseₛ)
   have entry t x (htx : Rd_entry_d t x g) : Rd_entry_d t x f :=
     (read t x).mpr ⟨(hg.bound_l htx).1, (sat t x).mp (select t x htx)⟩
   have eq : g = f := (fn0_function_l (ZF.modelsKP hZF) hg).1.1.eq_of_pairMember_iff hZF.1
     (fn0_function_l (ZF.modelsKP hZF) hf).1.1 fun t x => ⟨entry t x, fun htx => by
-      obtain_dep ⟨y, _, hty⟩ := hg.2.1 t (hf.bound_l htx).1
-      exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 t y x (entry t y hty) htx ▸ hty⟩
+      chaseₛ⟩
   exact eq ▸ hgY
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -132,8 +130,7 @@ theoremₛ ep_tuple_l (hZF : M.Models ZF) {ω κ n m} (hω : M.IsOmega ω)
       (qread i i).mpr ⟨hi, rfl⟩, ((head.2 i x).mp hix).2, hix⟩
   · obtain_dep ⟨x, hx, hix⟩ := ht.2.1 i hi
     obtain_dep ⟨_, j, hj, hju⟩ := (tail.2 i x).mp hix
-    exact_pack ⟨j, (ZF.ordinalAddition_mem_iff hZF I mo hl).mpr (Or.inr ⟨i, hi, hj⟩), x, hx,
-      (rread i j).mpr ⟨hi, hj⟩, hju, hix⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -247,9 +244,7 @@ theoremₛ Ea_subset_d.set_function_l (hZF) {ω κ K X R K' Y S n m D E f}
     exact hZF.1.eq_of_same_members B C fun x => ⟨fun hx => (decode t C htC x).mpr ((spec x (sub x hx)).mp hx),
       fun hx => (spec x (bound t C htC x hx)).mpr ((decode t C htC x).mp hx)⟩
   have eq : g = f := hg.ext_l hZF.1 hf fun t ht => by
-    obtain_dep ⟨B, _, htB⟩ := hg.2.1 t ht
-    obtain_dep ⟨C, _, htC⟩ := hf.2.1 t ht
-    exact ⟨B, htB, (same t B C htB htC).symm ▸ htC⟩
+    chaseₛ
   exact eq ▸ hgY
 
 end YesMetaZFC.SetTheory.LargeCardinal

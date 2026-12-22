@@ -166,8 +166,7 @@ theoremₛ ex_product_at_sat_l (hE : Extensional M) {d} (ρ : Env M d) (κ m n l
       Cp0_d (m.eval ρ) (l.eval ρ) (κ.eval ρ) (q.eval ρ) (s.eval ρ) a ∧
       Cp0_d (n.eval ρ) (l.eval ρ) (κ.eval ρ) (r.eval ρ) (s.eval ρ) b := by
   rw [ex_product_at_read_l hE, Ex_product_at_d]
-  exact exists_congr fun a => ⟨fun ⟨ha, b, hb, hq, hr⟩ => ⟨b, ha, hb, hq, hr⟩,
-    fun ⟨b, ha, hb, hq, hr⟩ => ⟨ha, b, hb, hq, hr⟩⟩
+  balance via []
 
 theoremₛ ex_product_exists_l (hZF : M.Models ZF) (κ m n l q r A B : M.Domain) :
     ∃ C, Ex_product_d κ m n l q r A B C := by
@@ -217,7 +216,6 @@ theoremₛ ex_product_l (hZF) {ω κ L F S m n l q r A B C A' B' C'}
     obtain_dep ⟨a, ha⟩ := cp0_exists_l (ZF.modelsKP hZF) hq hf
     obtain_dep ⟨b, hb⟩ := cp0_exists_l (ZF.modelsKP hZF) hr hf
     balance via [(point c hf a b ha hb).mp hc]
-  · rintro ⟨hf, a, b, haA, hbB, ha, hb⟩
-    exact (point c hf a b ha hb).mpr ⟨haA, hbB⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

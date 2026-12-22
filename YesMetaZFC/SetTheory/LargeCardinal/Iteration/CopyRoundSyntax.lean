@@ -76,8 +76,7 @@ theoremₛ Ic_history_d.height_unique_l {ω T Q G E L m H S Q' G' n N R σ i l l
   obtain_dep ⟨R₀, RA, _, a₀, _, _, mx₀, ma, _, _, _, _, _, _, map⟩ := row
   have eq := (smdl_unique_l I mx₀ mx).2
   subst R₀
-  obtain_dep ⟨_, _, _, own⟩ := hist.row_l hZF an
-  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, smap⟩ := own
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, smap⟩ := hist.row_l hZF an
   exact (h.height_unique_l hZF g hω mx ma map smap.1).2.1
 
 /-- 端点集是内部有限行集的部分函数像。 -/

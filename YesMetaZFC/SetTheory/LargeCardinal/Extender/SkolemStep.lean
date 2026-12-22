@@ -222,8 +222,7 @@ theoremₛ ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ}
   have hωA := rank.subset_mem_l source.transitive hA hκA source.omega_mem source.below
   have hωα := rank.ordinal_height_l hZF source.transitive hA (source.omega.isOrdinal (ZF.modelsKP hZF)) hωA
   have bound := regular ω hωα
-  have hl := sc_omega_bound_limit_l hZF source.omega source.transitive hb source.theory source.omega_mem hα
-    (cert A hA).1 hne bound
+  haveₛ hl := sc_omega_bound_limit_l via [source.omega, source.transitive, source.theory, source.omega_mem, (cert A hA).1]
   have ba := branches.rank_l source.transitive hA rank hl hωA
   have ha := hierarchy.rank_l hZF source.transitive hA rank hl
   have sa := source.skolem_rank_l hZF small hA rank hl hωA
@@ -235,8 +234,7 @@ theoremₛ ep_skolem_rank_step_l {ω κ K Z W L Y V α a c D Q A R T τ ι σ}
   obtain ⟨hjA, hηA⟩ := sc_countable_function_rank_l hZF source.omega source.transitive hb source.theory
     source.omega_mem hα hne hA rank bound (hAt ω hωA) hDt hjZ hηZ (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) hη
   obtain_dep ⟨C, e, S, q, k, ξ, hCY, hCZ, hCt, model, hωC, back, hTC, hκC, hDC, hk, hξ, elem, hi, fixed⟩ :=
-    ep_skolem_adjust_l hZF source target small subsets level hA hAt
-      hn hTA hκA hjA hηA hDt hj hη
+    (fillₛ ep_skolem_adjust_l via [])
   obtain_dep ⟨L', next⟩ := cut.pull_l hZF hCt hωC model hn back hκC hκ source.below
   exact_pack ⟨C, e, S, q, k, ξ, L', hCY, hCZ, hCt, model, hωC, back, next,
     ba.pull_l hZF source.omega hCt hAt hωC model hn back,

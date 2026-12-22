@@ -95,8 +95,7 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
     subst i
     exact_pack ⟨s,X,h,st,xx,ff,law⟩
   refine ⟨V,A,fn0_of_function_l kp fn,fun t f n m tf ft suc => ?_,?_⟩
-  · obtain_dep ⟨s,X,_,_,xx,ff,_⟩ := read tf ft suc
-    exact ⟨X,xx,ff⟩
+  · balance via [read tf ft suc]
   · intro t t' f g n m l k V' tf tg ft ft' s s' mV tt nm
     obtain_dep ⟨p,X,fp,pt,xx,ff,fl⟩ := read tf ft s
     obtain_dep ⟨q,W,fq,qt,ww,fg,gl⟩ := read tg ft' s'
@@ -119,8 +118,7 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
     have qk := tree.2 t' tk' q ((words q).mpr ⟨m,mw,qf⟩) qt
     obtain_dep ⟨d,Y',yy,filter,proper⟩ := pool V' (tj.output_mem_of_pairMember mV)
     have cand := ((nodes t').mp tk').2
-    obtain_dep ⟨E,sec⟩ := cand.1 m V' mV
-    obtain_dep ⟨U₀,Y₀,a,mu,eu,yy₀,fa,ax,law⟩ := sec
+    obtain_dep ⟨E, U₀, Y₀, a, mu, eu, yy₀, fa, ax, law⟩ := cand.1 m V' mV
     have e := tj.1.2 m U₀ V' mu mV
     subst U₀
     obtain_dep ⟨v,ve⟩ := proper E eu
@@ -129,8 +127,7 @@ theoremₛ rq_common_reps_l (CM : M.Models ZFC) {ω P Q T x U_t L K K₀ C F B C
     subst d
     have e := Z.1.eq_of_same_members Y' W fun v => (yy v).trans (ww v).symm
     subst Y'
-    obtain_dep ⟨D,dV,dom⟩ := c.prefix_large_l Z CM hw words tree cand tk' jw
-      (fn0_of_function_l kp tj) s' mV ww filter
+    obtain_dep ⟨D,dV,dom⟩ := fillₛ c.prefix_large_l via [fn0_of_function_l kp tj]
     refine ⟨D,dV,fun v vd => ?_⟩
     obtain_dep ⟨vw,hit⟩ := (dom v).mp vd
     have fv := (ww v).mp vw

@@ -652,9 +652,7 @@ theoremₛ td_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
     loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hE,hu,pool,?_⟩
   refine Eq.mp ?_ reply
   congr 1
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -922,9 +920,7 @@ theoremₛ td_round_native_l (hKP : M.Models KP) (ρ : Env M 62) (valid : Formul
     (td_image_sat_l hKP ..).mp image
   have slots : (fun i : Fin 7 => ρ.bound ⟨19 + (Fin.natAdd 36 i).val, by omega⟩) =
       (fun i => ρ.bound ⟨55+i.val,by omega⟩) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   simp only [Term.eval_bound] at rest
   refine_pack ⟨omega,regular.isLimitOrdinal,limit,growth,above,L,W,X,K,R,F,c,d,Y,T,j,κ',U',E',u',
     rank,source,hL,hκ,hτ,rankW,hDW,?_⟩
@@ -963,8 +959,7 @@ theoremₛ td_round_native_scope_l (hZF : M.Models ZF) {α B}
   simp only [td_witness0_m,td_round_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at answer
   obtain_dep ⟨_,_,_,_,_,_,_,reply,_,_,_,_,_,_,_,_,_,_,_,_,hb,hz,h₀,h₁,h₂,h₃,h₄,h₅,h₆,_⟩ := answer
   have reply := (tt_realized_sat_l I (ZF.modelsKP hZF) ..).mp reply
-  exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂
-    (Fin.cases h₃ (Fin.cases h₄ (Fin.cases h₅ (Fin.cases h₆ (fun i => Fin.elim0 i)))))))⟩
+  exact_pack ⟨hU,hE,hu,hq,reply.finite,hb,hz,Fin.cases h₀ (by rowₛ)⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

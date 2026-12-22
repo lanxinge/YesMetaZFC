@@ -416,8 +416,7 @@ theoremₛ Ag_branch_d.product_generic_l {Ω c X R z Q G b f H : M.Domain} (hw :
     constructor
     · rintro ⟨hp,q,a,pair,hq,a',ha',eq⟩
       exact_pack ⟨hp,q,a,pair,hq,ei eq ▸ ha'⟩
-    · rintro ⟨hp,q,a,pair,hq,ha⟩
-      exact_pack ⟨hp,q,a,pair,hq,a,ha,rfl⟩
+    · balance via []
   exact_pack ⟨e,ei,ef,checks,cover,t,K,tail,generic,same ▸ prod⟩
 
 /-! ## 同一偶数回合的积条件共尾且保留指定旧函数值
@@ -705,8 +704,7 @@ theoremₛ Ag_branch_d.function_value_l {Ω c X R z Q G b f x H qs : M.Domain} (
       Entry_d M k.val a.val x ∧ Entry_d D ((u ∘ j) k) ((u ∘ j) a) (u y) := by
     obtain_dep ⟨a,ka,ka'⟩ := rows k hk
     exact ⟨a,ka,(image_entry_iff_l u ui uf (KP.exists_pair (ZF.modelsKP hF)) hD.1 (j k) (j a) y).mp ka'⟩
-  obtain_dep ⟨read',_,unique'⟩ := function_read_l (ZF.modelsKP hZF) (ZF.modelsKP hD) Subtype.val inj full
-    (u ∘ j) (ui.comp ji) jf fx fn' rows'
+  obtain_dep ⟨read',_,unique'⟩ := fillₛ function_read_l via [ui.comp ji, fx, fn']
   exact_pack ⟨e,ei,ef,echecks,cover,t,K,tail,bigG,prodG,τ,A',hτ',hτ,j,ji,jfull,checks,y,value,
     fn0_of_function_l (ZF.modelsKP hF) fn,read,graph,unique,hE,u,mem,ui,uo,over,
     fn0_of_function_l (ZF.modelsKP hD) fn',read',unique'⟩

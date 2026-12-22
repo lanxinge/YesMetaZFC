@@ -37,8 +37,7 @@ theoremₛ ec_coordinates_l (hZF : M.Models ZF) {ω L S A} (hω : M.IsOmega ω)
     ∃ C, M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF)) C ω ∧
       ∀ x, M.mem x C ↔ ∃ n a i, Rd_entry_d n a A ∧ Rd_entry_d i x a := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ W, hW := ⟪ω × ω⟫ using I
-  obtainₛ D, hD := ⟪p ∈ W | ∃ x, Ec_value_d(A, p, x)⟫
+  letₛ D := ⟪p ∈ (ω × ω as W) | ∃ x, Ec_value_d(A, p, x)⟫ using I
   have af := fn0_function_l (ZF.modelsKP hZF) hA
   obtainₛ E, he, spec := ⟪p ∈ D ↦ x ∈ L | Ec_value_d(A, p, x)⟫
   case unique =>
@@ -137,14 +136,9 @@ theoremₛ ec_factor_l (hZF : M.Models ZF) {m n L a b} (ha : Fn0_d m L a)
     obtain_dep ⟨x, _, hix⟩ := ha.2.1 i hi
     obtain_dep ⟨j, hjx⟩ := hc i x hix
     refine ⟨j, hb.1.input_mem_of_pairMember hjx, ⟨x, hix, hjx⟩, ?_⟩
-    intro k hk
-    obtain_dep ⟨y, hiy, hky⟩ := hk
-    have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 i y x hiy hix
-    exact hb.2 j k x hjx (e ▸ hky)
+    chaseₛ
   refine ⟨q, by balance [fn0_of_function_l] , ha, fun i hi => ?_⟩
-  obtain_dep ⟨j, hj, hij⟩ := hq.2.2 i hi
-  obtain_dep ⟨x, hix, hjx⟩ := ((spec i j).mp hij).2
-  exact_pack ⟨j, hj, x, (ha.bound_l hix).2, hij, hjx, hix⟩
+  chaseₛ
 
 theoremₛ ec_factor_unique_l (hE : Extensional M) {m n L a b q r : M.Domain}
     (hb : ∀ i j x, Rd_entry_d i x b → Rd_entry_d j x b → i = j)
@@ -153,8 +147,7 @@ theoremₛ ec_factor_unique_l (hE : Extensional M) {m n L a b q r : M.Domain}
   intro i hi
   obtain_dep ⟨j, _, x, hx, hij, hjx, hix⟩ := hqa.2 i hi
   obtain_dep ⟨k, _, y, hy, hik, hky, hiy⟩ := hra.2 i hi
-  have e := hqa.1.2.2 i hi y hy x hx hiy hix
-  exact ⟨j, hij, hb k j x (e ▸ hky) hjx ▸ hik⟩
+  chaseₛ [hqa.1.2]
 
 theoremₛ ec_prefix_l (hZF) {ω m L a f} (hω : M.IsOmega ω) (hm : M.mem m ω)
     (ha) (hf : M.IsSetInjectionFromTo (kp_pair_l (ZF.modelsKP hZF)) f ω L)
@@ -194,8 +187,7 @@ theoremₛ ec_join_l (hZF) {ω L m n a b} (hω hm) (hn : M.mem n ω)
     (bij.2 x ((hD x).mpr ⟨i, hix⟩)).imp fun _ h => h.2
   obtain_dep ⟨q, hq, hqa⟩ := ec_factor_l hZF ha hc (fun i x hi => covered i x ((had.2 i x).mp hi).2)
   obtain_dep ⟨r, hr, hrb⟩ := ec_factor_l hZF hb hc (fun i x hi => by
-    obtain_dep ⟨_, j, _, hjx⟩ := (hbd.2 i x).mp hi
-    exact covered j x hjx)
+    balance [covered] via [(hbd.2 i x).mp hi])
   balance via []
 
 noncomputable def Ei_d (ω L a : M.Domain) : Prop := ∃ n, M.mem n ω ∧ Fn0_d n L a ∧
@@ -403,13 +395,7 @@ theoremₛ ec_meet_l (hZF : M.Models ZF) {ω κ L F S P A B n c U D}
   refine ⟨C, hu.2.2.1 K C hKU (fun s hs => (specC s).mpr ⟨hu.1 K hKU s hs, ?_⟩)
     (fun s hs => ((specC s).mp hs).1), specC⟩
   intro i a E hi hia hiE
-  obtain_dep ⟨Z, _, hiZ⟩ := hh.2.2 i hi
-  obtain_dep ⟨a', E', hia', hiE', hz⟩ := ((spec i Z).mp hiZ).2
-  have e := (fn0_function_l (ZF.modelsKP hZF) hA).1.2 i a' a hia' hia
-  subst a'
-  have e := (fn0_function_l (ZF.modelsKP hZF) hB).1.2 i E' E hiE' hiE
-  subst E'
-  exact ((hz s).mp (hk i Z hi hiZ s hs)).2
+  chaseₛ [hh.2]
 
 set_predicate Ec_level_d / ec_level_m (κ L A B f n C) in M :=
   ⟪∀ s, s ∈ C ↔ jf_fn(n, κ, s) ∧ ∀ c, jf_fn(n, L, c) → c ⊆ f → Ec_all_d(κ, L, A, B, n, c, s)⟫

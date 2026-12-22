@@ -134,8 +134,7 @@ theoremₛ td_reset_tree_l
     · intro hy
       have hyΓ := (carrier y).mpr ⟨(mn.2.2.2 y X.val hy).1,hy⟩
       exact ⟨y,hyΓ,(idGraph y y).mpr ⟨hyΓ,rfl⟩⟩
-    · rintro ⟨x,hx,hxy⟩
-      exact ((idGraph x y).mp hxy).2 ▸ ((carrier x).mp hx).2
+    · chaseₛ
   have ownerLocal := it_local_short_l I mn.2.1 (kp_pair_l hN) native.1
     (loc.rank_absolute_l hN source.omega rankX height source.code)
   have nextCount := cert.power_l hZFC tree.omega root mn map mn.2.1 native
@@ -167,8 +166,7 @@ theoremₛ td_reset_tree_l
         ([(ctl'.bound 0).val,(ctl'.bound 1).val,(ctl'.bound 2).val,(ctl'.bound 3).val].get i) j₂ :=
     Fin.cases (ict 0).2 (Fin.cases (ict 1).2 (Fin.cases (ict 2).2
       (Fin.cases (ict 3).2 (fun i => Fin.elim0 i))))
-  have roots : It_comp_d q j₂ q₂ := ⟨fromRoot.1.1.1.1,fun x y => (rootGraph x y).trans
-    ⟨And.right,fun ⟨a,xa,ay⟩ => ⟨map.1.1.input_mem_of_pairMember xa,a,xa,ay⟩⟩⟩
+  have roots : It_comp_d q j₂ q₂ := by chaseₛ
   have nextArchive := archive.step_l hZF common tree.omega mn mt' embed' hN target.ext
     numbers numsTarget (ρ.bound 24) Kκ rankKκ image.2.2.2.1 archiveBound square roots historyPoints
   -- 实际施加证书同时指定新模型、原边、根图及可插入原树的活动步。
@@ -317,8 +315,7 @@ theoremₛ td_raw_reset_l
   have ground := (root.map_l hZF tree.omega mn map).native_l I hZF tree.omega
   obtain_dep ⟨ξ,seed,hξχ,low,mid,ρ,hρ,round,hU₁,_,hz₁⟩ :=
     td_issued_reset_l ground ι issued control reset treeS alphabet chosen hχ separated
-  let ctl : Env (smdl_structure_l I (R := R) mn.2.1) 4 :=
-    ⟨fun i => [ι.bound 4,ι.bound 1,ι.bound 2,ι.bound 20].get i,fun _ => ι.bound 4⟩
+  let ctl := envₛ[ι.bound 4, ι.bound 1, ι.bound 2, ι.bound 20]
   have hρ0 : ρ.bound 19 = ι.bound 0 := (hρ 0).trans (low 0)
   have hρ24 : ρ.bound 24 = ι.bound 24 := (hρ 5).trans (mid 2)
   have hρ21 : ρ.bound 21 = ι.bound 5 := (hρ 2).trans (low 2)
@@ -343,20 +340,15 @@ theoremₛ td_raw_reset_l
   have treeLinks' := (treeLinks.extend_l hZF tree extension).extend_l hZF next extension₂
   have rootAt : It_map_d G₁ o m qN := by
     have origin' := (extension.2.2.2.1 o n qN hm.predecessor_mem).mpr origin
-    have pad := next.diagram.elementary n m j cN N R cN N R edge
-      (extension.2.2.1 n cN qn) node mn mn
+    haveₛ pad := next.diagram.elementary via [extension.2.2.1 n cN qn]
     obtain_dep ⟨q,leg⟩ := next.diagram.map_l hZF
       ((extension.2.1 o m).mpr (Or.inr ⟨rfl,Or.inr (tree.diagram.map_bound_l hZF origin)⟩))
-    have embed := next.diagram.elementary o m q c₀ X₀ R₀ cN N R leg
-      (extension.2.2.1 o c₀ qr) node root.model mn
+    haveₛ embed := next.diagram.elementary via [extension.2.2.1 o c₀ qr, root.model]
     have keep x y (xy : Rd_entry_d x y qN) : Rd_entry_d x y q := by
-      obtain_dep ⟨v,_,yv⟩ := pad.1.1.2.2 y (map.1.1.output_mem_of_pairMember xy)
-      exact next.diagram.comp o n m qN j q origin' edge leg x y y xy
-        ((identity y v yv).symm ▸ yv)
+      chaseₛ [next.diagram]
     have same x y : Rd_entry_d x y q ↔ Rd_entry_d x y qN := by
       refine ⟨fun xy => ?_,keep x y⟩
-      obtain_dep ⟨v,_,xv⟩ := map.1.1.2.2 x (embed.1.1.input_mem_of_pairMember xy)
-      exact embed.1.1.1.2 x v y (keep x v xv) xy ▸ xv
+      chaseₛ
     exact (embed.1.1.1.1.eq_of_pairMember_iff hZF.1 map.1.1.1.1 same) ▸ leg
   have native := ZFC.models_zf_l ground
   have rawCritical (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E) :
@@ -392,8 +384,7 @@ theoremₛ td_raw_reset_l
   have transTarget := ultra.transitive_l native my.1
   have natural := elementary.natural_l native source.omega source.transitive transTarget mx my
     source.omega_mem
-  have omegaFixed := elementary.omega_l (kp_pair_l (ZF.modelsKP native)) native source.omega
-    source.transitive transTarget mx my source.omega_mem
+  haveₛ omegaFixed := elementary.omega_l via [source.omega, source.transitive, mx, my, source.omega_mem]
   let N₀ := smdl_structure_l I (R := R) mn.2.1
   have hVX : N₀.MemberSubset V X :=
     ZF.v_mono_l (kp_pair_l (ZF.modelsKP native)) native rankV rankX
@@ -502,8 +493,7 @@ theoremₛ td_raw_reset_l
   have aK : N₀.mem (ι.bound 6) Kκ := sub _ lettersLow
   have wLow : Rd_entry_d (ι'.bound 0).val Vγ' R₂ :=
     (common.pred Vγ Vγ' iV _).mpr ⟨_,omegaLow,keep 0 wK⟩
-  have aLow : Rd_entry_d (ι'.bound 6).val Vγ' R₂ :=
-    (common.pred Vγ Vγ' iV _).mpr ⟨_,lettersLow,keep 6 aK⟩
+  have aLow : Rd_entry_d (ι'.bound 6).val Vγ' R₂ := by chaseₛ [common.pred]
   -- 空标签、当前标签和实数字母域都使用共同图的同一限制。
   have state := td_issued_read_l (kp_pair_l (ZF.modelsKP native)) native.1 ι issued
   have finite (i : Fin 47) (hi : N₀.mem (ι.bound i) (ι.bound 0)) :
@@ -552,8 +542,7 @@ theoremₛ td_raw_reset_l
     obtain_dep ⟨y,hy,ay⟩ := slice.injection.1.2.2 a ha
     have eq := map.1.1.1.2 a y x (slice.root a y ay) ax
     exact eq ▸ subτ ⟨y,hy⟩ ((slice.image y).mpr ⟨a,ha,ay⟩)
-  have lettersRoot' : Rd_entry_d Ar (ι'.bound 6).val q₂ :=
-    (roots.2 _ _).mpr ⟨_,lettersRoot,(iι 6).2⟩
+  have lettersRoot' : Rd_entry_d Ar (ι'.bound 6).val q₂ := by chaseₛ
   have treeRoot' : Rd_entry_d Sr (ι'.bound 7).val q₂ :=
     (roots.2 _ _).mpr ⟨_,treeRoot,(iι 7).2⟩
   have roundLetters : Rd_entry_d Ar (ρ.bound 50).val qN :=

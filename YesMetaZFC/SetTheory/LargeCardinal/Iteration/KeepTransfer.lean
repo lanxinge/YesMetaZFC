@@ -61,8 +61,7 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
       Wi_state_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G a A S P ∧ Rd_entry_d o c Q ∧ Rd_entry_d o π P := by
   obtain_dep ⟨o, α, T, Q, G, ho, hα, tree⟩ := it_root_l hZF (it_source_mem_l hZF mx source)
   have one i (hi : M.mem i α) : i = o := ((hα i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
-  letₛ D := ⟪{π}⟫ with sd
-  letₛ P := ⟪α ↦ π ∈ D⟫ using I via (sd π).mpr rfl with pf, ps
+  letₛ P := ⟪α ↦ π ∈ ({π} as D)⟫ using I via (hD π).mpr rfl with pf, ps
   have code {i d} (hd : Rd_entry_d i d Q) : d = c := by
     have eq := one i ((tree.diagram.model_domain i).mpr ⟨d, hd⟩)
     exact tree.diagram.model_function.2 i d c hd (eq.symm ▸ tree.root o ho)
@@ -73,19 +72,8 @@ theoremₛ wi_root_l {ω c X R K a A S π} (source : Ep_source_d I ω ω K X R)
   · intro i d Y W hd pair
     obtain_dep ⟨eq, _⟩ := kpair_injective_l M (code hd ▸ pair) mx.1.1
     exact eq.symm ▸ count
-  · intro i f d Y W hf hd my
-    have eq := code hd
-    have ef := ((ps i f).mp hf).2
-    subst d f
-    obtain ⟨rfl, rfl⟩ := smdl_unique_l I my mx.1
-    exact embed
-  · intro i j f u v edge hu hv x y z hxy hyz
-    have iu := (ps i u).mp hu
-    have jv := (ps j v).mp hv
-    have ei := one i iu.1
-    have ej := one j jv.1
-    subst i j
-    exact iu.2.symm ▸ jv.2 ▸ (tree.diagram.identity o f edge x y hxy).symm ▸ hyz
+  · chaseₛ
+  · chaseₛ [tree.diagram]
 
 /-! ## 反射壳固定原有限历史中的全部内部箭头
 
@@ -114,13 +102,10 @@ theoremₛ wi_reflected_fixed_l {ω B α V d S P c R π : M.Domain} {Φ : List L
     obtain_dep ⟨X,W,K,model,source⟩ := state.sources i b ib
     obtain_dep ⟨b₀,_,bb⟩ := h.map.value_preimage_l hZF hw h.transitive vt h.model h.target
       (nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) qq state.diagram.model_function ib
-    exact_pack ⟨X,W,K,model,source,h.model_fixed_l hZF hw hω bb model source.transitive
-      (state.count i b X W ib model.1.1)⟩
+    exact_pack ⟨X,W,K,model,source,(fillₛ h.model_fixed_l via [source.transitive, state.count i b X W ib model.1.1])⟩
   have eq := h.function_fixed_l hZF hw qq state.diagram.model_function
     (fun i b ib => nat i (inside i ((state.diagram.model_domain i).mpr ⟨b,ib⟩))) (by
-      intro i b _ ib _
-      obtain_dep ⟨_,_,_,_,_,fixed,_,_⟩ := recover ib
-      exact fixed)
+      chaseₛ)
   have eg := h.function_fixed_l hZF hw gg state.diagram.map_function (by
     intro p f pf
     have hp := (state.diagram.map_domain p).mpr ⟨f,pf⟩
@@ -250,9 +235,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     · subst i f
       have eq : d = c := ((qs α d).mp hd).elim
         (fun hd => (no ((h.diagram.model_domain α).mpr ⟨d, hd⟩)).elim) And.right
-      subst d
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx mn.1
-      exact hs
+      chaseₛ
   · intro i j f u v edge hu hv x y z hxy hyz
     rcases (ps j v).mp hv with hv | ⟨ej, ev⟩
     · have edge := (gs i j f ((h.returns.domain j).mpr ⟨v, hv⟩)).mp edge
@@ -261,8 +244,7 @@ theoremₛ Wi_state_d.append_l {ω α T Q G a A S P β U Q' G' c N W σ}
     · subst j v
       rcases (ps i u).mp hu with hu | ⟨ei, eu⟩
       · exact ((squares i u f hu edge).2 x z).mpr ⟨y, hxy, hyz⟩
-      · subst i u
-        exact (diagram.identity α f edge x y hxy).symm ▸ hyz
+      · chaseₛ [diagram]
 
 end
 

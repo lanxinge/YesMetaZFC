@@ -70,8 +70,7 @@ theoremₛ nm_club_fubini_l {ω κ F n m R B} (hw wκ reg club hn) (hm : M.Succe
     Nm_large_d z m R F ↔ Nm_large_d z n B F := by
   have on := hw.members_areOrdinals k n hn
   have oκ := reg.isCardinal.1
-  obtain_dep ⟨o, _, ow⟩ := hw.1.1
-  have ok := oκ.transitive ω wκ o ow
+  obtain_dep ⟨o, ok⟩ : ∃ o, M.mem o κ := by chaseₛ
   have large {C} (hC : Oc_club_d κ C) := (club C).mpr ⟨hC.1.1, C, hC, fun _ h => h⟩
   constructor
   · rintro ⟨H, hf, pos⟩

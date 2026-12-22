@@ -22,7 +22,7 @@ variable {ω μ K₀ Z R₀ η C : M.Domain} (nc : Nonempty {x // M.mem x C}) {s
   (o κ δ τ U D u X K R L F c d Y T j κ' U' D' u' : Term s)
 local_alias "v" => (fun (t : Term s) => Subtype.val (Definitional.Term.eval ρ t))
 
-theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀) (power : Sc_power_d Z)
+theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K₀ Z R₀)
     (hC : M.mem C Z) (rankC : Vr_d Z η C) (fs : Fs_read_d ω C)
     (hw : v o = ω) (hδ : M.IsLimitOrdinal (v δ)) (regular : Sc_regular_d Z (v δ))
     (valid : Formula.satisfies ρ (ti_image_m o κ δ τ U D u X K R L F c d Y T j κ' U' D' u')) :
@@ -68,9 +68,7 @@ theoremₛ ti_image_read_l (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω
   have strong := (ex_strength_sat_l (ZF.modelsKP hZF) (K₀ := K₁) (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val, hw] using source)).mp strong
   simp only [@eval_image_env_l N M Subtype.val, hw] at strong
-  obtain_dep ⟨P, hP, subsets⟩ := power.rank_l owner.transitive hXZ full hδ K₁ source.finite.mem_l
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP subsets)
   have actual := it_ultra_read_l hZFC fs nc ρ o κ L F c d j hw source mx family (loc.coherent_l hZF (source.read_source_l hZF) source.code) ultra
   have critical := (wd_crit_sat_l J ext ρ X j κ κ').mp critical
   have image := (rt_entry_l fs.transitive nc hZF.1 ..).mp critical.image
@@ -181,12 +179,7 @@ theoremₛ ti_image_absolute_l {ω η C}
   have strong := (ex_strength_sat_l (ZF.modelsKP hZF) (K₀ := K₁) (R := v R) _ _ _ _ _ _
     (by simpa only [@eval_image_env_l N M Subtype.val, hw] using source)).mp strong
   simp only [@eval_image_env_l N M Subtype.val, hw] at strong
-  obtainₛ P, power := ⟪𝒫(K₁)⟫
-  have hP := v_power_mem_l I rank regular.isLimitOrdinal source.finite.mem_l power
-  have subsets : FilterZF.Source_d (v X) K₁ P := fun A => (power A).trans
-    ⟨fun sub => ⟨v_subset_mem_l I rank source.finite.mem_l sub, sub⟩, And.right⟩
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP subsets)
   have actual := it_ultra_read_l hZFC fs nc ρ o κ L F c d j hw source mx family
     (loc.coherent_l hZF (source.read_source_l hZF) source.code) ultra
   have critical := (wd_crit_sat_l J ext ρ X j κ κ').mp critical

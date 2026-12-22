@@ -72,9 +72,7 @@ theoremₛ it_next_maps_l {ω α T Q G k c X R d Y e t U}
     ⟪r ∈ U ↦ f ∈ B | ∃ i j, KPair_d(r, i, j) ∧ It_next_d(α, k, G, e, t, i, j, f)⟫ using I with hh, hs
   refine ⟨H, hh.1, hh.2.1, fun i j f => ⟨?_, ?_⟩⟩
   · rintro ⟨r, hr, hrf⟩
-    obtain_dep ⟨i', j', hr', hf⟩ := ((hs r f).mp hrf).2
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hr hr'
-    exact hf
+    chaseₛ
   · intro hf
     obtain_dep ⟨r, hr⟩ := (I).total i j
     have hij : Rd_entry_d i j U := by
@@ -129,17 +127,11 @@ theoremₛ it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t}
     rcases (gs i j f).mp hf with hf | ⟨rfl, ⟨rfl, rfl⟩ | ⟨g, hg, comp⟩⟩
     · have hij := h.order.bound i j (h.map_bound_l hZF hf)
       exact h.elementary i j f b Z V b' Z' V' hf ((qold i b hij.1).mp hb) ((qold j b' hij.2).mp hb') mb mb'
-    · have eb := (qtip b).mp hb
-      have eb' := (qtip b').mp hb'
-      subst b b'
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I mb my
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I mb' my
-      exact he
+    · chaseₛ
     · have eb' := (qtip b').mp hb'
       subst b'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I mb' my
-      have gi := h.elementary i k g b Z V c X R hg
-        ((qold i b (h.order.bound i k (h.map_bound_l hZF hg)).1).mp hb) hc mb mx
+      haveₛ gi := h.elementary via [(qold i b (h.order.bound i k (h.map_bound_l hZF hg)).1).mp hb]
       obtain_dep ⟨f', hf', spec⟩ := it_comp_elementary_l hZF gi ht
       exact spec.unique_l hZF.1 comp ▸ hf'
   have ident i f (hf : It_map_d G' i i f) x y (hxy : Rd_entry_d x y f) : x = y := by
@@ -167,8 +159,7 @@ theoremₛ it_diagram_extend_l {ω α ξ T Q G k c X R d Y S t}
   obtain_dep ⟨f, hf⟩ := h.map_l hZF (h.order.refl k hk)
   have ff := h.elementary k k f c X R c X R hf hc hc mx mx
   have idcomp : It_comp_d f t t := ⟨ht.1.1.1.1, fun x y => ⟨fun hxy => by
-    obtain_dep ⟨z, _, hxz⟩ := ff.1.1.2.2 x (ht.1.1.input_mem_of_pairMember hxy)
-    exact ⟨x, (h.identity k f hf x z hxz).symm ▸ hxz, hxy⟩,
+    chaseₛ,
     fun ⟨z, hxz, hzy⟩ => (h.identity k f hf x z hxz).symm ▸ hzy⟩⟩
   exact_pack ⟨β, U, Q', G', e, hβ, diagram, us, qs, gs,
     (gtip k t).mpr (Or.inr ⟨f, hf, idcomp⟩)⟩
@@ -265,11 +256,10 @@ theoremₛ It_source_d.image_mem_l (hZF) {Ω c X R d Y S q}
   have seq := (sc_sequences_iff_l I hZF h.omega mx my.1 map image).mp core.sequences
   obtain_dep ⟨L, finite⟩ := seq.space_l I hv
   have ext := rf_ext_mem_l I hZF.1 trans my
-  have source := Er_source_d.of_mem_l I hZF.1 h.omega trans my hv
-    ((map.small_l I hZF h.omega mx my.1 image).mp core.cardinal_small) finite
-    (core.theory.map_l I hZF h.omega mx my.1 map)
-    (core.collection.map_l I hZF h.omega mx my.1 (core.ext.native_l I mx.2.1) (ext.native_l I my.1.2.1) map)
-    seq ((sc_collapse_iff_l I hZF h.omega mx my.1 map).mp core.collapse)
+  haveₛ source := Er_source_d.of_mem_l via [hZF.1, h.omega,
+    (map.small_l I hZF h.omega mx my.1 image).mp core.cardinal_small, core.theory.map_l I hZF h.omega mx my.1 map,
+    core.collection.map_l I hZF h.omega mx my.1 (core.ext.native_l I mx.2.1) (ext.native_l I my.1.2.1) map,
+    (sc_collapse_iff_l I hZF h.omega mx my.1 map).mp core.collapse]
   exact_pack ⟨L, source, h.omega, fun _ hx => hx, trans, hv, hv, d, my⟩
 
 /-- 所属判断直接解释原关系；这里既不要求传递载体，也不要求超幂良基。 -/
@@ -288,9 +278,7 @@ theoremₛ it_local_mem_l (I : kpair_convention_l.Interpretation M) {ω X R κ L
           (ex_short_m (.bound 3) (.bound 2) (.bound 1) (.bound 0)) := by
   obtain_dep ⟨c, model⟩ := code
   exact exists_congr fun hw => exists_congr fun hk => exists_congr fun hl => exists_congr fun hf =>
-    (smem_formula_l I model ⟨⟨ω, hw⟩⟩ _
-      ⟨Fin.cases ⟨F, hf⟩ (Fin.cases ⟨L, hl⟩ (Fin.cases ⟨κ, hk⟩ (fun _ => ⟨ω, hw⟩))),
-        fun _ => ⟨ω, hw⟩⟩).symm
+    by balance [Iff.symm, smem_formula_l I model ⟨⟨ω, hw⟩⟩]
 
 noncomputable def It_ultra_d (I : kpair_convention_l.Interpretation M) (ω κ L F c d j : M.Domain) : Prop :=
   ∃ X R Y S J O Z A p T V q b C W i e,
@@ -322,9 +310,7 @@ theoremₛ It_ultra_d.target_mem_l {ω κ L F c d j}
 theoremₛ It_ultra_d.elementary_l {ω κ L F c d j X R Y S} (h : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F c d j)
     (hm : Smdl_d I c X R) (hn) : Smap_d I ω c d X Y j := by
   obtain_dep ⟨X', R', Y', S', _, _, _, _, _, _, _, _, _, _, _, _, _, mx, my, _, _, _, _, _, _, _, _, hj, _⟩ := h
-  obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx.1 hm
-  obtain ⟨rfl, rfl⟩ := smdl_unique_l I my.1 hn
-  exact hj
+  chaseₛ
 
 /-- 已构造的良基超幂自动给出新模型码、实际超幂边及下一步源。 -/
 theoremₛ it_ultra_exists_l {ω κ L X R F c}

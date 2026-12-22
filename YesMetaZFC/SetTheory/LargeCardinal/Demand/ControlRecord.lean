@@ -98,17 +98,13 @@ theoremₛ Td_setup_d.tables_l (hZFC) ..
     obtain_dep ⟨a, prog⟩ := table.read_l hZFC row
     refine ⟨a, Eq.mp ?_ prog⟩
     congr 1
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
+    rowₛ
   · intro n hn
     obtain_dep ⟨H,_,table,_⟩ := setup.programs
     obtain_dep ⟨b,z,σ,_,row,_⟩ := table.get_l hZFC hn
     have eq : Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
         (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6)))))) = σ := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+      rowₛ
     exact_pack ⟨b,z,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6,eq.symm ▸ row⟩
   · intro κ hk k s B U Du Dw pn pm pp pb ph request row
     balance [setup.queries.read_l]

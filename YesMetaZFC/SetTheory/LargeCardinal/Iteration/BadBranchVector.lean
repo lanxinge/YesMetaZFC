@@ -49,9 +49,7 @@ theoremₛ It_desc_table_d.vectors_l (CM : M.Models ZFC)
       refine ⟨a, hb.2 i a ia, ⟨h, bh, ia⟩, ?_⟩
       intro c hc
       obtain_dep ⟨g, bg, ic⟩ := hc
-      have eq := ff.1.2 b h g bh bg
-      subst g
-      exact (fn0_function_l (ZF.modelsKP Z) fh).1.2 i a c ia ic
+      chaseₛ
     exact ⟨D,f,fn0_of_function_l (ZF.modelsKP Z) fn,dom,read⟩
   have bounds {i D f} (read : ∀ b a, Rd_entry_d b a f ↔ M.mem b D ∧ It_vector_read_d F i b a)
       {b a} (ba : Rd_entry_d b a f) : M.IsOrdinal a ∧ Ep_at_d Q i a := by

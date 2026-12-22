@@ -248,12 +248,10 @@ structure Ag_tree_d (ω Q T P U C R b c N A R₀ D V Z Y F S : M.Domain) : Prop 
 
 theoremₛ ag_tree_l {ω} (hw : M.IsOmega ω) (Q T P U C R b c N A R₀ D : M.Domain) :
     ∃ V Z Y F S, Ag_tree_d hZF ω Q T P U C R b c N A R₀ D V Z Y F S := by
-  letₛ V := ⟪N ∪ P⟫ with second
-  letₛ Z := ⟪D × V⟫ using I with pair
-  letₛ Y := ⟪A × Z⟫ using I with triple
+  letₛ Y := ⟪A × (D × (N ∪ P as V) as Z)⟫ using I with triple
   obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hw Y
   letₛ S := ⟪q ∈ F | Ag_node_d(ω, Q, T, P, U, C, R, b, c, N, A, R₀, D, V, q)⟫ using I with read
-  exact_pack ⟨V, Z, Y, F, S, second, pair, triple, space, read⟩
+  exact_pack ⟨V, Z, Y, F, S, hV, hZ, triple, space, read⟩
 
 /-- 辅助：沿定义域子集限制有限序列并同时保持 `Fn0_d` 与成员包含。 -/
 private theoremₛ ag_restrict_fn0_l {n m X f f' : M.Domain}
@@ -538,9 +536,8 @@ theoremₛ Ag_tree_d.read_l {ω Q T P U C R b c D A R₀ L V Z Y F S}
       · exact (nz (hM.1.eq_of_same_members b n eq).symm).elim
       · exact bn
       · exact (empty n nb).elim
-    exact aux.values n y x q p τ i k z w r (pull rh succ.predecessor_mem ny) pair even nz
-      (pull rv succ.predecessor_mem np) (pull rv ((succ b).mpr (Or.inl bn)) bτ)
-      (pull rh im iz) pair' hk add hin
+    exact fillₛ aux.values via [pull rh succ.predecessor_mem ny, pull rv succ.predecessor_mem np,
+      pull rv ((succ b).mpr (Or.inl bn)) bτ, pull rh im iz]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

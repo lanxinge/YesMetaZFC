@@ -207,9 +207,8 @@ theoremₛ nm_copy_step_l ..
       (sq₁ B y₁).mpr ⟨ei₀.1.1.output_mem_of_pairMember xB,D,by balance [lift] ,eD.symm ▸ Ey⟩⟩
   · have tail x (xk : M.mem x k) : ∃ A, M.mem A u ∧ ∀ v, M.mem v A ↔ M.mem v k ∧ M.mem x v := by
       let ψ : UnarySchema 1 := { code := closedₛ nm_above_m (.bound 1) .newest }
-      let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
       obtain_dep ⟨A,aX,as⟩ := sc_separate_source_l I Z hw xt mx theory ψ
-        (deltaₛ nm_above_delta_l ..) ρ (fun _ => xt k kX x xk) kX
+        (deltaₛ nm_above_delta_l ..) envₛ[x] (fun _ => xt k kX x xk) kX
       have spec v : M.mem v A ↔ M.mem v k ∧ M.mem x v :=
         (as v).trans (and_congr_right fun _ => readₛ nm_above_sat_l ..)
       obtain_dep ⟨x',_,xx'⟩ := j.1.1.2.2 x (xt k kX x xk)
@@ -286,8 +285,7 @@ theoremₛ nm_copy_step_l ..
       let F := rep f' (hK.output_mem_of_pairMember kf)
       let T := rep t' (hK.output_mem_of_pairMember kt)
       have ct : Nu_const_d I x' T := constant xx tt tc
-      have member : nu_member_d I measure.ultra.1 (nu_class_l I measure.ultra.1 F)
-          (nu_class_l I measure.ultra.1 T) := by
+      have member : (fillₛ nu_member_d .. (nu_class_l I measure.ultra.1 F) (nu_class_l I measure.ultra.1 T)) := by
         apply (nu_class_member_l I measure.ultra.1 F T).mpr
         obtain_dep ⟨A,hA,s⟩ := (m₁.relation f' t' E' D' fE' tD').mp ED'
         exact ⟨A,hA,fun v hv => by

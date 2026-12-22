@@ -143,10 +143,8 @@ theoremₛ ep_seed_move_l (source family h limit)
   obtain_dep ⟨j, hjm, hij⟩ := hr.2.1 i (ha.bound_l hi).1
   obtain_dep ⟨D', _, hD'⟩ := source.space_l hZF hm
   obtain_dep ⟨g, hgX, hg⟩ := source.coordinate_l hZF hm hD' hjm
-  obtain_dep ⟨H, _, hv⟩ := ep_repr_exists_l hZF family h limit hbJ hb hD' hgX
-    (hg.1.mono_target_l (source.transitive κ source.cardinal_mem))
-  have eq := ep_repr_pull_l hZF h limit hn hm hr hb hra
-    (Ep_coord_d.pull_l (source.transitive κ source.cardinal_mem) hD hD' hr hij hf hg) value hv
+  obtain_dep ⟨H, _, hv⟩ := fillₛ ep_repr_exists_l via [hg.1.mono_target_l (source.transitive κ source.cardinal_mem)]
+  haveₛ eq := ep_repr_pull_l via [Ep_coord_d.pull_l (source.transitive κ source.cardinal_mem) hD hD' hr hij hf hg]
   exact_pack ⟨m, D', j, g, hm, hb, (hra.value_l hr hb hij).mp hi, hD', hgX, hg, eq.symm ▸ hv⟩
 
 theoremₛ ep_seed_atoms_l (source family)
@@ -220,8 +218,7 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
       exact ⟨B, hBU, fun s hs => by
         obtain_dep ⟨x, _, y, _, hsx, hsy, hxy⟩ := bound s hs
         exact ⟨x, hκ y (hf.1.bound_l hsy).2 x ((code.2 x y).mp hxy).2.2, hsx⟩⟩)
-  obtain_dep ⟨H', _, value'⟩ := ep_repr_exists_l hZF family h limit hcJ hc hD hg'X
-    (hg'.mono_target_l (source.transitive κ source.cardinal_mem))
+  obtain_dep ⟨H', _, value'⟩ := fillₛ ep_repr_exists_l via [hg'.mono_target_l (source.transitive κ source.cardinal_mem)]
   have eH := (ep_repr_atoms_l hZF family h limit hcU old value').1.mpr eqg
   have repr : Ep_repr_d q c g' H := eH.symm ▸ value'
   -- 回归关系的精确真值集属于源，因而可以继续施加源内协调律。
@@ -269,8 +266,7 @@ theoremₛ ep_seed_down_l {ω κ K L X R F J O Z A p T S q C W α E H}
     hg'X (hg'.mono_target_l (source.transitive κ source.cardinal_mem)) repr
   obtain_dep ⟨j, hj, hnj⟩ := hr₁.2.1 n hmn.predecessor_mem
   obtain_dep ⟨f₂, hf₂X, hf₂⟩ := source.coordinate_l hZF hl hD₂ hj
-  obtain_dep ⟨E₂, _, value₂⟩ := ep_repr_exists_l hZF family h limit hdJ hd' hD₂ hf₂X
-    (hf₂.1.mono_target_l (source.transitive κ source.cardinal_mem))
+  obtain_dep ⟨E₂, _, value₂⟩ := fillₛ ep_repr_exists_l via [hf₂.1.mono_target_l (source.transitive κ source.cardinal_mem)]
   obtain ⟨U₂, hdU⟩ := family.total l d hl hd'
   obtain_dep ⟨B₃, bs₃, measure⟩ := coherent m l r₁ d b V₀ U₂ B₂ hm hl hB₂X hr₁ hd' hrb hdU hbV
     (fun s hs => (hD₁ s).mp ((read s).mp hs).1)
@@ -378,13 +374,9 @@ theoremₛ ep_seed_collapse_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T S
     refine ⟨fs.1.1, fun E α entry => ?_⟩
     obtain_dep ⟨hE, original⟩ := (restriction.2 E α).mp entry
     refine ⟨hE, ?_, fun β => ?_⟩
-    · intro H hH edge
-      obtain_dep ⟨β, _, hHβ⟩ := he.2.1 H (sub H hH)
-      exact ⟨β, (restriction.2 H β).mpr ⟨hH, hHβ⟩⟩
+    · chaseₛ
     · rw [(collapse.2 E α original).2.2 β]
-      exact ⟨fun ⟨H, _, edge, hHβ⟩ => ⟨H, down E H hE edge, edge,
-        (restriction.2 H β).mpr ⟨down E H hE edge, hHβ⟩⟩,
-        fun ⟨H, hH, edge, hHβ⟩ => ⟨H, sub H hH, edge, ((restriction.2 H β).mp hHβ).2⟩⟩
+      chaseₛ
   have fixed : ∀ α E, Ep_seed_d κ L q α E → Rd_entry_d E α e := by
     intro α E seed
     have hEα := (read E α).mpr seed

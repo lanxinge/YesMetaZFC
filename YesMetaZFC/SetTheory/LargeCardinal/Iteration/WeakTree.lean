@@ -50,8 +50,7 @@ theoremₛ wi_selector_tree_exists_l (hZFC : M.Models ZFC)
     (pair : KPair_d M u₀ o s₀) :
     ∃ Ψ, Wi_selector_tree_d (ZFC.models_zf_l hZFC) ω a A S o s₀ Z Ψ := by
   let hZF := ZFC.models_zf_l hZFC
-  let η : Env M 8 :=
-    (((((((⟨fun _ => ω, fun _ => ω⟩ : Env M 1).push a).push A).push S).push o).push s₀).push Z).push u₀
+  let η := envₛ[u₀, Z, s₀, o, S, A, a, ω]
   let φ : BinarySchema 8 := { code := closedₛ
     (wi_select_tree_m (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
@@ -225,8 +224,7 @@ theoremₛ wi_run_wins_tree_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀
         obtain_dep ⟨c, hc⟩ := (state.diagram.model_domain ξ).mp succ.predecessor_mem
         obtain_dep ⟨U, Q', G', E, L, pt, nice⟩ := legal ξ i v T Q G P c t hi succ ((rh.2 ξ v).mp hv).2 pack hc move
         exact wi_answer_tree_successor_l hZFC hist succ ⟨v, hv, pack⟩ hc pt nice rank ma
-      · obtain_dep ⟨v, av⟩ := wi_answer_tree_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)
-        exact ⟨o, v, av⟩
+      · balance via [wi_answer_tree_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)]
     obtain_dep ⟨C, v, av⟩ := available
     have next β (hb : M.SuccessorOf β i) : M.mem β Z := by
       have cn := ZF.countable_insert_l I' hZF' hω (count i hi) (fun x => (hb x).trans
@@ -255,9 +253,7 @@ theoremₛ wi_run_wins_tree_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀
         obtain_dep ⟨J, rj, drive⟩ := run.2 i (sub i read.1) s read.2
         exact answer (sub i read.1) rj (ih i read.1 J rj) drive
       refine ⟨fn0_of_function_l (ZF.modelsKP hZF') (rh.isSetFunctionFromTo run.1.2 sub), ?_, ?_⟩
-      · intro i s hs
-        obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, β, T, Q, G, P, hβ, pack, state, _⟩ := get i s hs
-        exact ⟨β, T, Q, G, P, hβ, pack, state⟩
+      · balance via [get]
       · intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
         obtain_dep ⟨J, _, _, _, _, rj, _, _, _, _, _, V, Q'', G'', P'', _, pack, _, past, _⟩ := get j t ht
         obtain_dep ⟨eqT, eqQ, eqG, eqP⟩ := pack.unique_l pt
@@ -314,8 +310,7 @@ theoremₛ it_nice_weakly_iterable_tree_l {ω c X R K θ a A S π}
     have fn := fn0_of_function_l (ZF.modelsKP hZF)
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
     obtain_dep ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
-    exact ⟨B, chosen, strategy.play_tree_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1
-      ho moves run replies hα succ rf chosen⟩
+    exact ⟨B, chosen, (fillₛ strategy.play_tree_l via [(fn0_function_l (ZF.modelsKP hZF) select.function).1])⟩
 
 end
 

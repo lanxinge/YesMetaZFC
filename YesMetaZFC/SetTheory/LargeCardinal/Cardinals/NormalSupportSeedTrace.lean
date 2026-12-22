@@ -48,8 +48,7 @@ theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
   have tκ : Nm_stage_value_d q j t κ₀ := ⟨b,tb,bκ⟩
   obtain_dep ⟨r,rt,rp⟩ := nm_seed_term_l Z hw hκ wκ oβ succ.predecessor_mem space funs (xt κ κX)
   obtain_dep ⟨b,hb,rb⟩ := quot'.projection.function.2.1 r ((terms' r).mpr rt)
-  obtain_dep ⟨a,_,ba⟩ := bj'.1.1.2.2 b hb
-  have ra : Nm_stage_value_d p l r a := ⟨b,rb,ba⟩
+  obtain_dep ⟨a, ra⟩ : ∃ a, Nm_stage_value_d p l r a := by balance via [bj'.1.1.2.2]
   refine_pack ⟨k,t,κ₀,r,a,⟨ek,move,tt,tg,tκ,rt,ra,rp⟩,?_⟩
   intro y hy
   obtain_dep ⟨b,hb,by₀⟩ := bj'.2 y hy
@@ -65,10 +64,8 @@ theoremₛ nm_stage_successor_generate_l (hZFC : M.Models ZFC)
     exact hm'.eq Z.1 hm ▸ hmω
   obtain_dep ⟨V,pow⟩ := nm_power_exists_l Z (n := n) (D := P) (U := U)
   obtain_dep ⟨W,pow'⟩ := nm_power_exists_l Z (n := m) (D := Q) (U := U)
-  obtain_dep ⟨G₀,c₀,p₀,C₀,T₀,j₀,f₀,m₀,e₀,s₀,_⟩ := nm_stage_chart_l Z hw hκ wκ oa measure space funs src diag
-    old hn be ei aα fp pow
-  obtain_dep ⟨G₁,c₁,p₁,C₁,T₁,j₁,f₁,m₁,e₁,s₁,_⟩ := nm_stage_chart_l Z hw hκ wκ oβ measure space funs src diag
-    new mω bv vi bβ fq pow'
+  obtain_dep ⟨G₀,c₀,p₀,C₀,T₀,j₀,f₀,m₀,e₀,s₀,_⟩ := fillₛ nm_stage_chart_l via [old]
+  obtain_dep ⟨G₁,c₁,p₁,C₁,T₁,j₁,f₁,m₁,e₁,s₁,_⟩ := fillₛ nm_stage_chart_l via [new]
   obtain_dep ⟨g₀,hg₀,gg₀⟩ := m₀.map.projection.2.2 g ((f₀ g).mpr fg)
   obtain_dep ⟨h,hY,gh⟩ := e₀.1.1.2.2 g₀ hg₀
   have uh := (s₀ u g g₀ h ut us gg₀ gr).mp gh
@@ -233,8 +230,7 @@ theoremₛ nm_stage_seed_read_l (hZFC : M.Models ZFC)
   obtain_dep ⟨a',_,ra'⟩ := m₁.map.projection.2.2 r' ((f₁ r').mpr fr')
   have uy : Nm_stage_value_d p l u y := by
     obtain_dep ⟨b,hb,ub⟩ := quot'.projection.function.2.1 u ((terms' u).mpr ut')
-    obtain_dep ⟨z,_,bz⟩ := bj'.1.1.2.2 b hb
-    have uz : Nm_stage_value_d p l u z := ⟨b,ub,bz⟩
+    obtain_dep ⟨z, uz⟩ : ∃ z, Nm_stage_value_d p l u z := by balance via [bj'.1.1.2.2]
     exact seed.elementary.1.1.1.2 x z y (seed.move u x z ux uz) xy ▸ uz
   have by' := (s₁ u f' b' y ut' us' fb' rf').mpr uy
   have aa' := (s₁ r r' a' a seed.seed rr' ra' rr).mpr seed.value

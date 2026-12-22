@@ -93,8 +93,7 @@ theoremₛ Tg_raw_reply_transport_d.input_l
   let ηp : Zn.Domain := ⟨η',current.height⟩
   have fz := current.finite_l mt.2.1 hZ.1
   let ne : Nonempty {z : Zn.Domain // Zn.mem z Cp} := ⟨⟨ε.bound 0,fz.omega_mem⟩⟩
-  obtain_dep ⟨r,record,tuple⟩ := rf_record_save_l I mx.2.1 hX.1 tg_issued0_m tg_issued0_closed_l
-    ⟨C,cx.member⟩ fx.transitive fx.pair nc ι issued
+  obtain_dep ⟨r,record,tuple⟩ := fillₛ rf_record_save_l via [hX.1, tg_issued0_closed_l, fx.transitive, fx.pair, issued]
   obtain_dep ⟨_,ι',_,points,_,_,issued'⟩ := embed.record_image_l I hZF hΩ mx mt hZ.1 Cp iC fz.transitive ne
     tg_issued0_m tg_issued0_closed_l record tuple
   have rankC := (rr_rank_native_l I mt.2.1 hZ ηp Cp).mp ((rr_rank_truth_l I).mpr current.rank)
@@ -122,8 +121,7 @@ theoremₛ Tg_raw_reply_transport_d.input_l
     (rr_truth_native_l I mt.2.1 _ (by simp -implicitDefEqProofs)
       (fun _ : Fin 1 => (ι'.bound 5).val)).mpr
         ((Formula.satisfies_isRegularCardinal_iff (kp_pair_l hZ) hZ.1 ..).mpr regularδ)
-  have hVC := ZF.v_mem_l (kp_pair_l hZ) targetZF rv rankC
-    (ZF.v_ordinal_height_l targetZF rankC (v_ordinal_l (kp_pair_l hZ) rv) member)
+  haveₛ hVC := ZF.v_mem_l via [rv, rankC, ZF.v_ordinal_height_l targetZF rankC (v_ordinal_l (kp_pair_l hZ) rv) member]
   let Un : Yn.Domain := ⟨U,common.left_rank.2.1⟩
   have ru := (rr_rank_native_l I my.2.1 hY ⟨L,common.left_rank.1⟩ Un).mp common.left_rank
   have cut (x : Yn.Domain) y (hx : Yn.mem x Un) (xy : Rd_entry_d x.val y t) : Rd_entry_d x.val y g :=
@@ -175,8 +173,7 @@ theoremₛ Tg_raw_reply_transport_d.input_l
     ⟨wy,cy.omega_mem⟩ (ρ.bound 24).val (ρ.bound 15).val (ρ.bound 14).val (ρ.bound 13).val (ρ.bound 12).val
     (ε.bound 0) (ι'.bound 28).val (θ.bound 4).val (θ.bound 7).val Aq.val Uq.val Dq.val
     omega targetOmega finiteN hwU hτL rankA constantsA poolA rankAp constantsAp poolAp iω in₀ iτ' iD
-  have domain : Rd_entry_d (ρ.bound 15).val.val (θ.bound 4).val.val g :=
-    (congrArg Subtype.val (values 4)).symm ▸ iτ
+  have domain : Rd_entry_d (ρ.bound 15).val.val (θ.bound 4).val.val g := by chaseₛ
   have type : Rd_entry_d (ρ.bound 11).val.val (θ.bound 9).val.val g :=
     cut (ρ.bound 11).val _ huU ((congrArg Subtype.val (values 9)).symm ▸ transport.values 9)
   have finiteL : Rd_entry_d (θ.bound 1).val.val (ε.bound 0).val T :=

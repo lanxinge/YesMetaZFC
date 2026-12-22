@@ -108,14 +108,12 @@ theoremₛ ep_function_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n 
       obtain_dep ⟨B₀, hB₀, hsb⟩ := (functions 3).2.2.1 s (sub s hs)
       let η : Env (rt_model_l X ⟨⟨ω, source.omega_mem⟩⟩) 4 :=
         ⟨fun i => [⟨t, ht⟩, ⟨z, hz⟩, ⟨D₀, hD₀⟩, ⟨B₀, hB₀⟩].get i, fun _ => ⟨ω, source.omega_mem⟩⟩
-      have entries : ∀ i, Rd_entry_d s (η.bound i).val (v i) :=
-        Fin.cases hst (Fin.cases hsz (Fin.cases hsd (Fin.cases hsb (fun i => Fin.elim0 i))))
+      have entries : ∀ i, Rd_entry_d s (η.bound i).val (v i) := by rowₛ
       have point : Formula.satisfies (⟨fun i => (η.bound i).val, fun i => (η.free i).val⟩ : Env M 4) φ :=
         by transferₛ from (good s hs η entries) via source.transitive
       simp only [φ, Formula.satisfies_conj_iff, fn0_sat_l hZF.1, Formula.satisfies_mem_iff] at point
       change Fn0_d D₀ B₀ t ∧ M.mem z D₀ at point
-      obtain_dep ⟨y, _, hzy⟩ := point.1.2.1 z point.2
-      exact_pack ⟨t, z, y, hst, hsz, hzy⟩)
+      chaseₛ)
   obtain_dep ⟨H, hH, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hg fg
   obtain_dep ⟨y, hy, hHy⟩ := he.1.1.2.2 H hH
   have value : Ep_value_d q e a g y := ⟨H, rep, hHy⟩
@@ -142,8 +140,7 @@ theoremₛ ep_function_raw_l ..
   obtain_dep ⟨U, haU⟩ := family.total n a hn ha
   have values i : Ep_value_d q e a (f i) (ρ.bound i).val :=
     ⟨(ρ.bound i).val, (reps i).2.2, (es _ _).mpr ⟨(ρ.bound i).property, rfl⟩⟩
-  obtain_dep ⟨g, y, hy, hg, fg, value, eval⟩ := ep_function_value_l hZFC source family coherent system limit
-    model model he haJ ha space haU f ρ values function argument
+  obtain_dep ⟨g, y, hy, hg, fg, value, eval⟩ := fillₛ ep_function_value_l via []
   obtain_dep ⟨H, rep, hHy⟩ := value
   exact_pack ⟨n, a, D, g, y, hy, hn, haJ, ha, space, hg, fg, ((es H y).mp hHy).2 ▸ rep, eval⟩
 

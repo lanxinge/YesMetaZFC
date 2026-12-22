@@ -136,10 +136,7 @@ theoremₛ It_tail_run_d.add_image_l {ω z a b U f c X R d Y S g}
   let ρ : Env M 5 := ⟨fun i => [f,U,z,a,ω].get i,fun _ => ω⟩
   let τ : Env M 5 := ⟨fun i => [h,V,z,b,ω].get i,fun _ => ω⟩
   let φ := it_tail_run_m (.bound (4 : Fin 5)) (.bound 3) (.bound 2) (.bound 1) .newest
-  have moved := (smap_delta_l I Z hw tr tr' m n map φ (it_tail_run_m_freeClosed _ _ _ _ _ rfl rfl rfl rfl rfl)
-    (it_tail_run_delta_l ..) ρ τ (Fin.cases fh (Fin.cases UV (Fin.cases zz (Fin.cases ab
-      (Fin.cases ww (fun i => Fin.elim0 i))))))).mp
-    ((it_tail_run_sat_l Z ρ ..).mpr run)
+  have moved : Formula.satisfies τ φ := by transferₛ from run along g
   have hRun : It_tail_run_d ω b z V h := (it_tail_run_sat_l Z τ ..).mp moved
   have ky := (map.entry_l Z hw tr tr' m n (map.natural_l Z hw tr tr' m n wX k kw) xy fh).mp kx₀
   exact ⟨y,xy,hRun.read_l Z hw zero _ _ ky⟩
@@ -201,8 +198,7 @@ theoremₛ It_bad_progress_d.descending_l {ω z B T Q G q D F N}
     have on : M.IsOrdinal n := add.elim fun _ h => h.1.1.1
     have nw := (ZF.ordinalAddition_right_eq_or_mem Z I (ord iw) on add).elim (fun e => e.symm ▸ jw)
       (fun nj => (hw.isOrdinal (ZF.modelsKP Z)).transitive j jw n nj)
-    obtain_dep ⟨x,hx,_⟩ := ZF.ordinalAddition_existsUnique Z I a on
-    exact ⟨x,a,j,n,ia,ij,nw,add,hx⟩
+    balance via [ZF.ordinalAddition_existsUnique Z I a on]
   have unique i (_ : M.mem i B) x y (hx : It_od_value_d Z ω F N i x) (hy : It_od_value_d Z ω F N i y) : x = y := by
     obtain_dep ⟨a,j,m,ia,ij,mw,ad,su⟩ := hx
     obtain_dep ⟨b,k,n,ib,ik,nw,bd,sv⟩ := hy
@@ -224,8 +220,7 @@ theoremₛ It_bad_progress_d.descending_l {ω z B T Q G q D F N}
     obtain_dep ⟨c,X,R,hc,cp,ax⟩ := av.2.2.1
     obtain_dep ⟨Y,S,ms,tr,wY,run⟩ := models i c hc
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ms.1.1 cp
-    obtain_dep ⟨U,h,hU,hh,hr⟩ := run a ax av.2.1
-    exact ⟨c,Y,S,U,h,hc,ms,tr,wY,ax,hU,hh,hr⟩
+    chaseₛ [av.2]
   refine ⟨f,⟨A,fn0_of_function_l (ZF.modelsKP Z) gf⟩,?_,?_⟩
   · intro i x ix
     obtain_dep ⟨a,_,n,ia,_,nw,_,sum⟩ := read ix

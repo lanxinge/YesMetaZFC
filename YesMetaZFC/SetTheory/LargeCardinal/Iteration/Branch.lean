@@ -251,9 +251,7 @@ noncomputable def It_front_d (α B : M.Domain) (i j : M.Domain) : Prop :=
 
 theoremₛ It_branch_d.front_exists_l {α T B}
     (branch : It_branch_d α T B) {i} (hi : M.mem i α) :
-    ∃ j, It_front_d α B i j := by
-  obtain_dep ⟨j, hj, h⟩ := branch.cofinal i hi
-  exact ⟨j, hi, hj, h⟩
+    ∃ j, It_front_d α B i j := by balance via [branch.cofinal]
 
 /-! 分支前端关系具有有限定向性：两个阶段可同时提升到一个分支节点。
 这一步只使用 α 的良序和 branch 的 cofinality，为后续构造单调 stage
@@ -280,8 +278,7 @@ theoremₛ It_branch_d.front_directed_l ..
   rcases order.ordinal.wellOrder.linear.compare i hi j hj with hij | hij | hji
   · exact go hi hj (Or.inl (hZF0.1.eq_of_same_members i j hij))
   · exact go hi hj (Or.inr hij)
-  · obtain ⟨b, hjb, hib⟩ := go hj hi (Or.inr hji)
-    exact ⟨b, hib, hjb⟩
+  · balance via [go hj hi (Or.inr hji)]
 
 private theoremₛ it_front_hit_l {α T B} (br : It_branch_d α T B)
     (enum_f : Nat → M.Domain)
@@ -340,16 +337,14 @@ theoremₛ It_branch_d.external_front_code_auto_l ..
   let slot : ∀ j, M.mem j B → Nat → Nat := fun j hj k =>
     YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l
       (count.pick ⟨j, branch.subset j hj⟩) (k + 1)
-  exact branch.external_front_code_countable_l count slot
-    (fun j hj k => count.replete_l (c := ⟨j, branch.subset j hj⟩) k)
+  balance [branch.external_front_code_countable_l, count.replete_l]
 
 theoremₛ It_branch_d.order_l (hKP : M.Models KP) {α T B}
     (h : It_order_d α T) (b : It_branch_d α T B) : ∃ L, Di_order_d B L ∧
       ∀ i j, Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T := by
   let φ : Delta0BinarySchema 1 := {
     code := closedₛ rd_entry0_m (.bound 1) .newest (.bound 2), delta0 := deltaₛ rd_entry0_delta_l .. }
-  let ρ : Env M 1 := ⟨fun _ => T, fun _ => T⟩
-  obtain_dep ⟨L, ls⟩ := rw_rel_exists_l hKP φ ρ B
+  obtain_dep ⟨L, ls⟩ := rw_rel_exists_l hKP φ envₛ[T] B
   have read i j : Rd_entry_d i j L ↔ M.mem i B ∧ M.mem j B ∧ Rd_entry_d i j T :=
     (ls.entry_l hKP).trans (and_congr_right fun _ => and_congr_right fun _ => readₛ rd_entry0_sat_l hKP.1 ..)
   have refl i hi : Rd_entry_d i i L := (read i i).mpr ⟨hi, hi, h.refl i (b.subset i hi)⟩

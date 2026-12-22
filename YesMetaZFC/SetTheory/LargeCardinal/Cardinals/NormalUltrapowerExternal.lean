@@ -23,12 +23,7 @@ private theoremₛ nu_pred_move_l {P : M.Domain → M.Domain → Prop} {f g f' g
   obtain_dep ⟨D,hD,dA,dB⟩ := hU.directed A B hA hB
   obtain_dep ⟨E,hE,eD,eC⟩ := hU.directed D C hD hC
   refine ⟨E,hE,fun i hi => ?_⟩
-  obtain_dep ⟨x,y,ix,iy,xy⟩ := a i (dA i (eD i hi))
-  obtain_dep ⟨a,a',ia,ia',eq⟩ := b i (dB i (eD i hi))
-  obtain_dep ⟨b,b',ib,ib',same⟩ := c i (eC i hi)
-  have x' := (f.function.2 i x a ix ia).trans eq
-  have y' := (g.function.2 i y b iy ib).trans same
-  exact ⟨a',b',ia',ib',x' ▸ y' ▸ xy⟩
+  chaseₛ [f.function, g.function]
 
 private theoremₛ nu_pred_refl_l (f : Nu_rep_m I₀ κ) : Nu_pred_atom_d I₀ U Eq f f :=
   ⟨κ,hU.top,fun _ hi => (f.total_l I₀ hi).imp fun _ h => ⟨_,h,h,rfl⟩⟩

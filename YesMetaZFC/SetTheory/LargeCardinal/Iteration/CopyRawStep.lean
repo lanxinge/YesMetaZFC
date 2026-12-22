@@ -57,12 +57,7 @@ theoremₛ Ic_history_d.copy_cert_l
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,pool,_⟩ := rest
   obtain_dep ⟨A₀,Q₀,B₀,e₀,Dp,Bp,_,_,t₀,pool,dc,bc,_,_,_,_,ft,restrict,endpoint,layer,present,prepare,_⟩ := pool
   obtain_dep ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,bnd,adjacent⟩ :=
-    hist.copy_step_l hZFC mx mn hN w ξ ℓ e X₀ δ K₀ R₀ U₀ β₀ A₀ Q₀ B₀ e₀
-      numbers source rank height loc quality hξ hℓ he finite closed carrier hU hD rA rB hη
-      agreement square parent_image parent_small hβU hβX transβ products pool dc bc
-      (fn0_of_function_l (ZF.modelsKP hZF) ft.1) present prepare length raw diagram limit mp
-      (fn0_of_function_l (ZF.modelsKP hZF) embed.1.1) constants common₀ restrict endpoint layer
-      tree hn hm pred hc hb hd edge move payload active lf ai an bound above
+    (fillₛ hist.copy_step_l via [fn0_of_function_l (ZF.modelsKP hZF) ft.1, fn0_of_function_l (ZF.modelsKP hZF) embed.1.1])
   -- 复制已经给出实际良基目标；其源证书提供原目标的外延性。
   obtain_dep ⟨d',hd',_,next⟩ := result.row_l hZF last
   have eq := tree.diagram.model_function.2 m d' d hd' hd
@@ -77,8 +72,7 @@ theoremₛ Ic_history_d.copy_cert_l
   have eq := (smdl_unique_l I mn' mn).2
   subst R'
   obtain_dep ⟨el,eU,eV,eD,et⟩ := adjacent.common_unique_l hZF common tree.omega mn mb map target.ext
-  rw [el,eU,eV,eD,et] at adjacent
-  exact_pack ⟨Y,v,C,γ,τ,r,H',ST',QT',GT',succ,result,rows,codes,maps,last,el ▸ bnd,adjacent⟩
+  chaseₛ
 
 /-- 原操作列、支撑列及工作历史沿已选活动边同步延长。 -/
 theoremₛ Ic_history_d.copy_original_cert_l
@@ -125,7 +119,6 @@ theoremₛ Ic_history_d.copy_original_cert_l
       (extension.2.2.1 k c hc) (extension.2.2.1 n b hb) hd edge move
       ((entries n ℓ.val).mpr (Or.inr ⟨rfl,rfl⟩)) lf₁ ai an bound₁ above
   have eq := succ.eq hZF.1 extension.1
-  subst r
-  exact_pack ⟨Λ₁,Y,v,C,γ,τ,H₁,ST₁,QT₁,GT₁,ψ,lf₁,levels₁,entries,result,rows,codes,maps,last,bnd,adjacent⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

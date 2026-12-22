@@ -91,17 +91,12 @@ theoremₛ Td_run_d.branch_table_l {g} {X K r a f H}
         obtain_dep ⟨_,_,_,_,_,nodeRight,sourceRight⟩ := run.branch_read_l hZF u rows right kr cr
         obtain_dep ⟨oldMap,oldLeg⟩ := u.tree.diagram.map_l hZF
           (branch.forward_l u.tree.diagram.order baseMember leftMember leftAbove)
-        have oldEmbed := u.tree.diagram.elementary base.i left.i oldMap base.c base.X base.R left.c left.X left.R
-          oldLeg nodeBase nodeLeft sourceBase.model sourceLeft.model
+        haveₛ oldEmbed := u.tree.diagram.elementary via [sourceBase.model, sourceLeft.model]
         obtain_dep ⟨x,hx,yx⟩ := oldEmbed.1.1.2.2 y hy
         have px := prior.2.2 oldMap x oldLeg yx before
-        have stepEmbed := u.tree.diagram.elementary left.i right.i step left.c left.X left.R right.c right.X right.R
-          edge nodeLeft nodeRight sourceLeft.model sourceRight.model
+        haveₛ stepEmbed := u.tree.diagram.elementary via [sourceLeft.model, sourceRight.model]
         obtain_dep ⟨z',_,xz⟩ := stepEmbed.1.1.2.2 x hx
-        have yz' := u.tree.diagram.comp base.i left.i right.i oldMap step map oldLeg edge mapLeg y x z' yx xz
-        have embed := u.tree.diagram.elementary base.i right.i map base.c base.X base.R right.c right.X right.R
-          mapLeg nodeBase nodeRight sourceBase.model sourceRight.model
-        have eq := embed.1.1.1.2 y z' z yz' yz
+        have eq : z' = z := by chaseₛ [u.tree.diagram]
         exact eq ▸ (table p z').mpr ⟨base.depth,e,x,pair,he,Or.inl ⟨before,px⟩,xz⟩
   exact (all i (rows.sequence.bound_l is).1 s row.i row.depth row.ancestors is
     ⟨row.values_d,pack,rfl⟩ ⟨row.values_d,pack,rfl⟩ ⟨row.values_d,pack,rfl⟩).2.2 j z map image strict
@@ -161,8 +156,7 @@ theoremₛ Td_run_d.cover_l {g} {X K r a f H}
   -- 源字母沿同一原树嵌入运输，其像已由祖先表保持定理记录。
   obtain_dep ⟨j,map⟩ := u.tree.diagram.map_l hZF
     (branch.forward_l u.tree.diagram.order member member' (Or.inr later))
-  have embed := u.tree.diagram.elementary base.i next.i j base.c base.X base.R next.c next.X next.R
-    map (run.archive_node_l hZF u base entry tuple) nodeNext source.model sourceNext.model
+  haveₛ embed := u.tree.diagram.elementary via [run.archive_node_l hZF u base entry tuple, source.model, sourceNext.model]
   obtain_dep ⟨z,_,yz⟩ := embed.1.1.2.2 y hy
   obtain_dep ⟨p,pair⟩ := (I).total base.depth e
   have value := run.branch_table_l hZF u branch base tuple rows pair enumerated next is pack map yz strict
@@ -176,8 +170,7 @@ theoremₛ Td_run_d.cover_l {g} {X K r a f H}
 theoremₛ Td_run_d.bookkeeping_l ..
     (run) :
     ∃ U : Fin 6 → M.Domain, Td_union_d hZF g H U ∧ Td_depth_cover_d (g 0) (U 5) (U 0) (U 2) := by
-  obtain_dep ⟨U,tree⟩ := run.union_l hZF
-  exact ⟨U,tree,run.cover_l hZF tree⟩
+  balance [run.union_l, run.cover_l] via [run.union_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -203,8 +196,7 @@ theoremₛ Td_run_d.archive_images_l (run : Td_run_d hZF g X K r a f H) (u : Td_
   obtain_dep ⟨j,leg⟩ := (cone.domain row.i).mp member
   have map := cone.elementary row.i j row.c row.X row.R leg (run.archive_node_l hZF u row entry code) source.model
   have total i : ∃ x, Rd_entry_d (row.v i) x j := by
-    obtain_dep ⟨x,_,hx⟩ := map.1.1.2.2 _ (source.round.1 i)
-    exact ⟨x,hx⟩
+    balance via [map.1.1.2.2 _ (source.round.1 i)]
   obtain_dep ⟨v,points⟩ := Classical.axiomOfChoice total
   exact ⟨j,v,leg,points⟩
 
@@ -304,8 +296,7 @@ theoremₛ Td_run_d.archive_root_l (run u)
     .. (row entry code) : It_map_d (U 2) (g 2) row.i row.p := by
   obtain_dep ⟨q,pair,hq⟩ := entry
   obtain_dep ⟨v,i,s,hs,pack,hq⟩ := (u.columns 5 q).mp hq
-  obtain_dep ⟨_,edge,_⟩ := (run.read_l hZF hs pack).links m p row ⟨q,pair,hq⟩ code
-  obtain_dep ⟨z,pair,entry⟩ := edge
+  obtain_dep ⟨_, ⟨z,pair,entry⟩, _⟩ := (run.read_l hZF hs pack).links m p row ⟨q,pair,hq⟩ code
   exact ⟨z,pair,by balance [u.entry_l]⟩
 
 theoremₛ Td_run_d.alphabet_same_l (run u)
@@ -393,8 +384,7 @@ theoremₛ Td_run_d.letter_capture_l (run : Td_run_d hZF g X K r a f H) (u : Td_
   subst n'
   obtain_dep ⟨k,w,leg₂,iw⟩ := run.archive_images_l hZF u cone row entry₂ code₂ member₂
   obtain_dep ⟨j',edge',depth,_,growth⟩ := rows.equations e e' p₁ s chosen row succ (rows.first e empty) es code₁ code₂
-  have finite := run.aux_growth_image_l hZF u cone target nt chosen row entry₁ entry₂ code₁ code₂
-    edge' growth leg₁ leg₂ v w iv iw
+  haveₛ finite := run.aux_growth_image_l via []
   have different : chosen.i ≠ row.i := by
     intro same
     have codes := (run.archive_unique_l hZF u chosen row entry₁ entry₂ code₁ code₂ same).2
@@ -543,10 +533,7 @@ theoremₛ Td_run_d.branch_values_l (run : Td_run_d hZF g X K r a f H) (u : Td_u
     (rows : Td_branch_rows_d I (g 0) (U 5) (U 0) (U 2) b start r₀ A J F) (a : Fin 62) :
     ∃ G, Fn0_d (g 0) N G ∧ ∀ i x, Rd_entry_d i x G ↔ Tg_limit_value_d (62 : Fin 73) (a.castAdd 11) F P i x := by
   refine_balance [cone.record_values_l, rows.sequence]
-  · intro i s hs
-    obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i s hs
-    obtain_dep ⟨row,code⟩ := run.archive_decode_l hZF u entry
-    exact ⟨row.values_d,code⟩
+  · balance via [rows.records, run.archive_decode_l]
   · intro i s v hs code
     obtain_dep ⟨_,_,m,entry,_⟩ := rows.records i s hs
     obtain_dep ⟨row,pack⟩ := run.archive_decode_l hZF u entry
@@ -623,8 +610,7 @@ theoremₛ Td_run_d.aux_union_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     obtain_dep ⟨_,s,row,j,v,_,hs,code,leg,points,_,node⟩ := data i (lf.bound_l hn).1
     have en := run.branch_value_read_l hZF u cone rows row hs code leg v points 25 ((ls i n).mp hn)
     have eh := run.branch_value_read_l hZF u cone rows row hs code leg v points c ((gs i h).mp hh)
-    have graphs : ∀ a : Fin 2, Tg_graph_d I (v 25) (v ([45,46].get a)) :=
-      Fin.cases node.2.1 (Fin.cases node.2.2.1 (fun i => Fin.elim0 i))
+    have graphs : ∀ a : Fin 2, Tg_graph_d I (v 25) (v ([45,46].get a)) := by chaseₛ [node.2, node.2.2]
     have graph := graphs a
     exact en.symm ▸ eh.symm ▸ graph
   have next i k n m h t (succ : M.SuccessorOf k i)
@@ -649,9 +635,7 @@ theoremₛ Td_run_d.aux_union_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
     obtain_dep ⟨t,_,ht⟩ := gf.2.1 k (lf.bound_l hm).1
     exact (next i k n m h t succ hn hm hh ht).1) (by
     intro i k h t succ hh ht
-    obtain_dep ⟨n,_,hn⟩ := lf.2.1 i (gf.bound_l hh).1
-    obtain_dep ⟨m,_,hm⟩ := lf.2.1 k (gf.bound_l ht).1
-    exact (next i k n m h t succ hn hm hh ht).2)
+    chaseₛ)
   exact ⟨f,ff,fun p => (union p).trans ⟨fun ⟨i,h,ih,hp⟩ => ⟨i,h,(gs i h).mp ih,hp⟩,
     fun ⟨i,h,ih,hp⟩ => ⟨i,h,(gs i h).mpr ih,hp⟩⟩⟩
 
@@ -701,10 +685,8 @@ theoremₛ Td_run_d.wf_aux_limit_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     apply fn0_of_function_l (ZF.modelsKP hZF)
     refine ⟨fn.1,fn.2.1,?_⟩
     intro i hi
-    obtain_dep ⟨y,_,iy⟩ := fn.2.2 i hi
-    obtain_dep ⟨q,pair,hq⟩ := iy
-    obtain_dep ⟨j,h,trace,qh⟩ := (unions c).2 q |>.mp hq
-    obtain_dep ⟨w₀,s,k,js,pack,jk,image⟩ := trace
+    obtain_dep ⟨y, _, q, pair, hq⟩ := fn.2.2 i hi
+    obtain_dep ⟨j, h, ⟨w₀,s,k,js,pack,jk,image⟩, qh⟩ := (unions c).2 q |>.mp hq
     obtain_dep ⟨_,_,n,entry',_⟩ := rows.records j s js
     obtain_dep ⟨row,code'⟩ := run.archive_decode_l hZF u entry'
     have eq : w₀ = row.values_d := rt_tuple_inj_l pack code'
@@ -751,9 +733,7 @@ theoremₛ Td_run_d.wf_aux_limit_l (run : Td_run_d hZF g X K r a f H) (u : Td_un
     obtain_dep ⟨j,edge⟩ := u.tree.diagram.map_l hZF ir
     have between := u.tree.diagram.elementary i row.i j c Y R row.c row.X row.R edge node rowNode model rowSource.model
     obtain_dep ⟨y',hy',yy⟩ := between.1.1.2.2 y (oldMap.1.1.input_mem_of_pairMember yz)
-    obtain_dep ⟨z',_,image'⟩ := newMap.1.1.2.2 y' hy'
-    have eq := oldMap.1.1.1.2 y z' z (cone.commute i row.i j l₀ k edge leg₀ leg' y y' z' yy image') yz
-    have image : Rd_entry_d y' z k := eq ▸ image'
+    have image : Rd_entry_d y' z k := by chaseₛ [cone.commute]
     have letter : Rd_entry_d y' (row.v 47) row.R :=
       (newMap.relation_l I hZF hw rowSource.model target.1 image (iw 47)).mpr
         ((target.2 z (w 47)).mpr ⟨nt (v 47) hA z hz,same ▸ hA,same ▸ hz⟩)
@@ -1015,8 +995,7 @@ theoremₛ Td_run_d.wf_projection_l (run : Td_run_d hZF g X K r a f H) (u : Td_u
     -- 第一并图已有全 ω 定义域，故其中任一 n 条目来自长度严格超过 n 的实际有限节点。
     obtain_dep ⟨z,_,nz⟩ := fa.2.1 n hn
     obtain_dep ⟨q,pair,hq⟩ := nz
-    obtain_dep ⟨i,t,trace,qt⟩ := (ua.2 q).mp hq
-    obtain_dep ⟨v₁,s,l₁,is,cs,leg₁,image⟩ := trace
+    obtain_dep ⟨i, t, ⟨v₁,s,l₁,is,cs,leg₁,image⟩, qt⟩ := (ua.2 q).mp hq
     obtain_dep ⟨_,_,m₁,entry₁,_⟩ := rows.records i s is
     obtain ⟨row,code₁⟩ := run.archive_decode_l hZF u entry₁
     have eq : v₁ = row.values_d := rt_tuple_inj_l cs code₁

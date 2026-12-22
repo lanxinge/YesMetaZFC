@@ -35,8 +35,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
     β,height,_,c,X,R,model,theory,trans,_,high,h⟩ :=
     wd_counterexample_height_l hZFC proper bad
   obtain_dep ⟨w,A,Q,U,σ,a,μ,ew,ea,fa,product,name,H₀,generic,same,h⟩ := h
-  obtain_dep ⟨g,k,ground,Z,S,value,tc,h⟩ := h
-  obtain_dep ⟨w',b,s,T,a',ww,bb,ss,aa,seed,finite',ha,determined⟩ := h
+  obtain_dep ⟨g, k, ground, Z, S, value, tc, w', b, s, T, a', ww, bb, ss, aa, seed, finite', ha, determined⟩ := h
   let N := smdl_structure_l I (R := R) model.1.2.1
   have hN := ZFC.models_zf_l (theory.native_l I hZF hw)
   let H : N.Domain → Prop := fun p => M.mem p.val H₀
@@ -97,8 +96,7 @@ theoremₛ wd_counterexample_payoff_l (proper : Wd_proper_d I) (bad : ¬ M.Satis
       ((la_model_delta_l S (ZF.models_kpi_l hE) tc.1 (KP.ord0_delta_l .newest) η).mpr
         ((KP.ord0_sat_l (ZF.modelsKP hE) (image_env_l (M := D) (N := E) Subtype.val η) .newest).mpr ou))
     exact ⟨t,ot,fu⟩
-  obtain_dep ⟨square,cert,_,_,row,_,_⟩ := data.check
-  obtain_dep ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩ := row
+  obtain_dep ⟨square, cert, _, _, ⟨p,hp,γ,hγ,q,hq,V,hV,pair,pc,γV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
   have code := ((square.codes_l hZF γ q (y 5)).mpr ⟨p,hp,pair,pc⟩).1
   have layer : Ja_d (y 1) γ V :=
     ⟨square.1.mem hγ,(rc_value_sat_l hZF.1 ..).mpr (cert.value_l γV)⟩

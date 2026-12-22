@@ -53,8 +53,7 @@ theoremₛ rq_common_table_l (CM : M.Models ZFC)
     obtain_dep ⟨n,_,suc⟩ := hw.exists_predecessor_of_mem_of_nonempty Z mw ⟨i,im⟩
     obtain_dep ⟨U,u_t,nU⟩ := ft.2.2 n suc.predecessor_mem
     obtain_dep ⟨l,X,_,xx,ultra,complete⟩ := pool U u_t
-    obtain_dep ⟨E,sec⟩ := cand.1 n U nU
-    obtain_dep ⟨U',Y,a,nu,eU,yy,fa,ax,law⟩ := sec
+    obtain_dep ⟨E, U', Y, a, nu, eU, yy, fa, ax, law⟩ := cand.1 n U nU
     have eq := ft.1.2 n U' U nu nU
     subst U'
     obtain_dep ⟨v,ve⟩ := ultra.2.1 E eU
@@ -92,8 +91,7 @@ theoremₛ rq_bad_candidate_data_l (CM)
       Rq_common_table_d Z ω P Q T x B G U_t K K₀ C' F := by
   obtain_dep ⟨L,words⟩ := ZF.fseq_space_exists_l I Z hw U_t
   obtain_dep ⟨K,tree,nodes,path⟩ := rq_candidates_l Z (P := P) (Q := Q) (D := T) (x := x) hw words
-  obtain_dep ⟨B,C,G,bound,bad⟩ := rq_bad_tests_l Z CM hw small power path no
-  obtain_dep ⟨i,ii⟩ := bound
+  obtain_dep ⟨B, C, G, ⟨i,ii⟩, bad⟩ := rq_bad_tests_l Z CM hw small power path no
   obtain_dep ⟨j,jj⟩ := size
   obtain_dep ⟨K₀,C',F,common⟩ := rq_common_table_l Z CM hw words nodes bad pool oκ τκ
     (ZF.exists_compositionInjection Z I ii jj)

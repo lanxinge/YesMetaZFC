@@ -241,12 +241,7 @@ theoremₛ wi_chain_past_l {ω D H} (hw : M.IsOmega ω) (fn : Fn0_d ω D H)
       rcases (succ i).mp hij with lt | eq
       · exact (ih i T Q G P V Q₀ G₀ P₀ lt first mid).trans_l tail
       · have eq := hZF.1.eq_of_same_members i k eq
-        subst i
-        obtain_dep ⟨s', ks', quad'⟩ := first
-        have eq := (fn0_function_l (ZF.modelsKP hZF) fn).1.2 k s' s ks' ks
-        subst s'
-        obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := quad'.unique_l quad
-        exact tail)
+        chaseₛ)
   intro i j T Q G P U Q' G' P' hij first last
   obtain_dep ⟨s, js, quad⟩ := last
   exact all j (fn.bound_l js).1 i T Q G P U Q' G' P' hij first ⟨s, js, quad⟩

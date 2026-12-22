@@ -66,15 +66,14 @@ theoremₛ it_move_push_l {E ξ p} (hf : M.IsSetFunction I E)
     (fresh : ∀ x, ¬ Rd_entry_d ξ x E) : ∃ E', M.IsSetFunction I E' ∧
       ∀ i x, Rd_entry_d i x E' ↔ Rd_entry_d i x E ∨ i = ξ ∧ x = p := by
   obtain_dep ⟨r, hr⟩ := (I).total ξ p
-  letₛ B := ⟪{r}⟫ with hb
-  letₛ E' := ⟪E ∪ B⟫ with he
+  letₛ E' := ⟪E ∪ ({r} as B)⟫ with he
   have read i x : Rd_entry_d i x E' ↔ Rd_entry_d i x E ∨ i = ξ ∧ x = p :=
     ⟨fun ⟨s, hs, hsE⟩ => ((he s).mp hsE).elim (fun h => Or.inl ⟨s, hs, h⟩)
-        (fun h => Or.inr (kpair_injective_l M hs (((hb s).mp h).symm ▸ hr))),
+        (fun h => Or.inr (kpair_injective_l M hs (((hB s).mp h).symm ▸ hr))),
       fun h => h.elim (fun ⟨s, hs, hsE⟩ => ⟨s, hs, (he s).mpr (Or.inl hsE)⟩)
-        fun ⟨rfl, rfl⟩ => ⟨r, hr, (he r).mpr (Or.inr ((hb r).mpr rfl))⟩⟩
+        fun ⟨rfl, rfl⟩ => ⟨r, hr, (he r).mpr (Or.inr ((hB r).mpr rfl))⟩⟩
   refine ⟨E', ⟨fun s hs => ((he s).mp hs).elim (fun h => hf.1 s h)
-      (fun h => ⟨ξ, p, ((hb s).mp h).symm ▸ hr⟩), fun i x y hx hy => ?_⟩, read⟩
+      (fun h => ⟨ξ, p, ((hB s).mp h).symm ▸ hr⟩), fun i x y hx hy => ?_⟩, read⟩
   rcases (read i x).mp hx with hx | ⟨rfl, rfl⟩
   · rcases (read i y).mp hy with hy | ⟨rfl, _⟩
     · exact hf.2 i x y hx hy
@@ -201,32 +200,16 @@ theoremₛ it_diagram_pull_l {ω B R b K U S u J C V π T Q G T' Q' G'}
   refine ⟨rfl, ⟨diagram.order, (fn0_function_l (ZF.modelsKP hZF) qf).1,
     (fn0_function_l (ZF.modelsKP hZF) qf).2.1, ?_, (fn0_function_l (ZF.modelsKP hZF) gf).1,
     (fn0_function_l (ZF.modelsKP hZF) gf).2.1, ?_, ?_, ?_⟩, ready⟩
-  · intro i a ha
-    obtain_dep ⟨X, R, _, _, _, ma, _⟩ := (ready i a ha).objects
-    exact ⟨X, R, ma⟩
+  · chaseₛ
   · intro i j f a X P d Y W hf ha hd mx my
     obtain_dep ⟨a', X₀, P₀, X', P', ha', _, ma, _, ma', hXX, hPP⟩ := model ha
     obtain_dep ⟨d', Y₀, W₀, Y', W', hd', _, md, _, md', hYY, hWW⟩ := model hd
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I ma mx
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I md my
     obtain_dep ⟨g, hg, hfg⟩ := edge hf
-    exact ep_set_map_pull_l hZF source target mb mu hj mx ma' my md' hXX hPP hYY hWW hfg
-      (diagram.elementary i j g a' X' P' d' Y' W' hg ha' hd' ma' md')
-  · intro i f hf x y hxy
-    obtain_dep ⟨g, hg, hfg⟩ := edge hf
-    obtain_dep ⟨x', _, hx⟩ := hj.1.1.2.2 x (value hf hxy).1
-    obtain_dep ⟨y', _, hy⟩ := hj.1.1.2.2 y (value hf hxy).2
-    have eq := diagram.identity i g hg x' y' ((entry hx hy hfg).mp hxy)
-    exact hj.1.2 x y y' (eq ▸ hx) hy
-  · intro i j k f g h hf hg hh x y z hxy hyz
-    obtain_dep ⟨f', hf', ff⟩ := edge hf
-    obtain_dep ⟨g', hg', gg⟩ := edge hg
-    obtain_dep ⟨h', hh', hh⟩ := edge hh
-    obtain_dep ⟨x', _, hx⟩ := hj.1.1.2.2 x (value hf hxy).1
-    obtain_dep ⟨y', _, hy⟩ := hj.1.1.2.2 y (value hf hxy).2
-    obtain_dep ⟨z', _, hz⟩ := hj.1.1.2.2 z (value hg hyz).2
-    exact (entry hx hz hh).mpr
-      (diagram.comp i j k f' g' h' hf' hg' hh' x' y' z' ((entry hx hy ff).mp hxy) ((entry hy hz gg).mp hyz))
+    balance [ep_set_map_pull_l, diagram.elementary]
+  · chaseₛ [diagram]
+  · chaseₛ [diagram]
 
 end
 
@@ -271,19 +254,16 @@ theoremₛ it_branch_limit_l (hZF : M.Models ZF) {ω α T Q G δ}
     obtain_dep ⟨z, hz, hxz⟩ := gg.1.1.2.2 x (ff.1.1.input_mem_of_pairMember hxy)
     obtain_dep ⟨y', _, hzy⟩ := kk.1.1.2.2 z hz
     exact ⟨k, hk, z, ff.1.1.1.2 x y' y (h.comp i j δ g k f hg hk hf x z y' hxz hzy) hxy ▸ hzy⟩
-  letₛ D := ⟪J × Y⟫ using I with hd
-  letₛ A := ⟪a ∈ D | ∃ i ∈ J, ∃ y ∈ Y, KPair_d(a, i, y) ∧ It_image_d(G, i, δ, y)⟫ with as
+  letₛ A := ⟪a ∈ (J × Y as D) | ∃ i ∈ J, ∃ y ∈ Y, KPair_d(a, i, y) ∧ It_image_d(G, i, δ, y)⟫ using I with as
   have nodes a : M.mem a A ↔ ∃ i, M.mem i J ∧ ∃ y, M.mem y Y ∧ KPair_d M a i y ∧ It_image_d G i δ y :=
     (as a).trans ⟨And.right,
-      fun ⟨i, hi, y, hy, hp, image⟩ => ⟨(hd a).mpr ⟨i, hi, y, hy, hp⟩, i, hi, y, hy, hp, image⟩⟩
+      fun ⟨i, hi, y, hy, hp, image⟩ => ⟨(hD a).mpr ⟨i, hi, y, hy, hp⟩, i, hi, y, hy, hp, image⟩⟩
   letₛ (point via [nodes, kpair_injective_l M]) p :=
     ⟪a ∈ A ↦ i ∈ J | ∃ y, KPair_d(a, i, y)⟫ using I with hp, ps
   letₛ (point via [nodes, kpair_injective_l M]) e :=
     ⟪a ∈ A ↦ y ∈ Y | ∃ i, KPair_d(a, i, y)⟫ using I with he, es
   have read a i y (hai : Rd_entry_d a i p) (hay : Rd_entry_d a y e) : KPair_d M a i y := by
-    obtain_dep ⟨x, hx⟩ := ((ps a i).mp hai).2
-    obtain_dep ⟨j, hj⟩ := ((es a y).mp hay).2
-    exact (kpair_injective_l M hx hj).2 ▸ hx
+    chaseₛ
   have node i y (hi : M.mem i J) (hy : M.mem y Y) (image : It_image_d G i δ y) : ∃ a, Rd_entry_d a i p ∧ Rd_entry_d a y e := by
     obtain_dep ⟨a, pair⟩ := I.total i y
     have ha := (nodes a).mpr ⟨i, hi, y, hy, pair, image⟩

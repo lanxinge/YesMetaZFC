@@ -59,9 +59,9 @@ universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ es_closed_joint_fiber_l {ω κ K Y R L F V S P A B}
+theoremₛ es_closed_joint_fiber_l {ω κ K Y R L F S P A B}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Y R) (closed : Sc_bounded_omega_closed_d I ω Y R)
-    (loc : It_local_d I ω Y R κ L F) (hV : M.mem V Y) (power : FilterZF.Source_d Y K V)
+    (loc : It_local_d I ω Y R κ L F)
     (seq : Fseq_space_d I ω L S) (fa : Fn0_d ω S A) (fb : Fn0_d ω P B)
     (large : ∀ i a E U, Rd_entry_d i a A → Rd_entry_d i E B → Rd_entry_d a U F → M.mem E U) :
     ∃ f g, M.mem f Y ∧ M.mem g Y ∧ M.IsSetInjectionFromTo I f ω L ∧ Fn0_d ω κ g ∧
@@ -70,7 +70,6 @@ theoremₛ es_closed_joint_fiber_l {ω κ K Y R L F V S P A B}
   obtain_dep ⟨c, model⟩ := owner.code
   have close := (sc_bounded_omega_closed_mem_l (ZF.modelsKP hZF) owner.omega owner.transitive model owner.omega_mem).mp closed
   have family := loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV power)
   have coherent := loc.coherent_l hZF (owner.read_source_l hZF) owner.code
   have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
   have local_copy := loc
@@ -82,15 +81,13 @@ theoremₛ es_closed_joint_fiber_l {ω κ K Y R L F V S P A B}
   have eq := hZF.1.eq_of_same_members S' S (fun a => (seq' a).trans (seq a).symm)
   have hS := eq ▸ hs
   have hA := close S hS A fa
+  obtain_dep ⟨V,hV,pool⟩ := measure_union_l (ZF.modelsKP hZF)
+    (owner.theory.rud_l hZF owner.omega owner.transitive model) hf
   have values i E (hiE : Rd_entry_d i E B) : M.mem E V := by
     obtain_dep ⟨a, ha, hia⟩ := fa.2.1 i (fb.bound_l hiE).1
     obtain_dep ⟨n, hn, fn⟩ := (seq a).mp ha
     obtain_dep ⟨U, hu⟩ := family.total n a hn (fn0_of_function_l (ZF.modelsKP hZF) fn)
-    have hEU := large i a E U hia hiE hu
-    have hU := (rd_entry_transitive_l owner.transitive hf hu).2
-    obtain_dep ⟨m, D, hm, _, space, ultra⟩ := family.measure a U hu
-    exact (power E).mpr ⟨owner.transitive U hU E hEU, fun s hs => ((owner.finite_l (ZF.modelsKP hZF)) s).mpr
-      ⟨m, hm, fn0_function_l (ZF.modelsKP hZF) ((space s).mp (ultra.base.bounds E hEU s hs))⟩⟩
+    exact (pool E).mpr ⟨a,U,hu,large i a E U hia hiE hu⟩
   have fbV := fb.retarget_l values
   have hB := close V hV B fbV
   obtain_dep ⟨f, hfy, ff, covered⟩ := ec_source_cover_l hZF owner hl below hA seq fa
@@ -110,20 +107,20 @@ open Definitional.Project InnerModel Internal
 universe u
 variable {M : Structure.{u}} (hZF : M.Models ZF)
 
-theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
+theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F X R J O Z A p T S q C W}
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K Y R') (closed : Sc_bounded_omega_closed_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R')
     (hDC : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω) (agree : Ea_agree_d ω κ X Y)
-    (hV : M.mem V Y) (power : FilterZF.Source_d Y K V) (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R' κ L F)
+    (loc : It_local_d (kp_pair_l (ZF.modelsKP hZF)) ω Y R' κ L F)
     (system : Ep_system_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F J O Z A p T S) (limit : Di_limit_d A p T S q C W)
     (wf : Wf_rel_d X R) : Wf_rel_d C W := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   have reverse : Ea_agree_d ω κ Y X := fun n D E hn hd sub => (agree n D E hn hd sub).symm
   have owned := loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV power)
   have hF := owned.transfer_l reverse
   have hω := owner.omega
-  have local_copy := loc
-  obtain_dep ⟨_, _, _, hF_mem, _⟩ := local_copy
+  obtain_dep ⟨_,code⟩ := owner.code
+  obtain_dep ⟨V,_,pool⟩ := measure_union_l (ZF.modelsKP hZF)
+    (owner.theory.rud_l hZF owner.omega owner.transitive code) loc.2.2.2.1
   have h := system.toEp_graph_d
   obtain_dep ⟨Q, hz⟩ := h.codes
   have models := h.components
@@ -182,8 +179,7 @@ theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
       Formula.satisfies_mem_iff, ee_constraint_sat_l I hZF.1]; rfl
   obtain_dep ⟨B, hb, bs⟩ := dc_uniformize_formula_l hZF test η hω hDC (X := V) (fun i hi => by
     obtain_dep ⟨c, _, hic⟩ := hN.2.1 i hi
-    obtain_dep ⟨_, hc⟩ := (nn i c).mp hic
-    obtain_dep ⟨m, v, hmi, hmv, hvc⟩ := hc
+    obtain_dep ⟨_, m, v, hmi, hmv, hvc⟩ := (nn i c).mp hic
     obtain_dep ⟨a, f, hif, u, C₀, hiu, hu, hf⟩ := rows i hi
     obtain_dep ⟨b, g, hmg, v', C₁, hmv', hv, hg⟩ := rows m (hH.bound_l hmv).1
     have ev := (fn0_function_l (ZF.modelsKP hZF) hH).1.2 m v' v hmv' hmv
@@ -191,12 +187,8 @@ theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
     obtain_dep ⟨c', w, hvc', hwc, huw, hvw⟩ := step i m u v hmi hiu hmv
     have ec := (fn0_function_l (ZF.modelsKP hZF) h.projection).1.2 v c' c hvc' hvc
     subst c'
-    obtain_dep ⟨E, U, hcU, hE, constraint⟩ := ee_common_edge_l hZF hF system hv hu hg hf hvc hwc
-      (system.diagram.identity v (hH.bound_l hmv).2) huw hvw
-    obtain_dep ⟨n, D, hnω, _, space, ultra⟩ := owned.measure c U hcU
-    have hEY := owner.transitive U (rd_entry_transitive_l owner.transitive hF_mem hcU).2 E hE
-    have hEV := (power E).mpr ⟨hEY, fun s hs => ((owner.finite_l (ZF.modelsKP hZF)) s).mpr
-      ⟨n, hnω, fn0_function_l (ZF.modelsKP hZF) ((space s).mp (ultra.base.bounds E hE s hs))⟩⟩
+    obtain_dep ⟨E, U, hcU, hE, constraint⟩ := fillₛ ee_common_edge_l via [system.diagram.identity v (hH.bound_l hmv).2]
+    have hEV := (pool E).mpr ⟨c,U,hcU,hE⟩
     exact ⟨E, hEV, (tests i E).mpr
       ⟨m, a, b, f, g, c, U, hmi, ⟨hif, u, C₀, hiu, hu, hf⟩, ⟨hmg, v, C₁, hmv, hv, hg⟩, hic, hcU, hE, constraint⟩⟩)
   have large i c E U (hic : Rd_entry_d i c N) (hiE : Rd_entry_d i E B) (hcU : Rd_entry_d c U F) : M.mem E U := by
@@ -204,7 +196,7 @@ theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
     have ec := hn.1.2 i c' c hic' hic
     subst c'
     exact owned.function c U' U hcU' hcU ▸ hE
-  obtain_dep ⟨e, t, _, _, he, ht, cover, meet⟩ := es_closed_joint_fiber_l hZF owner closed loc hV power hL₀ hNL hb large
+  obtain_dep ⟨e, t, _, _, he, ht, cover, meet⟩ := es_closed_joint_fiber_l hZF owner closed loc hL₀ hNL hb large
   -- 同一个共同纤维解释全部支撑。坐标投影保证解释唯一，替代因而给出值图 Y。
   have covered i a f (row : Ee_row_d H G i a f) j x (hjx : Rd_entry_d j x a) : ∃ k, Rd_entry_d k x e := by
     obtain_dep ⟨_, u, C₀, hiu, hu, _⟩ := row
@@ -230,8 +222,7 @@ theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
     obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
     obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
     have e := ec_eval_unique_l hZF.1 he.2 ht es er
-    subst s
-    exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy
+    chaseₛ
   apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hy)
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy
@@ -251,24 +242,23 @@ theoremₛ It_local_d.closed_wf_l {ω κ K Y R' L F V X R J O Z A p T S q C W}
   exact ex ▸ ey ▸ hr
 
 /-- 所属源的有界 ω 闭性直接生成同一扩展器的实际良基超幂。 -/
-theoremₛ It_local_d.closed_limit_l (hZFC : M.Models ZFC) {ω κ K X R K' Y S L F V}
+theoremₛ It_local_d.closed_limit_l (hZFC : M.Models ZFC) {ω κ K X R K' Y S L F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S) (closed : Sc_bounded_omega_closed_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω Y S)
-    (agree hV) (power : FilterZF.Source_d Y K' V)
+    (agree : Ea_agree_d ω κ X Y)
     (loc : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω Y S κ L F) : Ep_limit_d (ZFC.models_zf_l hZFC) ω κ L X R F := by
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   have reverse : Ea_agree_d ω κ Y X := fun n D E hn hd sub => (agree n D E hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hV power)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   obtain_dep ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, elementary⟩ :=
-    loc.apply_l hZFC source owner hV power reverse
+    loc.apply_l hZFC source owner reverse
   have wf : Wf_rel_d X R := by
     obtain_dep ⟨_, code⟩ := source.code
     intro B _ nonempty
     obtain_dep ⟨x, hx, least⟩ := KP.mem_minimal_exists_d (ZF.modelsKP hZF) nonempty
     exact ⟨x, hx, fun y hy hyx => least y hy (((code.2 y x).mp hyx).2.2)⟩
-  have wf' := loc.closed_wf_l hZF owner closed (ZFC.dc_l I hZFC source.omega) agree hV power system limit wf
+  have wf' := loc.closed_wf_l hZF owner closed (ZFC.dc_l I hZFC source.omega) agree system limit wf
   exact_pack ⟨J, O, Z, A, p, T, U, q, c, C, W, system, limit, model, wf', elementary,
     by balance [ep_collapse_l]⟩
 
@@ -301,9 +291,7 @@ theoremₛ It_local_d.strength_agree_l {ω κ K X R K' Y S Kₙ L F N V}
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have hωL := ord.2.transitive κ pre.1.2.2.2.2.1 ω pre.1.2.2.1
   have below := ord.2.transitive ω hωL
-  obtain_dep ⟨P, hP, ps⟩ := power K' owner.finite.mem_l
   have family := loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP ps)
   have hj := ultra.elementary_l hZF hm.1 hn.1
   obtain_dep ⟨Γ, _, hκΓ⟩ := hj.1.1.2.2 κ owner.cardinal_mem
   have bound := ultra.support_l hZF owner family (loc.coherent_l hZF (owner.read_source_l hZF) owner.code) (loc.atoms_l hZF (owner.read_source_l hZF) owner.code)
@@ -377,10 +365,8 @@ theoremₛ It_ultra_d.closed_l {ω κ K X R K' Y R' L F c d N S j}
   obtain_dep ⟨ex, er⟩ := smdl_unique_l I mx.1 hm.1
   obtain_dep ⟨en, es⟩ := smdl_unique_l I nx.1 hn.1
   subst X₀ R₀ N₀ S₀
-  obtain_dep ⟨P, hP, subsets⟩ := op K' owner.finite.mem_l
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP subsets)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
   have local_copy := loc

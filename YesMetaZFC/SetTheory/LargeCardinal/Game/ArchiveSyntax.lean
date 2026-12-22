@@ -86,10 +86,7 @@ noncomputable def Tg_archive_row_d.from_values_d {α : Type u} (v : Fin 13 → �
   ⟨v 0,v 1,v 2,v 3,v 4,v 5,v 6,v 7,v 8,v 9,v 10,v 11,v 12⟩
 
 @[simp] theoremₛ Tg_archive_row_d.values_from_l {α : Type u} (v : Fin 13 → α) :
-    (Tg_archive_row_d.from_values_d v).values_d = v :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))))))))
+    (Tg_archive_row_d.from_values_d v).values_d = v := by rowₛ
 
 theoremₛ Tg_archive_row_d.from_values_l {α : Type u} (s : Tg_archive_row_d α) :
     Tg_archive_row_d.from_values_d s.values_d = s := by cases s; rfl

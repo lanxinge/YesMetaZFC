@@ -15,11 +15,10 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ It_local_d.subsets_l {ω κ K X R L F P N S}
-    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (hP : M.mem P X) (power : FilterZF.Source_d X K P)
+theoremₛ It_local_d.subsets_l {ω κ K X R L F N S}
+    (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
     (loc : It_local_d I ω X R κ L F) (next : Ep_successor_d hZF ω κ L X R F N S) : Ea_subset_d ω L N X := by
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP power)
   have coherent := loc.coherent_l hZF (source.read_source_l hZF) source.code
   have atoms := loc.atoms_l hZF (source.read_source_l hZF) source.code
   have normal := loc.normal_l hZF (source.read_source_l hZF) source.code
@@ -43,10 +42,8 @@ theoremₛ It_local_d.return_l {ω κ K X R K' Y S L F N V}
       Smem_d I b Y S ∧ Smem_d I d N' V' ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b d j ∧
       Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω ω K₀ N' V' ∧ M.mem L N ∧ M.mem L N' ∧
       Ea_agree_d ω L N N' ∧ Ea_subset_d ω L N' Y := by
-  obtain_dep ⟨P, hP, subsets⟩ := power K' owner.finite.mem_l
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP subsets)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have atoms := loc.atoms_l hZF (owner.read_source_l hZF) owner.code
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
@@ -57,7 +54,7 @@ theoremₛ It_local_d.return_l {ω κ K X R K' Y S L F N V}
   have below : M.MemberSubset ω L := fun x hx => ord.2.transitive κ pre.1.2.2.2.2.1 x (source.below x hx)
   obtain_dep ⟨J, O, Z, A, p, T, U, q, c, C, W, d, e, h, limit, model, target, ht, wc, bij, he⟩ := next
   obtain_dep ⟨J', O', Z', A', p', T', U', q', c', C', W', h', limit', model', _, _, collapse⟩ :=
-    loc.limit_l hZFC owner owner branches cover power (fun _ h => h) (fun _ _ _ _ _ _ => Iff.rfl) branches hP subsets
+    loc.limit_l hZFC owner owner branches cover power (fun _ h => h) (fun _ _ _ _ _ _ => Iff.rfl) branches
   obtain_dep ⟨_, b', i', N', e', _, d', V', j', code', hi', constants', ht', wc', bij', target', he', _, _, _, hj', js', K₀, ready'⟩ := collapse
   have next' : Ep_successor_d hZF ω κ L Y S F N' V' :=
     ⟨J', O', Z', A', p', T', U', q', c', C', W', d', e', h', limit', model', target', ht', wc', bij', he'⟩
@@ -65,9 +62,8 @@ theoremₛ It_local_d.return_l {ω κ K X R K' Y S L F N V}
     fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun _ h => h.2,
     fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
-  have common := ep_successor_agree_l hZFC source owner agree family coherent atoms normal ord.1 ord.2
-    h limit model ht target he range wc h' limit' model' ht' target' he' range' wc'
-  have back := loc.subsets_l hZFC owner hP subsets next'
+  haveₛ common := ep_successor_agree_l via [ord.1, ord.2]
+  have back := loc.subsets_l hZFC owner next'
   have ultra' : It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F b' d' j' :=
     ⟨Y, S, N', V', J', O', Z', A', p', T', U', q', c', C', W', i', e', code', target', h', limit', model',
       wc', bij', he', hi', constants', hj', hj'.1.1.1.1, fun x y => (js' x y).trans

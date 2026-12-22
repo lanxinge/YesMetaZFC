@@ -75,13 +75,11 @@ theoremₛ Mh_eval_d.small_l {κ H X α Y μ j} (hα : M.mem α κ) (hμ : M.IsO
     obtain_dep ⟨u, fn⟩ := (members f).mp hf
     obtain_dep ⟨y, _, hy₀⟩ := fn.2.1 α hα
     refine ⟨y, (eval y).mpr ⟨f, u, fn, hy₀⟩, hy₀, ?_⟩
-    intro z hz
-    exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 α y z hy₀ hz
+    chaseₛ
   apply ZF.ordinal_image_bound_l I hZF hμ smallJ hg
   intro y hy
   obtain_dep ⟨f, hfx, hf, edge⟩ := (eval y).mp hy
-  have hfJ := (members f).mpr ⟨hfx, hf⟩
-  exact ⟨f, hfJ, (graph f y).mpr ⟨hfJ, edge⟩⟩
+  chaseₛ
 
 /-- 小旧壳在正则 κ 中的序数迹有一个实际上界。 -/
 theoremₛ mh_trace_bound_l {κ X μ j} (hκ : M.IsRegularCardinal I κ)

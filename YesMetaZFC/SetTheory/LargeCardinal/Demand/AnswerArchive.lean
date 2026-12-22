@@ -84,9 +84,7 @@ theoremₛ Td_archive_d.finish_round_l
         (ψ.bound 4).val (ψ.bound 1).val (ψ.bound 2).val zy (ψ.bound 20).val D₀ k := by
   intro Yn native J
   have hX := ZF.modelsKP (ZFC.models_zf_l ((root.map_l hZF hΩ mx left).native_l I hZF hΩ))
-  obtain_dep ⟨b,pair,answer,keys⟩ := common.demand_answer_l hZF hΩ root mx my left right rootNumbers
-    ρ round ι issued η reply links sourceNumbers targetNumbers below ft restrict pred points names cap
-    target square omegaLow lettersLow
+  obtain_dep ⟨b,pair,answer,keys⟩ := fillₛ common.demand_answer_l via []
   obtain_dep ⟨h,n,m',Da',r,E,ending,hn,sn,fn,position,clock,hm',sm,seq,tuple,append,archive⟩ :=
     old.answer_l hZF (i := i) hΩ hm sequence my native mx hX left ρ round rootLow lettersRoot treeRoot
       depth chosen alphabetCode powerCount supportBelow sourceNumbers below

@@ -79,9 +79,8 @@ theoremₛ Ab_run_d.test_truth_l {ω T α V d S P c R π : M.Domain} {n m}
         ∃ b : (Relative.lr_model_l hZF).Domain, b.val = B ∧
         ∃ y : Fin n → (Relative.lr_model_l hZF).Domain,
           (∀ k, (y k).val = x k) ∧ Sr_truth_d b φ y := by
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,upload⟩ :=
-    run.finish_l hZF test.model test.transitive (ω := ⟨ω,hω⟩) hw
-  obtain_dep ⟨B,reals,all⟩ := upload
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, B, reals,
+    all⟩ := run.finish_l hZF test.model test.transitive (ω := ⟨ω,hω⟩) hw
   obtain_dep ⟨C,bc,space⟩ := test.real_image_l hZF hw hω B.property reals
   refine ⟨C,space,?_⟩
   intro i r w ir wr
@@ -249,10 +248,9 @@ theoremₛ ab_signed_query_l {c X R cY Y S θ π G x : M.Domain} (source : Smem_
   have hE := preserves_zf_l O native g
   obtain_dep ⟨j,y,τy,ground,_,read⟩ := named
   obtain_dep ⟨Z,rZ⟩ := name_value_l (R := U) (z := Q) (U := H) name.name
-  let η : Env E 4 := ⟨fun i => [Z,j ω,j a,y].get i,fun _ => Z⟩
   have sat := (qs_truth_l native O g (dq_signed_closed_l hc sign) (ω := ω) (a := a) hb j ground rZ τy).mp ⟨p,hp,force⟩
   obtain_dep ⟨z,c₁,s₁,code₁,basis,binaryA,binary,decoded,truth⟩ :=
-    (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc sign η).mp sat
+    (dq_signed_sat_l (kp_pair_l (ZF.modelsKP hE)) (ZF.modelsKP hE) hc sign envₛ[Z, j ω, j a, y]).mp sat
   obtain_dep ⟨j₀,checks,jfull,ji⟩ := check_map_l O native g hb
   have ej : j₀ = j := funext fun t => (gval_check_map_l O native g hb j₀ checks t (j t)).mp (ground t)
   subst j₀

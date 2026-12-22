@@ -69,8 +69,7 @@ theoremₛ Tg_context_d.realize_native_l {w X R η C}
     ⟨fun i => [ρ.bound 16,ρ.bound 18,ρ.bound 24,ρ.bound 29,χ.bound 1,χ.bound 6,W₀,χ.bound 0,ν].get i, ρ.free⟩
   let p : Fin 9 → N.Domain := fun i =>
     [w₀,(ρ.bound 18).val,(ρ.bound 24).val,(ρ.bound 29).val,(χ.bound 1).val,(χ.bound 6).val,W,(χ.bound 0).val,ν.val].get i
-  have same : ∀ i, p i = (ξ.bound i).val := Fin.cases hwρ.symm (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))
+  have same : ∀ i, p i = (ξ.bound i).val := by rowₛ
   have members i : N.mem (p i) C₀ := Eq.mpr (congrArg (fun a => N.mem a C₀) (same i)) (ξ.bound i).property
   exact_pack ⟨W, ν.val, ⟨A, E, names, seq, product⟩, bound, members,
     (sc_relative_sat_l fs.transitive nc ts_at0_m ts_at0_closed_l ξ

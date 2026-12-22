@@ -61,14 +61,10 @@ theoremₛ ee_component_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F a 
     ⟪E ∈ C ↦ y ∈ Y | ∃ f ∈ E, Ee_value_d(j, a, f, y)⟫ using I
   case unique =>
     intro E hE y z hy hz
-    obtain_dep ⟨f, hf, hfy⟩ := hy
-    obtain_dep ⟨v, _, _, unique⟩ := eval f (model.map.projection.input_mem_of_pairMember (represent E hE f hf))
-    exact (unique y hfy).trans (unique z (any E z hE hz f hf)).symm
+    chaseₛ [model.map]
   case bound =>
     intro E y hE hy
-    obtain_dep ⟨f, hf, hfy⟩ := hy
-    obtain_dep ⟨z, hz, _, unique⟩ := eval f (model.map.projection.input_mem_of_pairMember (represent E hE f hf))
-    exact (unique y hfy).symm ▸ hz
+    chaseₛ [model.map]
   have repr E y (hy : Rd_entry_d E y e) : ∃ f, M.PairMember I f E p ∧ Ee_value_d j a f y := by
     obtain_dep ⟨hE, hy⟩ := (es E y).mp hy
     obtain_dep ⟨f, hf, hfy⟩ := hy
@@ -150,8 +146,7 @@ noncomputable def Ee_factor_d (hZF : M.Models ZF) (j Y q C W : M.Domain) : Prop 
 theoremₛ ee_node_pair_l {j u a D y} (hu : KPair_d M u a D) :
     Ee_node_d j u y ↔ ∃ f, M.mem f D ∧ Ee_value_d j a f y := by
   refine ⟨fun ⟨b, E, f, hv, hf, hy⟩ => ?_, fun ⟨f, hf, hy⟩ => ⟨a, D, f, hu, hf, hy⟩⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hv
-  exact ⟨f, hf, hy⟩
+  chaseₛ
 
 theoremₛ ee_nodes_l (hZF : M.Models ZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R)
@@ -227,8 +222,7 @@ theoremₛ ee_factor_l (hZF) {ω δ X A Y B j κ k K R L S F J O Z D p T V q C W
     have hE := hg.1.input_mem_of_pairMember hy
     obtain_dep ⟨u, hu⟩ := (limit.range E).mp hE
     obtain_dep ⟨z, _, huz⟩ := he.2.1 u (limit.projection.bound_l hu).1
-    have eq := hg.1.1.2 E z y (law u E z hu huz) hy
-    exact ⟨hE, u, hu, eq ▸ ((es u z).mp huz).2⟩
+    chaseₛ
   · rintro ⟨_, u, hu, hnode⟩
     exact law u E y hu ((es u y).mpr ⟨(limit.projection.bound_l hu).1, hnode⟩)
   · intro u a B f E y hu hp hf hy
@@ -266,8 +260,7 @@ theoremₛ ee_coordinate_l (hZF : M.Models ZF) {ω δ X A Y B j κ k L n D a i �
     have fn := (hD s).mp hs
     obtain_dep ⟨x, hx, h⟩ := fn.2.1 i (ha.bound_l hi).1
     refine ⟨x, hx, h, ?_⟩
-    intro y hy
-    exact (fn0_function_l (ZF.modelsKP hZF) fn).1.2 i x y h hy
+    chaseₛ
   obtain_dep ⟨Z, hZX, hDZ, hκZ⟩ := v_joint_bound_l I hV hDX hc.source
   have hfX : M.mem f X := v_relation_mem_l I hV hδ hZX (fun p hp => by
     obtain_dep ⟨s, x, hpx⟩ := hf.1.1 p hp

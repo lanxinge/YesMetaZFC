@@ -107,9 +107,7 @@ theoremₛ nm_counterexample_run_l {Ω A κ} (hw : M.IsOmega Ω)
   obtain_dep ⟨l,jl⟩ := test.count
   letₛ g := ⟪l ∘ f⟫ via jf, jl with fg, ge
   have jg : M.IsSetInjectionFromTo I g B Ω := ⟨fg, fun x₁ x₂ z hx₁ hx₂ => by
-    obtain ⟨_, y₁, xy₁, yz₁⟩ := (ge x₁ z).mp hx₁
-    obtain ⟨_, y₂, xy₂, yz₂⟩ := (ge x₂ z).mp hx₂
-    exact jf.2 x₁ x₂ y₁ xy₁ ((jl.2 y₁ y₂ z yz₁ yz₂).symm ▸ xy₂)⟩
+    chaseₛ⟩
   obtain_dep ⟨E',fe,onto⟩ := countable_surjection_zf_l Z ⟨g,jg⟩ ⟨v 13,hx⟩
   have succ : M.SuccessorOf (v 7) i := vi ▸ old.machine.queue.stage
   obtain_dep ⟨E,enum,first,tail⟩ := ce_prefix_l Z hw old.machine.queue.frame.index hx fe onto

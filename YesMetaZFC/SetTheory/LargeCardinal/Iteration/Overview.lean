@@ -1,4 +1,5 @@
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Fork
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Search.Return
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.LocalAgreement
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.StepSyntax
 import YesMetaZFC.SetTheory.LargeCardinal.Iteration.Padding
@@ -20,6 +21,9 @@ import YesMetaZFC.Model.SetTheory.Source.RankSizeInitial
 `it_local_apply_agree_l` 同时构造所属模型的实际超幂，保留两侧后继的一致性，并把
 支撑范围内的新子集送回原所属模型。
 共尾枝的实际直接极限、完整规范初等嵌入、传递坍塌及整树极限扩张均已构造。
+`it_rows_l` 和 `It_links_d.system_l` 只用 KP 从带标号节点与可用的箭头构造定向系统。
+`itb_search_l` 在可数坍塌中找出所有外部候选枝的并。指定传递初段时只检验
+商中向下封闭的部分，另可规定谓词、代表值及覆盖范围。唯一候选枝由 `Itb_match_d.return_l` 收回。
 各阶段有实际良基证据且共尾度大于 ω 时，用 ZF＋DC 证明枝极限良基；可数共尾长度的可延伸树由最小
 后继递归选枝，实际相容的良基实现保证所得枝良基，只需 ZF。
 任意内部极限长度的 padding 树提供直接实例，其良基结论使用实际根良基证据。

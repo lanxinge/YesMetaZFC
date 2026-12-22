@@ -98,8 +98,7 @@ theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
   apply (it_local_mem_l I code).mpr
   have local_copy := (it_local_mem_l I source.code).mp loc
   obtain_dep ⟨_, _, _, _, old_countable⟩ := local_copy
-  obtain ⟨hω, countable⟩ := ex_countable_rank_l hZF source hV rank hα hκ hL hF
-    ((Formula.satisfies_conj_iff _ _ _).mp old_countable).2
+  obtain ⟨hω, countable⟩ := fillₛ ex_countable_rank_l via [((Formula.satisfies_conj_iff _ _ _).mp old_countable).2]
   let nv : Nonempty {x // M.mem x V} := ⟨⟨ω, hω⟩⟩
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, source.omega_mem⟩⟩
   let Q := rt_model_l V nv
@@ -157,8 +156,7 @@ theoremₛ It_local_d.rank_l {ω κ K X R α V S L F}
     (rt_function_l ht nv hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) algebra.pair e).mpr
       ((rt_function_l source.transitive nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) (source.algebra_l (ZF.modelsKP hZF)).pair (l e)).mp graph),
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact rt_cardinal_restrict_l source.transitive nx hZF.1 (source.algebra_l (ZF.modelsKP hZF)).pair
-      (ZF.modelsKP hZF) ht nv algebra.pair (source.transitive V hV) k cardinal
+  · balance [rt_cardinal_restrict_l, source.algebra_l, ZF.modelsKP, source.transitive]
   · refine ⟨fun n a hn ha => ?_, fun a U V hu hv => ?_, fun a U hu => ?_⟩
     · obtain_dep ⟨U, hu⟩ := measures.total (l n) (l a) hn ((fn n z a).mp ha)
       have hU := (rd_entry_transitive_l ht hF ((rt_entry_l source.transitive nx hZF.1 ..).mp hu)).2
@@ -464,9 +462,7 @@ theoremₛ It_local_d.of_rank_l {ω κ K X R α V S L F}
         ((rt_successor_l ht nv hZF.1 m n').mp succ), (fn m z b).mp fb, (sub a' b).mp ab,
         (entry n' γ b).mp last, lt, (entry b W e).mp hbW, hBW, fun s hs => ?_⟩
       let s' : Q.Domain := ⟨s.val, ht B.val B.property s.val hs⟩
-      let η : Env Q 5 := ⟨Fin.cases s' (Fin.cases f' (Fin.cases A' (Fin.cases k (fun _ => n')))), fun _ => n'⟩
-      exact ((en_graph_sat_l he η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-        ((delta _ (en_graph_delta_l ..) η).trans (en_graph_sat_l he' ..))).mp (graph s' hs)
+      transferₛ from (graph s' hs) via delta
     · intro n a U hn ha hu A
       let n' : Q.Domain := ⟨n.val, ht ω hω n.val hn⟩
       let a' : Q.Domain := ⟨a.val, (endpoints a U hu).1⟩

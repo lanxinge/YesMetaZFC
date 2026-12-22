@@ -41,10 +41,9 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
     fc constant ⟨u, B', pair, hfB, huH⟩ fv
   subst H'
   let ρ : Env (smdl_structure_l I (R := R) mx.1.2.1) 1 := ⟨fun _ => ⟨B, hB⟩, fun _ => ⟨B, hB⟩⟩
-  let η : Env (smdl_structure_l I (R := W) model.2.1) 1 := ⟨fun _ => ⟨H, hH'⟩, fun _ => ⟨H, hH'⟩⟩
   have truth : Formula.satisfies ρ (Formula.isTransitive .newest) := by transferₛ from trans via mx using [source.transitive]
   have moved := (smap_source_l I hZF source.omega mx.1 model hi (Formula.isTransitive .newest)
-    (by simp -implicitDefEqProofs) ρ η (fun _ => hBH)).mp truth
+    (by simp -implicitDefEqProofs) ρ envₛ[(smdl_structure_l I (R := W) model.2.1) | H] (fun _ => hBH)).mp truth
   have down E P (hEH : Rd_entry_d E H W) (hPE : Rd_entry_d P E W) : Rd_entry_d P H W :=
     (Formula.satisfies_isTransitive_iff ..).mp moved
       ⟨E, (limit.bounded E H hEH).1⟩ hEH ⟨P, (limit.bounded P E hPE).1⟩ hPE
@@ -57,13 +56,7 @@ theoremₛ Eb_collapse_d.raw_l {ω κ K K₀ L X R N R₀ F J O Z A p T S q c C 
     vf ext reads (fun u E huE P hPE =>
     (covers P).mpr (down E P ((covers E).mp ⟨u, (vf.bound_l huE).1, huE⟩) hPE))
   refine_pack ⟨b, i, mx, hi, hBH, k, fk, fun x E => (spec x E).trans ?_, fun E => ?_, member, predecessor⟩
-  · exact exists_congr fun u => and_congr_right fun hu => and_congr_right fun _ =>
-      (values u E).trans ⟨And.right, fun value => ⟨hu, value⟩⟩
-  · refine (covers E).symm.trans ⟨?_, ?_⟩
-    · rintro ⟨u, hu, huE⟩
-      obtain_dep ⟨x, hx, hux⟩ := map.function.2.1 u hu
-      exact ⟨x, hx, (spec x E).mpr ⟨u, hu, hux, huE⟩⟩
-    · rintro ⟨x, _, hxE⟩
-      balance via [spec]
+  · chaseₛ
+  · chaseₛ [map]
 
 end YesMetaZFC.SetTheory.LargeCardinal

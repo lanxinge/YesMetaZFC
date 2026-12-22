@@ -62,8 +62,7 @@ theoremₛ rq_forcing_complements_l (O : Cond_order_d M B R B) (gen : Generic_d 
   have oκ' := image_ordinal_l e ei ef Z.1 (internal_foundation_l O Z gen) oκ
   have card := small_cardinal_l O CM gen hw (budget.cardinal.1.transitive κ budget.above ω wκ)
     (budget.cardinal.1.transitive κ budget.above μ hμ) ⟨k,size⟩ hb e ei ef ec budget.cardinal
-  obtain_dep ⟨U,pow,le⟩ := sm_power_bound_l CM O gen hb ei ef ec names power
-  obtain_dep ⟨f,fi⟩ := le
+  obtain_dep ⟨U, pow, f, fi⟩ := sm_power_bound_l CM O gen hb ei ef ec names power
   obtain_dep ⟨g,gi⟩ := bound
   have newSize := ZF.exists_compositionInjection ZE K fi (einj gi)
   obtain_dep ⟨D,F,V_t,π,lift,bij,graph,meas⟩ := rq_force_pool_l CM O gen hb ei ef ec hw hμ size pool chart

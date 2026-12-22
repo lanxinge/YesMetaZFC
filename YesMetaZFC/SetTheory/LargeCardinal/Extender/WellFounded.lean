@@ -101,9 +101,7 @@ theoremₛ ee_row_unique_l {ω A X H G i a b f g : M.Domain} (hH : Fn0_d ω A H)
     (hf : Ee_row_d H G i a f) (hg : Ee_row_d H G i b g) : a = b ∧ f = g := by
   obtain_dep ⟨hif, u, B, hiu, hu, _⟩ := hf
   obtain_dep ⟨hig, v, C, hiv, hv, _⟩ := hg
-  have e := hH.2.2 i (hH.bound_l hiu).1 v (hH.bound_l hiv).2 u (hH.bound_l hiu).2 hiv hiu
-  exact ⟨(kpair_injective_l M hu (e ▸ hv)).1,
-    hG.2.2 i (hG.bound_l hif).1 f (hG.bound_l hif).2 g (hG.bound_l hig).2 hif hig⟩
+  chaseₛ
 
 set_predicate_rule ee_test_succ := Formula.satisfies_isSuccessor_iff
 
@@ -202,8 +200,7 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
       obtain_dep ⟨_, _, _, _, _, c', _, _, _, hic', hit⟩ := ((sets i E hiE s).mp hs).2
       have ec := hn.1.2 i c' c hic' hic
       exact (hD s).mpr (ee_hit_length_l I hZF.1 hnc (ec ▸ hit))
-  obtain_dep ⟨e, t, he, ht, cover, meet⟩ := es_joint_fiber_l hZF hω hωL hF coherent complete hL₀ hNL
-    (fn0_of_function_l (ZF.modelsKP hZF) hb) large
+  obtain_dep ⟨e, t, he, ht, cover, meet⟩ := fillₛ es_joint_fiber_l via [fn0_of_function_l (ZF.modelsKP hZF) hb]
   -- 同一个共同纤维解释全部支撑。坐标投影保证解释唯一，替代因而给出值图 Y。
   have covered i a f (row : Ee_row_d H G i a f) j x (hjx : Rd_entry_d j x a) : ∃ k, Rd_entry_d k x e := by
     obtain_dep ⟨_, u, C₀, hiu, hu, _⟩ := row
@@ -229,8 +226,7 @@ theoremₛ ep_limit_wf_l (hZF : M.Models ZF) {ω κ L X R F J O Z A p T S q C V}
     obtain_dep ⟨b, g, s, row', es, hsy⟩ := hy
     obtain ⟨rfl, rfl⟩ := ee_row_unique_l hH hG row row'
     have e := ec_eval_unique_l hZF.1 he.2 ht es er
-    subst s
-    exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 r x y hrx hsy
+    chaseₛ
   apply wf_no_desc_l hZF hω wf (fn0_of_function_l (ZF.modelsKP hZF) hy)
   -- 每个 B(i) 在共同纤维上成立，所以 Y 的每个后继值都严格下降，矛盾。
   intro i m x y hmi hix hmy

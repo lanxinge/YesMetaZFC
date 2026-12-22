@@ -72,21 +72,16 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
       Rd_entry_d v y R ↔ ∃ s, Rd_entry_d s x S ∧ Rd_entry_d s v k' := by
     apply (layer.predecessors x y hxy v).trans
     constructor
-    · rintro ⟨s, hs, hsv⟩
-      exact ⟨s, (mb.2 s x).mpr ⟨bt D hD' s (layer.injection.1.input_mem_of_pairMember hsv),
-        bt D hD' x (layer.injection.1.input_mem_of_pairMember hxy), hs⟩, hsv⟩
-    · rintro ⟨s, hs, hsv⟩
-      exact ⟨s, ((mb.2 s x).mp hs).2.2, hsv⟩
+    · chaseₛ
+    · chaseₛ
   have ac : Rr_closed_d I A R D := by
     intro x y hx hy hxD sub
     have contained : M.MemberSubset y x := fun s hs => ((ma.2 s x).mp
       (sub s (ta y hy s hs) ((ma.2 s y).mpr ⟨ta y hy s hs, hy, hs⟩))).2.2
     exact (ma.2 y D).mpr ⟨hy, hD, rank.subset_mem_l ta hD ((ma.2 x D).mp hxD).2.2 hy contained⟩
-  have agree := er_agree_layer_l I mb.1.2.1 eb w' U' ξ' natural finite' dc layer.injection
-    layer.image pred closed' ac hκD
+  haveₛ agree := er_agree_layer_l .. eb w' U' ξ' natural finite' dc layer.injection layer.image pred closed' ac hκD
   letₛ θ := ⟪π ∘ k⟫ via fk.1, copy with fθ, graph
-  have first : It_comp_d k π θ := ⟨fθ.1.1, fun x y => (graph x y).trans
-    ⟨And.right, fun ⟨s, hxs, hsy⟩ => ⟨fk.1.input_mem_of_pairMember hxs, s, hxs, hsy⟩⟩⟩
+  have first : It_comp_d k π θ := by chaseₛ
   refine_pack ⟨z', k', θ, natural, digits, agree, identity, dc, layer.image, ac, first, fθ.1.1, ?_⟩
   intro x y
   constructor
@@ -101,8 +96,7 @@ theoremₛ ic_working_layer_l {ω c N T d B S a A R σ P π Γ k z κ D η}
     obtain ⟨hxD, rfl⟩ := (identity x' y).mp hx'y
     have hx := (carrier x).mpr ⟨map.1.1.input_mem_of_pairMember hxx,
       (map.relation_l I hZF hω mn mb.1 hxx hU).mpr ((mb.2 x' D).mpr ⟨bt D hD' x' hxD, hD', hxD⟩)⟩
-    obtain_dep ⟨s, _, hxs⟩ := fk.1.2.2 x hx
-    exact (first.2 x x').mpr ⟨s, hxs, square x x' s hxx hxs⟩
+    chaseₛ
 
 end
 
@@ -177,8 +171,7 @@ theoremₛ ic_copy_step_l
   obtain_dep ⟨Kb, owner, loc', strong', card'⟩ := quality.copy_l hZF ns hb hσ hNs cut hξ hℓ he
   have ord := (loc'.ordinals_l (ZF.modelsKP hZF) cut.transitive cut.code).1
   obtain_dep ⟨x, _, hξx⟩ := agreement.injection.1.2.2 ξ.val agreement.critical
-  have point := square ξ.val κ x hξ hξx
-  have hκA := hπ.1.1.output_mem_of_pairMember point
+  have hκA : M.mem κ A := by chaseₛ
   have hξU := ((carrier ξ.val).mp agreement.critical).2
   have hκD := ((hb.2 κ D₀).mp ((hσ.relation_l I hZF small.omega ns hb.1 hξ hU).mp hξU)).2.2
   have hD' := hσ.1.1.output_mem_of_pairMember hU
@@ -226,15 +219,11 @@ theoremₛ ic_copy_step_l
       carrier agreement.injection square hU hξ cut.transitive small.transitive cut.omega_mem hD rA
   have maps : Er_maps_d I ω Ns Ts ξ.val zs ks kt π σ := by
     intro m m' D x x' y y' _ _ _ _ _ hxy hxx hyy
-    have eq := hπ.1.1.1.2 y x' y' (square x x' y hxx hxy) hyy
-    have hx := (carrier x).mp (agreement.injection.1.input_mem_of_pairMember hxy)
-    exact (identity x' y').mpr
-      ⟨((hb.2 x' D₀).mp ((hσ.relation_l I hZF small.omega ns hb.1 hxx hU).mp hx.2)).2.2, eq⟩
+    chaseₛ
   have pulled := (it_source_mem_l hZF ha small).pull_l hZF parent ha.1 hπ
   obtain_dep ⟨P₀, Rₚ, _, _, _, mp, core, _⟩ := pulled.objects
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I mp parent
-  have owner_local := it_local_short_l I ns.2.1 (kp_pair_l hNs) hNs.1
-    (loc.rank_absolute_l hNs source.omega rank height source.code)
+  haveₛ owner_local := it_local_short_l .. hNs.1 (loc.rank_absolute_l hNs source.omega rank height source.code)
   have small_domains := er_domain_small_l I (ω := ω) (N := Ns) (T := Ts) (ξ := ξ.val) (z := zs)
     agreement.injection parent_image parent_small
   have powers (m D : (smdl_structure_l I (R := Ts) ns.2.1).Domain)
@@ -242,11 +231,8 @@ theoremₛ ic_copy_step_l
       ∃ B, (smdl_structure_l I (R := Ts) ns.2.1).IsPowerSetOf B D :=
     v_power_exists_l (kp_pair_l hNs) hNs rank (v_subset_mem_l (kp_pair_l hNs) rank source.finite.mem_l
       (fun s hs => ((source.finite_l hNs) s).mpr ⟨m, hm, fn0_function_l hNs ((space s).mp hs)⟩))
-  obtain_dep ⟨P', hP', ps'⟩ := power Ku ou.source.finite.mem_l
   have back : Ea_agree_d ω κ U Z := fun m D C hm hd hc => (zu m D C hm hd hc).symm
-  have family := (up.measures_l hZF small.omega (ou.source.read_source_l hZF) ou.source.code ou.source.theory
-    (sf_finite_power_l hZF small.omega ou.source.transitive ou.source.code ou.source.theory
-      (ou.source.finite_l (ZF.modelsKP hZF)) hP' ps')).transfer_l back
+  have family := (up.measures_l hZF small.omega (ou.source.read_source_l hZF) ou.source.code ou.source.theory).transfer_l back
   have coherent := (up.coherent_l hZF (ou.source.read_source_l hZF) ou.source.code).transfer_l hZF back
   have saved := big
   obtain_dep ⟨Z₀, V₀, N₀, Rₙ₀, J, O, D, E, p, T₁, V₁, q, c, C₁, W₁, i, e₁,
@@ -306,9 +292,8 @@ theoremₛ ic_copy_step_l
   obtain_dep ⟨u₀, a₂, B₂, f₂, D₂, _, ff₂, fc₂, hf₂, pair₂, huH⟩ := constants b₀ Hc hβH
   have transβ' : M.TransitiveSet b₀ := by
     let ρ : Env (smdl_structure_l I (R := Ts) ns.2.1) 1 := ⟨fun _ => β₀, fun _ => β₀⟩
-    let ν : Env Bn 1 := ⟨fun _ => β', fun _ => β'⟩
     have tr := (smap_source_l I hZF small.omega ns hb.1 hσ (Formula.isTransitive .newest)
-      (Formula.isTransitive_freeClosed .newest rfl) ρ ν (fun _ => hβ₀)).mp
+      (Formula.isTransitive_freeClosed .newest rfl) ρ envₛ[β'] (fun _ => hβ₀)).mp
         ((Formula.satisfies_isTransitive_iff ρ .newest).mpr transβ)
     transferₛ from tr via hb using [cut.transitive]
   have transG : M.TransitiveSet G := by
@@ -395,8 +380,7 @@ theoremₛ ic_initial_row_l {ω δ Z α A X R c a S π}
     ∃ z, Ic_row_d hZF ω c X A π z Z α := by
   obtain_dep ⟨K', V, ambient⟩ := ic_regular_model_l hZFC source.omega above regular outer
   obtain_dep ⟨z, mz⟩ := ambient.source.code
-  obtain_dep ⟨K, small⟩ := source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map
-  exact ⟨z, R, S, V, a, K, K', mx, ma, mz, small, ambient, hA, rank, limit, map⟩
+  balance via [source.image_mem_l hZF mx ma (rank.transitive_l ambient.source.transitive hA) map]
 
 /-- 同一原关系后继实际生成下一行；原后继的良基性由复制证明。 -/
 theoremₛ Ic_row_d.step_l
@@ -465,8 +449,7 @@ theoremₛ Ic_row_d.step_l
       pool dc bc ft present prepare length raw diagram limit original fj cj new_common restrict endpoint layer
   obtain_dep ⟨Kn, full⟩ := next.rebase_l hZF next.source.omega_mem (fun _ h => h)
     (next.source.cardinal_small.mono_mem_l I mn next.source.omega_mem next.source.below)
-  exact_pack ⟨N, n, A', α', j, k, ⟨Rₚ, S', Rₙ, a', K', Kn, original, ma', mn, small', full, hA', ra', hl, hk⟩,
-    hαα, hAA, big, commute, wf, ready, zu, points, aligned, W, mu, up, strong, card_full, shared⟩
+  balance via []
 
 end
 end YesMetaZFC.SetTheory.LargeCardinal

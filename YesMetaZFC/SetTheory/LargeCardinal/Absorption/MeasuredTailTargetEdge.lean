@@ -22,15 +22,11 @@ theoremₛ nm_range_factor_l {ω c d e X Y W r j H}
     obtain_dep ⟨z, _, xz⟩ := ret.1.1.2.2 x hx
     obtain_dep ⟨y, yz⟩ := sub z ((range z).mpr ⟨x, xz⟩)
     refine ⟨y, into.1.1.input_mem_of_pairMember yz, ⟨z, xz, yz⟩, ?_⟩
-    rintro w ⟨v, xv, wv⟩
-    exact into.1.2 y w z yz ((ret.1.1.1.2 x z v xz xv).symm ▸ wv)
+    chaseₛ
   have commute x y z (xy : Rd_entry_d x y p) (yz : Rd_entry_d y z j) : Rd_entry_d x z r := by
-    obtain_dep ⟨_,w,xw,yw⟩ := (table x y).mp xy
-    exact into.1.1.1.2 y w z yw yz ▸ xw
+    chaseₛ
   refine ⟨p,by balance [smap_factor_l] ,commute,fun z => (range z).trans ⟨?_,?_⟩⟩
-  · rintro ⟨x,xz⟩
-    obtain_dep ⟨y,yz⟩ := sub z ((range z).mpr ⟨x,xz⟩)
-    exact ⟨x,y,(table x y).mpr ⟨ret.1.1.input_mem_of_pairMember xz,z,xz,yz⟩,yz⟩
+  · chaseₛ
   · exact fun ⟨x,y,xy,yz⟩ => ⟨x,commute x y z xy yz⟩
 
 private set_predicate Nm_sfun_in_d / nm_sfun_in_m (D f) in M :=
@@ -106,13 +102,7 @@ theoremₛ nm_tail_copy_eval_l {ω c d e b X R Y S Y' T W V π j l l' D D' u U a
       have sh := (nm_tail_sfun_l Z hw ty tw dst last cone dk gh).mp sg
       exact (new w).mpr ⟨rr.1.1.output_mem_of_pairMember xw,h,(old h).mpr ⟨f,g,fg,gh⟩,sh.2,dec gh gv vw⟩
   refine_pack ⟨b',X',R',i,π',r,m',tx',ei,er,rr,rang,ecomm,rs,?_⟩
-  intro w hw₀
-  obtain_dep ⟨x,y,xy,yw⟩ := (old w).mp hw₀
-  obtain_dep ⟨x',hx',xx'⟩ := ei.1.1.2.2 x (ret.1.1.input_mem_of_pairMember xy)
-  obtain_dep ⟨y',hy',yy'⟩ := step.1.1.2.2 y (ret.1.1.output_mem_of_pairMember xy)
-  obtain_dep ⟨z,_,yz⟩ := cone'.1.1.2.2 y' hy'
-  have eq := cone.1.1.1.2 y z w (comm y y' z yy' yz) yw
-  exact (rang w).mpr ⟨x',(rs x' w).mpr ⟨hx',y',ecomm x y x' y' xy xx' yy',eq ▸ yz⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredTailRangeCopy
@@ -175,14 +165,9 @@ theoremₛ nm_target_edge_l {ω κ ℓ U c Y R₀ L B p F V g W R A d J i j K M�
   have jr z : (∃ x, Rd_entry_d x z J') ↔ ∃ b, Rd_entry_d b o p ∧ Rd_entry_d b z g := by
     refine Iff.trans ?_ (root o z ho empty)
     constructor
-    · rintro ⟨x,xz⟩
-      obtain_dep ⟨_,y,xy,yz⟩ := (Js x z).mp xz
-      obtain_dep ⟨_,b,yb,bz⟩ := (ls₀ y z).mp yz
-      exact_pack ⟨x,y,b,xy,yb,((rs₀ b z).mp bz).2⟩
+    · chaseₛ
     · rintro ⟨x,y,b,xy,yb,bz⟩
-      exact ⟨x,(Js x z).mpr ⟨eJ.1.1.input_mem_of_pairMember xy,y,xy,
-        (ls₀ y z).mpr ⟨eh₀.1.1.input_mem_of_pairMember yb,b,yb,
-          (rs₀ b z).mpr ⟨eh₀.1.1.output_mem_of_pairMember yb,bz⟩⟩⟩⟩
+      chaseₛ
   letₛ H := ⟪ranₛ(J)⟫ via target.origin.1.1 with hr
   have same := (nm_range_return_unique_l Z hw src src target.terminal ty ty target.origin eJ' hr
     (fun z => (hr z).trans ((zero z).trans (jr z).symm))).2

@@ -104,14 +104,12 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
       exact ⟨v, (succ.eq Z.1 su').symm ▸ mv⟩
   obtain_dep ⟨_,r,_,fr,coords⟩ := cl_pair_maps_l Z ext
   have fE : M.IsSetFunctionFromTo I L ω E := ⟨fL.1,fL.2.1,fun n hn => by
-    obtain_dep ⟨t,ht,nt⟩ := fL.2.2 n hn
-    exact ⟨t,((state t).mp ht).1,nt⟩⟩
+    chaseₛ⟩
   obtain_dep ⟨L',fL',rec⟩ := ZF.fseq_compose_l I Z fr fE
   have decode n u (nu : Rd_entry_d n u L') : ∃ t, Rd_entry_d n t L ∧ KPair_d M t n u := by
     obtain_dep ⟨t,nt,tu⟩ := (rec.2 n u).mp nu
     obtain_dep ⟨v,nv⟩ := idx n (fL.input_mem_of_pairMember nt) t nt
-    have tv := (coords t n v ((state t).mp (fL.output_mem_of_pairMember nt)).1 nv).2
-    exact ⟨t,nt,(fr.1.2 t v u tv tu) ▸ nv⟩
+    chaseₛ
   have owner n u (nu : Rd_entry_d n u L') : It_prefix_owner_d Z B P q S n u := by
     obtain_dep ⟨t,nt,nu'⟩ := decode n u nu
     obtain_dep ⟨m,v,mv,_,own⟩ := ((state t).mp (fL.output_mem_of_pairMember nt)).2
@@ -138,9 +136,7 @@ theoremₛ It_cone_d.prefix_schedule_l (CM : M.Models ZFC) {ω T Q G B d N W P A
     exact (lt u v).mpr ⟨i,j,x,y,ux,vy,ij⟩
   refine ⟨C,L',fL',owner,fun n m u v i j a b nm nu mv ua vb => ?_⟩
   obtain_dep ⟨i',j',a',b',ua',vb',ij⟩ := (lt u v).mp (ZF.rel_chain_l I Z θ η hw fL' trans adjacent n m u v nm nu mv)
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M ua ua'
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M vb vb'
-  exact ij
+  chaseₛ
 
 /-! ## 共尾代表表的有限树节点检验 -/
 
@@ -157,8 +153,7 @@ theoremₛ it_prefix_digit_iff_l {s i a} :
   refine ⟨fun ⟨p,hp,r,_,v,_,iv,t,_,b,_,code⟩ => ⟨v,b,⟨p,iv,hp⟩,code⟩,?_⟩
   rintro ⟨v,b,⟨p,iv,hp⟩,code⟩
   obtain_dep ⟨r,hr,vr⟩ := (kpair_union_l M iv v).mpr (.inr rfl)
-  obtain_dep ⟨t,ht,bt⟩ := (kpair_union_l M code b).mpr (.inr rfl)
-  exact ⟨p,hp,r,hr,v,vr,iv,t,ht,b,bt,code⟩
+  balance via [(kpair_union_l M code b).mpr (.inr rfl)]
 
 private theoremₛ it_prefix_pull_truth3_l {ω a d N W X R g x₀ x₁ x₂ y₀ y₁ y₂}
     (hw : M.IsOmega ω) (src : Smdl_d I a X R) (dst : Smem_d I d N W) (tr : M.TransitiveSet N)
@@ -167,9 +162,7 @@ private theoremₛ it_prefix_pull_truth3_l {ω a d N W X R g x₀ x₁ x₂ y₀
     (before : Formula.satisfies (⟨fun l => [y₀, y₁, y₂].get l, fun _ => y₀⟩ : Env M 3) φ) :
     Rr_truth_d I X R φ (fun l => [x₀, x₁, x₂].get l) := by
   have good := (rr_truth_mem_l I tr dst φ dφ (fun l => [y₀, y₁, y₂].get l)).mpr
-    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember h₀)
-      (Fin.cases (leg.1.1.output_mem_of_pairMember h₁)
-        (Fin.cases (leg.1.1.output_mem_of_pairMember h₂) (fun i => Fin.elim0 i))), before⟩
+    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember h₀) (by rowₛ), before⟩
   exact good.pull_l I Z hw src dst.1 leg hφ (Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (fun i => Fin.elim0 i))))
 
 /-- 有限节点只检查所属阶段、原树成员、长度及实数坐标。 -/
@@ -253,8 +246,7 @@ theoremₛ It_prefix_schedule_d.compatible_l {ω T Q G B d N W P C L q A S n m u
     exact kpair_unique_l M Z.1 pair' pair ▸ hp'
   let φ := Formula.subset (.bound 0 : Term 2) (.bound 1)
   have truth := (rr_truth_mem_l I tr dst φ (.atom _ _ _) (fun k => [s,s'].get k)).mpr
-    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember ts) (Fin.cases (leg.1.1.output_mem_of_pairMember bt)
-      (fun i => Fin.elim0 i)),(Formula.satisfies_subset_iff ..).mpr sub⟩
+    ⟨Fin.cases (leg.1.1.output_mem_of_pairMember ts) (by rowₛ),(Formula.satisfies_subset_iff ..).mpr sub⟩
   exact_pack ⟨i,j,a,b,f,t,c,X,R,ua,vb,ij,hf,at',jc,mdl,
     truth.pull_l I Z hw mdl dst.1 leg ((Formula.subset_freeClosed_iff ..).mpr ⟨rfl, rfl⟩)
       (Fin.cases ts (Fin.cases bt (fun i => Fin.elim0 i)))⟩

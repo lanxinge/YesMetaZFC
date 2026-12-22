@@ -78,10 +78,7 @@ theoremₛ It_local_d.raw_strength_l {ω c' Y S Γ H k N S₀ z L b J O Z A p T 
     ⟨source.transitive ξ source.cardinal_mem y (((power x).mp hx).2 y hy),
       actual.critical.1.transitive y (((power x).mp hx).2 y hy)⟩
   obtain_dep ⟨D₁, Γ₁, s, v, t, _, carrier, _, _, _, _, _, _, _, ft, _, image, pred, _⟩ :=
-    loc.raw_present_l hZF hω model ext theory nx (ZF.modelsKP hN) U₀ w ξ ℓ e numbers finite₀ carrier₀ oc
-      fk image₀ pred₀ closed hξU length β X' K' δ A' Q' Z' e'
-      products (source.finite_l (ZF.modelsKP hN)) source.finite.mem_l rank height hP nativeTrans owned
-      system diagram limit next embed hβb hbH ff₀ constant fv
+    (fillₛ loc.raw_present_l via [source.finite_l (ZF.modelsKP hN), source.finite.mem_l])
   have copy := owned
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, collapse, _⟩ := copy
   have atoms (x y : N₀.Domain) E P (hx : Rd_entry_d x.val E t) (hy : Rd_entry_d y.val P t) :

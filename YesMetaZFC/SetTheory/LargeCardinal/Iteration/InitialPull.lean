@@ -124,7 +124,6 @@ theoremₛ pn_initial_pull_l {ω B R b K U S u J π a d β V P}
   have index : M.IsSetInjectionFromTo I η' X ω :=
     ⟨res.isSetFunctionFromTo inj.1 (source.transitive X (hj.1.1.input_mem_of_pairMember hXV)),
       fun x y n hx hy => inj.2 x y n ((res.2 x n).mp hx).2 ((res.2 y n).mp hy).2⟩
-  obtain_dep ⟨ι, hι⟩ := pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index
-  exact ⟨X, Q, p, ι, mx, hXV, restriction, hι⟩
+  balance via [pn_initial_row_l hZFC source.omega above regular rank sx.transitive mx md hp index]
 
 end YesMetaZFC.SetTheory.LargeCardinal

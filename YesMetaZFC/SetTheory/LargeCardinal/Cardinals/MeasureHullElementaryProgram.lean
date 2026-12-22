@@ -74,10 +74,7 @@ theoremₛ mh_eval_coordinate_l (hZF : M.Models ZF) {ω n F r v x}
         ⟨value, (ssat_agree_l I hZF hF bound space hr hg ((space f'').mpr fn') agree).mp truth⟩⟩
   rw [a₆ H R E f hf]
   constructor
-  · rintro ⟨a', f', ha', uf, truth⟩
-    obtain_dep ⟨body, eq⟩ := (outer a' f' ha' uf).mp truth
-    subst a'
-    balance [Iff.mp, inner]
+  · chaseₛ
   · intro truth
     obtain_dep ⟨f', uf, _⟩ := senv_update_exists_l I hZF ((space f).mp hf) ht haH
     exact ⟨a, f', haH, uf, (outer a f' haH uf).mpr ⟨(inner f' uf).mpr truth, rfl⟩⟩

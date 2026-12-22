@@ -58,8 +58,7 @@ theoremₛ ep_set_trace_l (hZFC : M.Models ZFC)
   obtain_dep ⟨k, hkX, hk, ks⟩ := source.projection_l hZF hm hl hs hE hD₁
   obtain_dep ⟨k', hkY, hk', ks'⟩ := source'.projection_l hZF hm hl hs hE hD₁
   have ek : k' = k := hk'.ext_l hZF.1 hk fun x hx => by
-    obtain_dep ⟨y, _, hxy⟩ := hk'.2.1 x hx
-    exact ⟨y, hxy, (ks x y).mpr ((ks' x y).mp hxy)⟩
+    chaseₛ
   subst k'
   have kv := ep_tuple_value_l hZFC source family coherent h limit model hN target he fixed ha₁J hl hm ha₁f hs hst
     hD₁ hE hkX hk (fun x y hxy => ((ks x y).mp hxy).2)
@@ -120,8 +119,7 @@ theoremₛ ep_successor_mem_l (hZFC : M.Models ZFC)
     (fun s x hsx => by
       have eq := (fn0_function_l (ZF.modelsKP hZF) hu).1.2 s x κ hsx (uc s (hu.bound_l hsx).1)
       exact eq ▸ (fun _ hx => hx)) uv (fun t ht => (bound t ht).mono_target_l (fun α hα => cover α (hμL α hα)))
-  obtain_dep ⟨B', hBN', trace⟩ := ep_set_trace_l hZFC source source' agree family coherent h limit model hN target he fixed
-    h' limit' model' hN' target' he' fixed' haJ hn hm ha hD hE hgX hg gb gv
+  obtain_dep ⟨B', hBN', trace⟩ := fillₛ ep_set_trace_l via []
   -- 目标的有限 μ 列空间是实际内部集合；在其中取迹，允许 μ=L。
   have haJ' := (h'.indices a).mpr ((h.indices a).mp haJ)
   obtain_dep ⟨b', j', code', hj', _⟩ := ep_value_constants_l hZFC source' (family.transfer_l agree)

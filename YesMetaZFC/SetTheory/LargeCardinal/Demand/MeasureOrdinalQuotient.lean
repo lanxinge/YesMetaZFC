@@ -94,8 +94,7 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
       refine (points fp hp).mpr ⟨L,lU,fun i il => ?_⟩
       obtain_dep ⟨x,xθ,y,yθ,ix,iy,xy⟩ := ab i (la i il)
       obtain_dep ⟨z,zθ,t,tθ,iz,it,zt⟩ := bc i (lb i il)
-      have fn := (space g).mp (h.map.projection.input_mem_of_pairMember gp)
-      have eq := fn.1.2 i z y iz iy
+      have eq : z = y := by chaseₛ [h.map]
       exact_pack ⟨x,xθ,t,tθ,ix,it,(oθ.mem tθ).transitive y (eq ▸ zt) x xy⟩
     · intro B bC E eC
       obtain_dep ⟨f,fp⟩ := rep B bC
@@ -115,27 +114,21 @@ theoremₛ rq_ordinal_quotient_l {ω D θ U}
     · exact .inl eq
     · exact .inr low
     · exact (least E eA high).elim
-  obtain_dep ⟨δ,type,_⟩ := ZF.wellOrderType_existsUnique Z I order
-  obtain_dep ⟨k,collapse,range⟩ := type
+  obtain_dep ⟨δ, ⟨k,collapse,range⟩, _⟩ := ZF.wellOrderType_existsUnique Z I order
   have kf : M.IsSetFunctionFromTo I k C δ :=
     ⟨collapse.1,collapse.2.1,fun B bC => ((collapse.2.1 B).mp bC).imp fun a h => ⟨(range a).mpr ⟨B,h⟩,h⟩⟩
   obtainₛ q, qf, graph := ⟪k ∘ p⟫ via h.map.projection, kf
   refine_pack ⟨G,δ,q,space,Structure.IsWellOrderType.isOrdinal Z I order ⟨k,collapse,range⟩,qf,?_,?_⟩
   · intro a ha
     obtain_dep ⟨B,ba⟩ := (range a).mp ha
-    have bC := kf.input_mem_of_pairMember ba
-    obtain_dep ⟨f,fp⟩ := rep B bC
-    have fG := h.map.projection.input_mem_of_pairMember fp
-    exact ⟨f,fG,(graph f a).mpr ⟨fG,B,fp,ba⟩⟩
+    chaseₛ [h.map]
   intro f g a b fa gb
   obtain_dep ⟨_,B,fp,ba⟩ := (graph f a).mp fa
   obtain_dep ⟨_,E,gp,eb⟩ := (graph g b).mp gb
   have kernel := rp_kernel_l I Z.1 ultra.1.base_l h.map fp gp
   refine ⟨⟨fun e => kernel.mp (collapse.isSetInjective Z I order B E b (e ▸ ba) eb),?_⟩,
     (collapse.relation_iff_mem Z I order ba eb).symm.trans (points fp gp)⟩
-  intro e
-  have same := kernel.mpr e
-  exact kf.1.2 B a b ba (same.symm ▸ eb)
+  chaseₛ
 
 section
 variable (b : Bool)
@@ -165,11 +158,8 @@ private theoremₛ rq_test_pull_l {D E θ U V t f g f' g'}
         and_congr_right fun _ => and_congr (cf.value_l ft ff ij) (and_congr (cg.value_l ft fg ij) Iff.rfl)
   have rb i : M.mem i B ↔ M.mem i E ∧ Rq_test_d b θ f' g' i := by
     refine (pull i).trans (and_congr_right fun hi => ⟨?_,?_⟩)
-    · rintro ⟨j,jA,ij⟩
-      exact (read ij).mpr (((ra j).mp jA).2)
-    · intro h
-      obtain_dep ⟨j,jD,ij⟩ := ft.2.1 i hi
-      exact ⟨j,(ra j).mpr ⟨jD,(read ij).mp h⟩,ij⟩
+    · chaseₛ
+    · chaseₛ
   have large {X W C : M.Domain} {test : M.Domain → Prop}
       (filter : FilterZF.IsFilter_d (ℳ := M) X W)
       (law : ∀ i, M.mem i C ↔ M.mem i X ∧ test i) :

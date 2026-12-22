@@ -111,8 +111,7 @@ theoremₛ rq_thread_tree_l (CM)
   have km := (suc k).mpr (kn.elim Or.inl (fun eq => .inr (fun y => eq ▸ Iff.rfl)))
   obtain_dep ⟨E,_,kE⟩ := fn.2.2 k km
   obtain_dep ⟨Q',kQ',law⟩ := (each kE).2
-  have eq := (fn0_function_l kp tests).1.2 k Q' Q kQ' kQ
-  exact eq ▸ ((law x).mp (contained k E km kE x xb)).2
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureThreadRank
@@ -159,8 +158,7 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
   have sat n f : φ.denote ρ n f ↔ Rq_rank_rep_d P θ T R z n f :=
     readₛ rq_rank_rep_sat_l Z Z ..
   obtain_dep ⟨S,F,fn,table⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
-    obtainₛ X, words := ⟪n ⟶ P⟫ using I
-    obtainₛ f, ff, graph := ⟪v ∈ X ↦ a ∈ θ | Rq_rank_value_d(T, R, z, v, a)⟫ using I
+    letₛ f := ⟪v ∈ (n ⟶ P as X) ↦ a ∈ θ | Rq_rank_value_d(T, R, z, v, a)⟫ using I with ff, graph
     case total =>
       intro v hv
       classical
@@ -181,12 +179,11 @@ theoremₛ rq_rank_reps_l (CM : M.Models ZFC)
       exact fun v a hv ha => ha.elim
         (fun h => oθ.transitive α αθ a (rank.function.bound_l h.2).2)
         (fun h => h.2.symm ▸ zθ)
-    exact ⟨f,(sat n f).mpr ⟨X,(rq_words_l Z).mpr words,fn0_of_function_l kp ff,
+    exact ⟨f,(sat n f).mpr ⟨X,(rq_words_l Z).mpr hX,fn0_of_function_l kp ff,
       graph⟩⟩)
   have row {n f} (nf : Rd_entry_d n f F) := (sat n f).mp (table n f nf)
   refine ⟨S,F,fn0_of_function_l kp fn,fun n f nf => ?_,?_⟩
-  · obtain_dep ⟨X,xx,ff,_⟩ := row nf
-    exact ⟨X,xx,ff⟩
+  · balance via [row]
   intro n m f g suc nf mg
   obtain_dep ⟨X,xx,ff,rf⟩ := row nf
   obtain_dep ⟨Y,yy,fg,rg⟩ := row mg

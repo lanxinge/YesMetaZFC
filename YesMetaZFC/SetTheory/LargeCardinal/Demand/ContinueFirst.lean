@@ -538,8 +538,7 @@ theoremₛ Td_archive_d.demand_first_l
       ⟨x,((carrier' x).mp hx).1⟩ ((carrier' x).mp hx).2 ⟨y,hy⟩ hyx⟩)
     ft pred (KP.limit0_m .newest) (by simp -implicitDefEqProofs) (KP.limit0_delta_l _)
     a₁ b₁ (fun _ => points 3)
-  have limitP : Pn.IsLimitOrdinal (η.bound 3) :=
-    (KP.limit0_sat_l hP b₁ .newest).mp (transfer.mp ((KP.limit0_sat_l hN a₁ .newest).mpr limit))
+  have limitP : Pn.IsLimitOrdinal (η.bound 3) := by transferₛ from limit via transfer
   have finiteP : Pn.mem (η.bound 4) (η.bound 0) :=
     (pred _ _ (points 0) _).mpr ⟨_,realized.finite,points 4⟩
   obtain_dep ⟨Bc,Vc,Dq,rankBc,constantsVc,poolDc,realizedP⟩ :=

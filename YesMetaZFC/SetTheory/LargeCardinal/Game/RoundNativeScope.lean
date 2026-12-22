@@ -36,8 +36,7 @@ noncomputable def tg_step_m {d} (p : Tg_params_d (Term d)) (i h v : Term d) : Fo
 
 theoremₛ tg_step_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (i h v : Term d) :
     Formula.satisfies ρ (tg_step_m p i h v) ↔ Tg_step_d hZF (p.map_l (fun t => t.eval ρ)) (i.eval ρ) (h.eval ρ) (v.eval ρ) := by
-  simpa only [tg_step_m, Tg_step_d, Tg_params_d.values_map_l] using
-    (tg_step_fields_sat_l hZF ρ p.values_l i h v)
+  balance [Tg_params_d.values_map_l, tg_step_fields_sat_l, p.values_l]
 
 @[simp] theoremₛ tg_step_closed_l .. (p i h v)
     (hp : p.closed_l) (h0 : i.freeSupport = []) (h1 : h.freeSupport = []) (h2 : v.freeSupport = []) : (tg_step_m p i h v).FreeClosed := by
@@ -68,8 +67,7 @@ noncomputable def tg_check_m {d} (p : Tg_params_d (Term d)) (X f : Term d) : For
 
 theoremₛ tg_check_sat_l .. (ρ p) (X f : Term d) :
     Formula.satisfies ρ (tg_check_m p X f) ↔ Tg_check_d hZF (p.map_l (fun t => t.eval ρ)) (X.eval ρ) (f.eval ρ) := by
-  simpa only [tg_check_m, Tg_check_d, Tg_params_d.values_map_l] using
-    (tg_check_fields_sat_l hZF ρ p.values_l X f)
+  balance [tg_check_fields_sat_l]
 
 @[simp] theoremₛ tg_check_closed_l .. (p X f hp) (h0 : X.freeSupport = []) (h1 : f.freeSupport = []) : (tg_check_m p X f).FreeClosed := by
   simp -implicitDefEqProofs [tg_check_m, p.values_closed_l hp, h0, h1]
@@ -107,9 +105,7 @@ noncomputable def Tg_histories_d (p : Tg_params_d M.Domain) (X F L : M.Domain) :
 theoremₛ tg_histories_l (p : Tg_params_d M.Domain) {X} (hω : M.IsOmega p.ω) :
     ∃ F L, Tg_histories_d hZF p X F L := by
   obtain_dep ⟨F, space⟩ := ZF.fseq_space_exists_l I hZF hω X
-  let ρ : Env M 13 := ⟨Fin.cases X (Fin.cases p.Q (Fin.cases p.P (Fin.cases p.E (Fin.cases p.ν
-    (Fin.cases p.S (Fin.cases p.A (Fin.cases p.δ (Fin.cases p.c (Fin.cases p.b (Fin.cases p.a
-      (Fin.cases p.e (fun _ => p.ω)))))))))))), fun _ => p.ω⟩
+  let ρ := envₛ[X, p.Q, p.P, p.E, p.ν, p.S, p.A, p.δ, p.c, p.b, p.a, p.e, p.ω]
   let q : Tg_params_d (Term 14) := ⟨.bound 13, .bound 12, .bound 11, .bound 10, .bound 9, .bound 8,
     .bound 7, .bound 6, .bound 5, .bound 4, .bound 3, .bound 2⟩
   let φ : UnarySchema 13 := {
@@ -153,8 +149,7 @@ noncomputable def tg_low_m {d} (ω e δ S ν : Term d) : Formula 1 d :=
     (hw : ω.freeSupport = []) (he : e.freeSupport = []) (hd : δ.freeSupport = [])
     (hS : S.freeSupport = []) (hν : ν.freeSupport = []) : (tg_low_m ω e δ S ν).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_low0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, he, hd, hS, hν, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_low_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω e δ S ν) :
     Formula.satisfies ρ (tg_low_m ω e δ S ν) ↔
@@ -167,17 +162,16 @@ theoremₛ tg_low_l (hZF) {ω δ} (hω : M.IsOmega ω) (hδ : M.IsOrdinal δ) (S
     ∃ e ν, (∀ x, ¬ M.mem x e) ∧ M.mem e ω ∧ Tg_low_d hZF ω e δ S ν := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain ⟨ρ, rank⟩ := ZF.rk_exists_l I hZF S
-  obtainₛ P, pair := ⟪{δ, ρ}⟫
-  obtainₛ θ, union := ⟪⋃P⟫
+  letₛ θ := ⟪⋃({δ, ρ} as P)⟫ with union
   have ordinal : M.IsOrdinal θ := .of_union (ZF.modelsKP hZF) union (fun x hx =>
-    ((pair x).mp hx).elim (fun eq => eq.symm ▸ hδ) (fun eq => eq.symm ▸ rank.ordinal I))
+    ((hP x).mp hx).elim (fun eq => eq.symm ▸ hδ) (fun eq => eq.symm ▸ rank.ordinal I))
   have max : M.IsUnionOfTwo θ δ ρ := by
     intro x
     refine (union x).trans ⟨?_, ?_⟩
     · rintro ⟨y, hy, hx⟩
-      exact ((pair y).mp hy).elim (fun eq => Or.inl (eq ▸ hx)) (fun eq => Or.inr (eq ▸ hx))
+      exact ((hP y).mp hy).elim (fun eq => Or.inl (eq ▸ hx)) (fun eq => Or.inr (eq ▸ hx))
     · intro hx
-      exact hx.elim (fun h => ⟨δ, (pair δ).mpr (Or.inl rfl), h⟩) (fun h => ⟨ρ, (pair ρ).mpr (Or.inr rfl), h⟩)
+      exact hx.elim (fun h => ⟨δ, (hP δ).mpr (Or.inl rfl), h⟩) (fun h => ⟨ρ, (hP ρ).mpr (Or.inr rfl), h⟩)
   obtain_dep ⟨e, γ, U, D, ν, μ, he, heω, sum, hU, pool, least⟩ := li_canonical_l I hZF hω ordinal
   balance via []
 
@@ -655,8 +649,7 @@ theoremₛ it_support_cofinal_l (hE) {N R} (nx : ∃ x, M.mem x N)
   have truth : Rr_truth_d I N R φ (fun i => (v i).val) :=
     (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mpr sat
   have values : (fun i => (v i).val) = vs := by
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
+    rowₛ
   exact Eq.mp (congrArg (Rr_truth_d I N R φ) values) truth
 
 /-- 共尾度的原对象码直接读取；此方向只需外延性和配对解释。 -/
@@ -676,8 +669,7 @@ theoremₛ Tg_raw_cofinal_d.native_l (hE) {X R} (nx : ∃ x, M.mem x X)
   let vs : Fin 2 → M.Domain := Fin.cases ν (fun _ : Fin 1 => L.val)
   let ρ : Env Xn 2 := ⟨v,fun _ => v 0⟩
   have values : (fun i => (v i).val) = vs := by
-    funext i
-    exact Fin.cases rfl (fun _ => rfl) i
+    rowₛ
   have read : Formula.satisfies ρ φ :=
     (rr_truth_native_l I nx φ (by simp -implicitDefEqProofs [φ]) v).mp
       (Eq.mpr (congrArg (Rr_truth_d I X R φ) values) truth)
@@ -823,9 +815,7 @@ theoremₛ tg_renewal_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain)
     hX, source, hLδ, hκL, hτL, ⟨W, rank, hQW⟩, loc, inacc, strength, mx, my, ultra, critical, bound, κlimit, hU, hD, hu, pool, ?_⟩
   refine Eq.mp ?_ reply
   congr 1
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

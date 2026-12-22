@@ -42,8 +42,7 @@ theoremₛ td_history_table_l (CM : M.Models ZFC) {ω A r X D K a F}
     exact run.agree_l Z hw (fn0_function_l (ZF.modelsKP Z) response).1 fn.1 run' hn
       (fun _ _ _ => Iff.rfl) s t ns mt
   have onto : M.IsSetSurjectiveOnto I L F S := fun s hs => by
-    obtain_dep ⟨f, hf, fs⟩ := (range s).mp hs
-    exact ⟨f, hf, (values f s).mpr ⟨hf, fs⟩⟩
+    chaseₛ
   refine_pack ⟨S, L, space, fn, values, onto, fun count => ?_⟩
   obtain_dep ⟨i, hi⟩ := ZFC.surjection_bound_l I CM fn onto
   balance [ZF.exists_compositionInjection] via [ZF.countable_fseq_l I Z hw count space]

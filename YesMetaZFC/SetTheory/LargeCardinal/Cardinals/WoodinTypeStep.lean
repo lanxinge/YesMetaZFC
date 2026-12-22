@@ -93,8 +93,7 @@ theoremₛ Measurable_d.strong_limit_l (hZFC : M.Models ZFC) {κ}
   obtainₛ id, ii := ⟪idₛ(δ)⟫ using I
   have bound := ZF.ordinal_image_bound_l I hZF hδ ⟨id, ii.1⟩ ff onto
   obtain ⟨χ, hχ⟩ := ZF.exists_hartogsNumber hZF I δ
-  obtain_dep ⟨ν, g, _, νcard, bij⟩ := ZF.small_enumeration_l I hZF (hχ.isCardinal hZF I)
-    ((hχ.2 δ hδ).mpr ⟨id, ii.1⟩) bound
+  obtain_dep ⟨ν, g, _, νcard, bij⟩ := fillₛ ZF.small_enumeration_l via [hχ.isCardinal hZF I, (hχ.2 δ hδ).mpr ⟨id, ii.1⟩]
   have lt : M.mem ν κ := by
     rcases νcard.1.trichotomy hZF.1 card.1 (KP.difference_exists_d (ZF.modelsKP hZF))
         (KP.intersection_exists_d (ZF.modelsKP hZF) ν κ) with eq | lt | gt

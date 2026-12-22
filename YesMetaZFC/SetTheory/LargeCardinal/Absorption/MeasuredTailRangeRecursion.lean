@@ -60,8 +60,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
       obtain_dep ⟨x, _, ax⟩ := fe.2.1 a h
       obtain_dep ⟨y, yx⟩ := (rj x).mp (value ai ax)
       refine ⟨y, ej.1.1.input_mem_of_pairMember yx, ⟨x, ax, yx⟩, ?_⟩
-      rintro z ⟨w, aw, zw⟩
-      exact ej.1.2 y z x yx (((fn0_function_l kp fe).1.2 a x w ax aw).symm ▸ zw)
+      chaseₛ
     have bl : M.IsSetBijectionFromTo I l X N := ⟨⟨fl,fun a b y ay by₀ => by
       obtain_dep ⟨ha,x,ax,yx⟩ := (table a y).mp ay
       obtain_dep ⟨hb,w,bw,yw⟩ := (table b y).mp by₀
@@ -69,8 +68,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
         (read b i x ((stage.2.1 b).mp hb).2 ((ej.1.1.1.2 y x w yx yw).symm ▸ bw))⟩,fun y hy => by
       obtain_dep ⟨x,_,yx⟩ := ej.1.1.2.2 y hy
       obtain_dep ⟨a,ai,ax⟩ := point i x hi ((rj x).mpr ⟨y,yx⟩)
-      have ha := (stage.2.1 a).mpr ⟨(sys.index.bound_l ai).1,ai⟩
-      exact ⟨a,ha,(table a y).mpr ⟨ha,x,ax,yx⟩⟩⟩
+      chaseₛ [stage.2, table]⟩
     have le := smap_of_iso_l I Z hw stage.1 mN.1 bl (fun a b x y ax by₀ => by
       obtain_dep ⟨ha,u,au,xu⟩ := (table a x).mp ax
       obtain_dep ⟨hb,v,bv,yv⟩ := (table b y).mp by₀
@@ -80,17 +78,14 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     obtain_dep ⟨k,ek,ks⟩ := smap_comp_l I Z le ej
     refine ⟨k,ek,fun a x => (ks a x).trans (and_congr_right fun ha => ?_)⟩
     refine ⟨fun ⟨y,ay,yx⟩ => ?_,fun ax => ?_⟩
-    · obtain_dep ⟨_,u,au,yu⟩ := (table a y).mp ay
-      exact ej.1.1.1.2 y u x yu yx ▸ au
+    · chaseₛ
     · obtain_dep ⟨y,yx⟩ := (rj x).mp (value ((stage.2.1 a).mp ha).2 ax)
       exact ⟨y,(table a y).mpr ⟨ha,x,ax,yx⟩,yx⟩
   have elm : Di_elementary_d I ω L A p F V := by
     intro i j c X R c' X' R' left right ij
     letₛ k := ⟪a ∈ X ↦ b ∈ X' | b ∈ X' ∧ Rd_entry_d(a, b, F)⟫ using I with fk, table
     case total =>
-      intro a ha
-      obtain_dep ⟨b,bj,ab⟩ := sys.total a i j ((left.2.1 a).mp ha).2 ij
-      exact ⟨b,⟨(right.2.1 b).mpr ⟨(sys.index.bound_l bj).1,bj⟩,ab⟩⟩
+      chaseₛ [left.2, right.2]
     case unique =>
       exact fun a _ b c ab ac => sys.unique a b c j ((right.2.1 b).mp ab.1).2
         ((right.2.1 c).mp ac.1).2 ab.2 ac.2
@@ -99,9 +94,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
     refine ⟨k,smap_factor_l I Z ef eg fk (fun a b x ab bx => ?_),table⟩
     obtain_dep ⟨ha,hb,ab⟩ := (table a b).mp ab
     obtain_dep ⟨u,_,au⟩ := fe.2.1 a ((left.2.1 a).mp ha).1
-    have bx := ((gs b x).mp bx).2
-    have eq := ((edge a b i j u x ((left.2.1 a).mp ha).2 ((right.2.1 b).mp hb).2 au bx).mp ab).2
-    exact (fs a x).mpr ⟨ha,eq ▸ au⟩
+    chaseₛ [gs, left.2, right.2, fs]
   obtain_dep ⟨i,iJ⟩ := ne
   obtain_dep ⟨c,N,R,j,mi,ti,ei,ri⟩ := rows i iJ
   obtain_dep ⟨x,hx⟩ := mi.1.2.1
@@ -111,9 +104,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
   have mc : Smdl_d I bC C T := ⟨bcode,(limit.projection.2.1 a (sys.index.bound_l ai).1).imp fun _ h => h.1,
     limit.graph,limit.bounded⟩
   obtain_dep ⟨r,er,rs,_⟩ := di_factor_elementary_l Z hw sys limit elm mc target.1 fe (fun a b x y ab ax by₀ => by
-    obtain_dep ⟨i,_,ai⟩ := sys.index.2.1 a (sys.bound a b ab).1
-    obtain_dep ⟨j,_,bj⟩ := sys.index.2.1 b (sys.bound a b ab).2
-    exact ((edge a b i j x y ai bj ax by₀).mp ab).2) cone
+    chaseₛ [sys.index.2]) cone
   have eq : r = g := (fn0_of_function_l kp er.1.1).ext_l Z.1 fg (fun b hb => by
     obtain_dep ⟨a,ab⟩ := (limit.range b).mp hb
     obtain_dep ⟨x,_,ax⟩ := fe.2.1 a (limit.projection.bound_l ab).1
@@ -132,10 +123,7 @@ theoremₛ nm_return_union_l {ω d Y S J H}
   obtain_dep ⟨X,s,w,b,R₁,tx,wc,bi,mx,es,bw,inv,ew⟩ := wc_smaps_l Z hw mc well ec
   obtain_dep ⟨u,eu,us⟩ := smap_comp_l I Z ew er
   refine_pack ⟨L,A,p,F,V,q,C,T,b,X,R₁,s,u,sys,elm,limit,well,wc,bi,mx,tx,eu,fun y => (union y).trans ((range y).symm.trans ?_)⟩
-  refine ⟨fun ⟨a,ay⟩ => ?_,fun ⟨x,xy⟩ => ?_⟩
-  · obtain_dep ⟨x,hx,xa⟩ := bw.2 a (er.1.1.input_mem_of_pairMember ay)
-    exact ⟨x,(us x y).mpr ⟨hx,a,xa,ay⟩⟩
-  · balance via [(us x y).mp xy]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredTailLimit
@@ -251,8 +239,7 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
     · exact (no i P ip).elim
     · have eq : v = i := nm_tail_last_unique_l kp
         ((seq.1.mem ((seq.2.2 j).mpr ⟨H,jH⟩)).mem ((cut.2 v Q).mp vq).1) li lv ip vq
-      subst v
-      exact (seq.2.1.2 i Q P ((cut.2 i Q).mp vq).2 iP) ▸ (fa.1.2 i b a vb ia) ▸ eval
+      chaseₛ [seq.2.1, cut, fa.1]
     · exact (no ⟨i,P,a,li,ip,ia⟩).elim
   · intro α H lim αH y
     obtain_dep ⟨s,cut,hs⟩ := row α H αH
@@ -266,8 +253,7 @@ theoremₛ nm_tail_ranges_l {A Y K H₀ ℓ} (fa : M.IsSetFunctionFromTo I A ℓ
       rcases li.2 j Q ((cut.2 j Q).mpr ⟨jα,jQ⟩) with ji | eq
       · exact (KP.mem_irrefl_d kp i ((lim.1.mem iα).transitive j ji i ij)).elim
       · exact (KP.mem_irrefl_d kp i (eq ▸ ij)).elim
-    · exact (r y).trans (exists_congr fun i => ⟨fun ⟨P,ip,h⟩ => ⟨P,((cut.2 i P).mp ip).1,((cut.2 i P).mp ip).2,h⟩,
-        fun ⟨P,hi,ip,h⟩ => ⟨P,(cut.2 i P).mpr ⟨hi,ip⟩,h⟩⟩)
+    · chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_MeasuredTailRangeRecursion

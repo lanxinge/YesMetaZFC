@@ -37,8 +37,7 @@ private theoremₛ Td_copy_letter_d.unique_l {L h n i d S Q G i' d' S' Q' G'}
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M cs cs'
   obtain rfl := rt_tuple_inj_l vs vs'
   obtain rfl := rt_tuple_inj_l vs₀ vs₁
-  obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := code.unique_l code'
-  exact ⟨rfl,rfl,rfl,rfl,rfl⟩
+  balance via [code.unique_l]
 
 /-- 四个并完全由标记及共用复制表确定。其定义只检验实际有限行。 -/
 private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domain}
@@ -99,9 +98,7 @@ private theoremₛ td_copy_union_read_l {ω L L' h f B T Q G E H Q' G' : M.Domai
     exact kpair_unique_l M Z.1 ps pair ▸ st
   · intro hk
     obtain_dep ⟨n,u,p,i,nu,ui,ki⟩ := (trace.closure k).mp hk
-    obtain_dep ⟨q,i',d,S,A,J,ui',row,_,id,old,_⟩ := read nu
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M ui ui'
-    exact_pack ⟨n,i,d,S,A,J,row,(old k i id).mp ki⟩
+    chaseₛ
   · rintro ⟨n,i,d,S,A,J,row,ki⟩
     obtain_dep ⟨id,old,_⟩ := exactness row
     obtain_dep ⟨u,p,_,_,_,_,_,nu,ui,_⟩ := row
@@ -126,9 +123,8 @@ structure Td_bad_marks_d (ω L' D : M.Domain) (μ : Td_mark_context_m M) : Prop 
 theoremₛ td_bad_mark_set_l {ω L'} {μ}
     (hw) (tree : Td_mark_tree_d Z ω μ.F μ.L μ.Y μ.B μ.T)
     (lf) : ∃ D, Td_bad_marks_d Z ω L' D μ := by
-  obtainₛ A, space := ⟪ω ⟶ μ.Y⟫ using I
-  obtainₛ D, sep := ⟪h ∈ A | Td_bad_mark_d(ω, L', ⌜μ.B⌝ₛ, ⌜μ.T⌝ₛ, h)⟫
-  have mem h := (sep h).trans (and_congr (space h) Iff.rfl)
+  letₛ D := ⟪h ∈ (ω ⟶ μ.Y as A) | Td_bad_mark_d(ω, L', ⌜μ.B⌝ₛ, ⌜μ.T⌝ₛ, h)⟫ using I with sep
+  have mem h := (sep h).trans (and_congr (hA h) Iff.rfl)
   refine ⟨D,⟨fun h hh => ⟨((mem h).mp hh).1,((mem h).mp hh).2.1⟩,?_⟩⟩
   intro h f B T Q G E H Q' G' fh path trace work diagram
   have data := td_copy_union_read_l Z hw tree fh path lf trace work diagram
@@ -186,15 +182,14 @@ theoremₛ Td_bad_marks_d.descents_l (CM : M.Models ZFC)
 theoremₛ Td_bad_marks_d.real_codes_l {ω L' D P} {μ}
     (bad hw) (count : M.CardinalLessOrEqual I μ.Y ω)
     (power : M.IsPowerSetOf P ω) : M.CardinalLessOrEqual I D P := by
-  obtainₛ K, pk := ⟪ω × μ.Y⟫ using I
-  obtainₛ U, pu := ⟪𝒫(K)⟫
+  letₛ U := ⟪𝒫((ω × μ.Y as K))⟫ using I with pu
   obtainₛ e, ei := ⟪idₛ(ω)⟫ using I
-  have kk := ZF.infinite_product_l I Z hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ ⟨e,ei.1⟩ count pk
+  have kk := ZF.infinite_product_l I Z hw ⟨ZF.omega_cardinal_l I Z hw,e,ei.1⟩ ⟨e,ei.1⟩ count hK
   obtainₛ a, ai := ⟪D ↪ U⟫ using I via (fun h hh => (pu h).mpr (by
     have hf := (bad.path h hh).1
     intro r hr
     obtain_dep ⟨i,x,ix⟩ := hf.1.1 r hr
-    exact (pk r).mpr ⟨i,hf.input_mem_of_pairMember ⟨r,ix,hr⟩,x,hf.output_mem_of_pairMember ⟨r,ix,hr⟩,ix⟩))
+    exact (hK r).mpr ⟨i,hf.input_mem_of_pairMember ⟨r,ix,hr⟩,x,hf.output_mem_of_pairMember ⟨r,ix,hr⟩,ix⟩))
   obtain_dep ⟨k,ki⟩ := kk
   balance [ZF.exists_compositionInjection] via [ZF.power_injection_l I Z pu power ki]
 
@@ -284,10 +279,8 @@ theoremₛ Td_bad_descents_d.root_bound_l (CM)
   obtain_dep ⟨g,s,hg,rs,xs⟩ := read x ix
   have rγ := (upper r ((rR r).mpr ⟨u,ur⟩)).elim (fun eq => eq.symm ▸ βγ) (oγ.transitive β βγ r)
   -- 沿同一个实际根边把局部序数界抬到 γ。
-  obtain_dep ⟨_,_,oz,row⟩ := hh.row_l Z root
-  obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := row
-  obtain_dep ⟨_,_,_,_,v,V₀,_,_,_,iv,next⟩ := hh.at_l Z iw
-  obtain_dep ⟨_,_,S₀,_,_,_,_,_,mV,_,source,_,_,_,_⟩ := next
+  obtain_dep ⟨_, _, oz, _, _, R, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hh.row_l Z root
+  obtain_dep ⟨_, _, _, _, v, V₀, _, _, _, iv, _, _, S₀, _, _, _, _, _, mV, _, source, _, _, _, _⟩ := hh.at_l Z iw
   have map := diagram.elementary o i g z W R v V₀ S₀ hg oz iv mW.1 mV.1
   obtain_dep ⟨t,_,γt⟩ := map.1.1.2.2 γ γW
   have ot := map.ordinal_l Z hw (v_transitive_l I rank) source.source.transitive mW mV γt oγ

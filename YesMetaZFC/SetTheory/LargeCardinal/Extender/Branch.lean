@@ -35,8 +35,7 @@ theoremₛ ep_branch_reflection_l (hZF : M.Models ZF)
     (qs ⟨u, hu⟩ ⟨v, hv⟩).trans (sb_bad_sat_l hZF source.omega source.transitive source.omega_mem hm _)
   have targetRel u v (hu : M.mem u Y) (hv : M.mem v Y) : Rd_entry_d u v U ↔ Sb_bad_d ω Y u v :=
     (us ⟨u, hu⟩ ⟨v, hv⟩).trans (sb_bad_sat_l hZF source.omega hY hωY hn _)
-  have wf := ep_limit_wf_l hZF source.omega hDC hωL family coherent complete system lim
-    (sb_bad_wf_l hZF hDC branches sourceRel)
+  haveₛ wf := ep_limit_wf_l via [source.omega, sb_bad_wf_l hZF hDC branches sourceRel]
   have wfY := (wf_quotient_l hZF (fn0_of_function_l (ZF.modelsKP hZF) hj.1.1) onto
     (fun x y u v hx hy => (rel x y u v hx hy).symm)).mpr wf
   balance [sb_bad_branch_l, source.omega]

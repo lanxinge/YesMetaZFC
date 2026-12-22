@@ -136,25 +136,15 @@ theoremₛ td_control_query_read_l {ω η C} (hω : M.IsOmega ω)
       (key.bound 3) (control.bound 6) U Du Dw pn pm pp pb ph := by
     refine ⟨?_,?_,?_,?_,?_⟩
     · refine read _ td_node_query0_closed_l _ _ ?_ node
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))) i
+      rowₛ
     · refine read _ tg_max_query0_closed_l _ _ ?_ largest
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
+      rowₛ
     · refine read _ td_pending_query0_closed_l _ _ ?_ pending
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))) i
+      rowₛ
     · refine read _ tg_bound_query0_closed_l _ _ ?_ bound
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+      rowₛ
     · refine read _ tg_height_query0_closed_l _ _ ?_ height
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
+      rowₛ
   exact_pack ⟨d,q,n,m,B,U,Du,Dw,pn,pm,pp,pb,ph,⟨x,c,t,v,keyCode,entry,row,codes,tail⟩,
     actualArity,hd,hq,hn,hm,limit,actualRank,actualConstants,
     ⟨Au,Eu,nu,su,pu⟩,⟨Aw,Ew,nw,sw,pw⟩,formulas⟩

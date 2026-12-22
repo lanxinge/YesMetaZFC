@@ -70,8 +70,7 @@ theoremₛ Ag_real_d.collapse_l {Ω c X R z Q G b f H x : M.Domain} (hw : M.IsOm
       obtain_dep ⟨u,_,rfl⟩ := (fullN (r.w 5) t).mp ((coded.proper t ht).1)
       exact ⟨u,(entry q u).mpr ed,(accepted u).mp ht⟩
     · rintro ⟨t,ed,ht⟩
-      have hq := (dense.domain q t ed).1.1
-      exact (pull q.val).mpr ⟨memN.mpr hq,t.val,(accepted t).mpr ht,(entry q t).mp ed⟩
+      chaseₛ [dense.domain]
   have same : (fun q : N.Domain => M.mem q.val H') = Pull_generic_d N D U := funext fun q => propext (member q)
   have transfer (V : N.Domain → Prop) (gen : Generic_d N (r.w 3) (r.w 4) (r.w 3) V)
       (iso : Miso_over_d (extension_l N r.native (r.w 3) (r.w 4) (r.w 3) V)

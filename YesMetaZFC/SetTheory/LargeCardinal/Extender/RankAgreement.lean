@@ -44,9 +44,7 @@ theoremₛ it_ultra_rank_l {ω κ K L X R F c d j N S α V}
   obtain_dep ⟨r, hr, rel, reps⟩ := ep_inclusion_l hZF code hm (source.transitive V hV) family' family system' limit' system limit
   obtainₛ k, hk, ks := ⟪e ∘ r⟫ via hr.1, bij.1.1
   have inj x y z (hx : Rd_entry_d x z k) (hy : Rd_entry_d y z k) : x = y := by
-    obtain_dep ⟨_, E, hxE, hEz⟩ := (ks x z).mp hx
-    obtain_dep ⟨_, H, hyH, hHz⟩ := (ks y z).mp hy
-    exact hr.2 x y H (bij.1.2 E H z hEz hHz ▸ hxE) hyH
+    chaseₛ
   have member E H x y (hx : Rd_entry_d E x k) (hy : Rd_entry_d H y k) : Rd_entry_d E H W' ↔ M.mem x y := by
     obtain_dep ⟨_, P, hEP, hPx⟩ := (ks E x).mp hx
     obtain_dep ⟨_, Q, hHQ, hQy⟩ := (ks H y).mp hy
@@ -109,9 +107,7 @@ theoremₛ it_ultra_rank_l {ω κ K L X R F c d j N S α V}
       code, nx₀, system', limit', model', wc₀, bij₀, he₀, hi₀, const₀, hj', hj'.1.1.1.1,
       fun x y => (js' x y).trans ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi₀.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩,
     ⟨hj'.1.1.1.1, fun x y => ⟨fun h => ⟨hj'.1.1.input_mem_of_pairMember h, forward x y h⟩, ?_⟩⟩, next⟩
-  rintro ⟨hx, hxy⟩
-  obtain_dep ⟨y', _, hxy'⟩ := hj'.1.1.2.2 x hx
-  exact hj.1.1.1.2 x y' y (forward x y' hxy') hxy ▸ hxy'
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -147,8 +143,7 @@ theoremₛ it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S'}
     family family system limit system' limit'
   have onto E' (hE' : M.mem E' C') : ∃ E, M.mem E C ∧ Rd_entry_d E E' g := by
     obtain_dep ⟨n, a, D, f, _, haJ, ha, hd, hf, ff, fe'⟩ := ep_repr_surjective_l hZF family system' limit' hE'
-    obtain_dep ⟨E, hE, fe⟩ := ep_repr_exists_l hZF family system limit
-      ((system.indices a).mpr ((system'.indices a).mp haJ)) ha hd hf ff
+    obtain_dep ⟨E, hE, fe⟩ := fillₛ ep_repr_exists_l via [(system.indices a).mpr ((system'.indices a).mp haJ)]
     exact ⟨E, hE, (reps a f E E' fe).mpr fe'⟩
   obtainₛ k, hk, ks := ⟪e' ∘ g⟫ via hg.1, bij'.1.1
   have iso : Wc_iso_d C W N e := ⟨hN, by balance [fn0_of_function_l, bij.1.1] ,
@@ -160,10 +155,7 @@ theoremₛ it_ultra_unique_l {ω κ K L X R F c d j N S d' j' N' S'}
       obtain_dep ⟨E', hE', he⟩ := bij'.2 x hx
       obtain_dep ⟨E, hE, hEE⟩ := onto E' hE'
       exact ⟨E, hE, (ks E x).mpr ⟨hE, E', hEE, he⟩⟩
-    · intro E _ H _ x _ he hh
-      obtain_dep ⟨_, E', hEE, hex⟩ := (ks E x).mp he
-      obtain_dep ⟨_, H', hHH, hhx⟩ := (ks H x).mp hh
-      exact hg.2 E H H' (bij'.1.2 E' H' x hex hhx ▸ hEE) hHH
+    · chaseₛ
     · intro E _ H _ x _ y _ he hh
       obtain_dep ⟨_, E', hEE, hex⟩ := (ks E x).mp he
       obtain_dep ⟨_, H', hHH, hhy⟩ := (ks H y).mp hh
@@ -223,8 +215,7 @@ theoremₛ it_ultra_rank_agree_l {ω κ K K' L X R Y S F c c' d d' j j' N T N' T
     ((source.rank_agree_l hZF hV rank hα hκV n D A hn hd sub).symm).trans
       (source'.rank_agree_l hZF hV' rank' hα hκV n D A hn hd sub)
   obtain_dep ⟨_, K₀', b', R₀', β', B', e', S₀', r', _, code', hβ', hαβ', hB', image', reg', target', edge', res', _⟩ :=
-    it_ultra_rank_l hZFC source' (family.transfer_l agree) (coherent.transfer_l hZF agree)
-      hm' hn' ultra' hV' rank' regular' hκV hκ
+    (fillₛ it_ultra_rank_l via [family.transfer_l agree, coherent.transfer_l hZF agree])
   obtain_dep ⟨eb, er⟩ := smem_unique_l I hZF.1 code code'
   subst b' R₀'
   have family₀ := family.transfer_l (fun n D A hn hd sub => (source.rank_agree_l hZF hV rank hα hκV n D A hn hd sub).symm)

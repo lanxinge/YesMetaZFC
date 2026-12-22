@@ -179,8 +179,7 @@ theoremₛ nm_quotient_collapse_l {ω κ ℓ U S G X A R D E q C T} (hw hκ wκ 
       obtain_dep ⟨P,hP,pH,pJ⟩ := measure.ultra.1.2.2.2 H J hH hJ
       obtain_dep ⟨Q,hQ,qP,qK⟩ := measure.ultra.1.2.2.2 P K hP hK
       let row' : Fin 3 → M.Domain := fun i => [t,u,w].get i
-      have valid' : ∀ i, Nm_term_d Z ω ℓ G (row' i) :=
-        Fin.cases tA (Fin.cases uA (Fin.cases wA (fun i => i.elim0)))
+      have valid' : ∀ i, Nm_term_d Z ω ℓ G (row' i) := by rowₛ
       obtain_dep ⟨p,pl,cov,x,eval⟩ := nm_joint_eval_l Z hw wκ hκ hℓ measure space funs hQ row' valid'
       have plH := Bl_place_d.mono_l Z pl (fun a ha => pH a (qP a ha))
       have plJ := Bl_place_d.mono_l Z pl (fun a ha => pJ a (qP a ha))

@@ -206,8 +206,7 @@ theoremₛ Tg_raw_archive_views_d.step_l
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',W',g',next,below',graph⟩ := step.native_archive_step_l hZF mn mp hN ext κ K rank below square
-    row.X row.R row.L l row.U W Δ g common low
+  obtain_dep ⟨l',W',g',next,below',graph⟩ := fillₛ step.native_archive_step_l via []
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',W',Δ,g',next,Or.inl below',
     by balance [roots.comp_l, common.graph_comp_l] ,
     by balance [tg_raw_view_image_l]⟩
@@ -245,8 +244,7 @@ theoremₛ Tg_raw_archive_views_d.advance_l
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',B',g',next,below',graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP ext
-    κ₀ K rank point below above inverse square row.X row.R row.L l₀ row.U B D₀ g common low
+  obtain_dep ⟨l',B',g',next,below',graph⟩ := fillₛ first.native_archive_image_l via []
   exact_pack ⟨row,code,model,saved,numbers,name,base,cofinal,l',B',D₀,g',next,Or.inl below',
     by balance [roots.comp_l, common.graph_comp_l] ,
     by balance [tg_raw_view_image_l]⟩

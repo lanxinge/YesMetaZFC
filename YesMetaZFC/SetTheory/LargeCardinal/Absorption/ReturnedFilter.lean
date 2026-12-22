@@ -185,8 +185,7 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
           (keep.2.2 i (w 3) oldReturn) ret
         obtain_dep ⟨p',hp',le⟩ := ab_filter_extend_l hZF hΩ old frame map alphabet stage ⟨old.function.1,preserve⟩ points p hp
         have fixed := points p ((old.accepted p).mp hp).1
-        obtain_dep ⟨p'',pp'',image⟩ := (square.2 p z).mp pz
-        have pz' : Rd_entry_d p z (v 3) := map.1.1.1.2 _ _ _ pp'' fixed ▸ image
+        have pz' : Rd_entry_d p z (v 3) := by chaseₛ
         have inside := frame.transitive _ frame.inside.2.2.2.2.2.1 p' ((frame.accepted p').mp hp').1
         obtain_dep ⟨z',_,pz'₀⟩ := frame.returns.1.1.2.2 p' inside
         have zz := (frame.returns.entry_l hZF hΩ frame.transitive run.transitive frame.model run.target
@@ -194,8 +193,7 @@ theoremₛ Ab_run_d.advance_l {c P R : M.Domain} (model : Smem_d I c P R) (trans
         exact ⟨p',z',hp',pz'₀,ctx.order.trans z' z E
           (run.returned_condition_l hZF hΩ ctx jr vr hp' pz'₀)
           (run.returned_condition_l hZF hΩ ctx is ws hp pz) EC zz zE⟩
-    obtain_dep ⟨p,z,hp,pz,zE⟩ := result
-    exact ⟨p,z,eH ▸ hp,eσ ▸ pz,zE⟩) j
+    chaseₛ) j
   exact fun j r v jr vr above => (read j).mp (all j) r (v 11) (v 3) jr ⟨v,vr,rfl⟩ ⟨v,vr,rfl⟩ above
 end
 
@@ -274,8 +272,7 @@ theoremₛ Ab_run_d.filter_l {ω cY Y S C U : (smdl_structure_l I (R := R) model
     rcases (hΩ.isOrdinal (ZF.modelsKP hZF)).wellOrder.linear.compare i (run.function.bound_l ir).1 j (run.function.bound_l js).1 with same | lt | gt
     · exact later ir js vr ws ha ap hb bq (Or.inl (hZF.1.eq_of_same_members i j same))
     · exact later ir js vr ws ha ap hb bq (Or.inr lt)
-    · obtain_dep ⟨z, gen, zq, zp⟩ := later js ir ws vr hb bq ha ap (Or.inr gt)
-      exact ⟨z, gen, zp, zq⟩
+    · balance via [later js ir ws vr hb bq ha ap (Or.inr gt)]
   letₛ H := ⟪q ∈ C.val | ∃ p, Ab_gen_d(F, p) ∧ rd_entry0_sat_l(p, q, ⌜U.val⌝ₛ)⟫ with members
   have contained p (hp : Ab_gen_d F p) : M.mem p H := (members p).mpr ⟨bound p hp,p,hp,ctx.order.refl p (bound p hp)⟩
   refine_pack ⟨H,members,inhabited.elim (fun p hp => ⟨p,hp,contained p hp⟩),?_,?_,?_⟩

@@ -101,9 +101,7 @@ theoremₛ nm_component_rep_l {ω κ ℓ S G X A n e D t}
     obtain_dep ⟨r,_,read',ey⟩ := hy
     have ⟨g,s,_,ts,_⟩ := ht
     refine nm_eval_unique_l Z space funs ht (ex.change_l ts ?_) ey
-    intro i a ia b
-    obtain_dep ⟨j,_,ja⟩ := index.2 a (covers g s ts i a ia)
-    exact (read j a b ja).symm.trans (read' j a b ja)
+    chaseₛ
   case bound =>
     intro z x hz hx
     balance [nm_eval_mem_l, hx.choose_spec.2.2]
@@ -154,8 +152,7 @@ theoremₛ nm_component_project_rep_l
     have table i a b (ia : Rd_entry_d i a e') : Rd_entry_d i b z ↔ Rd_entry_d a b q := by
       refine ⟨fun ib => (read a b).mpr ⟨be.1.1.output_mem_of_pairMember ia,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
-      obtain_dep ⟨_,j,aj,jb⟩ := (read a b).mp ab
-      exact be.1.2 j i a ((inv a j).mp aj) ia ▸ jb
+      chaseₛ
     exact ⟨hz,q,fn0_of_function_l kp fq,table,forward zr table ((old r x).mp rx).2⟩
   · rintro ⟨hz,h⟩
     obtain_dep ⟨r,hr,zr⟩ := fu.2.1 z hz
@@ -182,8 +179,7 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
     obtain_dep ⟨_,q,_,table',ev'⟩ := (gu z y).mp zy
     have ⟨k,s,_,us,_⟩ := hu
     have same : Nm_eval_d p u y := ev'.change_l us (fun i a ia b => by
-      obtain_dep ⟨c,_,ca⟩ := ae.2 a (covers u k s (Or.inr rfl) us i a ia)
-      exact (table' c a b ca).symm.trans (table c a b ca))
+      chaseₛ)
     have zS := (space z).mpr ⟨n,hn,fn0_function_l kp ((full z).mp hz)⟩
     exact (color z).trans ((and_iff_right zS).trans
       (nm_color_read_l Z space funs ht hu ae.2 fp table covers ev same))
@@ -198,10 +194,7 @@ theoremₛ nm_component_rel_l {ω κ ℓ U S G X A e n D W t u f g L}
     have wJ := (pow J).mpr ⟨fun z hz => ((hJ z).mp hz).1,H,hH,fun z fz zi => (hJ z).mpr
       ⟨(full z).mpr (fz.mono_target_l (measure.ultra.1.1 H hH)),pos z fz zi⟩⟩
     refine ⟨J,wJ,fun z hz => ?_⟩
-    obtain_dep ⟨zd,zb⟩ := (hJ z).mp hz
-    obtain_dep ⟨x,hx,zx⟩ := ff.2.2 z zd
-    obtain_dep ⟨y,hy,zy⟩ := fg.2.2 z zd
-    exact_pack ⟨x,hx,y,hy,zx,zy,(read zx zy).mp zb⟩
+    chaseₛ
 
 /-- 有限幂上的任一实际函数可回收成一个原项，支撑恰为指定枚举。 -/
 theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
@@ -246,8 +239,7 @@ theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
     have zw := zf.1.1.eq_of_pairMember_iff Z.1 fw.1.1 (fun i y => by
       refine ⟨?_,?_⟩
       · intro iy
-        obtain_dep ⟨a,_,ia⟩ := index.1.1.2.2 i (zf.input_mem_of_pairMember iy)
-        exact (spec i y).mpr ⟨a,ia,(pair i a y ia).mp iy⟩
+        chaseₛ
       · rintro h
         obtain_dep ⟨a,ia,ay⟩ := (spec i y).mp h
         exact (pair i a y ia).mpr ay)
@@ -258,8 +250,7 @@ theoremₛ nm_component_term_l {ω κ ℓ S G X A n e D f b}
     intro z x
     refine ⟨forward z x,?_⟩
     intro zx
-    obtain_dep ⟨y,_,zy⟩ := rr.2.2 z (ff.input_mem_of_pairMember zx)
-    exact ff.1.2 z y x (forward z y zy) zx ▸ zy
+    chaseₛ
   exact ⟨t,g,term,te,eq ▸ proj⟩
 
 set_predicate Nm_supported_d / nm_supported_m (A t) in M :=
@@ -312,12 +303,10 @@ theoremₛ nm_component_embedding_l
     · constructor
       · rintro ⟨J,hJ,read⟩
         exact ⟨J,hJ,fun z hz => by
-          obtain_dep ⟨x,hx,zf,zg⟩ := read z hz
-          exact ⟨x,hx,x,hx,zf,zg,(diag x x).mpr ⟨hx,rfl⟩⟩⟩
+          chaseₛ⟩
       · rintro ⟨J,hJ,read⟩
         exact ⟨J,hJ,fun z hz => by
-          obtain_dep ⟨x,hx,y,hy,zf,zg,xy⟩ := read z hz
-          exact ⟨x,hx,zf,((diag x y).mp xy).2.symm ▸ zg⟩⟩
+          chaseₛ⟩
     · exact ⟨fun h => (quot.projection.kernel_l Z.1 quot.equal sc td).mpr
         ((eqv s t).mpr ⟨(quot.projection.function.bound_l sc).1,(quot.projection.function.bound_l td).1,h⟩),
         fun eq => ((eqv s t).mp ((quot.projection.kernel_l Z.1 quot.equal sc td).mp eq)).2.2⟩
@@ -359,8 +348,7 @@ theoremₛ nm_component_embedding_l
           by balance [read]⟩⟩
   · intro c
     refine ⟨fun ⟨a,ac⟩ => by
-      obtain_dep ⟨f,t,fa,tc,ht,ft⟩ := (values a c).mp ac
-      exact ⟨t,tc,ht⟩,?_⟩
+      balance via [(values a c).mp ac],?_⟩
     rintro ⟨t,tc,ht⟩
     obtain_dep ⟨f,hf,rf⟩ := nm_component_rep_l Z space funs ((terms t).mp (quot.projection.function.bound_l tc).1)
       ae full (fun _ _ ts => cover ht ts)
@@ -400,11 +388,8 @@ theoremₛ nm_component_transition_l (hZFC)
         (bℓ v (be.1.1.output_mem_of_pairMember yv)) xu yv (ie.2 i hi j hj ij u v iu jv)⟩
   have labels : Cp0_d m n ℓ a e' e := ⟨fn0_of_function_l kp (ae.1.1.mono_target_l I (fun x hx => bℓ x (ab x hx))),
     fun i hi => by
-      obtain_dep ⟨j,hj,ij⟩ := af.2.2 i hi
-      obtain_dep ⟨x,ix,jx⟩ := old_label i j ij
-      exact ⟨j,hj,x,bℓ x (be.1.1.output_mem_of_pairMember jx),ij,jx,ix⟩⟩
-  obtain_dep ⟨u,L,j,read,push,fL,comp,lift,elem⟩ := nm_component_elementary_l Z hZFC hw hκ wκ measure
-    hm hn (fn0_of_function_l kp af) ia hd he hp hq v w source ff fg old new
+      chaseₛ⟩
+  obtain_dep ⟨u,L,j,read,push,fL,comp,lift,elem⟩ := fillₛ nm_component_elementary_l via [fn0_of_function_l kp af]
   refine ⟨j,elem,fun A₀ b x y aj ax by₀ => ?_⟩
   obtain_dep ⟨f,t,fp,tx,st,table⟩ := (oldChart A₀ x).mp ax
   have fF := old.map.projection.input_mem_of_pairMember fp
@@ -462,26 +447,12 @@ theoremₛ nm_support_one_l
   obtain_dep ⟨d',p',N',V',next⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((fJ f).mp hf)) ⟨g,(fJ g).mpr fg⟩ L
   obtain_dep ⟨u,L',i,ut,table,lift,bi,_,atom⟩ := nm_component_one_l Z hw hκ wκ measure empty one hn hd hP hQ pow ff fJ old next
-  obtain_dep ⟨k,ik,read,rel,range⟩ := nm_component_embedding_l Z hw hκ wκ hℓ measure space funs
-    hn be ei nℓ hd pow hb fJ next terms edge diag eqv mem quot
+  obtain_dep ⟨k,ik,read,rel,range⟩ := fillₛ nm_component_embedding_l via []
   obtainₛ j, fj, cj := ⟪k ∘ i⟫ via bi.1.1, ik.1
   refine ⟨j,⟨fj,?_⟩,?_,?_,?_⟩
-  · intro a b x ax bx
-    obtain_dep ⟨_,a',aa,ax'⟩ := (cj a x).mp ax
-    obtain_dep ⟨_,b',bb,bx'⟩ := (cj b x).mp bx
-    exact bi.1.2 a b a' aa ((ik.2 a' b' x ax' bx').symm ▸ bb)
-  · intro a b x y ax by₀
-    obtain_dep ⟨_,a',aa,ax'⟩ := (cj a x).mp ax
-    obtain_dep ⟨_,b',bb,bt⟩ := (cj b y).mp by₀
-    exact (atom a b a' b' aa bb).trans (rel a' b' x y ax' bt)
-  · intro x
-    refine Iff.trans ?_ (range x)
-    constructor
-    · rintro ⟨a,ax⟩
-      balance via [cj]
-    · rintro ⟨a',ax'⟩
-      obtain_dep ⟨a,ha,aa⟩ := bi.2 a' (ik.1.input_mem_of_pairMember ax')
-      exact ⟨a,(cj a x).mpr ⟨ha,a',aa,ax'⟩⟩
+  · chaseₛ
+  · chaseₛ
+  · chaseₛ
   · intro f a x v fa hv constant ax
     obtainₛ g, gg, vg := ⟪S ↦ v⟫ using I via hv
     obtainₛ s, fs, _ := ⟪o ↦ o⟫ using I via (nℓ o one.predecessor_mem)

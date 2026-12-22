@@ -112,9 +112,7 @@ theoremₛ Tg_saved_d.subtype_image_l {Ω w Y S η C L V r c d Z T j}
   obtain_dep ⟨A, names⟩ := tn_names_exists_l ground (ρ.bound 1) (ρ.bound 5)
   have hA := names.rank_mem_l (ZF.modelsKP ground) omega rankC limitC fs.omega_mem arity hU
   have values : (fun i => ((slots i).eval θ).val) = (fun i => (slots i).eval ρ) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have reflected : Formula.satisfies θ tg_subtype0_m :=
     ts_subtype_reflect_l hN fs.transitive nc θ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots hA names (values.symm ▸ subtype)
@@ -252,8 +250,7 @@ theoremₛ Er_rank_cut_d.subtype_l
         (Fin.cases (carry ξ 2 _ hξ iξ (links 2))
           (Fin.cases (carry U 5 _ hU iU (links 3))
             (Fin.cases (carry u 9 _ hu iu (links 4)) (fun i => Fin.elim0 i)))))
-  have eq₀ : w₀ = v₀ 16 := agreement.injection.1.1.2 w.val w₀ (v₀ 16) hww₀ (links 0)
-  have eq₁ : (η.bound 0).val = w₁ := embed.1.1.1.2 _ _ _ (coupled 0) (eq₀ ▸ omegaEdge)
+  have eq₁ : (η.bound 0).val = w₁ := by chaseₛ
   have omega : C₀.IsOmega (η.bound 0) :=
     (show η.bound 0 = (⟨w₁, newNumbers.member⟩ : C₀.Domain) from Subtype.ext eq₁).symm ▸
       newNumbers.omega_l I (ZF.modelsKP hZF) hω hc.1
@@ -289,8 +286,7 @@ theoremₛ Er_rank_cut_d.subtype_l
       have hab := (oldGraph a b).mpr ⟨_, hax, hxb⟩
       have hby := carry (ρ.bound (indices i)) (indices i) b hxβ (natural _ hi) hxb
       exact Or.inr ⟨a, src.symm ▸ hax, dst.symm ▸ (numeric a b hab _).mpr hby⟩
-  have targetRoot : Rd_entry_d Cᵣ C₁ q' :=
-    (rootGraph Cᵣ C₁).mpr ⟨fromRoot.1.1.input_mem_of_pairMember rootCurrent, Cₚ, rootOld, iC⟩
+  have targetRoot : Rd_entry_d Cᵣ C₁ q' := by chaseₛ
   have fs := restored.context.finite_l next.2.1 hc.1
   have compiled' := (smap_numeric_slice_peer_l hZF hω root.model owner next fromRoot rootMap
     root.ext (fromRoot.extensional_l hZF hω root.model owner root.ext) (certificate root).ext

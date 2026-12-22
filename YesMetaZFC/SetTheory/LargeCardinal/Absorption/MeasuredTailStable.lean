@@ -171,8 +171,7 @@ theoremₛ nm_tail_low_step_l
   obtain_dep ⟨b,X,Rₛ,r,mX,tX,er,rr⟩ := old
   obtain_dep ⟨π,eπ,_,pr⟩ := nm_range_factor_l Z er el₀ rr (fun z hz => (range z).mpr (inside z hz))
   have pull z w (zw : Rd_entry_d z w l₀) (hw : M.mem w P) : ∃ v, Rd_entry_d v z π := by
-    obtain_dep ⟨v,z',vz',z'w⟩ := (pr w).mp hw
-    exact ⟨v,el₀.1.2 z' z w z'w zw ▸ vz'⟩
+    chaseₛ
   obtain_dep ⟨V₁,_,vv⟩ := eJ.1.1.2.2 Vₛ.val Vₛ.property
   have vV := leg Vₛ.val V₁ V₀ vv vf
   obtain_dep ⟨D',dD⟩ := pull D K dK kP
@@ -201,8 +200,7 @@ theoremₛ nm_tail_low_step_l
   obtain_dep ⟨tr,D₂,d₂,ad,_⟩ := normal
   letₛ o := ⟪∅[M]⟫ with empty
   have emb : Spred_emb_d I ω Y₀ o Y₁ o k := ⟨c₀,R₀,c₁,R₁,m₀.empty_pred_l I empty,m₁.empty_pred_l I empty,ek⟩
-  obtain_dep ⟨y₁,hy₁,fv,_⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
-  obtain_dep ⟨f₂,fk,sy⟩ := fv
+  obtain_dep ⟨y₁, hy₁, ⟨f₂,fk,sy⟩, _⟩ := ed_evaluation_l Z hw emb t₀ t₁ d₂ ad sf₁
   obtain_dep ⟨z,_,yz⟩ := el₁.1.1.2.2 y₁ hy₁
   obtain_dep ⟨f',_,f'f⟩ := el₁.1.1.2.2 f₂ (ek.1.1.output_mem_of_pairMember fk)
   have eq := el₀.1.1.1.2 f₁ f' f (move f₁ f₂ f' fk f'f) ff₁

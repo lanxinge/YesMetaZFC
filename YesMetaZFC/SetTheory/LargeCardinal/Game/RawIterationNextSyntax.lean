@@ -93,9 +93,7 @@ private theoremₛ tg_raw_parent_old_sat_l (I : kpair_convention_l.Interpretatio
         Tg_raw_archive_step_d I s (Tg_raw_archive_row_d.from_values_d (fun i => (t i).eval ρ)) (j.eval ρ) := by
   simp (disch := assumption) only [tg_raw_parent_old_read_l (I := I), Tg_raw_parent_old_native_d]
   constructor
-  · rintro ⟨u,hl,point,entry,code,eq,step⟩
-    refine_pack ⟨u 11,u 12,Tg_raw_archive_row_d.from_values_d (fun i => u (i.castAdd 2)),hl,point,entry,?_,eq,step⟩
-    exact Eq.mpr (congrArg (fun w => Rt_tuple_d (M := M) w (u 12)) (Tg_raw_archive_row_d.values_from_l _)) code
+  · balance via []
   · rintro ⟨l,r,s,hl,point,entry,code,eq,step⟩
     let u : Fin 13 → M.Domain := Fin.addCases (motive := fun _ => M.Domain) s.values_d (fun i => [l,r].get i)
     have coords : (fun i : Fin 11 => u (i.castAdd 2)) = s.values_d :=

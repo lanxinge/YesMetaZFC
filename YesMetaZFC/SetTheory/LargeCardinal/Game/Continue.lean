@@ -148,9 +148,7 @@ theoremₛ Tg_context_d.issued_queries_l {ω X R μ K η C γ Z}
   let ψ : Env (rt_model_l C nc) 12 := ⟨fun i => [ρ.bound 0, ρ.bound 1, ρ.bound 27, ρ.bound 28,
     ρ.bound 26, s, ρ.bound 23, r, m, b, q, f].get i, ρ.free⟩
   refine_pack ⟨ψ, χ, query, ?_, node, ?_, candidate, ?_, play⟩
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun j => Fin.elim0 j)))))) i
+  · rowₛ
   · intro i
     exact Fin.cases (hw.symm ▸ omega) (Fin.cases (trans ω omega _ heω) (Fin.cases (natural _ hl)
       (Fin.cases (natural _ hN) (Fin.cases (natural _ hk) (Fin.cases hs (Fin.cases ht (fun j => Fin.elim0 j))))))) i
@@ -383,12 +381,11 @@ theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S 
     |>.push S₁ |>.push f |>.push κ' |>.push U' |>.push D' |>.push u'
   let q (t : Term 29) := t.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken.weaken
   let t (i : Fin 14) : Term 43 := .bound ⟨i.val, by omega⟩
-  obtain_dep ⟨_, pₛ, _, _⟩ := owner.read_l hZF
   obtain_dep ⟨hA, cut, K₂, small, _, hκL, hτL, loc, card, strong, ma, mb, smallUltra, crit, _, _, iU, iD, iu⟩ :=
     ti_image_read_l hZFC nc ε (q (.bound 0)) (q (.bound 1)) (q (.bound 2)) (q (.bound 8))
       (q (.bound 5)) (q (.bound 6)) (q (.bound 7))
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
-      owner.source pₛ context.member (context.rank_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code) fs (by exact hw) (by exact hδ) (by exact regular) core
+      owner.source context.member (context.rank_l (ZF.modelsKP hZF) owner.source.transitive owner.source.code) fs (by exact hw) (by exact hδ) (by exact regular) core
   have subtype := ts_subtype_source_l (ZF.modelsKP hZF) fs.transitive nc _ _ _ _ _ _ _ _ _ _ _ _ subtype
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest] at subtype
   have subtype' : Ts_subtype_d ω (p 3) κ'.val (p 8) (p 9) U'.val (p 13) (p 14) σ (p 16) u'.val := by
@@ -454,9 +451,7 @@ theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S 
   simp only [tg_reply_base_m, Formula.satisfies_bind] at base₀
   have base₀ : Formula.satisfies ε₀ tg_reply_base0_m := by
     apply (Formula.closed_env_l tg_reply_base0_m tg_reply_base0_closed_l (ρ := _) (η := ε₀) ?_).mp base₀
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun a => Fin.elim0 a))))))) i
+    rowₛ
   have zt := pr.transitive_l source.source.transitive pz
   have hwZ : M.mem ω Z₀ := ωψ ▸ queryLow 0
   have hnω : M.mem (ρ₀.bound 24).val ω := ω₀ ▸ finite₀
@@ -486,8 +481,7 @@ theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S 
       (congrArg (fun a => M.mem (ρ₀.bound 23).val a) oldn.symm)) last₀)
     (Eq.mpr (congrArg (fun a => M.mem a (p 7)) (eqε 6)) (oldType ▸ heightMember)) seed candidate queries reply'
   obtain ⟨π', root'⟩ := next.tree.diagram.map_l hZF (next.tree.diagram.order.root_l hZF ho α ext.1.predecessor_mem)
-  have kRoot := next.tree.diagram.elementary o α π' c₀ B₀ R₀ d' N R' root'
-    (next.tree.root o ho) target mb mn.1
+  haveₛ kRoot := next.tree.diagram.elementary via [next.tree.root o ho, mn.1]
   have oldRoot := (ext.2.2.2.1 o k π₀ ((tree.tree.diagram.model_domain k).mpr ⟨d, hd⟩)).mpr root₀
   have iRoot' := next.tree.diagram.comp o k α π₀ j π' oldRoot edge root' Cᵣ C₀ C' iRoot₀ iC
   have hLimit := card.limit_l (ZF.modelsKP hZF) small.transitive (small.algebra_l (ZF.modelsKP hZF)).pair
@@ -505,8 +499,7 @@ theoremₛ Tg_context_d.continue_image_tree_l {c₀ α ξ T J G E H k c d R Y S 
   obtain_dep ⟨_, nz, nr, nf⟩ := anchor'.read_l (ZF.modelsKP hZF) ready.source.transitive mn
   have fixedZ z (hz : M.mem z Z₀) : Rd_entry_d z z j := by
     obtain_dep ⟨z', _, iz⟩ := hj.1.1.2.2 z (source.source.transitive Z₀ pz z hz)
-    have eq := kRoot.1.1.1.2 z z' z (next.tree.diagram.comp o k α π₀ j π' oldRoot edge root'
-      z z z' (pf z hz) iz) (nf z hz)
+    have eq : z' = z := by chaseₛ
     exact eq ▸ iz
   have lowT : M.mem (ρ₀.bound 41).val Z₀ := pr.subset_mem_l source.source.transitive
     pz (queryRequest 5 ▸ queryLow 6)

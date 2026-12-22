@@ -38,8 +38,7 @@ theoremₛ Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation 
     (graph : ∀ p, (smdl_structure_l I (R := R) nx).mem p (w 42) ↔
       (smdl_structure_l I (R := R) nx).mem p (v 4) ∨ KPair_d (smdl_structure_l I (R := R) nx) p (v 1) x) :
     Tg_restart_link_d I X R (fun i => (v i).val) (fun i => (w i).val) := by
-  let ρ : Env (smdl_structure_l I (R := R) nx) 9 :=
-    ⟨fun i => [w 22,v 1,w 40,v 2,w 41,v 3,w 42,v 4,x].get i,fun _ => x⟩
+  let ρ := envₛ[w 22, v 1, w 40, v 2, w 41, v 3, w 42, v 4, x]
   have truth : Formula.satisfies ρ tg_restart_link0_m := by
     simp only [tg_restart_link0_m,Formula.satisfies_conj_iff,KP.succ0_sat_l hE,
       Formula.satisfies_subset_iff,rd_entry0_sat_l hE,Formula.satisfies_forall_iff,
@@ -49,8 +48,7 @@ theoremₛ Tg_restart_link_d.of_native_l (I : kpair_convention_l.Interpretation 
   have values : (fun i => (ρ.bound i).val) =
       (fun i => [(w 22).val,(v 1).val,(w 40).val,(v 2).val,(w 41).val,(v 3).val,
         (w 42).val,(v 4).val,x.val].get i) :=
-    funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))))
+    funext (by rowₛ)
   exact ⟨congrArg Subtype.val name,x.val,Eq.mp (congrArg (Rr_truth_d I X R tg_restart_link0_m) values)
     ((rr_truth_native_l I nx tg_restart_link0_m tg_restart_link0_closed_l ρ.bound).mpr truth)⟩
 
@@ -195,8 +193,6 @@ theoremₛ tg_restart_link_sat_l (I : kpair_convention_l.Interpretation M) (hE :
   intro x
   apply iff_of_eq
   congr 1
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -54,9 +54,8 @@ theoremₛ er_copy_measure_l
   let a₀ : (smdl_structure_l I (R := T) mx.2.1).Domain := ⟨a, ha⟩
   let a₁ : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨a', ha'⟩
   let ρ : Env (smdl_structure_l I (R := T) mx.2.1) 2 := ⟨Fin.cases d₀ (fun _ => a₀), fun _ => d₀⟩
-  let η : Env (smdl_structure_l I (R := T') my.2.1) 2 := ⟨Fin.cases d₁ (fun _ => a₁), fun _ => d₁⟩
   have moved := smap_source_l I hZF hω mx my map (Formula.subset (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ η (Fin.cases hd (fun _ => haa))
+    (by simp -implicitDefEqProofs) ρ envₛ[d₁, a₁] (Fin.cases hd (fun _ => haa))
   have ad' := (Formula.satisfies_subset_iff ..).mp
     (moved.mp ((Formula.satisfies_subset_iff ..).mpr (fun x => ad x.val x.property)))
   -- 实际坐标图覆盖有限幂，规范化子集的迹唯一确定原集合码。
@@ -215,10 +214,8 @@ theoremₛ Er_code_d.copy_l
     (px.native_l I parent.2.1) (py.native_l I parent'.2.1) copy).mp collection
   have small₀ := small n m d y hn hnm space hdy
   have small₁ := (copy.small_l I hZF hω parent parent' hyy).mp small₀
-  obtain_dep ⟨K, j, fK, spec, embedding, lift⟩ := rc_copy_embedding_l hZF hω parent parent' copy px theory
-    (collection.uniform_l I small₀) (collection'.uniform_l I small₁) hyy
-    (fn0_of_function_l (ZF.modelsKP hZF) ft) (fn0_of_function_l (ZF.modelsKP hZF) ft') onto dom dom'
-    family family' source target measureU measureV measures quotient quotient'
+  obtain_dep ⟨K, j, fK, spec, embedding, lift⟩ := fillₛ rc_copy_embedding_l via [collection.uniform_l I small₀,
+    collection'.uniform_l I small₁, fn0_of_function_l (ZF.modelsKP hZF) ft, fn0_of_function_l (ZF.modelsKP hZF) ft']
   obtain_dep ⟨classes, representatives⟩ := rc_copy_class_l I hZF.1 measureU.base measureV.base
     quotient.map quotient'.map fK spec embedding.1.1 lift
   have frame : Er_frame_d I ω L N T ξ.val f.val z X R k a o n m b d u D i t y U G p C W :=

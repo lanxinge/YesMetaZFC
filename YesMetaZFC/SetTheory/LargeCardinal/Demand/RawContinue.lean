@@ -142,8 +142,7 @@ theoremₛ td_raw_continue_l
         (coords 2 ▸ below) mp commonP ε round (points 2) (points 5) ι issued points basePoints realTrace realPoint
         sliceP omegaP lettersP rootsP lower' historyBound numbersρ archive archiveBound powerCount oddCount
         supportBelow alphabetCode oddCode depth chosen rootLow roundLetters roundTree ha sequence index treeLinks
-  have roots : It_comp_d qN J qH := ⟨rootH.1.1.1.1,fun x y => (rootGraph x y).trans
-    ⟨And.right,fun ⟨a,xa,ay⟩ => ⟨fromN.1.1.input_mem_of_pairMember xa,a,xa,ay⟩⟩⟩
+  have roots : It_comp_d qN J qH := by chaseₛ
   have firstData := cert
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,payload₁,_⟩ := firstData
   have quality₁ := it_owner_l I mn hN (ρ.bound 0) (ρ.bound 1) L F
@@ -157,14 +156,12 @@ theoremₛ td_raw_continue_l
       ((loc.ordinals_l hN source.transitive source.code).2.transitive (ι.bound 24) (coords 2 ▸ below) χ archiveBound)
       tree₁ ext₁ node₁ edge₁ move₁ payload₁
   have copy := copy₁.trans_l hZF copy₂
-  have owned₁ := ext₁.owned_apply_l I owned tree₁.move_function.2 move₁ payload₁
-    (ext₁.2.2.1 n cN current) quality₁
+  haveₛ owned₁ := ext₁.owned_apply_l via [tree₁.move_function.2, ext₁.2.2.1 n cN current]
   obtain_dep ⟨rank₂,source₂,_,_,_,_,_,loc₂,card₂,strong₂,_⟩ := image₂
   obtain_dep ⟨_,height₂,_⟩ := td_round_native_l (ZF.modelsKP nativeP) ε round
   have quality₂ := it_owner_l I mp (ZF.modelsKP nativeP) (ε.bound 19) (ε.bound 24) L₂ F₂
     (ε.bound 21) X₂ K₂ R₂ numsP rank₂ height₂ source₂ loc₂ card₂ strong₂
-  have owned₂ := ext₂.owned_apply_l I owned₁ tree₂.move_function.2 move₂ payload₂
-    (ext₂.2.2.1 m cP node₁) quality₂
+  haveₛ owned₂ := ext₂.owned_apply_l via [tree₂.move_function.2, ext₂.2.2.1 m cP node₁]
   have rawCritical (old : Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q G E) :
       Tg_raw_critical_d I X₀ R₀ γ₀ D₀ C₀ o Q₂ G₂ Eout := by
     have kept := ext₁.raw_critical_apply_l I (ZF.modelsKP hZF)

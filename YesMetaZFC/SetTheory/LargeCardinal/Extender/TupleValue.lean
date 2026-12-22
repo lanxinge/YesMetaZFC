@@ -30,8 +30,7 @@ theoremₛ ep_tuple_value_l (hZFC : M.Models ZFC) {ω κ K L X R F J O Z A p T V
   have ultra := family.at_l hZF.1 haU ha hD
   obtain_dep ⟨H, hHC, rep⟩ := ep_repr_exists_l hZF family h limit haJ ha hD hgX
     (hg.mono_target_l (source.transitive E (source.space_mem_l hZF hm hE)))
-  obtain_dep ⟨x, _, hHx⟩ := he.1.1.2.2 H hHC
-  have value : Ep_value_d q e a g x := ⟨H, rep, hHx⟩
+  obtain_dep ⟨x, value⟩ : ∃ x, Ep_value_d q e a g x := by balance via [he.1.1.2.2]
   obtain_dep ⟨b, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent h limit model he haJ ha hD
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
   obtain_dep ⟨f, _, hf, fc, fv⟩ := constants m m (natural m hm)

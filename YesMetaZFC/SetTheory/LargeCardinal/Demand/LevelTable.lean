@@ -95,11 +95,7 @@ noncomputable def Td_level_table_d (p : Tg_params_d M.Domain) (X Z U₁ U₂ R :
 theoremₛ td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain) :
     ∃ R, Td_level_table_d hZF p X Z U₁ U₂ R := by
   obtainₛ P, power := ⟪𝒫(Z)⟫
-  obtainₛ D₁, prod₁ := ⟪P × P⟫ using I
-  obtainₛ D₂, prod₂ := ⟪p.ω × D₁⟫ using I
-  obtainₛ D₃, prod₃ := ⟪X × D₂⟫ using I
-  obtainₛ ν, succ := ⟪succₛ(p.ν)⟫
-  obtainₛ C, union := ⟪D₃ ∪ ν⟫
+  letₛ C := ⟪(X × (p.ω × (P × P as D₁) as D₂) as D₃) ∪ (succₛ(p.ν) as ν)⟫ using I with union
   let ρ : Env M 9 := ⟨fun i => [p.ω,p.e,p.δ,p.S,p.ν,X,Z,U₁,U₂].get i,fun _ => p.ω⟩
   let φ : BinarySchema 9 := { code := closedₛ set[11] ⟪∃ v k a b,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 11)⌝ₛ,v,k,a,b) ∧
@@ -116,10 +112,10 @@ theoremₛ td_level_table_l (p : Tg_params_d M.Domain) (X Z U₁ U₂ : M.Domain
   refine ⟨R,rel.1,fun q α => (read q α).trans ⟨fun h => h.2.2,fun h => ?_⟩⟩
   obtain_dep ⟨v,k,a,b,code,key⟩ := h
   obtain_dep ⟨t,ab,w,kw,vw⟩ := code
-  have hq := (prod₃ q).mpr ⟨v,key.1,w,(prod₂ w).mpr ⟨k,key.2.1,t,
-    (prod₁ t).mpr ⟨a,(power a).mpr key.2.2.1,b,(power b).mpr key.2.2.2.1,ab⟩,kw⟩,vw⟩
-  have hα := key.2.2.2.2.2.2.1.elim (fun h => (succ α).mpr (Or.inl h))
-    (fun eq => eq.symm ▸ succ.predecessor_mem)
+  have hq := (hD₃ q).mpr ⟨v,key.1,w,(hD₂ w).mpr ⟨k,key.2.1,t,
+    (hD₁ t).mpr ⟨a,(power a).mpr key.2.2.1,b,(power b).mpr key.2.2.2.1,ab⟩,kw⟩,vw⟩
+  have hα := key.2.2.2.2.2.2.1.elim (fun h => (hν α).mpr (Or.inl h))
+    (fun eq => eq.symm ▸ hν.predecessor_mem)
   exact ⟨(union q).mpr (Or.inl hq),(union α).mpr (Or.inr hα),
     ⟨v,k,a,b,⟨t,ab,w,kw,vw⟩,key⟩⟩
 

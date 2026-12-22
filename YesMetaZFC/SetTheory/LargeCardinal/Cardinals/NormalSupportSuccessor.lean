@@ -30,8 +30,7 @@ theoremₛ nm_cmp_color_l {ω κ ℓ U S G X t u L A n e B} (hw : M.IsOmega ω)
     have pair i a b (ia : Rd_entry_d i a e) : Rd_entry_d i b z ↔ Rd_entry_d a b p := by
       refine ⟨fun ib => (graph a b).mpr ⟨ae.1.1.output_mem_of_pairMember ia,i,(inv a i).mpr ia,ib⟩,?_⟩
       intro ab
-      obtain_dep ⟨_,j,aj,jb⟩ := (graph a b).mp ab
-      exact ae.1.2 j i a ((inv a j).mp aj) ia ▸ jb
+      chaseₛ
     have pi : Bl_place_d Z H p := by
       refine ⟨⟨A,fp⟩,?_⟩
       intro a b x y ab ax by₀

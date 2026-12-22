@@ -24,8 +24,7 @@ theoremₛ It_payload_d.unique_l {p κ L F κ' L' F' : M.Domain}
     (h : It_payload_d p κ L F) (g : It_payload_d p κ' L' F') : κ = κ' ∧ L = L' ∧ F = F' := by
   obtain_dep ⟨r, hp, hr⟩ := h
   obtain_dep ⟨s, gp, gs⟩ := g
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp gp
-  exact ⟨rfl, kpair_injective_l M hr gs⟩
+  chaseₛ
 
 section
 variable (hZF : M.Models ZF)
@@ -122,9 +121,8 @@ theoremₛ Er_constants_d.mem_l {ω κ K L Y S F J O Z A p V W r N T j}
     (limit : Di_limit_d A p V W r N T) (constants : Er_constants_d Y r j) : Ep_constants_d Y r j := by
   intro x E hxE
   obtain_dep ⟨a, D, f, ff, fc, u, B, pair, hf, huE⟩ := constants x E hxE
-  obtain_dep ⟨c, C, Q, ha, component, model, hBC⟩ := ep_at_model_l hZF system.components
-    (system.toEp_graph_d.at_l (limit.projection.bound_l huE).1 pair)
-  obtain_dep ⟨n, D', U, G, q, C', Q', hn, _, space, _, functions, quotient⟩ := component
+  obtain_dep ⟨c, C, Q, ha, ⟨n, D', U, G, q, C', Q', hn, _, space, _, functions, quotient⟩, model,
+    hBC⟩ := ep_at_model_l hZF system.components (system.toEp_graph_d.at_l (limit.projection.bound_l huE).1 pair)
   obtain ⟨rfl, rfl⟩ := smdl_unique_l I quotient.code model
   obtain_dep ⟨g, hgB⟩ := (quotient.map.range B).mp hBC
   have own := (functions f).mp ((((quotient.map.classes g B).mp hgB).2 f).mp hf).1
@@ -162,8 +160,7 @@ theoremₛ It_active_d.system_l {ω c d b j p κ ℓ F X R Y S K K'}
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   obtain ⟨K₀, source⟩ := parent.rebase_l hκY (ordinal.transitive ω pre.1.2.2.1)
     (sc_ordinal_small_l hZF owner.omega parent.transitive my parent.theory hκY ordinal)
-  have system := graph.mem_system_l hZF (owner.read_source_l hZF) mx my owner.theory source
-    hκ hℓ hF numbers zs agreement identity loc diagram
+  haveₛ system := graph.mem_system_l via [owner.read_source_l hZF, owner.theory]
   haveₛ values := Er_constants_d.mem_l via [hZF, constants]
   exact_pack ⟨loc, agree, K₀, J, O, Z₁, A, q, V, W, r, N, T₀, source, system, limit, model, embed, values⟩
 
@@ -184,9 +181,7 @@ theoremₛ It_active_d.read_l {ω c d b j p κ ℓ F X R Y S Z T K K'}
     · have hv := zt x hx v vx
       exact ⟨v, hv, (mt.2 v x).mpr ⟨hv, hx, vx⟩, (es v v).mpr ⟨hv, rfl⟩⟩
     · exact ((es u v).mp uv).2 ▸ ((mt.2 u x).mp ux).2.2⟩
-  have comp : It_comp_d j e j := ⟨embed.1.1.1.1, fun x y =>
-    ⟨fun h => ⟨y, h, (es y y).mpr ⟨embed.1.1.output_mem_of_pairMember h, rfl⟩⟩,
-      fun ⟨v, hxv, hvy⟩ => ((es v y).mp hvy).2 ▸ hxv⟩⟩
+  have comp : It_comp_d j e j := by chaseₛ
   exact_pack ⟨loc, agree, Y, S, Z, T, J, O, Z₁, A, q, V, W, r, b, Z, T, j, e,
     my, mt, system, limit, mt.1, collapse, bij, emap, embed, values, embed, comp⟩
 

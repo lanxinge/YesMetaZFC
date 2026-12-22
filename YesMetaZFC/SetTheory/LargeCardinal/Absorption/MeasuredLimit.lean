@@ -23,19 +23,12 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
     obtain_dep ⟨z,_,xz⟩ := high.1.1.2.2 x (bU x hx)
     obtain_dep ⟨y,yz⟩ := (same z).mpr ⟨x,hx,xz⟩
     refine ⟨y, low.1.1.input_mem_of_pairMember yz, ⟨z,xz,yz⟩, ?_⟩
-    intro y' hy'
-    obtain_dep ⟨z',xz',yz'⟩ := hy'
-    exact low.1.2 y y' z yz
-      ((high.1.1.1.2 x z z' xz xz').symm ▸ yz')
+    chaseₛ
   have read x y (xy : Rd_entry_d x y f) := ((fs x y).mp xy).2
   have inj x y z (xz : Rd_entry_d x z f) (yz : Rd_entry_d y z f) : x = y := by
-    obtain_dep ⟨a,xa,za⟩ := read x z xz
-    obtain_dep ⟨b,yb,zb⟩ := read y z yz
-    exact high.1.2 x y a xa ((low.1.1.1.2 z a b za zb).symm ▸ yb)
+    chaseₛ
   have onto y (hy : M.mem y X) : ∃ x, M.mem x B ∧ Rd_entry_d x y f := by
-    obtain_dep ⟨v,_,yv⟩ := low.1.1.2.2 y hy
-    obtain_dep ⟨x,hx,xv⟩ := (same v).mp ⟨y,yv⟩
-    exact ⟨x,hx,(fs x y).mpr ⟨hx,⟨v,xv,yv⟩⟩⟩
+    chaseₛ
   obtain_dep ⟨R₀,_,mB⟩ := wf_membership_l Z B
   have ef : Wc_iso_d B R₀ X f :=
     ⟨xt,fn0_of_function_l kp hf,onto,fun x _ y _ z _ => inj x y z,fun x hx y hy z hz w' hw' xz yw => by
@@ -47,9 +40,7 @@ private theoremₛ ab_rank_image_unique_l {ω c X R d U S e Y W b V T η τ B}
   have eg : Wc_iso_d B R₀ B g := ⟨bt,gg,fun x hx => ⟨x,hx,(gs x x).mpr ⟨hx,rfl⟩⟩,
     fun x _ y _ z _ xz yz => ((gs x z).mp xz).2.trans ((gs y z).mp yz).2.symm,
     fun x hx y hy z _ w _ xz yw => by
-      obtain rfl := ((gs x z).mp xz).2
-      obtain rfl := ((gs y w).mp yw).2
-      exact (mB x y).trans ((and_iff_right hx).trans (and_iff_right hy))⟩
+      chaseₛ⟩
   have eq := eg.unique_l Z ef
   subst B
   have fg := ef.graph_unique_l Z eg
@@ -75,10 +66,7 @@ theoremₛ nm_range_return_unique_l
     (f z).symm.trans ((g z).trans (exists_congr fun x =>
       ⟨fun xz => ⟨right.1.1.input_mem_of_pairMember xz,xz⟩,And.right⟩))
   obtain_dep ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx my mu mu xt yt (fun _ h => h) left right same
-  subst Y
-  exact ⟨rfl,left.1.1.1.1.eq_of_pairMember_iff Z.1 right.1.1.1.1
-    (fun x z => (cut.2 x z).trans
-      ⟨And.right,fun xz => ⟨right.1.1.input_mem_of_pairMember xz,xz⟩⟩)⟩
+  chaseₛ
 
 /-- 保留原关系树已经选出的低层直接极限。每行的原返回腿分解为
 指定节点坍塌与高层返回腿；在极限处以两列代表的像识别同一个低秩段。 -/
@@ -141,9 +129,7 @@ theoremₛ ab_paired_limit_l
       have zg := ((highLaw i g v ig iv).2 z y).mpr ⟨u,zu,uy⟩
       have vy := (high.member_l I Z hw mu my uy dv).mp uD
       have zA := ((maps₀.elementary i g b U₁ S₁ ig aq mU.1).member_l I Z hw mU my zg av).mpr vy
-      obtain_dep ⟨a,_,az⟩ := bij.2 z zA
-      have af := (move.2 a y).mpr ⟨z,az,zg⟩
-      balance via [lowLaw.2]
+      chaseₛ
   obtain_dep ⟨eq,cut⟩ := ab_rank_image_unique_l Z hw mx mu mv my xt (rank.transitive_l ut hD)
     (ut D hD) low high same
   subst D

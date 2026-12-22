@@ -139,8 +139,7 @@ private theoremₛ qs_input_tree_l (s : Bool) .. (ρ)
       qs_tree_native_d (dq_signed_m φ s) hZF (X.eval ρ) (Q.eval ρ) (T.eval ρ) (σ.eval ρ)
         (ω.eval ρ) (a₀.eval ρ) (Y.eval ρ) (de.eval ρ) (df.eval ρ) (a.eval ρ) (b.eval ρ) (c.eval ρ)
         (D.eval ρ) (l.eval ρ) (r.eval ρ) (dx.eval ρ) (dh.eval ρ) (F.eval ρ) (S.eval ρ) (S'.eval ρ) :=
-  @qs_tree_shape_l M (dq_signed_m φ s) (dq_signed_closed_l hc s) hZF d ρ
-    X Q T σ ω a₀ Y de df a b c D l r dx dh F S S'
+  by balance [qs_tree_shape_l, dq_signed_closed_l]
 
 attribute [local simp] qs_source_closed_l dq_signed_closed_l Formula.isUncountableCardinal
 
@@ -292,9 +291,8 @@ theoremₛ Qs_cover_data_d.forces_l (hZFC) .. (hc ρ data) :
     have concrete := (qs_input_sat_l (ZFC.models_zf_l hN) hc η).mp input
     exact (force_at_sat_l td_cover0_m η qs_cover_names_m (.bound 17) (.bound 18) (.bound 17) (.bound 19)).mpr
       (concrete.countable_forces_l hN hc η s onto)
-  have truth := FirstOrderSemantics.countable_consequence_l (qs_input_m φ) qs_cover_force_m
-    (qs_input_closed_l hc) qs_cover_force_closed_l valid hZFC ρ
-    ((qs_input_sat_l (ZFC.models_zf_l hZFC) hc ρ).mpr data)
+  haveₛ truth := FirstOrderSemantics.countable_consequence_l via
+    [qs_input_closed_l hc, qs_cover_force_closed_l, (qs_input_sat_l (ZFC.models_zf_l hZFC) hc ρ).mpr data]
   exact (force_at_sat_l td_cover0_m ρ qs_cover_names_m (.bound 17) (.bound 18) (.bound 17) (.bound 19)).mp truth
 
 end YesMetaZFC.SetTheory.LargeCardinal

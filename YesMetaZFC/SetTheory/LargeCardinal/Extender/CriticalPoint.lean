@@ -70,8 +70,7 @@ theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
     (single x (fn.input_mem_of_pairMember hx)).trans (single y (fn.input_mem_of_pairMember hy)).symm⟩
   obtain_dep ⟨D, _, space⟩ := source.space_l hZF hnω
   obtain_dep ⟨f, hfX, coord⟩ := source.coordinate_l hZF hnω space succ.predecessor_mem
-  obtain_dep ⟨E, _, value⟩ := ep_repr_exists_l hZF family system limit haJ ha space hfX
-    (coord.1.mono_target_l (source.transitive κ source.cardinal_mem))
+  obtain_dep ⟨E, _, value⟩ := fillₛ ep_repr_exists_l via [coord.1.mono_target_l (source.transitive κ source.cardinal_mem)]
   obtain_dep ⟨g, _, _, constant, H, rep, hH⟩ := ep_value_constant_l hZF source family system limit constants comp hnω haJ ha space hαX image
   obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
   have haX := sc_finite_function_l (ZF.modelsKP hZF) source.omega source.transitive (source.algebra_l (ZF.modelsKP hZF)).pair (source.algebra_l (ZF.modelsKP hZF)).union source.omega_mem
@@ -87,8 +86,7 @@ theoremₛ It_ultra_d.critical_source_l {ω κ K L X R F c d Y S j κ'}
       subst s
       exact ⟨α, hαX, (coord.2 a α).mpr ⟨(space a).mpr small, oa⟩, constant a ((space a).mpr small)⟩⟩
   have hE := seed α E ⟨n, a, o, D, f, ha, oa, space, coord, value⟩
-  have same := bij.1.1.1.2 E α α' hE (eq.symm ▸ hH)
-  exact same.symm ▸ image
+  chaseₛ
 
 theoremₛ It_ultra_d.critical_l {ω κ K L X R F c d Y S j κ' K₀ Z T}
     (source family)

@@ -146,11 +146,10 @@ private theoremₛ rr_limit_transfer_l {X R Y S D g}
     (ha : (smdl_structure_l I (R := R) nx).IsLimitOrdinal a) :
     (smdl_structure_l I (R := S) ny).IsLimitOrdinal b := by
   let nu : Nonempty {x : (smdl_structure_l I (R := R) nx).Domain // (smdl_structure_l I (R := R) nx).mem x U} := ⟨⟨a, haU⟩⟩
-  let src : Env (rt_model_l U nu) 1 := ⟨fun _ => ⟨a, haU⟩, fun _ => ⟨a, haU⟩⟩
   let dst : Env (smdl_structure_l I (R := S) ny) 1 := ⟨fun _ => b, fun _ => b⟩
   exact (KP.limit0_sat_l hY dst .newest).mp
     ((rr_native_delta_l I nx ny U hU nu carrier inj pred (KP.limit0_m .newest)
-      (KP.limit0_m_freeClosed _ rfl) (KP.limit0_delta_l _) src dst (fun _ => iab)).mp
+      (KP.limit0_m_freeClosed _ rfl) (KP.limit0_delta_l _) envₛ[(rt_model_l U nu) | a] dst (fun _ => iab)).mp
         ((KP.limit0_sat_l hX _ .newest).mpr ha))
 
 end
@@ -372,10 +371,8 @@ theoremₛ Er_rank_cut_at_d.copy_history_l
   obtain_dep ⟨Rp, RC, _, bC, KC, _, mp', mc, _, sc, _, _, _, _, copy⟩ := row
   have eq := (smdl_unique_l I mp' mp).2
   subst Rp
-  have rootC : Rd_entry_d Cᵣ C₁ q' :=
-    (rootGraph Cᵣ C₁).mpr ⟨fromRoot.1.1.input_mem_of_pairMember rootCurrent, Cₚ, rootOld, iC⟩
-  have ew₀ : w₀ = wₚ := agreement.injection.1.1.2 w.val w₀ wₚ hww₀ omegaPoint
-  have ew₁ : w₁ = w₂ := embed.1.1.1.2 wₚ w₁ w₂ iw (ew₀ ▸ omegaEdge)
+  have rootC : Rd_entry_d Cᵣ C₁ q' := by chaseₛ
+  have ew₁ : w₁ = w₂ := by chaseₛ [agreement.injection.1.1, embed.1.1.1]
   have targetNumbers : Rr_layer_d I ω P Rₚ w₁ z₁ := ew₁.symm ▸ newNumbers
   obtain_dep ⟨nd, ε, points, ew, truth⟩ := common.candidate_native_l hZF tree.omega
     root.model mh mp hN native fromRoot rootMap root.ext rootNumbers numbers targetNumbers

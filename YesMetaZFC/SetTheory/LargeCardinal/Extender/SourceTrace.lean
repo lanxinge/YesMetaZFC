@@ -96,9 +96,7 @@ theoremₛ Eb_trace_d.read_l {ω κ K L X R F J O Z A p T S q c C W d N V e Y n 
     eb_trace_read_l hZFC source family coherent system limit model hN target he fixed kb
       (rt_mem_graph_l (ZF.modelsKP hZF) rel) (fun a U haU => (range U).mpr ⟨a, haU⟩)
       hn hm ha ht hd hE hfX fb identity value
-  intro t
-  exact ⟨fun ht => ((spec t (sub t ht)).mp ht).elim fun fn edge => ⟨fn, (read t fn).mp edge⟩,
-    fun ⟨fn, member⟩ => (spec t ((seq t).mpr ⟨m, hm, fn⟩)).mpr ⟨fn, (read t fn).mpr member⟩⟩
+  chaseₛ
 
 /-- 一个源内代表的完整有限 L 幂迹由源内有界分离计算。 -/
 theoremₛ ep_source_trace_l ..

@@ -63,11 +63,8 @@ theoremₛ nm_small_fiber_l (hZF) {κ σ U A ν e f}
     -- 所有精确补集唯一，替换给出实际 A→U 图；小注入把它送入同一个完备性交。
     obtainₛ F, hF, read := ⟪c ∈ A ↦ C ∈ U | ∀ x, x ∈ C ↔ x ∈ κ ∧ ¬ Rd_entry_d(x, c, f)⟫ using I
     case bound =>
-      intro c C hcA hc
-      obtain_dep ⟨D, hDU, hd⟩ := total c hcA
-      exact unique c D C hd hc ▸ hDU
-    obtain_dep ⟨B, hBU, hb⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hν small
-      (fn0_of_function_l (ZF.modelsKP hZF) hF)
+      chaseₛ
+    obtain_dep ⟨B, hBU, hb⟩ := fillₛ nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hF]
     obtain_dep ⟨x, hx⟩ := hU.2.1 B hBU
     obtain ⟨hxκ, all⟩ := (hb x).mp hx
     obtain_dep ⟨c, hcA, hxc⟩ := hf.2.1 x hxκ
@@ -113,8 +110,7 @@ theoremₛ nm_joint_fiber_l (hZF) {κ σ U A J Q μ ν j a}
       have eq := fc.2.2 f hf d (fc.bound_l hfd).2 c (fc.bound_l hfc).2 hfd hfc
       subst d
       exact hZF.1.eq_of_same_members B D (fun x => (hb x).trans (hd x).symm)
-  obtain_dep ⟨E, hEU, he⟩ := nm_indexed_intersection_l hZF hU.1.2.1 complete hμ smallJ
-    (fn0_of_function_l (ZF.modelsKP hZF) hT)
+  obtain_dep ⟨E, hEU, he⟩ := fillₛ nm_indexed_intersection_l via [hU.1.2.1, fn0_of_function_l (ZF.modelsKP hZF) hT]
   refine_pack ⟨C, E, fc, value, hEU, fun x => (he x).trans (and_congr_right fun hxκ => ?_)⟩
   constructor
   · intro hx f c hfc

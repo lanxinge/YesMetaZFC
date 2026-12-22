@@ -109,41 +109,26 @@ theoremₛ tg_issued_query_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
   · apply (tg_query_row_iff_l _).mpr
     refine ⟨?_, state.first, state.last⟩
     apply (Formula.closed_env_l tg_query_base0_m tg_query_base0_closed_l (ρ := _) (η := _) ?_).mp base
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
+    rowₛ
   · intro ne
     simp only [Formula.satisfies_disj_iff, Formula.satisfies_conj_iff,
       Formula.satisfies_extensionalEq_iff_eq hE, Formula.satisfies_neg_iff,
       tg_continue_m, Formula.satisfies_bind] at fork
     have cont := fork.elim (fun reset => (ne reset.1).elim) And.right
     apply (Formula.closed_env_l tg_continue0_m tg_continue0_closed_l (ρ := _) (η := _) ?_).mp cont
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))))) i
+    rowₛ
   · let χ : Env M 12 := ⟨fun i => [ρ.bound 25, ρ.bound 28, ρ.bound 0, ρ.bound 24, ρ.bound 27,
       C, V, W, g₀, g₁, g₂, g₃].get i, ρ.free⟩
     have fn := (Formula.satisfies_isFunction_iff I hE ..).mp tables.2.2.1
     obtain_dep ⟨eC, eV, eW, eq⟩ := elastic.unique_l hE fn state.elastic
     refine ⟨χ, ?_, (Formula.satisfies_conj_iff ..).mpr ⟨?_, (tg_elastic_sat_l I hE ..).mpr drop⟩, ?_⟩
-    · intro i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases eC (Fin.cases eV (Fin.cases eW (Fin.cases (congrArg Ee_queries_d.largest eq)
-          (Fin.cases (congrArg Ee_queries_d.domain eq) (Fin.cases (congrArg Ee_queries_d.inaccessible eq)
-            (Fin.cases (congrArg Ee_queries_d.stretch eq) (fun j => Fin.elim0 j)))))))))))) i
+    · rowₛ
     · apply (Formula.satisfies_rename ..).mpr
       apply (Formula.closed_env_l ee_language0_m ee_language0_closed_l (ρ := _) (η := _) ?_).mp language
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+      rowₛ
     · simp only [tg_reply_language_m, Formula.satisfies_bind] at replyLanguage
       apply (Formula.closed_env_l tg_reply_language0_m tg_reply_language0_closed_l (ρ := _) (η := _) ?_).mp replyLanguage
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
+      rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -168,8 +153,7 @@ theoremₛ tg_control_event_unique_l (ρ : Env M 19) (valid : Formula.satisfies 
   obtain_dep ⟨i, hi, vi⟩ := left
   obtain_dep ⟨j, hj, wj⟩ := right
   have eq : i = j := by balance [clock]
-  subst j
-  balance [fn.2.2, (fn.bound_l vi).1, (fn.bound_l vi).2, (fn.bound_l wj).2]
+  chaseₛ
 
 /-- 任意保留原图的延长都保留全部旧事件。 -/
 theoremₛ Tg_event_d.mono_l {c n r h t v}
@@ -326,8 +310,7 @@ theoremₛ tg_issued_query_scope_l .. (hω fs nc) (ρ : Env (rt_model_l C nc) 46
   refine_pack ⟨ψ, χ, query, ?_, node,
     tg_query_base_scope_l hKP hω fs nc ψ rank limit hw (hw ▸ hn) low ((tg_query_row_iff_l _).mp query).1,
     play, candidate, ?_⟩
-  · exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun i => Fin.elim0 i))))))
+  · rowₛ
   · exact Fin.cases (same 0) (Fin.cases (same 1) (Fin.cases (same 2) (Fin.cases (same 3)
       (Fin.cases (same 4) (Fin.cases (same 5) (Fin.cases (same 6) (Fin.cases (same 7)
         (Fin.cases (same 8) (Fin.cases (same 9) (Fin.cases (same 10)
@@ -437,13 +420,10 @@ theoremₛ tg_trace0_build_l (hE : Extensional M) {ω C k τ w}
     (⟨fun i => [c, e, a, n, h, t, z].get i, fun _ => z⟩ : Env (rt_model_l C nc) 7)
     ((⟨fun i => [c.val, e.val, a.val, n.val, h.val, t.val, z.val].get i, fun _ => ω⟩ : Env M 7).push C)
     .newest (fun i => .bound i.succ)
-    rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))).mpr event
+    rfl (by rowₛ)).mpr event
   apply (Formula.satisfies_bind ..).mpr
   apply (Formula.closed_env_l tg_event_in0_m tg_event_in0_closed_l (ρ := _) (η := _) ?_).mp rel
-  funext i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
+  rowₛ
 
 /-- 隶属实例将同一原结构内部的事件见证写入其关系码。 -/
 theoremₛ tg_trace_build_l (hE) {b X R ω C k τ w}
@@ -479,15 +459,12 @@ theoremₛ tg_trace0_read_l (hE) {ω C n t τ w}
   have rel : Formula.satisfies
       ((⟨fun i => [c.val, e.val, a.val, n, h.val, t, z].get i, fun _ => ω⟩ : Env M 7).push C) tg_event_in0_m := by
     apply (Formula.closed_env_l tg_event_in0_m tg_event_in0_closed_l (ρ := _) (η := _) ?_).mp event
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
+    rowₛ
   exact (sc_relative_sat_l trans nc tg_round_event0_m tg_round_event0_closed_l
     (⟨fun i => [c, e, a, ⟨n, hn⟩, h, ⟨t, ht⟩, ⟨z, hz⟩].get i, fun _ => ⟨z, hz⟩⟩ : Env (rt_model_l C nc) 7)
     ((⟨fun i => [c.val, e.val, a.val, n, h.val, t, z].get i, fun _ => ω⟩ : Env M 7).push C)
     .newest (fun i => .bound i.succ)
-    rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))).mp rel
+    rfl (by rowₛ)).mp rel
 
 /-- 隶属实例沿现用语义读取，事件主体不再另证。 -/
 theoremₛ Tg_trace_d.read_l (hE) {b X R ω C n t τ w}
@@ -506,9 +483,7 @@ theoremₛ tg_trace_native_l {X R} (nx : ∃ x, M.mem x X)
         Env (smdl_structure_l I (R := R) nx) 10) tg_trace0_m := by
   have values : (fun i : Fin 10 => ([ω,C,c,e,a,n,h,t,τ,w].get i).val) =
       (fun i : Fin 10 => [ω.val,C.val,c.val,e.val,a.val,n.val,h.val,t.val,τ.val,w.val].get i) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+    rowₛ
   change Rr_truth_d I X R tg_trace0_m _ ↔ _
   rw [← values]
   balance [rr_truth_native_l, tg_trace0_m, tg_trace0_closed_l]
@@ -553,9 +528,7 @@ theoremₛ Tg_trace_d.map_l (hZF : M.Models ZF)
     (ih : M.PairMember I h h' j) (it : M.PairMember I t t' j)
     (iτ : M.PairMember I τ τ' j) (iw : M.PairMember I w w' j) (trace : Tg_trace_d I X R o C c e a n h t τ w) :
     Tg_trace_d I Y S o' C' c' e' a' n' h' t' τ' w' :=
-  Rr_truth_d.map_l I hZF hw mx my map tg_trace0_closed_l trace
-    (Fin.cases io (Fin.cases iC (Fin.cases ic (Fin.cases ie (Fin.cases ia (Fin.cases inn
-      (Fin.cases ih (Fin.cases it (Fin.cases iτ (Fin.cases iw (fun i => Fin.elim0 i)))))))))))
+  Rr_truth_d.map_l I hZF hw mx my map tg_trace0_closed_l trace (by rowₛ)
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -620,11 +593,10 @@ private theoremₛ tg_play0_read_l {C} (ct : M.TransitiveSet C)
     (J : kpair_convention_l.Interpretation (rt_model_l C nc)) (c b h s : (rt_model_l C nc).Domain) :
     Formula.satisfies (⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩ : Env M 5) tg_play0_m ↔
       ∀ i x, Rd_entry_d i x s → Tg_event_d J c i b h x := by
-  let ρ : Env (rt_model_l C nc) 4 := ⟨fun i => [c,b,h,s].get i, fun _ => c⟩
   let η : Env M 5 := ⟨fun i => [C,c.val,b.val,h.val,s.val].get i, fun _ => C⟩
   rw [tg_play0_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff]
   apply (and_iff_right s.property).trans
-  have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l ρ η
+  have rel := sc_relative_sat_l ct nc tg_play_body0_m tg_play_body0_closed_l envₛ[c, b, h, s] η
     (.bound 0) (fun i => .bound i.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))
   balance [rel.trans, tg_play_body0_sat_l]

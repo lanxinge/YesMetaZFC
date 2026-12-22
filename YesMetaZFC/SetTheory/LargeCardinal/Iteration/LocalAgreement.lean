@@ -15,13 +15,13 @@ variable {M : Structure.{u}} (hZFC : M.Models ZFC)
 local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
-theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F P}
+theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F}
     (tree : It_tree_d hZF ω c₀ α T Q G E) (hα : M.SuccessorOf α ξ)
     (hc : Rd_entry_d ξ c Q) (hd : Rd_entry_d k d Q) (mx : Smem_d I c X R) (my : Smem_d I d Y S)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω κ K X R) (source : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K' Y S)
     (branches : Sc_branch_d ω Y) (hierarchy : Sc_hierarchy_d Y) (power : Sc_power_d Y) (cover : Sc_cover_d Y)
     (small : Sh_source_d (ZF.modelsKP hZF) ω Y) (inside : M.MemberSubset X Y) (agree : Ea_agree_d ω κ X Y)
-    (owner_branches : Sc_branch_d ω X) (hP : M.mem P X) (owner_power : FilterZF.Source_d X K P)
+    (owner_branches : Sc_branch_d ω X)
     (loc : It_local_d I ω X R κ L F) : ∃ β U Q' G' E' b j p N V K₀,
       It_tree_d hZF ω c₀ β U Q' G' E' ∧ It_extension_d α ξ k T Q G E β U Q' G' E' ∧
       Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ It_ultra_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L F d b j ∧
@@ -30,19 +30,16 @@ theoremₛ it_local_apply_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K' L F 
   obtain_dep ⟨_, source⟩ := agree.subset_l.alphabet_l hZF owner source (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).1
   obtain_dep ⟨N, V, a, b, j, K₀, _, ultra, code, target, _, ready, nb, nh, np, nc, ns⟩ :=
     loc.node_l hZFC source owner branches hierarchy power cover small inside
-      (fun n D A hn hd sub => (agree n D A hn hd sub).symm) owner_branches hP owner_power
+      (fun n D A hn hd sub => (agree n D A hn hd sub).symm) owner_branches
   have eq := (smem_unique_l I hZF.1 code my).1
   subst a
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory
-      (owner.finite_l (ZF.modelsKP hZF)) hP owner_power)).transfer_l agree
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l agree
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF agree
   obtain_dep ⟨p, payload, active⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
     source my loc agree family coherent
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
     it_apply_l hZF active tree hα hc hd (it_source_mem_l hZF target ready)
-  exact_pack ⟨β, U, Q', G', E', b, j, p, N, V, K₀, built, extension, hb, edge, ultra,
-    payload, move, target, ready, nb, nh, np, nc, ns⟩
+  chaseₛ
 
 /-! ## 内部所属扩展器的两侧实际后继保持子集一致性
 
@@ -77,16 +74,12 @@ theoremₛ it_local_apply_agree_l {ω c₀ α ξ T Q G E k c d X R Y S κ μ K K
   have eq' := (smem_unique_l I hZF.1 code' mx).1
   subst a a'
   obtain ⟨K₂, omega_source⟩ := ready.rebase_l ready.omega_mem (fun _ h => h) (ready.cardinal_small.mono_mem_l I target ready.omega_mem ready.below)
-  obtain_dep ⟨P, hP, subsets⟩ := op K owner.finite.mem_l
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory
-      (owner.finite_l (ZF.modelsKP hZF)) hP subsets)).transfer_l agree
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l agree
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF agree
   obtain_dep ⟨_, _, active⟩ := ultra.active_l hZF (owner.read_source_l hZF) mx owner.theory
     source my loc agree family coherent
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, _, _⟩ :=
     it_apply_l hZF active tree hα hc hd (it_source_mem_l hZF target omega_source)
-  exact_pack ⟨β, U, Q', G', E', b, j, b', j', N, V, N', V', K₀, K₁, built, extension, hb, edge, ultra, ultra', target, target',
-    hLN, hLN', common, back, ready, ready', nb, nb', nh, nh', np, np', nc, nc', ns, ns'⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -32,8 +32,7 @@ theoremₛ Tg_iteration_d.archive_low_l
   have links := state.request.links m r row entry tuple
   have left := state.tree.diagram.elementary o row.i row.p c₀ X₀ R₀ row.c row.X row.R
     links.2.2.1 state.root_node links.2.1 root.model mx
-  have right := state.tree.diagram.elementary o (v 7) (v 16) c₀ X₀ R₀ (v 15) (v 0) (v 1)
-    state.root_map state.root_node state.node root.model state.model
+  haveₛ right := state.tree.diagram.elementary .. state.root_map state.root_node state.node root.model state.model
   have source := root.map_l hZF state.tree.omega mx left
   have target := root.map_l hZF state.tree.omega state.model right
   have hx := ZFC.models_zf_l (source.native_l I hZF state.tree.omega)
@@ -83,10 +82,7 @@ theoremₛ Tg_iteration_d.archive_low_l
   have hΓ : M.mem x' Γ := (common.common.carrier x').mpr ⟨hX,
     v_transitive_l (kp_pair_l (ZF.modelsKP hx)) rankU Bn inside ⟨x',hX⟩
       ((layer.image x').mpr ⟨g,hg,hgx⟩)⟩
-  obtain_dep ⟨y',_,hxy⟩ := common.common.injection.1.2.2 x' hΓ
-  have eq := right.1.1.1.2 g y' y (fixed' g y' ((graph g y').mpr ⟨x',hgx,hxy⟩)) image
-  have eqx := common.common.injection.2 x' x y (eq ▸ hxy) point
-  exact eqx ▸ fixed g x' hgx
+  chaseₛ [common.common.injection.1.2, right.1.1.1, common.common.injection]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -146,8 +142,7 @@ theoremₛ Tg_iteration_d.archive_transport_l
     (⟨fun k => [ni',xi',sn'].get k,fun _ => sn'⟩ : Env P 3)
     (Fin.cases in' (Fin.cases ix' (Fin.cases short (fun k => Fin.elim0 k))))
   have ey := target.ext.native_l I target.model.2.1
-  have moved : Rd_entry_d ni' xi' sn' := (rd_entry0_sat_l ey ..).mp
-    (move.mp ((rd_entry0_sat_l hX.1 ..).mpr old))
+  have moved : Rd_entry_d ni' xi' sn' := by transferₛ from old via move
   have low : Rd_entry_d row.w row.U row.R :=
     ((common.common.carrier row.w).mp (common.common.injection.1.input_mem_of_pairMember omega)).2
   have graph := (common.common.layer_image_l (ZF.modelsKP hZF) source.model.2.1 target.ext

@@ -34,8 +34,7 @@ theoremₛ ic_collapse_common_l
     intro x hx
     obtain_dep ⟨E, hEN, hEx⟩ := bij.2 x (pt W hWP x hx)
     exact ⟨E, hEN, hEx, fun E' hE' => bij.1.2 E E' x hEx hE'⟩
-  have ft : M.IsSetInjectionFromTo I t W N :=
-    ⟨ft0, fun x y E hx hy => bij.1.1.1.2 E x y ((graph x E).mp hx).2 ((graph y E).mp hy).2⟩
+  have ft : M.IsSetInjectionFromTo I t W N := by chaseₛ
   have wt := left.transitive_l xt hWX
   have ords : M.MemberSubset L W := left.ordinal_subset_l hZF xt hWX
   have rel a b x y (ha : Rd_entry_d a x g) (hb : Rd_entry_d b y g) :
@@ -59,9 +58,7 @@ theoremₛ ic_collapse_common_l
           exact (rel Q E a y hQa hEy).mp edge
         · intro hay
           obtain_dep ⟨Q,_,hQa⟩ := bij.2 a (pt y hy a hay)
-          obtain_dep ⟨b,_,hbx,hbQ⟩ := (h.2.2 Q).mp ((rel Q E a y hQa hEy).mpr hay)
-          have eq := map.1.1.1.2 Q b a ((graph b Q).mp hbQ).2 hQa
-          exact eq ▸ ((mx.2 b x).mp hbx).2.2)
+          chaseₛ [h.2, rel, graph, mx])
       exact eq.symm ▸ hEy
     · intro hEx
       refine ⟨hx,map.1.1.input_mem_of_pairMember hEx,fun Q => ?_⟩
@@ -71,8 +68,7 @@ theoremₛ ic_collapse_common_l
         have hax := (rel Q E a x hQa hEx).mp hQE
         exact ⟨a,xt x hx a hax,(mx.2 a x).mpr ⟨xt x hx a hax,hx,hax⟩,
           (graph a Q).mpr ⟨sub a hax,hQa⟩⟩
-      · rintro ⟨a, _, hax, haQ⟩
-        exact (rel Q E a x ((graph a Q).mp haQ).2 hEx).mpr ((mx.2 a x).mp hax).2.2
+      · chaseₛ
   have pred x E (hxE : Rd_entry_d x E t) Q :
       Rd_entry_d Q E S ↔ ∃ y, Rd_entry_d y x R ∧ Rd_entry_d y Q t := by
     have hx := (graph x E).mp hxE
@@ -111,14 +107,7 @@ theoremₛ ic_collapse_common_l
   · intro x
     exact ⟨fun hx => ⟨xt W hWX x hx,(mx.2 x W).mpr ⟨xt W hWX x hx,hWX,hx⟩⟩,
       fun ⟨_,hx⟩ => ((mx.2 x W).mp hx).2.2⟩
-  · intro E
-    constructor
-    · intro hEV
-      obtain_dep ⟨x,_,hEx⟩ := map.1.1.2.2 E (mn.2.2.2 E V hEV).1
-      have hx := (rel E V x W hEx hV).mp hEV
-      exact ⟨x,hx,(graph x E).mpr ⟨hx,hEx⟩⟩
-    · rintro ⟨x,hx,hxE⟩
-      exact (rel E V x W ((graph x E).mp hxE).2 hV).mpr hx
+  · chaseₛ [map.1.1.2, mn.2.2]
 
 /-- 同一共轭因子的层值、端点及逐点方块把完整共同层接到实际工作行。 -/
 theoremₛ ic_collapse_agree_l
@@ -133,13 +122,10 @@ theoremₛ ic_collapse_agree_l
     ∃ l V t, Rd_entry_d l L g ∧ Rd_entry_d V W g ∧
       (∀ x E, Rd_entry_d x E t ↔ M.mem x W ∧ Rd_entry_d E x g) ∧
       Ic_agree_d I X R A π N S B σ L l φ W V W t := by
-  obtain_dep ⟨l,V,t,hl,hV,graph,common⟩ := ic_collapse_common_l hZF hw mx xt mn mp pt map bij
-    hLX hLP hWX hWP left right limit exactness
+  obtain_dep ⟨l,V,t,hl,hV,graph,common⟩ := fillₛ ic_collapse_common_l via []
   refine_pack ⟨l,V,t,hl,hV,graph,common,ta,tb,limit',
     ⟨W',hWA,hWB,rankA,rankB,levelπ,(comp.2 V W').mpr ⟨W,hV,levelq⟩⟩,
     endπ,(comp.2 l φ).mpr ⟨L,hl,endq⟩,?_⟩
-  intro x x' E hxx hxE
-  obtain_dep ⟨hx,hEx⟩ := (graph x E).mp hxE
-  exact (comp.2 E x').mpr ⟨x,hEx,points x x' hx hxx⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -53,8 +53,7 @@ theoremₛ nm_stage_map_l {ω i ℓ U G D q j Y d K p l Z₀ b R}
   obtain_dep ⟨f,ef,cf⟩ := smap_comp_l I Z elem eg
   obtain_dep ⟨k,ek,ck⟩ := smap_comp_l I Z ef jl
   refine ⟨k,ek,fun t x y ⟨a,ta,ax⟩ ⟨b,tb,by₀⟩ => ?_⟩
-  have hx := bj.1.1.output_mem_of_pairMember ax
-  exact (ck x y).mpr ⟨hx,b,(cf x b).mpr ⟨hx,a,(inv x a).mpr ax,(read a b).mpr ⟨t,ta,tb⟩⟩,by₀⟩
+  chaseₛ
 
 /-- 指定有限支撑的约化幂沿原项取值直接进入真实的整个阶段。 -/
 theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
@@ -76,8 +75,7 @@ theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
   have ultra := nm_power_ultra_l Z hw hκ wκ measure hn full pow
   obtain_dep ⟨c₀,p,C,T,localModel⟩ := rp_model_exists_l I Z ultra.1.base_l
     (fun f hf => fn0_of_function_l kp ((ff f).mp hf)) ⟨f,(ff f).mpr fg⟩ R
-  obtain_dep ⟨l,el,read,range⟩ := nm_component_cone_l Z hw hκ wκ hℓ measure space funs source hn be inc aℓ full pow ff
-    localModel terms edge diag eqv quot model finite
+  obtain_dep ⟨l,el,read,range⟩ := fillₛ nm_component_cone_l via []
   obtain_dep ⟨k,ek,ck⟩ := smap_comp_l I Z el jj
   refine_pack ⟨F,c₀,p,C,T,k,ff,localModel,ek,?_,?_⟩
   · intro t f b y tt ht fb rep
@@ -96,8 +94,7 @@ theoremₛ nm_stage_chart_l {ω κ ℓ U S G X c R D q j Y d K A n e P W}
       obtain_dep ⟨_,a,ba,ay⟩ := (ck b y).mp by₀
       balance via [(range a).mp ⟨b,ba⟩]
     · rintro ⟨t,⟨a,ta,ay⟩,ht⟩
-      obtain_dep ⟨b,ba⟩ := (range a).mpr ⟨t,ta,ht⟩
-      exact ⟨b,(ck b y).mpr ⟨el.1.1.input_mem_of_pairMember ba,a,ba,ay⟩⟩
+      chaseₛ
 
 /-- 空支撑的常值嵌入进入整个实际阶段，任意空支撑代表都给出同一取值。 -/
 theoremₛ nm_stage_ground_l (hZFC)

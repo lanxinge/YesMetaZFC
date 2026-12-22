@@ -73,8 +73,7 @@ theoremₛ fj_criterion_absolute_l {ω κ V P T} (hω : M.IsOmega ω)
     have hS := (power S).mpr (fj_fseq_subset_l hZF hω limit above rank (transV X hX) stationary.1)
     exact positive ⟨A, into A hA⟩ hA ⟨X, into X hX⟩ ⟨S, hS⟩ stationary
   · intro jonsson
-    exact ⟨⟨jonsson.2.1, jonsson.2.2.1, jonsson.2.2.2.1⟩,
-      fun A hA X S stationary => jonsson.2.2.2.2 V A.val X.val S.val rank hA stationary⟩
+    chaseₛ [jonsson.2, jonsson.2.2, jonsson.2.2.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_FullyJonssonPower
@@ -155,8 +154,7 @@ theoremₛ fully_jonsson_reflect_l (hn complete normal full) : ∃ C, M.mem C U 
   have target := nu_fully_jonsson_l hZFC hU hn complete normal full id image
   let φ : Formula 1 2 := fj_m (𝒞 := kpair_convention_l) (.bound 1) .newest
   let ρ : Env M 1 := ⟨fun _ => ω, fun _ => ω⟩
-  let η : Env (N) 1 := ⟨fun _ => w, fun _ => w⟩
-  obtain_dep ⟨C, sep, reflect⟩ := nu_reflect_l hZFC hU φ (fj_m_freeClosed _ _ rfl rfl) ρ η (fun _ => image) id
+  obtain_dep ⟨C, sep, reflect⟩ := nu_reflect_l hZFC hU φ (fj_m_freeClosed _ _ rfl rfl) ρ envₛ[w] (fun _ => image) id
   have hC : M.mem C U := by balance [reflect.mp, Iff.mpr, fj_sat_l, nu_extensional_l]
   exact ⟨C, hC, fun α => (sep α).trans (and_congr_right fun _ => fj_sat_l I Z.1 (ρ.push α) (.bound 1) .newest),
     nm_large_unbounded_l Z full.2.2.1.isCardinal.1 hU hn complete hC⟩

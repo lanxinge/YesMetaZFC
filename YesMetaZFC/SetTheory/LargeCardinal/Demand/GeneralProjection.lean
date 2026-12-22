@@ -100,9 +100,8 @@ theoremₛ Td_run_d.critical_l {g} {X K r a f H} {U}
   intro i p κ L F entry payload
   obtain_dep ⟨q,pair,hq⟩ := entry
   obtain_dep ⟨v,n,s,hs,cv,hq⟩ := (u.columns 3 q).mp hq
-  obtain_dep ⟨c,Y,R,C,j,γ,V,t,node,model,edge,slice,lower⟩ :=
-    (run.read_l hZF hs cv).critical i p κ L F ⟨q,pair,hq⟩ payload
-  obtain_dep ⟨q,pair,eq⟩ := edge
+  obtain_dep ⟨c, Y, R, C, j, γ, V, t, node, model, ⟨q,pair,eq⟩, slice,
+    lower⟩ := (run.read_l hZF hs cv).critical i p κ L F ⟨q,pair,hq⟩ payload
   exact_pack ⟨c,Y,R,C,j,γ,V,t,by balance [u.entry_l] ,model,
     ⟨q,pair,by balance [u.entry_l]⟩,slice,lower⟩
 
@@ -174,21 +173,13 @@ theoremₛ Td_run_d.fixed_shifted_l {g} {X K r a f H C} {U} {μ}
   obtain_dep ⟨e,_,he⟩ := u.tree.omega.1.1
   obtain_dep ⟨s,_,hs⟩ := run.recursion.1.2.1 e he
   obtain_dep ⟨v,cv,state⟩ := (run.rows e s hs).1
-  have map := cone.elementary (g 2) j (g 1) (g 3) (g 4) leg
-    (u.entry_l hZF hs cv 1 state.root_node) root.model
+  haveₛ map := cone.elementary .. leg (u.entry_l hZF hs cv 1 state.root_node) root.model
   have inside y (hy : M.mem y A) : M.mem y (g 6) := cut.down_l hZF hRoot (g 8) y
     ((cut.carrier (g 8)).mpr ⟨(root.model.2.2.2 _ _ cut.alphabet).1,cut.alphabet⟩) ((cut.letters y).mp hy).2
   have ff := fn0_function_l (ZF.modelsKP hZF) played.1
   have relation : M.IsSetRelation I x := comp.1
   have eq : x = f := relation.eq_of_pairMember_iff hZF.1 ff.1.1 (by
-    intro n z
-    apply (comp.2 n z).trans
-    constructor
-    · rintro ⟨y,ny,yz⟩
-      have yy := fixed y (inside y (played.1.bound_l ny).2)
-      exact map.1.1.1.2 y y z yy yz ▸ ny
-    · intro nz
-      exact ⟨z,nz,fixed z (inside z (played.1.bound_l nz).2)⟩)
+    chaseₛ)
   have letters := cut.letters_eq_l (ZF.modelsKP hZF) source trans
   have carrier y : M.mem y (g 6) ↔ M.mem y B := (cut.carrier y).trans
     ⟨fun h => ((source.2 y B).mp h.2).2.2,fun h =>

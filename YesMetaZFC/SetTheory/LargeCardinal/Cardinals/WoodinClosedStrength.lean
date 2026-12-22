@@ -94,9 +94,8 @@ theoremₛ woodin_closed_strength_l (hZFC : M.Models ZFC) {δ}
   refine ⟨κ, hκ, fun ν hν => ?_⟩
   obtain_dep ⟨L, K, F, R, V, Y, j, hL, hκL, hνL, hωL, rL, sL, hV, _, source, strong⟩ := family ν hν
   obtain_dep ⟨J, O, Z, D, p, T, U, q, c, C, W, sys, lim, model, _, _, _, _, strength, exactStrength, _, card, loc,hYX⟩ := strong
-  obtain_dep ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree, realizer, _⟩ :=
-    strength
-  obtain_dep ⟨u, e, hu, constants, collapse, bij, he, comp⟩ := realizer
+  obtain_dep ⟨b, d, N, S, B, i, k, κ', hm, hn, hN, hi, emb, crit, bound, cover, _, kinj, kmem, _, _, _, _, agree,
+    ⟨u, e, hu, constants, collapse, bij, he, comp⟩, _⟩ := strength
   -- 将强性证书的同一商塌缩和求值图读作实际超幂。
   have ultra : It_ultra_d I ω κ L F b d i :=
     ⟨X, R, N, S, J, O, Z, D, p, T, U, q, c, C, W, u, e, hm, hn, sys, lim, model,

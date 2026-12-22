@@ -234,8 +234,7 @@ theoremₛ Tg_game_d.zero_relative_l {p} {c R}
                   Rt_coord_d (27 : Fin 75) s p.e.val := by
   have ground : (N).Models ZFC := by balance [certificate.membership_l]
   have power := certificate.power_l hZF hω hX model
-  obtain_dep ⟨z₀, numbers, _⟩ := rr_layer_mem_l I hZF model hX p.ω.property
-    (hω.isOrdinal (ZF.modelsKP hZF)).transitive
+  obtain_dep ⟨z₀, numbers, _⟩ := fillₛ rr_layer_mem_l via [p.ω.property, (hω.isOrdinal (ZF.modelsKP hZF)).transitive]
   obtain_dep ⟨K, source⟩ := certificate.source_l hZF hω numbers
   refine ⟨certificate.theory_l hZF hω, certificate.collection_l hZF hω, power, ⟨K, z₀, source, numbers⟩, ?_⟩
   -- 在原模型内生成控制记录，再反射原记录公式。
@@ -287,10 +286,9 @@ theoremₛ Tg_game_d.zero_relative_l {p} {c R}
   have inside := hX C.val context.member
   let ι₀ := model.native_env_d I C₀ inside nd nc ι
   have issued₀ := (model.native_formula_l I C₀ inside nd nc tg_issued0_m ι).mp issued
-  obtain_dep ⟨s₀, saved, values⟩ := rf_record_save_l I model.1.2.1 (certificate.ext.native_l I model.1.2.1)
-    tg_issued0_m tg_issued0_closed_l C₀ (model.slice_transitive_l I C₀ fs.transitive)
-      (model.slice_pair_l I C₀ inside fs.pair) nd ι₀
-      issued₀
+  obtain_dep ⟨s₀, saved, values⟩ := fillₛ rf_record_save_l .. (certificate.ext.native_l I model.1.2.1) tg_issued0_m
+    tg_issued0_closed_l C₀ (model.slice_transitive_l I C₀ fs.transitive) (model.slice_pair_l I C₀ inside fs.pair) nd ι₀
+    issued₀
   let s := s₀.val
   -- 原语言给出相对 Vκ；原回答的所属扩展器给出 ω∈κ。
   have facts := seed

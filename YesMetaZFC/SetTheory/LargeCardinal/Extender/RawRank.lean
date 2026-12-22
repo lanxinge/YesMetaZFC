@@ -134,8 +134,7 @@ theoremₛ er_components_l {ω c X R c' Y S q H N κ L F Γ k}
     obtain_dep ⟨D', hD, space'⟩ := fs.spaces κ n hκ hn
     have eq := hZF.1.eq_of_same_members D' D (fun s => (space' s).trans (space s).symm)
     subst D'
-    obtain_dep ⟨o, component⟩ := er_component_exists_l hZF hω hX mx theory collection model hq small closed
-      fs.transitive inside fk image pred hn fa space haU hD measure
+    obtain_dep ⟨o, component⟩ := fillₛ er_component_exists_l via [fs.transitive]
     exact ⟨o, component⟩
   case unique => exact fun a _ b d hb hd => hb.unique_l I hZF.1 family (fn0_of_function_l (ZF.modelsKP hZF) fk.1) hd
   exact ⟨Z, Q, by balance [fn0_of_function_l] , fun a o hao => ((spec a o).mp hao).2⟩
@@ -180,8 +179,7 @@ theoremₛ er_component_map_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k}
       ∃ P V, Rt_source_d I Y S D t P ∧ M.MemberSubset P N ∧ Rel_ultra_d D P V ∧
         (∀ A, M.mem A V ↔ M.mem A P ∧ M.mem A U) ∧ Rp_model_d I D Y V S o G p C T := by
     obtain_dep ⟨d', t', P, V, hDd', _, ht', ft, domain, hP, inN, ultra, restrict⟩ :=
-      hq.measure_raw_l I hZF hω mx.1 theory model closed low inside fk image pred
-        (fk.1.input_mem_of_pairMember hDd) measure
+      (fillₛ hq.measure_raw_l via [hZF, mx.1, fk.1.input_mem_of_pairMember hDd])
     have eq := fk.1.1.2 D d' d hDd' hDd
     subst d'
     have eq := ht'.1.eq_of_pairMember_iff hZF.1 ht.1 (fun s x => (ht'.2 s x).trans (ht.2 s x).symm)
@@ -261,9 +259,7 @@ theoremₛ er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k}
     obtain_dep ⟨c₀, _, hac⟩ := hz.2.1 a ha
     obtain_dep ⟨c₁, _, hbd⟩ := hz.2.1 b hb
     obtain_dep ⟨_, _, _, inj⟩ := (indices b).mp hb
-    obtain_dep ⟨j, C₀, T₀, C₁, T₁, mc₀, mc₁, embed, spec, lift, _⟩ :=
-      maps hm hn ft fb inj fta (components a c₀ hac) (components b c₁ hbd)
-    balance via []
+    balance via [maps hm hn ft fb inj fta (components a c₀ hac) (components b c₁ hbd)]
   have reps a B (hat : Ep_at_d Z a B) : ∃ n, M.mem n ω ∧ Fn0_d n L a ∧
       (∃ f, M.mem f B) ∧ ∀ f, M.mem f B → Ep_fun_d κ Y n f := by
     obtain_dep ⟨o, C, W, hao, pair, hB⟩ := hat
@@ -294,9 +290,7 @@ theoremₛ er_ultrapower_l {ω c X R c' Y S q H N κ L F Γ cΓ RΓ k}
   refine_pack ⟨J, O, Z, A, p, T, V, r, o, C, W, i, q', ⟨graph, components, diagram, lifts⟩,
     limit, mc, elementary, hi, hq', (fun certificate => certificate.map_l hZF hω mc hq'),
     composition, a, D, empty, space, fun x E hxE => ?_⟩
-  obtain_dep ⟨_, B₁, hxB, hBE⟩ := (square x E).mp hxE
-  obtain_dep ⟨_, _, f, ff, hf, fc⟩ := (const x B₁).mp hxB
-  balance via [(values B₁ E).mp hBE]
+  chaseₛ
 
 /-- 原关系所属证书生成全部支撑及同一未坍塌极限，源和所属侧都可保留原关系。 -/
 theoremₛ It_local_d.raw_ultrapower_l {ω c X R c' Y S q Γ cΓ RΓ H k N T H₀ k₀ κ}
@@ -603,8 +597,7 @@ theoremₛ er_edge_iff_l {ω κ K L N Y S F Γ k J O Z A p T V r C W B U₀ R' m
     (rt_mem_graph_l (ZF.modelsKP hZF) membership x y).trans
       ((and_iff_right hx).trans ((and_iff_right hy).trans
         ⟨fun h => (pred y y' hyy x').mpr ⟨x, h, hxx⟩, fun h => by
-          obtain_dep ⟨z, hz, hzx⟩ := (pred y y' hyy x').mp h
-          exact fk.2 z x x' hzx hxx ▸ hz⟩))
+          chaseₛ⟩))
   constructor
   · rintro ⟨c, hcJ, U, _, hcU, P, hPU, m', _, n', _, l, hl, s, _, t, _, fs, ft, fc, fsa, ftb, point⟩
     have eq := fsa.1.domain_eq_l hZF.1 fa
@@ -725,8 +718,7 @@ theoremₛ Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k
     intro u hu
     obtain_dep ⟨n, a, D, f, _, ha, fa, ds, hf, ff, pair⟩ := pool.read_l (ZF.modelsKP hZF) (owner.finite_l (ZF.modelsKP hZF)) hu
     have hfΓ := rank.relation_mem_l owner.transitive hΓ hγ (domain n a D ha fa ds) hB₀ hf ff.1
-    obtain_dep ⟨g, E, comp, value⟩ := system.bounded_value_l hZF hω hX mx model hq closed low algebra
-      fk image pred family limit hBb ha fa ds hfΓ ff
+    obtain_dep ⟨g, E, comp, value⟩ := fillₛ system.bounded_value_l via []
     exact ⟨E, ⟨a, f, n, D, g, pair, ds, ff.mono_target_l sub, comp, value⟩⟩
   case unique =>
     intro u hu E H' ev hv
@@ -802,10 +794,8 @@ theoremₛ Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k
   have nextExt := embed.extensional_l hZF hω model next ext
   let nx : Nonempty {x // M.mem x Γ} := ⟨⟨B₀, hB₀⟩⟩
   let ρ : Env (rt_model_l Γ nx) 1 := ⟨fun _ => ⟨B₀, hB₀⟩, fun _ => ⟨B₀, hB₀⟩⟩
-  let η : Env (smdl_structure_l I (R := S) model.2.1) 1 :=
-    ⟨fun _ => ⟨b, fk.1.output_mem_of_pairMember hBb⟩, fun _ => ⟨b, fk.1.output_mem_of_pairMember hBb⟩⟩
-  let θ : Env (smdl_structure_l I (R := W) next.2.1) 1 :=
-    ⟨fun _ => ⟨H₀, embed.1.1.output_mem_of_pairMember hbH⟩, fun _ => ⟨H₀, embed.1.1.output_mem_of_pairMember hbH⟩⟩
+  let η := envₛ[(smdl_structure_l I (R := S) model.2.1) | b]
+  let θ := envₛ[(smdl_structure_l I (R := W) next.2.1) | H₀]
   have oldTrans := (rr_realize_delta_l I low nx model.2.1 fk pred (Formula.isTransitive .newest)
     (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _) ρ η (fun _ => hBb)).mp
       ((Formula.satisfies_isTransitive_iff ..).mpr trans)
@@ -832,8 +822,7 @@ theoremₛ Eb_collapse_d.next_raw_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k
       (values u E).trans (and_iff_right hu)
   · refine (covers E).symm.trans ⟨?_, ?_⟩
     · rintro ⟨u, hu, huE⟩
-      obtain_dep ⟨x, hx, hux⟩ := collapse.function.2.1 u hu
-      exact ⟨x, hx, (graph x E).mpr ⟨u, hu, hux, huE⟩⟩
+      chaseₛ [collapse]
     · rintro ⟨x, _, hxE⟩
       balance via [graph]
 
@@ -945,8 +934,7 @@ theoremₛ er_rank_successor_l {ω c X R c' Y S q H N κ K L F R₀ Γ γ k B D 
     er_successor_l hZFC hω hX mx theory collection model hq small closed owner hΓ rank hγ hκ fk image pred
       family coherent hB trans owned
   have low := rank.transitive_l owner.transitive hΓ
-  obtain_dep ⟨v, hv, hκv⟩ := fk.1.2.2 κ hκ
-  have hH : M.mem H Y := (model.2.2.2 v H ((image v).mpr ⟨κ, hκ, hκv⟩)).2
+  have hH : M.mem H Y := by chaseₛ [fk.1.2, model.2.2]
   let current : Rr_layer_d I Γ Y S H k := ⟨low, hH, fk, image, pred⟩
   obtain_dep ⟨t, left, restrict⟩ := current.restrict_l I hZF trans hBb
   -- 在两个已实现低层之间构造真实函数图，不借用整体坍塌后的嵌入。

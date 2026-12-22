@@ -184,11 +184,9 @@ theoremₛ It_cone_d.owner_host_transport_l
     (Smap_d.host_l right (Smap_d.host_l stage x)).1 v at hyz
   have hcomp : Rd_entry_d x.1
       (Smap_d.host_l right (Smap_d.host_l stage x)).1 u :=
-    cone.commute i j g u v hij hu hv x.1 (Smap_d.host_l stage x).1
-      (Smap_d.host_l right (Smap_d.host_l stage x)).1 hxy hyz
+    (fillₛ cone.commute via [hij, hyz])
   have hleft := Smap_d.host_graph_l left x
   change Rd_entry_d x.1 (Smap_d.host_l left x).1 u at hleft
-  apply Subtype.ext
-  balance [left.1.1.1.2]
+  balance [Subtype.ext, left.1.1.1.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal

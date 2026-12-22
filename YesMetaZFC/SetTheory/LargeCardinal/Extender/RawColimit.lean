@@ -103,8 +103,7 @@ theoremₛ It_local_d.code_limit_l {ω c X R c' Y S q Γ H k N T z}
   have ext : Rf_ext_d Kp C U' := hq'.extensional_l hZF hω mx mc ex
   have currentExt : Rf_ext_d Kp Y S := by balance [hq.extensional_l hZF]
   have current := theory.map_l Kp hZF hω mx model hq
-  have collect := collection.map_l Kp hZF hω mx mc
-    (ex.native_l Kp mx.2.1) (ext.native_l Kp mc.2.1) hq'
+  haveₛ collect := collection.map_l via [hZF, ex.native_l Kp mx.2.1, ext.native_l Kp mc.2.1]
   refine_pack ⟨L, J, O, Z, A, p, V, W, r, o, C, U', i, q', length, h, diagram, limit, mc,
     theory.map_l Kp hZF hω mx mc hq', collect, elementary, hi, hq', constants, (fun certificate => certificate.map_l hZF hω mc hq'), composition,
     a, D, empty, representatives, ?_, ?_⟩

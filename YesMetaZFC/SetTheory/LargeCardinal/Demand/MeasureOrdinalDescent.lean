@@ -63,8 +63,7 @@ theoremₛ rq_label_step_at_l {θ U_t C L U V X Y A B δ γ q r c d t a b}
   obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := dd.unique_l dd'
   have eq := (fn0_function_l kp ft').1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp ft).1.1
     (fun v u => (law' v u).trans (law v u).symm)
-  subst t'
-  exact ⟨z,lift,lt⟩
+  chaseₛ
 
 /-- 规范商可以按任意索引读取。有限候选和整塔共用同一条逐点下降判据。 -/
 theoremₛ rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a b}
@@ -78,8 +77,7 @@ theoremₛ rq_chart_step_l {P θ N D C J i j n m U V X Y G H δ γ q r c d f g a
     (fa : Rd_entry_d f a q) (gb : Rd_entry_d g b r) (nm : M.MemberSubset n m) :
     Rq_label_step_d θ J i j a b ↔ ∃ B, M.mem B V ∧ ∀ v, M.mem v B → Rq_drop_at_d n P θ f g v := by
   let kp := ZF.modelsKP Z
-  obtain_dep ⟨t,_,ft,law,ji,graph,_⟩ := coh.ordinal_prefix_l Z nU mV nm
-    ((rq_words_l Z).mp xx) ((rq_words_l Z).mp yy) uu vv h k
+  obtain_dep ⟨t,_,ft,law,ji,graph,_⟩ := fillₛ coh.ordinal_prefix_l via [(rq_words_l Z).mp xx, (rq_words_l Z).mp yy]
   have ff := fn0_of_function_l kp ((h.space f).mp (h.function.input_mem_of_pairMember fa))
   obtain_dep ⟨f',cf⟩ := cp0_exists_l kp ft ff
   obtain_dep ⟨z,_,fz⟩ := k.function.2.2 f' ((k.space f').mpr (fn0_function_l kp cf.1))

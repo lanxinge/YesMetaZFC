@@ -98,8 +98,7 @@ theoremₛ mh_eval_exists_l (hZF : M.Models ZF) (κ H X α : M.Domain) :
     ∃ Y, Mh_eval_d κ H X α Y := by
   obtainₛ Y, hY := ⟪y ∈ H | ∃ f ∈ X, Fn0_d(κ, H, f) ∧ rd_entry0_sat_l(α, y, f)⟫
   refine ⟨Y, fun y => (hY y).trans ?_⟩
-  exact ⟨fun h => h.2, fun h =>
-    ⟨h.elim fun _ h => (h.2.1.bound_l h.2.2).2, h⟩⟩
+  chaseₛ
 
 theoremₛ Mh_eval_d.subset_l {κ H X α Y} (h : Mh_eval_d κ H X α Y) :
     M.MemberSubset Y H := fun y hy => ((h y).mp hy).elim fun _ hf => (hf.2.1.bound_l hf.2.2).2

@@ -150,8 +150,7 @@ theoremₛ ep_component_pair_l (hE : Extensional M) {ω κ L X R S F a c d}
   subst U'
   have e := hE.eq_of_same_members G' G (fun f => (hG' f).trans (hG f).symm)
   subst G'
-  have ep := hm'.map.projection.1.1.eq_of_pairMember_iff hE hm.map.projection.1.1
-    (fun f B => (hm'.map.classes f B).trans (hm.map.classes f B).symm)
+  have ep : p' = p := by chaseₛ [hm'.map, hm.map]
   subst p'
   have ec := hE.eq_of_same_members C' C (fun B => (hm'.map.range B).trans (hm.map.range B).symm)
   subst C'
@@ -180,8 +179,7 @@ theoremₛ ep_components_l {ω κ K L X R F J}
     obtain_dep ⟨n', D, _, hna', hD, hU⟩ := hF.measure a U haU
     have en := hna'.domain_eq_l hZF.1 hna
     subst n'
-    obtain_dep ⟨G, c, p, C, T, hG, hm⟩ := h.model_l hZF hn hD hU.base S
-    exact ⟨c, ⟨n, D, U, G, p, C, T, hn, hna, hD, haU, hG, hm⟩⟩
+    balance via [h.model_l hZF hn hD hU.base S]
   exact ⟨Z, Q, by balance [fn0_of_function_l] , fun a c hc => ((spec a c).mp hc).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -498,9 +496,7 @@ theoremₛ ep_transitive_code_l {ω κ K X R A B F} (source : Ep_source_d (kp_pa
   intro a ha b hb x hx y hy hax hby
   constructor
   · rintro ⟨p, hp, hpT⟩
-    obtain_dep ⟨a', _, b', _, v, _, w, _, hq, hav, hbw, hvw⟩ := (sat p).mp ((spec p).mp hpT).2
-    obtain_dep ⟨ea, eb⟩ := kpair_injective_l M hq hp
-    exact bij.1.1.1.2 a v x (ea ▸ hav) hax ▸ bij.1.1.1.2 b w y (eb ▸ hbw) hby ▸ hvw
+    chaseₛ
   · intro hxy
     obtain_dep ⟨p, _, hp⟩ := source.kpair_l hZF (source.transitive A hAX a ha) (source.transitive A hAX b hb)
     exact ⟨p, hp, (spec p).mpr ⟨(hP p).mpr ⟨a, ha, b, hb, hp⟩,
@@ -670,8 +666,7 @@ theoremₛ ec_source_cover_l {ω κ K X R L S A} (source : Ep_source_d (kp_pair_
         (fun _ => source.omega_mem))))))) small.finite.mem_l hL (fun k _ => by
       classical
       by_cases h : ∃ x, M.mem x L ∧ value k x
-      · obtain_dep ⟨x, hx, hv⟩ := h
-        exact ⟨x, hx, (read k x).mpr (Or.inl hv)⟩
+      · chaseₛ
       · exact ⟨z, hωL z hzω, (read k z).mpr (Or.inr ⟨h, rfl⟩)⟩)
   have realize k x (hk : M.mem k K₀) (hv : value k x) : Rd_entry_d k x F := by
     obtain_dep ⟨y, _, hky⟩ := ff.2.1 k hk

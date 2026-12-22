@@ -52,8 +52,7 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
   obtain_dep ⟨d',Y₀,S',e,Y',T',h,h',k,J,a,m₀,D,u,ej,kD,uU,native,m',t₀,t',bh,bh',eh,eh',ek,normal,arr,coord,root⟩ :=
     iter n m d₀ A R₀ d₁ A' R₁ ms s₀ s₁
   have tailIn : ∃ x, M.mem x W := by
-    obtain_dep ⟨x,hx⟩ := s₀.1.2.1
-    exact (limit.projection.2.1 x ((s₀.2.1 x).mp hx).1).imp fun _ h => h.1
+    chaseₛ
   obtain_dep ⟨dW,cW⟩ := (I).total W R
   have mW : Smem_d I dW W R := ⟨⟨cW,tailIn,limit.graph,limit.bounded⟩,mem⟩
   obtain_dep ⟨l,el,ls⟩ := di_elementary_limit_l Z hw sys limit elem s₀ mW.1
@@ -95,21 +94,14 @@ theoremₛ nm_first_next_l {ω κ ℓ U c X Rₓ d Y S i}
         obtain_dep ⟨_,y,xy,yv⟩ := (ps' x v).mp xv
         obtain_dep ⟨_,b,yb,bv⟩ := (hs y v).mp yv
         exact_pack ⟨x,y,b,xy,yb,((ls b v).mp bv).2⟩
-      · rintro ⟨x,y,b,xy,yb,bv⟩
-        have bA := eh.1.1.output_mem_of_pairMember yb
-        exact ⟨x,(ps' x v).mpr ⟨ej.1.1.input_mem_of_pairMember xy,y,xy,
-          (hs y v).mpr ⟨eh.1.1.input_mem_of_pairMember yb,b,yb,(ls b v).mpr ⟨bA,bv⟩⟩⟩⟩
+      · chaseₛ
     exact (p₀ v).trans ((zero v).trans ((root o v ho empty).symm.trans p₁.symm))
   letₛ Q := ⟪ranₛ(P)⟫ via ep.1.1 with qr
   have eP := (nm_range_return_unique_l Z hw src src mW tx tx ep ep' qr
     (fun x => (qr x).trans (same x))).2
   obtain_dep rfl := (fn0_of_function_l kp ej.1.1).ext_l Z.1 (fn0_of_function_l kp first.1.1)
     (fun x hx => by
-      obtain_dep ⟨y,hy,xy⟩ := ej.1.1.2.2 x hx
-      obtain_dep ⟨z,_,yz⟩ := ij.1.2.2 y hy
-      have px := (ps' x z).mpr ⟨hx,y,xy,yz⟩
-      obtain_dep ⟨_,w,xw,wz⟩ := (ps x z).mp (eP.symm ▸ px)
-      exact ⟨y,xy,ij.2 y w z yz wz ▸ xw⟩)
+      chaseₛ)
   have rootRow z : (∃ x, Rd_entry_d x z P) ↔ ∃ a, Rd_entry_d a o p ∧ Rd_entry_d a z g :=
     (p₀ z).trans (zero z)
   exact_pack ⟨L,B,p,F,V,g,W,R,Aₛ,dW,P,n,m,d₀,A,R₀,d₁,A',R₁,h,h',e,Y',T',k,D.val,u.val,a,

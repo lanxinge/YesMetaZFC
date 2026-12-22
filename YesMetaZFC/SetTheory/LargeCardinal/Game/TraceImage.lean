@@ -139,8 +139,7 @@ theoremₛ Tg_context_d.trace_image_l
     obtain_dep ⟨u',hu,iu⟩ := map.1.1.2.2 u (members 9)
     have moved := trace.map_l I hZF hΩ mx my map iw iC ic ie ia in₀ ih it iκ iu
     have index m (mn : Rd_entry_d m n z) : Rd_entry_d m n' z' := by
-      obtain_dep ⟨p,_,mp⟩ := numbers'.injection.1.2.2 m (numbers.injection.1.input_mem_of_pairMember mn)
-      exact map.1.1.1.2 n p n' (digits m n p mn mp) in₀ ▸ mp
+      chaseₛ [numbers'.injection.1.2, numbers.injection.1, map.1.1.1]
     refine_pack ⟨n',t',κ',u',in₀,it,iκ,iu,index,fun H hH keep => ?_⟩
     let h' : (rt_model_l D nc).Domain := ⟨⟨H,(my.2.2.2 H C' hH).1⟩,hH⟩
     exact moved.native_mono_l I my.2.1 hY.1 ω D fs.transitive nc J c e a h h'

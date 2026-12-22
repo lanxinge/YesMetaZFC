@@ -26,10 +26,7 @@ theoremₛ it_countable_cover_l {ω c₀ T Q G E X₀ R₀}
   let ρ : Env M 1 := ⟨fun _ => Q, fun _ => Q⟩
   letₛ (via [tree.diagram.model_l hZF]) U := ⟪i ∈ ω ↦ X | ∃ c R, Rd_entry_d(i, c, Q) ∧ KPair_d(c, X, R)⟫ with us
   case unique =>
-    intro i _ X Y hx hy
-    obtain_dep ⟨c, R, hc, mx⟩ := hx
-    obtain_dep ⟨d, S, hd, my⟩ := hy
-    exact (kpair_injective_l M mx ((tree.diagram.model_function.2 i d c hd hc) ▸ my)).1
+    chaseₛ
   letₛ Z := ⟪⋃U⟫ with hz
   have sub i c X R (hc : Rd_entry_d i c Q) (hp : KPair_d M c X R) : M.MemberSubset X Z :=
     fun x hx => (hz x).mpr ⟨X, (us X).mpr ⟨i, (tree.diagram.model_domain i).mpr ⟨c, hc⟩, ⟨c, R, hc, hp⟩⟩, hx⟩
@@ -47,8 +44,7 @@ theoremₛ it_countable_cover_l {ω c₀ T Q G E X₀ R₀}
     exact eq.symm ▸ count i c X R hc mx.1) (by
     intro x hx
     obtain_dep ⟨X, hX, hxX⟩ := (hz x).mp hx
-    obtain_dep ⟨i, hi, hs⟩ := (us X).mp hX
-    obtain_dep ⟨c, R, hc, hp⟩ := hs
+    obtain_dep ⟨i, hi, c, R, hc, hp⟩ := (us X).mp hX
     exact ⟨i, hi, (psat i x).mpr ⟨c, X, R, hc, hp, hxX⟩⟩)
   exact ⟨Z, ι, hι, sub⟩
 
@@ -82,8 +78,7 @@ theoremₛ It_cone_d.owner_row_countable_l
       Fn0_d ω X e ∧ ∀ z, M.mem z X → ∃ n, M.mem n ω ∧ Rd_entry_d n z e := by
   intro y hy
   obtain_dep ⟨i, f, x, hf, hxy⟩ := cone.owner_mem_l transitive hA y hy
-  have hiB : M.mem i B := (cone.domain i).mpr ⟨f, hf⟩
-  have hiα : M.mem i α := inside i hiB
+  have hiα : M.mem i α := by chaseₛ [cone.domain]
   obtain_dep ⟨e, he⟩ := (en.domain i).mp hiα
   obtain_dep ⟨c, X, R, hc, mx⟩ := diagram.model_l hZF0 hiα
   obtain_dep ⟨fn, row⟩ := en.row_countable_l (kp_pair_l (ZF.modelsKP hZF0)) he hc mx.1
@@ -186,8 +181,7 @@ theoremₛ It_cone_d.owner_code_front_l
   obtain_dep ⟨m, hm, hfront⟩ :=
     branch.external_front_code_l enum slot replete i hiα k
   have _ := enum_sub m
-  obtain_dep ⟨e', n, hn, code⟩ := cone.owner_code_transport_l hZF0 diagram en branch hf hxy hfront
-  exact ⟨m, i, e', n, hm, hfront, hiB, hn, code⟩
+  balance via [cone.owner_code_transport_l hZF0 diagram en branch hf hxy hfront]
 
 /-! 将上一接口专门化到显式可数的阶段枚举。 -/
 theoremₛ It_cone_d.owner_code_front_countable_l
@@ -229,11 +223,7 @@ theoremₛ It_cone_d.owner_code_front_auto_l
   let slot : ∀ j, M.mem j B → Nat → Nat := fun j hj k =>
     YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l
       (count.pick ⟨j, branch.subset j hj⟩) (k + 1)
-  have replete : ∀ j hj k, k < slot j hj k ∧
-      count.enum (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l
-        (slot j hj k)).1 = ⟨j, branch.subset j hj⟩ := fun j hj k =>
-    count.replete_l (c := ⟨j, branch.subset j hj⟩) k
-  exact cone.owner_code_front_countable_l hZF0 diagram inside en transitive hA branch count slot replete
+  balance [YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l, count.replete_l, cone.owner_code_front_countable_l]
 
 /-! 三段运输的相容性。`direct` 是树上两步 map 的复合图，左右两段由
 同一个 cone 的 owner embedding 产生；`It_comp_d.assoc_l` 因而给出直接 map

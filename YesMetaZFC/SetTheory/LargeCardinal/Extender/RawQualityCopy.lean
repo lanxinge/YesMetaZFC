@@ -147,7 +147,6 @@ theoremₛ It_owner_d.copy_l {Ω c N T d Y S σ μ H ξ ℓ e κ L F}
     it_native_quality0_closed_l v).mp (coordinates.symm ▸ truth)
   obtain_dep ⟨δ,V,K,R,rank,height,source,loc,card,strong⟩ :=
     (it_native_quality_sat_l hN ⟨v,fun _ => v 0⟩ (.bound 3) (.bound 2) (.bound 1) .newest).mp native
-  exact er_quality_copy_l hZF mx my map hN w₀ ξ₀ ℓ₀ e₀ V δ K R
-    numbers source rank height loc strong card work hξ hℓ he
+  balance [er_quality_copy_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal

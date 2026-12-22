@@ -106,8 +106,7 @@ theoremₛ Eb_collapse_d.map_l {ω κ κ' L L' K K' X R Y S c d σ B B' F F' A A
         (Fin.cases K (Fin.cases J (Fin.cases B (Fin.cases L (Fin.cases κ (fun _ => ω))))))))))), fun _ => ω⟩
       ⟨Fin.cases Q' (Fin.cases A' (Fin.cases G' (Fin.cases F' (Fin.cases V' (Fin.cases U'
         (Fin.cases K' (Fin.cases J' (Fin.cases B' (Fin.cases L' (Fin.cases κ' (fun _ => ω))))))))))), fun _ => ω⟩
-      (Fin.cases hQ (Fin.cases hA (Fin.cases hG (Fin.cases hF (Fin.cases hVV (Fin.cases hUU
-        (Fin.cases hK (Fin.cases hJ (Fin.cases hB (Fin.cases hL (Fin.cases hκ (fun _ => ωσ))))))))))))
+      (by rowₛ)
     simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_iff_iff,
       rd_entry0_sat_l hZF.1, eb_link_sat_l hZF.1] at tr
     have read := tr.mp (fun u hu v hv => (edges u v).trans ⟨fun h => h.2.2, fun h => ⟨hu, hv, h⟩⟩)

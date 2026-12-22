@@ -48,9 +48,7 @@ theoremₛ tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
     ρ.bound 9, ρ.bound 10, ρ.bound 21, ρ.bound 19, ρ.bound 6].get i, ρ.free⟩
   have prepared : Formula.satisfies χ tg_reset_result0_m := by
     apply (Formula.closed_env_l tg_reset_result0_m tg_reset_result0_closed_l (ρ := _) (η := χ) ?_).mp prepared
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))) i
+    rowₛ
   obtain_dep ⟨v, body⟩ := (rt_exists_sat_l (n := 38) χ tg_reset_body0_m).mp prepared
   obtain_dep ⟨seed, links⟩ := (Formula.satisfies_conj_iff ..).mp body
   have seed : Formula.satisfies (⟨v, ρ.free⟩ : Env M 38) tg_seed0_m :=
@@ -85,8 +83,7 @@ theoremₛ tg_issued_reset_l (ρ : Env M 46) (valid : Formula.satisfies ρ tg_is
         (Fin.cases (v 35) (Fin.cases (v 36) (fun _ => v 37))))))) := el ▸ program
   obtain_dep ⟨eb, ez, ep⟩ := pp.unique_l hE tables.2.2.2 state.program
   refine_pack ⟨⟨v, ρ.free⟩, seed, ?_, hk, hb, hs, ht, hg, eq ▸ move, elastic, program, letters, ?_⟩
-  · intro i
-    exact Fin.cases hw (Fin.cases he (Fin.cases hd (Fin.cases hS (Fin.cases hν (fun k => Fin.elim0 k))))) i
+  · rowₛ
   · intro w i
     exact Fin.cases hw (Fin.cases he (Fin.cases (hk.trans ek.symm) (Fin.cases el (Fin.cases en
       (Fin.cases eb (Fin.cases ez (Fin.cases (congrFun ep 0) (Fin.cases (congrFun ep 1)

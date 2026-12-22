@@ -115,9 +115,7 @@ theoremₛ Er_rank_cut_at_d.subtype_native_l
   let nu : Nonempty {x : N₀.Domain // N₀.mem x Y₁} := ⟨⟨ρ.bound 0,members 0⟩⟩
   let θ : Env (rt_model_l Y₁ nu) 17 := ⟨fun i => ⟨ρ.bound i,members i⟩,fun _ => ⟨ρ.bound 0,members 0⟩⟩
   have values : (fun i => ((slots i).eval θ).val) = (fun i => (slots i).eval ρ) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have reflected : Formula.satisfies θ tg_subtype0_m :=
     ts_subtype_reflect_l hN yt nu θ (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4)
       (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9) slots ha₁ names' (values.symm ▸ subtype)

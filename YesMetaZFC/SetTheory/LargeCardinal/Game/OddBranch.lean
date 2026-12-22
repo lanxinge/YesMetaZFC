@@ -426,8 +426,7 @@ theoremₛ Tg_context_d.tree_successor_l {ω X R μ K η C c₀ α ξ T Q G E L 
     let ρ := tg_round_env_d ε v
     have sameS : (ρ.bound 19).val = (ι.bound 7).val := congrArg Subtype.val (head 3)
     have hS : Rd_entry_d (ι.bound 7).val (ρ.bound 19).val id := by
-      have padMap := padded.tree.diagram.elementary ξ α id c X R c X R padEdge
-        (pad.2.2.1 ξ c hc) node₁ mx.1 mx.1
+      haveₛ padMap := padded.tree.diagram.elementary via [pad.2.2.1 ξ c hc, mx.1, mx.1]
       obtain_dep ⟨_, _, hS⟩ := padMap.1.1.2.2 (ι.bound 7).val
         (source.source.transitive C context.member _ (ι.bound 7).property)
       exact sameS.symm ▸ (identity _ _ hS).symm ▸ hS

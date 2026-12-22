@@ -84,9 +84,7 @@ theoremₛ nm_power_iterate_l (hZFC)
     have cl : φ.FreeClosed := nm_measure_m_freeClosed _ _ rfl rfl
     let h : Nonempty {x // M.mem x X} := ⟨⟨κ,κX⟩⟩
     let ζ : Env (rt_model_l X h) 2 := ⟨Fin.cases ⟨U,uX⟩ (fun _ => ⟨κ,κX⟩),fun _ => ⟨κ,κX⟩⟩
-    let ρ : Env (smdl_structure_l I (R := T) old.code.2.1) 2 :=
-      ⟨Fin.cases ⟨b,old.map.projection.output_mem_of_pairMember Up⟩
-        (fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩),fun _ => ⟨a,old.map.projection.output_mem_of_pairMember κp⟩⟩
+    let ρ := envₛ[(smdl_structure_l I (R := T) old.code.2.1) | b, a]
     have ground := nm_measure_transitive_l Z.1 tx κX uX (fun _ => v_subset_mem_l I rank κX) measure
     have read : Formula.satisfies ζ φ := by balance [Iff.mpr, nm_measure_sat_l, rt_model_ext_l, Z.1]
     have truth := (rp_full_source_l hZFC hw oldU src.1 old functions φ cl (Fin.cases v (fun _ => u)) ρ
@@ -135,11 +133,9 @@ theoremₛ nm_power_iterate_l (hZFC)
     obtain_dep ⟨g,fg,read⟩ := nm_curry_l Z on hm hd he (next.map.functions f (next.map.projection.input_mem_of_pairMember fa)) hs
     obtain_dep ⟨B,hB,gB⟩ := old.map.projection.2.2 g ((functions g).mpr (fg.mono_target_l I own))
     obtain_dep ⟨h,hY,Bh⟩ := collapse.1.1.2.2 B hB
-    obtain_dep ⟨b,_,hb⟩ := nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)
-    balance via []
+    balance via [nested.map.projection.2.2 h ((fam h).mpr ⟨hY,dom fg gB Bh⟩)]
   case unique =>
-    intro a _ b c ab ac
-    exact (equal ab ac).mp rfl
+    chaseₛ
   case bound =>
     intro a b _ h
     obtain_dep ⟨_,_,_,f,_,_,_,fb,_⟩ := h
@@ -169,14 +165,12 @@ theoremₛ nm_power_iterate_l (hZFC)
   obtainₛ j₁, fj, cj := ⟪J₁ ∘ inv⟫ via invb.1.1, bJ.1.1
   have bj : M.IsSetBijectionFromTo I j₁ N Y₁ := ⟨⟨fj,fun a b x ax bx => by
     obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
-    obtain_dep ⟨_,v,bv,vx⟩ := (cj b x).mp bx
-    exact invb.1.2 a b u au ((bJ.1.2 u v x ux vx).symm ▸ bv)⟩,fun x hx => by
+    chaseₛ⟩,fun x hx => by
     obtain_dep ⟨u,hu,ux⟩ := bJ.2 x hx
     obtain_dep ⟨a,ha,au⟩ := invb.2 u hu
     exact ⟨a,ha,(cj a x).mpr ⟨ha,u,au,ux⟩⟩⟩
   have same a b x (ab : Rd_entry_d a b i) (bx : Rd_entry_d b x j₁) : Rd_entry_d a x J₁ := by
-    obtain_dep ⟨_,c,bc,cx⟩ := (cj b x).mp bx
-    exact invb.1.1.1.2 b c a bc ((invread b a).mpr ab) ▸ cx
+    chaseₛ
   have read a b x y (ax : Rd_entry_d a x j₁) (by₀ : Rd_entry_d b y j₁) : Rd_entry_d a b Q ↔ M.mem x y := by
     obtain_dep ⟨_,u,au,ux⟩ := (cj a x).mp ax
     obtain_dep ⟨_,v,bv,vy⟩ := (cj b y).mp by₀
@@ -252,8 +246,7 @@ theoremₛ nm_power_iterate_l (hZFC)
   refine_pack ⟨F,e,r,N,Q,i,t,l,Y₁,K₁,e₁,j₁,J₁,h,h₁,internal,fam,nested,ij,iso,good,ty₁,dst₁,graph,bj,elem,raw,bJ,same,
     table,elm,ft,drop,links,eh,eh₁,?_,?_,ch₁⟩
   · intro a b x y ab ax by₀
-    have hx := bij.1.1.output_mem_of_pairMember ax
-    exact (ch x y).mpr ⟨hx,b,(cs x b).mpr ⟨hx,a,(jr x a).mpr ax,ab⟩,by₀⟩
+    chaseₛ
   · intro x y
     constructor
     · intro xy

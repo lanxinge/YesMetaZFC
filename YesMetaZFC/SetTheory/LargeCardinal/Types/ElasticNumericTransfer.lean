@@ -168,8 +168,7 @@ theoremₛ Ee_numeric_d.language_l {ω κ n B U D} {q} (hω : M.IsOmega ω)
 theoremₛ ee_definition_l {ω κ n} (hω) (hn : M.mem n ω) (hκ) :
     ∃ B U D, ∃ q : Ee_queries_d M, Ee_language_d hZF ω κ n B U D q := by
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hκ.1
-  obtainₛ a, ha := ⟪{κ, κ}⟫
-  obtainₛ U, hu := ⟪B ∪ a⟫
+  letₛ U := ⟪B ∪ ({κ, κ} as a)⟫ with hu
   have constants x : M.mem x U ↔ M.mem x B ∨ x = κ := (hu x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l I hZF hω n U
@@ -572,8 +571,7 @@ noncomputable def ee_domain_pack_m {d} (ω κ n U D g h : Term d) : Formula 1 d 
     (hU : U.freeSupport = []) (hD : D.freeSupport = []) (hg : g.freeSupport = []) (hh : h.freeSupport = []) :
     (ee_domain_pack_m ω κ n U D g h).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ee_domain_pack0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, hk, hn, hU, hD, hg, hh, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ ee_domain_pack_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω κ n U D g h) :
     Formula.satisfies ρ (ee_domain_pack_m ω κ n U D g h) ↔
@@ -605,8 +603,7 @@ noncomputable def ee_language_m {d} (ω κ n B U D g h i e : Term d) : Formula 1
     (hB : B.freeSupport = []) (hU hD hg hh) (hi : i.freeSupport = []) (he : e.freeSupport = []) :
     (ee_language_m ω κ n B U D g h i e).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr ee_language0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, hk, hn, hB, hU, hD, hg, hh, hi, he, fun j => Fin.elim0 j⟩
+  rowₛ
 
 theoremₛ ee_language0_sat_l (hZFC : M.Models ZFC) (ρ : Env M 10) :
     Formula.satisfies ρ ee_language0_m ↔

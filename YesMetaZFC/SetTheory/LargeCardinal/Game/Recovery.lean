@@ -149,10 +149,7 @@ theoremₛ Tg_context_d.realize_l {μ K R n κ τ m U t u b z} {σ}
   have prog : Formula.satisfies (θ.reindex (fun i : Fin 11 => [0,1,7,8,10,11,12,13,14,15,16].get i)) ts_numeric0_m := by
     apply (sc_relative_sat_l fs.transitive nc ts_numeric0_m ts_numeric0_closed_l _
       ((⟨pn, fun _ => ω⟩ : Env M 11).push C) .newest (fun i => .bound i.succ) rfl ?_).mp program.2
-    intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (fun j => Fin.elim0 j))))))))))) i
+    rowₛ
   have prior : ∀ i : Fin 5, θ.bound ([0,1,2,5,9].get i) = ρ.bound ([16,24,15,13,11].get i) :=
     Fin.cases (Subtype.ext hw.symm) (Fin.cases (Subtype.ext hn.symm) (Fin.cases (Subtype.ext hκ.symm)
       (Fin.cases (Subtype.ext hU.symm) (Fin.cases (Subtype.ext ht.symm) (fun i => Fin.elim0 i)))))
@@ -169,9 +166,7 @@ theoremₛ Tg_context_d.realize_l {μ K R n κ τ m U t u b z} {σ}
     finite' pool'
   let ξ : Env N 9 := ⟨fun i => [ρ.bound 16,ρ.bound 18,ρ.bound 24,ρ.bound 29,χ.bound 1,χ.bound 6,W₀,χ.bound 0,ν].get i, ρ.free⟩
   let pr : Fin 9 → M.Domain := fun i => [ω,p 18,n,p 29,m,(χ.bound 6).val,W,u,ν.val].get i
-  have same : ∀ i, pr i = (ξ.bound i).val := Fin.cases hw.symm (Fin.cases rfl (Fin.cases hn.symm
-    (Fin.cases rfl (Fin.cases hm.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases hu.symm
-      (Fin.cases rfl (fun j => Fin.elim0 j)))))))))
+  have same : ∀ i, pr i = (ξ.bound i).val := by rowₛ
   have members i : M.mem (pr i) C := Eq.mpr (congrArg (fun a => M.mem a C) (same i)) (ξ.bound i).property
   exact_pack ⟨W, ν.val, pool, bound, members,
     (sc_relative_sat_l fs.transitive nc ts_at0_m ts_at0_closed_l ξ

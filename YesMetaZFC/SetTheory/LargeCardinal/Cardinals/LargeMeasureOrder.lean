@@ -56,8 +56,7 @@ theoremₛ nm_large_enumeration_l (hZF) {κ U H}
       (KP.intersection_exists_d (ZF.modelsKP hZF) θ κ) with eq | short | long
   · have eq := hZF.1.eq_of_same_members θ κ eq
     exact ⟨e, eq ▸ eb, eq ▸ increasing⟩
-  · obtain_dep ⟨C, hCU, hc⟩ := ed_range_complement_l I hZF hU nonprincipal complete short
-      (eb.1.1.mono_target_l I hHκ)
+  · obtain_dep ⟨C, hCU, hc⟩ := fillₛ ed_range_complement_l via [eb.1.1.mono_target_l I hHκ]
     obtain_dep ⟨B, hBU, hBH, hBC⟩ := hU.1.2.2.2 H C hHU hCU
     obtain ⟨x, hx⟩ := hU.2.1 B hBU
     exact (((hc x).mp (hBC x hx)).2 (eb.2 x (hBH x hx))).elim
@@ -71,8 +70,7 @@ theoremₛ nm_large_unbounded_l (hZF) ..
   let K := kp_pair_l (ZF.modelsKP hZF)
   intro α hα
   obtainₛ f, hf := ⟪idₛ(α)⟫ using K
-  obtain_dep ⟨C, hCU, hc⟩ := ed_range_complement_l K hZF hU nonprincipal complete hα
-    (hf.1.1.mono_target_l K (hκ.transitive α hα))
+  obtain_dep ⟨C, hCU, hc⟩ := fillₛ ed_range_complement_l via [hf.1.1.mono_target_l K (hκ.transitive α hα)]
   obtainₛ s, hs := ⟪{α}⟫
   obtainₛ D, hd := ⟪z ∈ κ | z ∉ s⟫
   obtainₛ P, hp := ⟪𝒫(κ)⟫

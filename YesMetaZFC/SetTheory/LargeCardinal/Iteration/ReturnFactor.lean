@@ -140,10 +140,7 @@ theoremₛ It_realizer_d.restrict_l {B D Q G Y V P} (h : It_realizer_d hZF B Q G
   letₛ P' := ⟪P ↾ D⟫ using I with hp
   refine ⟨P', ⟨hp.isSetFunction h.function, ?_, fun i f c X R hi hc mx => h.maps i f c X R ((hp.2 i f).mp hi).2 hc mx,
     fun i j f u v hf hu hv => h.commute i j f u v hf ((hp.2 i u).mp hu).2 ((hp.2 j v).mp hv).2⟩, hp.2⟩
-  intro i
-  exact ⟨fun hi => by
-    obtain_dep ⟨f, hf⟩ := (h.domain i).mp (sub i hi)
-    exact ⟨f, (hp.2 i f).mpr ⟨hi, hf⟩⟩, fun ⟨f, hf⟩ => ((hp.2 i f).mp hf).1⟩
+  chaseₛ [h.domain, hp]
 
 theoremₛ It_realizer_d.map_l {ω α T Q G B L A p H R Y V P}
     (realizer : It_realizer_d hZF B Q G Y V P) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G)
@@ -164,15 +161,12 @@ theoremₛ It_realizer_d.map_l {ω α T Q G B L A p H R Y V P}
     refine ⟨y, (ff.bound_l hxy).2, ⟨i, x, f, hp, hf, hxy⟩, ?_⟩
     intro v hv
     obtain_dep ⟨j, y, g, hp', hg, hyv⟩ := hv
-    obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
-    have eq := realizer.function.2 i g f hg hf
-    exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x y v hxy (eq ▸ hyv)
+    chaseₛ [realizer]
   have compatible a b u v (hab : Rd_entry_d a b H) (hau : Rd_entry_d a u r) (hbv : Rd_entry_d b v r) : u = v := by
     obtain_dep ⟨i, x, f, hp, hf, hxu⟩ := ((rs a u).mp hau).2
     obtain_dep ⟨j, y, g, hp', hg, hyv⟩ := ((rs b v).mp hbv).2
     obtain_dep ⟨k, hk, hxy⟩ := ((s.arrows a b i j x y hp hp').mp hab).2.2
-    obtain_dep ⟨_, _, _, _, _, ff⟩ := map i f hf
-    exact (fn0_function_l (ZF.modelsKP hZF) ff).1.2 x u v hxu (realizer.commute i j k f g hk hf hg x y v hxy hyv)
+    chaseₛ [realizer]
   exact ⟨r, fn0_of_function_l (ZF.modelsKP hZF) hr, rs, compatible⟩
 
 theoremₛ it_realizer_wf_l {ω α T Q G B L A p H R q C S Y V P}
@@ -258,10 +252,7 @@ theoremₛ it_embedding_factor_l {ω α T Q G B L A p H R q c C V d Y W P}
       exact ⟨ha, (rs a y).mpr ⟨((stage.2.1 a).mp ha).1, i, x, g, ((ts a x).mp hax).2, hg, hxy⟩⟩
     · rintro ⟨ha, hay⟩
       obtain_dep ⟨_, j, x, u, hp, hu, hxy⟩ := (rs a y).mp hay
-      obtain_dep ⟨x', hx'⟩ := s.tags.label_l (((stage.2.1 a).mp ha).2)
-      obtain_dep ⟨ej, ex⟩ := kpair_injective_l M hp hx'.1
-      subst j x'
-      exact (fs a y).mpr ⟨ha, x, (ts a x).mpr ⟨ha, hx'.1⟩, maps.function.2 i u g hu hg ▸ hxy⟩
+      chaseₛ [maps]
   obtain_dep ⟨e, he, law, _⟩ := di_factor_elementary_l hZF hω s.system limit elementary model maps.model hr comm cone
   exact ⟨e, he, fun a i x f z y hp hf hz hy => law a z y hz
     ((rs a y).mpr ⟨(limit.projection.bound_l hz).1, i, x, f, hp, hf, hy⟩)⟩
@@ -281,8 +272,7 @@ private theoremₛ it_factor_point_l {P₀ P r e i j₀ j B x v y}
     (proj : Rd_entry_d i j₀ P₀ → M.mem i B ∧ It_project_d r i j₀)
     (hj₀ : Rd_entry_d i j₀ P₀) (hj : Rd_entry_d i j P)
     (hxv : Rd_entry_d x v j₀) (hxy : Rd_entry_d x y j) : Rd_entry_d v y e := by
-  obtain_dep ⟨t, pair, tv⟩ := ((proj hj₀).2.2 x v).mp hxv
-  exact law t i x j v y pair hj tv hxy
+  balance [law] via [((proj hj₀).2.2 x v).mp hxv]
 
 /-- 任意长度的相容初等列都有实际传递极限，返回因子与每一条腿交换。 -/
 theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
@@ -315,12 +305,8 @@ theoremₛ it_embedding_limit_l {ω α T Q G B z c₀ d Y W P}
   have jj := cone.elementary i j a X U hj ha mdl
   have factor x v y := it_factor_point_l law (ps i j).mp hj root (x := x) (v := v) (y := y)
   refine ⟨pi.1.1.1.1, fun x y => ⟨?_, ?_⟩⟩
-  · intro hxy
-    obtain_dep ⟨v, _, hxv⟩ := jj.1.1.2.2 x (pi.1.1.input_mem_of_pairMember hxy)
-    exact ⟨v, hxv, factor x v y hxv hxy⟩
-  · rintro ⟨v, hxv, hvy⟩
-    obtain_dep ⟨u, _, hxu⟩ := pi.1.1.2.2 x (jj.1.1.input_mem_of_pairMember hxv)
-    exact hs.1.1.1.2 v u y (factor x v u hxv hxu) hvy ▸ hxu
+  · chaseₛ
+  · chaseₛ
   exact ls
 
 theoremₛ it_embedding_return_l {ω T Q G B z c₀ d Y W P π}
@@ -369,19 +355,9 @@ theoremₛ It_return_at_d.factor_l {ω o T Q G d Y π b c N R P j}
   have point x v y := it_factor_point_l law (projects o j₀).mp leg₀ leg (x := x) (v := v) (y := y)
   have back x y : Rd_entry_d x y j₀ ↔ ∃ v, Rd_entry_d x v j ∧ Rd_entry_d v y inv := by
     constructor
-    · intro xy
-      obtain_dep ⟨v,_,xv⟩ := right.1.1.2.2 x (left.1.1.input_mem_of_pairMember xy)
-      exact ⟨v,xv,(inverse v y).mpr (point x y v xy xv)⟩
-    · rintro ⟨v,xv,vy⟩
-      obtain_dep ⟨y₀,_,xy₀⟩ := left.1.1.2.2 x (right.1.1.input_mem_of_pairMember xv)
-      exact map.1.2 y₀ y v (point x y₀ v xy₀ xv) ((inverse v y).mp vy) ▸ xy₀
+    · chaseₛ
+    · chaseₛ
   refine ⟨σ,embed,square.1,fun x y => (square.2 x y).trans ?_⟩
-  constructor
-  · rintro ⟨u,xu,uy⟩
-    obtain_dep ⟨v,xv,vu⟩ := (back x u).mp xu
-    exact ⟨v,xv,(composition v y).mpr ⟨right.1.1.output_mem_of_pairMember xv,u,vu,uy⟩⟩
-  · rintro ⟨v,xv,vy⟩
-    obtain_dep ⟨_,u,vu,uy⟩ := (composition v y).mp vy
-    exact ⟨u,(back x u).mpr ⟨v,xv,vu⟩,uy⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

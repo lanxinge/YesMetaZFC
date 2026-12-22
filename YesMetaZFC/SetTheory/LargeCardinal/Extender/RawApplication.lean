@@ -82,8 +82,7 @@ theoremₛ Er_graph_d.application_l {ω c' Y S Γ H k N T z L J O Z A p V W r c�
       (rf_val_native_l I nx hN.1 β v₀ e).mpr hβv, dc, by balance [fn0_of_function_l] ,
       id, rt, hdy, measure, family, quotient⟩
   have seed : Er_seed_d I ω L N T ξ.val e.val z Y S k r α a := by
-    obtain_dep ⟨_, u, pair, hua⟩ := (stage B a).mp hBa
-    exact_pack ⟨o, n, m.val, β.val, d.val, v₀.val, D, i, t, y, U₀, G, s, C₀, W₀, B, u, frame, htB, pair, hua⟩
+    balance via [(stage B a).mp hBa]
   have apply f g E F (ff : Rf_fun_d I Y S y f) (graph : Rc_graph_d I Y S t f g)
       (value : Ep_repr_d r α g E) (imageF : Rd_entry_d f F j) : Rf_val_d I C W' a E F := by
     obtain_dep ⟨B', hgB, hBE⟩ := read value

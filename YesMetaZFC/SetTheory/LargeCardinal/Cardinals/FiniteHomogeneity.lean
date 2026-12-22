@@ -169,8 +169,7 @@ theoremₛ Mh_rows_d.unique_l (hE) {κ U S P z F R L K}
   obtain_dep ⟨B, hb, hBH⟩ := h.2 a H haH
   obtain_dep ⟨C, hc, hCJ⟩ := k.2 a J haJ
   have eq := hc.unique_l I hE hb
-  have hj := hF.2.2 B (hF.bound_l hBH).1 J hJU H hHU (eq ▸ hCJ) hBH
-  exact ⟨H, haH, hj ▸ haJ⟩
+  chaseₛ
 
 set_predicate Mh_diagonal_d / mh_diagonal_m (κ U L D) in M :=
   ⟪∀ x, x ∈ D ↔ x ∈ κ ∧ mh_all(x, U, L, x)⟫

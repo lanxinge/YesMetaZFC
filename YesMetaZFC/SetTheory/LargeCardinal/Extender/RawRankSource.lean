@@ -159,9 +159,8 @@ theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
   have hj := ultra.elementary_l hZ hm.1 hn.1
   obtain_dep ⟨above, regular, strong⟩ := sc_v_inaccessible_up_l (ZF.modelsKP hZ) height rank card
   have hLX := strength.2.2.1
-  have hLN := KP.ordinal_mem_transitive_of_subset_l (ZF.modelsKP hZ) regular.isCardinal.1
-    (hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord) bound nt
-    (hj.1.1.output_mem_of_pairMember hκθ)
+  haveₛ hLN := KP.ordinal_mem_transitive_of_subset_l via [ZF.modelsKP hZ, regular.isCardinal.1,
+    hj.ordinal_l hZ source.omega source.transitive nt hm hn hκθ ord, hj.1.1.output_mem_of_pairMember hκθ]
   have theory := source.theory.map_l Jp hZ source.omega hm.1 hn.1 hj
   have below := regular.isCardinal.1.transitive ω above
   obtain ⟨K₀, sx⟩ := source.rebase_l hLX below
@@ -174,8 +173,7 @@ theoremₛ It_ultra_d.strength_rank_l {ω κ K L X R F δ c d N S j θ}
   have same := es.agree_l hZ sx sy regular.isCardinal.1 above back
   have sizes := sc_v_rank_size_l hZFC source.omega height rank card
   obtain_dep ⟨W, hw⟩ := ZF.v_exists_l Jp hZ regular.isCardinal.1
-  have level := ep_relative_rank_l hZFC source rank height
-    (ZF.v_ordinal_height_l hZ rank regular.isCardinal.1 hLX) above regular strong hw
+  haveₛ level := ep_relative_rank_l via [source, ZF.v_ordinal_height_l hZ rank regular.isCardinal.1 hLX]
   have hierarchy := (sc_hierarchy_iff_l hZ source.omega source.transitive nt hm hn hj).mp
     (sc_v_hierarchy_l hZ height rank)
   obtain_dep ⟨W', hW', hw'⟩ := hierarchy L hLN regular.isCardinal.1
@@ -426,10 +424,7 @@ private theoremₛ eo_result_sat_l (hKP) (ρ : Env M 16) :
   apply exists_congr
   intro H
   apply and_congr_right
-  intro seq
-  refine exists_congr fun W => exists_congr fun Y => exists_congr fun A =>
-    exists_congr fun Q => exists_congr fun e => ?_
-  balance [eo_owned_sat_l]
+  balance [exists_congr, eo_owned_sat_l]
 
 theoremₛ eo_kernel_true_l (hZFC : M.Models ZFC) (ε : FreeVarId → M.Domain) :
     Formula.satisfies (⟨Fin.elim0, ε⟩ : Env M 0) eo_kernel_m := by
@@ -596,8 +591,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       length, system, diagram, limit, next, embed, constants⟩
   have family := actual.measures.source_l hN powers X'
   obtain_dep ⟨U, Y', A', Q', e', hu, level, _, _, owned, _, hℓY, hUY, rankYU, _, small, images, exactness, rangeBound, cU, R_U, mu, certificate⟩ :=
-    eo_owned_l hN ownedRule
-      source rank height family actual.critical.1 hm hn card strength hξθ bound hαL hα rankB hξB ultra
+    (fillₛ eo_owned_l via [actual.critical.1])
   have hβX := source.transitive U level.member β images.member
   refine_pack ⟨L, J, O, Z, A, p, T, V, r, o, C, W, j, q', p₀,
     finite, oc, carrier₀, hβU₀, hβX, nativeTrans, products, length, system, diagram, limit, next, targetTheory, targetCollection,
@@ -666,9 +660,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
   have full E : Rd_entry_d E H₂ W ↔ ∃ x, M.mem x D ∧ Rd_entry_d x E u := by
     apply (pred U.val H₂ hUH E).trans
     constructor
-    · rintro ⟨x, hxU, hxE⟩
-      have hxD := (dc x).mpr ⟨((carrier x).mp (ft.1.input_mem_of_pairMember hxE)).1, hxU⟩
-      exact ⟨x, hxD, (res.2 x E).mpr ⟨hxD, hxE⟩⟩
+    · chaseₛ
     · rintro ⟨x, hxD, hxE⟩
       exact ⟨x, ((dc x).mp hxD).2, ((res.2 x E).mp hxE).2⟩
   have prev x E (hxE : Rd_entry_d x E u) P :
@@ -696,8 +688,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
     have lift E (hbE : Rd_entry_d b E j) : Rd_entry_d y.val E t := by
       balance [compare] via [constants b E hbE]
     refine ⟨fun hyE => ?_, lift E⟩
-    obtain_dep ⟨E', _, hbE'⟩ := embed.1.1.2.2 b (fk.1.output_mem_of_pairMember hxb)
-    exact ft.1.1.2 y.val E' E (lift E' hbE') hyE ▸ hbE'
+    chaseₛ
   have commute (x y : N₀.Domain) b E (hx : N₀.mem x β) (hy : N₀.mem y U)
       (hxy : Rd_entry_d x y jN) (hxb : Rd_entry_d x.val b k) :
       Rd_entry_d y.val E u ↔ Rd_entry_d b E j :=
@@ -729,8 +720,7 @@ theoremₛ It_local_d.raw_rank_cut_l {ω c X R c' Y S q Γ H k N S₀ z c₁}
       Rd_entry_d x y R_D ↔ Rd_entry_d E P W := by
     apply (read x y).trans
     exact ⟨fun h => (prev y P hy E).mpr ⟨x, h.2.2, hx⟩, fun h => by
-      obtain_dep ⟨z, hz, hzE⟩ := (prev y P hy E).mp h
-      exact ⟨fi.1.input_mem_of_pairMember hx, fi.1.input_mem_of_pairMember hy, fi.2 z x E hzE hx ▸ hz⟩⟩
+      chaseₛ [prev]⟩
   obtain_dep ⟨_, regular, _⟩ := sc_v_inaccessible_up_l hN height rank card
   -- 原规则保留同一个低秩层与固定证明；这里只代入实际坐标条款。
   obtain_dep ⟨P, rankP, hPβ, fix⟩ := images.fixed

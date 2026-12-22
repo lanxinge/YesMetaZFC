@@ -242,9 +242,7 @@ set_predicate Td_checks_native_d / td_checks_m (p a:8 t:8) in M satisfies td_che
 theoremₛ td_checks_sat_l (hE : Extensional M) .. (ρ : Env M d) (p a t) :
     Formula.satisfies ρ (td_checks_m p a t) ↔ ∀ i, Check_d M (p.eval ρ) ((a i).eval ρ) ((t i).eval ρ) := by
   simp (disch := assumption) only [td_checks_read_l, Td_checks_native_d]
-  exact ⟨fun ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ => Fin.cases h0 (Fin.cases h1 (Fin.cases h2
-    (Fin.cases h3 (Fin.cases h4 (Fin.cases h5 (Fin.cases h6 (fun i => by
-      have eq : i = 0 := Fin.ext (by omega); exact eq ▸ h7))))))),
+  exact ⟨fun ⟨h0, h1, h2, h3, h4, h5, h6, h7⟩ => (by rowₛ),
     fun h => ⟨h 0, h 1, h 2, h 3, h 4, h 5, h 6, h 7⟩⟩
 
 noncomputable def td_parameters_m : Fin 8 → Term 24 := fun i =>

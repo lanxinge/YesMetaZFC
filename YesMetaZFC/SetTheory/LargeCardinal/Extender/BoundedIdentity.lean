@@ -53,8 +53,7 @@ theoremₛ Eb_collapse_d.identity_l {ω κ K L X R F c d j N S B A Q Y e u a f}
   have fg : Fn0_d D' D' f := ff.retarget_l (fun s x hsx => id s x hsx ▸ (ff.bound_l hsx).1)
   obtain_dep ⟨r, fr, rs⟩ := fn0_identity_l (ZF.modelsKP hZF) n
   have comp B s (fs : Fn0_d n B s) : Cp0_d n n B r s s := ⟨fs, fun x hx => by
-    obtain_dep ⟨y, hy, hxy⟩ := fs.2.1 x hx
-    exact ⟨x, hx, y, hy, (rs x x).mpr ⟨hx, rfl⟩, hxy, hxy⟩⟩
+    chaseₛ⟩
   have fixed := (ep_seed_collapse_l hZF source hκ hL family coherent atoms normal system limit wc
     (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)).2
   obtain_dep ⟨E, value, hEa⟩ := ep_tuple_value_l hZFC source family coherent system limit model hN hn he fixed

@@ -47,8 +47,7 @@ theoremₛ rq_forcing_quotient_l (O : Cond_order_d M B R B) (gen : Generic_d M B
     constructor
     · rintro ⟨C,cU,read⟩
       refine ⟨e C,(trace C).mpr cU,fun i ic => ?_⟩
-      obtain ⟨a,ac,rfl⟩ := (ef C i).mp ic
-      balance [Iff.mp, p, read]
+      chaseₛ
     · rintro ⟨C,cV,read⟩
       obtain_dep ⟨_,L,lU,lc⟩ := (basis C).mp cV
       exact ⟨L,lU,fun i il => (p i).mpr (read (e i) (lc (e i) (mem.mpr il)))⟩

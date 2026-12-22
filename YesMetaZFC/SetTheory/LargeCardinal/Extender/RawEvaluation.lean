@@ -69,8 +69,7 @@ theoremₛ Er_graph_d.bounded_l {ω c' Y S Γ H k N T z L J O Z A p V W r C W' b
     obtain_dep ⟨v, _, y, _, _, hvy, hsy⟩ := pull.2 s hs
     have hv₀ := (ff₀.bound_l hvy).1
     have value := constant v hv₀
-    have ey := ff₀.2.2 v hv₀ y (ff₀.bound_l hvy).2 b (ff₀.bound_l value).2 hvy value
-    exact ey ▸ hsy
+    chaseₛ
   let d' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨d₀, fk.1.output_mem_of_pairMember hdd⟩
   let b' : (smdl_structure_l I (R := S) model.2.1).Domain := ⟨b, fk.1.output_mem_of_pairMember hab⟩
   have domain s x (hsx : Rd_entry_d s x t) := (pred d.val d₀ hdd x).mpr
@@ -323,8 +322,7 @@ theoremₛ Er_eval_d.function_l {ω L N T w z Γ Y S k r α D t y b' f' E}
   let f₁ : (smdl_structure_l Kp (R := S) ny).Domain := ⟨f', fk.1.output_mem_of_pairMember hff⟩
   have ext : Rf_ext_d Kp Y S := fun x hx y hy same => congrArg Subtype.val
     (ey.eq_of_same_members ⟨x, hx⟩ ⟨y, hy⟩ (fun v => same v.val v.property))
-  have moved := rr_native_function_l Kp ⟨w, numbers.member⟩ ny en ey U trans carrier fk pred
-    d b f d₁ b₁ f₁ hdy hbb hff ff
+  haveₛ moved := rr_native_function_l .. en ey U trans carrier fk pred d b f d₁ b₁ f₁ hdy hbb hff ff
   have fn := (rf_fun_native_l Kp ny ey d₁ f₁).mpr ⟨b₁, moved.1⟩
   obtain_dep ⟨D₀, F₀, g, dc₀, _, graph, comp, rep⟩ := value.read_l hZF numbers en u a f d b ca ff pair
   have eq := hZF.1.eq_of_same_members D₀ D (fun s => (dc₀ s).trans (dc s).symm)

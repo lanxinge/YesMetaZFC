@@ -46,9 +46,8 @@ theoremₛ ex_strength0_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω κ L X F
     have seq : Fseq_space_d (kp_pair_l hKP) ((w ω).eval η) ((w L).eval η) ((w H).eval η) := by
       simpa only [η, w, Definitional.Term.eval_weaken] using sl
     simpa only [η, w, Definitional.Term.eval_weaken, Definitional.Term.eval_newest] using
-      col.symm.trans (eb_collapse_sat_l hKP η (w ω) (w κ) (w L) (w K) (w X)
-        Term.newest.weaken.weaken.weaken.weaken (w F) Term.newest.weaken.weaken.weaken
-        Term.newest.weaken.weaken Term.newest.weaken .newest (w H) seq)
+      col.symm.trans (fillₛ eb_collapse_sat_l .. (w κ) (w L) (w K) (w X) Term.newest.weaken.weaken.weaken.weaken (w F)
+        Term.newest.weaken.weaken.weaken Term.newest.weaken.weaken Term.newest.weaken .newest (w H) seq)
   simp only [ex_strength0_read_l hKP, Ex_strength0_fields_d, collapse]
   constructor
   · rintro ⟨hw, hk, hl, hf, ho, hK, P, hP, A, _, Q, _, Y, hY, e, _, power, col, strength⟩

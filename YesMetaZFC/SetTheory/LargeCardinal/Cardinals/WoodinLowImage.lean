@@ -23,8 +23,7 @@ theoremₛ Wd_closed_strength_d.measurable_l (hκL : M.mem κ L) : Measurable_d 
   obtainₛ P, power := ⟪𝒫(κ)⟫
   obtain_dep ⟨U,measure,maximal,nonprincipal⟩ := ed_critical_measure_l I hZF hω strong.embedding ht
     strong.transitive strong.critical hk power (v_power_mem_l I rank limit strong.critical.source power)
-  have complete := ed_complete_l I hZF hω strong.embedding strong.transitive rank limit
-    strong.critical strong.critical.image hk measure
+  haveₛ complete := ed_complete_l via [strong.embedding, strong.transitive, strong.critical, strong.critical.image]
   exact_pack ⟨ed_cardinal_l I hZF strong.critical.ordinal maximal nonprincipal complete,
     ω,U,hω,ed_critical_omega_l I hZF hω strong.embedding ht strong.transitive strong.critical,
     maximal,nonprincipal,complete⟩
@@ -81,8 +80,7 @@ theoremₛ Wd_closed_strength_d.small_low_trace_l (rankV limitL hκL) {K K' A B 
   · rintro ⟨hy,hk⟩
     obtain_dep ⟨x,hx,xy⟩ := (read y).mp hy
     have hK := (map.member_l I hZF hω mx mn xy imageK).mpr hk
-    have eq := map.1.1.1.2 x y x xy (fixed x hK)
-    exact eq.symm ▸ ⟨hx,hK⟩
+    chaseₛ
   · rintro ⟨hy,hk⟩
     exact ⟨(read y).mpr ⟨y,hy,fixed y hk⟩,(map.member_l I hZF hω mx mn (fixed y hk) imageK).mp hk⟩
 
@@ -108,7 +106,6 @@ theoremₛ Wd_closed_strength_d.bounded_low_trace_l (rankV limitL hκL) .. (rank
   obtain_dep ⟨β,P,hβ,hP,jp⟩ := ZF.v_small_range_l hZF
     ((strong.measurable_l hZF hω rank limit hκL).regular_l I hZF) hωκ countC rankK fn
   refine_pack ⟨β,P,hβ,hP,small,trace,fun y hyZ hyK => ?_⟩
-  have hyC := (cap y).mpr ⟨hyZ,hyK⟩
-  balance [jp.output_mem_of_pairMember] via [ji.2 y hyC]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

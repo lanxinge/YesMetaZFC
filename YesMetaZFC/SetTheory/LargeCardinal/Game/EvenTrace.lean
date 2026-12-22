@@ -78,9 +78,7 @@ theorem limit_values_l (b : Fin 46) :
     ∃ F, Fn0_d ω N F ∧ ∀ i x, Rd_entry_d i x F ↔
       Tg_limit_value_d (7 : Fin (n+46)) (Fin.natAdd n b) H P i x := by
   refine_balance [cone.record_values_l, h.fn]
-  · intro i s hs
-    obtain_dep ⟨v, ps, _⟩ := h.rows i s hs
-    exact ⟨v, ps⟩
+  · balance via [h.rows]
   · intro i s v hs code
     have row := h.read_l hs code
     exact_pack ⟨v 15, v 0, v 1, row.node, row.model,
@@ -160,9 +158,7 @@ private theorem proper_l {i j x y : M.Domain} (target : Smem_d I d N W) (nt : M.
     edge old.node row.node old.model row.model
   have left := cone.elementary (v 7) r (v 15) (v 0) (v 1) hr old.node old.model
   have leg := cone.elementary (w 7) l (w 15) (w 0) (w 1) hl row.node row.model
-  obtain_dep ⟨x', _, hz'⟩ := leg.1.1.2.2 z (between.1.1.output_mem_of_pairMember hz)
-  have eq := left.1.1.1.2 _ x' x (cone.commute (v 7) (w 7) k r l edge hr hl _ z x' hz hz') hx
-  have image : Rd_entry_d z x l := eq ▸ hz'
+  have image : Rd_entry_d z x l := by chaseₛ [cone]
   refine ⟨?_, fun e => ne (leg.1.2 z _ y (e ▸ image) hy)⟩
   let V := smdl_structure_l I (R := w 1) row.model.2.1
   let a : V.Domain := ⟨z, leg.1.1.input_mem_of_pairMember image⟩

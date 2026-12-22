@@ -22,8 +22,7 @@ theoremₛ it_map_pull_l {G} {i j f} (h : It_map_d (e G) i j f) :
     ∃ a b g, It_map_d G a b g ∧ e a = i ∧ e b = j ∧ e g = f := by
   obtain_dep ⟨p, t, pf⟩ := h
   obtain_dep ⟨q, g, qg, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full pf
-  obtain_dep ⟨a, b, hq, ha, hb⟩ := image_kpair_pull_l k l.1 e ei full t
-  exact ⟨a, b, g, ⟨q, hq, qg⟩, ha, hb, rfl⟩
+  balance via [image_kpair_pull_l k l.1 e ei full t]
 
 theoremₛ it_map_image_l {G i j f} : It_map_d G i j f ↔ It_map_d (e G) (e i) (e j) (e f) := by
   refine ⟨fun ⟨p, hp, pf⟩ => ⟨e p, image_kpair_l e full hp, (image_entry_l k l e ei full).mp pf⟩, ?_⟩
@@ -37,8 +36,7 @@ private theoremₛ ep_at_image_l {Q} {i x} : Ep_at_d (e Q) i x ↔
   · rintro ⟨c, C, R, ic, tag, hx⟩
     obtain_dep ⟨i₀, c₀, iC, rfl, rfl⟩ := image_entry_pull_l k l.1 e ei full ic
     obtain_dep ⟨C₀, R₀, tag₀, rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full tag
-    obtain_dep ⟨x₀, hx₀, rfl⟩ := (full C₀ x).mp hx
-    exact ⟨i₀, x₀, ⟨c₀, C₀, R₀, iC, tag₀, hx₀⟩, rfl, rfl⟩
+    balance via [full]
   · rintro ⟨a, b, ⟨c, C, R, ac, tag, hb⟩, rfl, rfl⟩
     exact ⟨e c, e C, e R, (image_entry_l k l e ei full).mp ac, image_kpair_l e full tag,
       (image_member_l e ei full).mpr hb⟩
@@ -90,9 +88,8 @@ theoremₛ It_tag_d.image_l {B Q A p R} (h : It_tag_d B Q A p R) :
       subst j'
       exact read.mp ((h.relations a b).mpr ⟨ha, hb, j, x₀, y₀, ax, by', (ep_rel_image_l k l e ei full).mpr xy⟩)
 
-theoremₛ It_system_d.image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H R) :
-    It_system_d (e B) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) := by
-  have sys := h.system.image_l k l e ei full
+theoremₛ It_rows_d.image_l {B Q G A p H R} (h : It_rows_d B Q G A p H R) :
+    It_rows_d (e B) (e Q) (e G) (e A) (e p) (e H) (e R) := by
   have mem {x y : M.Domain} := image_member_l e ei full (a := x) (b := y)
   have read {x y F : M.Domain} : Rd_entry_d x y F ↔ Rd_entry_d (e x) (e y) (e F) :=
     image_entry_l k l e ei full
@@ -101,7 +98,10 @@ theoremₛ It_system_d.image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H 
     rintro ⟨g, ij, xy⟩
     obtain_dep ⟨_, _, f, _, _, _, rfl⟩ := it_map_pull_l k l e ei full ij
     exact ⟨f, (it_map_image_l k l e ei full).mpr ij, read.mpr xy⟩
-  refine ⟨h.tags.image_l k l e ei full, sys, ?_⟩
+  have bound u v (uv : Rd_entry_d u v (e H)) : N.mem u (e A) ∧ N.mem v (e A) := by
+    obtain_dep ⟨a,b,ab,rfl,rfl⟩ := image_entry_pull_l k l.1 e ei full uv
+    exact ⟨mem.mpr (h.bound a b ab).1,mem.mpr (h.bound a b ab).2⟩
+  refine ⟨h.tags.image_l k l e ei full,bound,?_⟩
   intro u v i j x y ux vy
   have at_mem (hu : N.mem u (e A)) (hv : N.mem v (e A)) :
       Rd_entry_d u v (e H) ↔ It_arrow_d (e G) i j x y := by
@@ -111,8 +111,12 @@ theoremₛ It_system_d.image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H 
     obtain_dep ⟨j₀, y₀, by', rfl, rfl⟩ := image_kpair_pull_l k l.1 e ei full vy
     exact read.symm.trans ((h.arrows a b i₀ j₀ x₀ y₀ ax by').trans
       ((and_iff_right ha).trans ((and_iff_right hb).trans arrow)))
-  exact ⟨fun uv => ⟨(sys.bound u v uv).1, (sys.bound u v uv).2,
-    (at_mem (sys.bound u v uv).1 (sys.bound u v uv).2).mp uv⟩,
+  exact ⟨fun uv => ⟨(bound u v uv).1, (bound u v uv).2,
+    (at_mem (bound u v uv).1 (bound u v uv).2).mp uv⟩,
     fun ⟨hu, hv, xy⟩ => (at_mem hu hv).mpr xy⟩
+
+theoremₛ It_system_d.image_l {B L Q G A p H R} (h : It_system_d B L Q G A p H R) :
+    It_system_d (e B) (e L) (e Q) (e G) (e A) (e p) (e H) (e R) :=
+  ⟨h.toIt_rows_d.image_l k l e ei full,h.system.image_l k l e ei full⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

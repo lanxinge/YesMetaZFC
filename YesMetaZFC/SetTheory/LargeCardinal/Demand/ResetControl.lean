@@ -76,9 +76,7 @@ theoremₛ Td_setup_d.reset_input_l {p} {X n h a ℓ κ u U₁ U₂ z χ}
       p.e,p.e,p.e,U₁,U₂,z,p.A,g₀,g₁,g₂,g₃,σ 0,σ 1,σ 2,σ 3,σ 4,σ 5,σ 6].get i
   have slots : (Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
       (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6))))))) = σ := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have valid : Formula.satisfies (⟨v',fun _ => p.ω⟩ : Env M 43) td_seed0_m := by
     simp only [td_seed0_m,td_seed_m,Formula.satisfies_conj_iff,Formula.satisfies_isOmega_iff,
       Formula.satisfies_isEmpty_iff,woodin_sat_l I hZF.1,tg_low_sat_l hZF,Formula.satisfies_mem_iff,
@@ -96,8 +94,7 @@ theoremₛ Td_setup_d.reset_input_l {p} {X n h a ℓ κ u U₁ U₂ z χ}
     exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
       (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0))))))) i
   refine_pack ⟨v',valid,?_,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,rfl,data,ee,slots.symm ▸ pdata⟩
-  intro i
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))) i
+  rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -145,8 +142,7 @@ noncomputable def td_reset_result_m {d} (ω e δ S ν E P a A U₁ U₂ z χ : T
     (hz : z.freeSupport = []) (hχ : χ.freeSupport = []) :
     (td_reset_result_m ω e δ S ν E P a A U₁ U₂ z χ).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr td_reset_result0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw,he,hd,hS,hn,hE,hP,ha,hA,hU,hV,hz,hχ,fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ Td_setup_d.reset_result_l (hZFC : M.Models ZFC)
     {p} {X n h a ℓ κ u U₁ U₂ z χ}

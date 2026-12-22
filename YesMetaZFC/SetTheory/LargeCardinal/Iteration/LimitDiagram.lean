@@ -58,8 +58,7 @@ theoremₛ it_limit_order_l {α T B} (h : It_order_d α T)
   have bounds i j (hij : Rd_entry_d i j U) := bound i j ((read i j).mp hij)
   refine ⟨β, U, hβ, ⟨KP.successor_isOrdinal hKP h.ordinal hβ, fun p hp => ?_, bounds,
     ?_, ?_, ?_, ?_, ?_, ?_⟩, read⟩
-  · obtain_dep ⟨i, _, j, _, pair, _⟩ := (ur p).mp hp
-    exact ⟨i, j, pair⟩
+  · balance via [(ur p).mp hp]
   · intro i hi
     rcases (sc i).mp hi with hi | rfl
     · exact (read i i).mpr (Or.inl (h.refl i hi))
@@ -108,6 +107,8 @@ end
 
 set_predicate It_finish_d / it_finish_m (α G P e i j f) in M :=
   ⟪It_map_d(G, i, j, f) ∨ esp_eq(j, α) ∧ (esp_eq(i, α) ∧ esp_eq(f, e) ∨ jf_entry(i, f, P))⟫
+
+attribute [chase_open] It_finish_d
 
 section
 variable (hE : Extensional M)
@@ -167,11 +168,10 @@ theoremₛ it_finish_maps_kp_l {α T G B P e U}
     (us : ∀ i j, Rd_entry_d i j U ↔ Rd_entry_d i j T ∨ j = α ∧ (i = α ∨ M.mem i B))
     (rel : M.IsSetRelation I U) : ∃ H, M.IsSetFunction I H ∧ M.IsDomainOf I U H ∧
       ∀ i j f, It_map_d H i j f ↔ It_finish_d α G P e i j f := by
-  letₛ U₁ := ⟪⋃U⟫ with un₁
-  letₛ V := ⟪⋃U₁⟫ with un₂
+  letₛ V := ⟪⋃(⋃U as U₁)⟫ with un₂
   have coord {r i j} (hr : M.mem r U) (hp : KPair_d M r i j) (x : M.Domain) (hx : x = i ∨ x = j) : M.mem x V := by
     obtain_dep ⟨p,rp,px⟩ := (kpair_union_l M hp x).mpr hx
-    exact (un₂ x).mpr ⟨p,(un₁ p).mpr ⟨r,hr,rp⟩,px⟩
+    exact (un₂ x).mpr ⟨p,(hU₁ p).mpr ⟨r,hr,rp⟩,px⟩
   let ρ : Env M 5 := ⟨fun i => [α,G,P,e,V].get i,fun _ => α⟩
   let φ : Delta0BinarySchema 5 := {
     code := closedₛ[it_finish_step_m_freeClosed (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6) (.bound 1) .newest rfl rfl rfl rfl rfl rfl rfl]
@@ -204,9 +204,7 @@ theoremₛ it_finish_maps_kp_l {α T G B P e U}
   have hs r f : Rd_entry_d r f H ↔ M.mem r U ∧ ψ.schema.denote ρ r f := by
     constructor
     · rintro ⟨p,hp,pH⟩
-      obtain_dep ⟨s,sU,g,sg,tag⟩ := (read p).mp pH
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M hp tag
-      exact ⟨sU,sg⟩
+      chaseₛ
     · rintro ⟨rU,rf⟩
       obtain_dep ⟨p,hp⟩ := (I).total r f
       exact ⟨p,hp,(read p).mpr ⟨r,rU,f,rf,hp⟩⟩
@@ -288,8 +286,7 @@ theoremₛ it_finish_diagram_kp_l {ω α T Q G B d N W P β U C}
       have eq' := (qtip c').mp hc'
       subst c c'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I mx cone.model
-      obtain ⟨rfl, rfl⟩ := smdl_unique_l I my cone.model
-      exact he
+      chaseₛ
     · have eq := (qtip c').mp hc'
       subst c'
       obtain ⟨rfl, rfl⟩ := smdl_unique_l I my cone.model

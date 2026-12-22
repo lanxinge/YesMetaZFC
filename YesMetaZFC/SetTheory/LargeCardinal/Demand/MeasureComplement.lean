@@ -110,24 +110,22 @@ theoremₛ rq_label_alphabet_l (CM : M.Models ZFC) {ω P θ U_t C J}
     obtain_dep ⟨c,_,uc⟩ := charts.function.2.1 U u_t
     obtain_dep ⟨n,X,G,δ,q,_,code,_,_,_⟩ := charts.row U c uc
     exact ⟨δ,(sat U δ).mpr ⟨c,X,G,q,uc,code⟩⟩)
-  obtainₛ E, range := ⟪ranₛ(D)⟫
-  obtainₛ A, ins := ⟪E ∪ {θ}⟫
-  obtainₛ Λ, un := ⟪⋃A⟫
+  letₛ Λ := ⟪⋃((ranₛ(D) as E) ∪ {θ} as A)⟫ with un
   have ord : M.IsOrdinal Λ := Structure.IsOrdinal.of_union kp un (fun δ hd => by
-    rcases (ins δ).mp hd with dE | eq
-    · obtain_dep ⟨U,ud⟩ := (range δ).mp dE
+    rcases (hA δ).mp hd with dE | eq
+    · obtain_dep ⟨U,ud⟩ := (hE δ).mp dE
       obtain_dep ⟨c,X,G,q,uc,code⟩ := (sat U δ).mp (law U δ ud)
       obtain_dep ⟨n,Y,H,γ,r,_,code',_,_,h⟩ := charts.row U c uc
       exact (code.unique_l code').2.2.1.symm ▸ h.ordinal
     · exact eq.symm ▸ oθ)
-  refine ⟨Λ,ord,fun a h => (un a).mpr ⟨θ,(ins θ).mpr (.inr rfl),h⟩,fun U a h => ?_⟩
+  refine ⟨Λ,ord,fun a h => (un a).mpr ⟨θ,(hA θ).mpr (.inr rfl),h⟩,fun U a h => ?_⟩
   obtain_dep ⟨c,X,G,δ,q,uc,code,aδ⟩ := h
   have u_t := (charts.function.bound_l uc).1
   obtain_dep ⟨γ,_,ug⟩ := df.2.2 U u_t
   obtain_dep ⟨d,Y,H,r,ud,code'⟩ := (sat U γ).mp (law U γ ug)
   have e := (fn0_function_l kp charts.function).1.2 U c d uc ud
   subst d
-  exact (un a).mpr ⟨γ,(ins γ).mpr (.inl ((range γ).mpr ⟨U,ug⟩)),(code.unique_l code').2.2.1 ▸ aδ⟩
+  exact (un a).mpr ⟨γ,(hA γ).mpr (.inl ((hE γ).mpr ⟨U,ug⟩)),(code.unique_l code').2.2.1 ▸ aδ⟩
 
 private set_predicate Rq_numbered_row_d / rq_numbered_row_m (e A i a) in M :=
   ⟪∃ t, rd_entry0_sat_l(t,i,e) ∧ rd_entry0_sat_l(t,a,A)⟫
@@ -158,8 +156,7 @@ theoremₛ rq_numbered_labels_l {ω P Q T U_t L e θ J Λ x K₀ S A z}
   have uniq {i a b} (ha : Rq_numbered_row_d e A i a) (hb : Rq_numbered_row_d e A i b) : a = b := by
     obtain_dep ⟨t,ti,ta⟩ := ha
     obtain_dep ⟨s,si,sb⟩ := hb
-    have e := ei.2 t s i ti si
-    exact (fn0_function_l kp labels.function).1.2 t a b ta (e.symm ▸ sb)
+    chaseₛ [labels]
   obtainₛ f, ff, read := ⟪i ∈ ω ↦ a ∈ Λ | Rq_numbered_fill_d(e, A, z, i, a)⟫ using I
   case total =>
     intro i iw

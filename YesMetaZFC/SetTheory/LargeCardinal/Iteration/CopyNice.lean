@@ -33,8 +33,7 @@ theoremₛ Ic_history_d.quality_l {ω T Q G E L m H S Q' G' i j p κ ρ F X A π
   obtain_dep ⟨g,hg⟩ := hist.diagram.map_l hZF
     ((hist.order k j).mpr ⟨(pred.2 k).mpr (Or.inr kk),hj⟩)
   obtain_dep ⟨κ',ρ',F',hκ,hρ,hF,_,_,good⟩ :=
-    hist.steps i j k X A π z Z α Y B σ u U β P C τ v V γ p κ ρ F g
-      succ pred here parent next hp pay hg
+    (fillₛ hist.steps via [])
   exact ⟨κ', ρ', F', hκ, hρ, hF, good⟩
 
 /-- 工作环境中的真实不可达性经秩限制和同一复制图返回原模型。 -/
@@ -46,14 +45,12 @@ theoremₛ Ic_row_d.inaccessible_l {ω c X A π z Z α R w s L φ}
   obtain_dep ⟨R₀,S,V,a,K,K',model,ma,_,source,ambient,hA,rank,limit,copy⟩ := row
   have eq := (smdl_unique_l I model mx).2
   subst R₀
-  have small := card.rank_l hZF ambient.source.transitive
-    (ambient.source.algebra_l (ZF.modelsKP hZF)).pair hA rank limit
-    (copy.1.1.output_mem_of_pairMember image)
+  haveₛ small := card.rank_l via
+    [ambient.source.transitive, (ambient.source.algebra_l (ZF.modelsKP hZF)).pair, copy.1.1.output_mem_of_pairMember image]
   have iw := (numbers.omega_image_mem_l I hZF source.omega ext mx ma source.transitive copy).1
   obtain_dep ⟨hw,hφ,truth⟩ := small
   let ψ : Formula 1 2 := sc_inaccessible_m (.bound 1) .newest
-  let η : Env (rt_model_l A ⟨⟨ω,hw⟩⟩) 2 :=
-    ⟨Fin.cases ⟨φ,hφ⟩ (fun _ => ⟨ω,hw⟩),fun _ => ⟨ω,hw⟩⟩
+  let η := { envₛ[(rt_model_l A ⟨⟨ω,hw⟩⟩) | φ, ω] with free := fun _ => ⟨ω,hw⟩ }
   have closed : ψ.FreeClosed := sc_inaccessible_m_freeClosed _ _ rfl rfl
   let ε : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,η.free⟩
   let ε₀ : Env (smdl_structure_l I (R := S) ma.1.2.1) 2 := ⟨η.bound,fun _ => η.bound 0⟩
@@ -190,8 +187,7 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
       sources := sources }
     · intro i
       refine (ef.2.1 i).symm.trans ⟨fun hi => ?_, fun ⟨j, hj, succ⟩ => hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem⟩
-      obtain_dep ⟨j, hj, hjω⟩ := hω.1.2 i hi
-      exact ⟨j, hjω, hj⟩
+      balance via [hω.1.2]
     · intro i j hj succ
       have hi := hω.transitive (ZF.modelsKP hZF) j hj i succ.predecessor_mem
       by_cases act : ∃ ρ, Rd_entry_d i ρ L
@@ -213,8 +209,7 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
         have eq := original.diagram.model_function.2 k a₀ a ha₀ ha
         subst a₀
         obtain_dep ⟨g, hg⟩ := hist.diagram.map_l hZF (original.diagram.map_bound_l hZF hf)
-        obtain_dep ⟨κ', ρ', F', hκ, hρ, hF, big, agree, good⟩ := hist.steps i j k N B σ u U β X A π z Z α P C τ v V γ p κ ρ F g
-          succ pred ai ak aj hp pay hg
+        obtain_dep ⟨κ', ρ', F', hκ, hρ, hF, big, agree, good⟩ := fillₛ hist.steps via []
         obtain_dep ⟨_, _, W, _, _, _, _, _, mu, _, full, _, _, _, _⟩ := own
         obtain_dep ⟨Rᵤ, _, _, code, up, strong, card⟩ := good
         have eq := (smdl_unique_l I code.1 mu.1).2
@@ -231,13 +226,10 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
         -- 同一工作扩展器的质量和共同有限幂恢复父模型中的实际施加。
         have reverse : Ea_agree_d ω κ' U Z := fun n D A hn hd ha => (agree n D A hn hd ha).symm
         obtain_dep ⟨Kp, parent⟩ := reverse.subset_l.alphabet_l hZF owner parentFull.source ord'
-        obtain_dep ⟨_, powers, _, _⟩ := full.read_l hZF
-        have family := (up.measures_l hZF hω (owner.read_source_l hZF) owner.code owner.theory
-          (fun _ D _ hd _ => powers D hd)).transfer_l reverse
+        have family := (up.measures_l hZF hω (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
         have coherent := (up.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
         -- 复制历史给出的这条真实坍塌边，产生相同目标与映射的原关系活动证书。
-        obtain_dep ⟨q, pq, copied⟩ := big.active_l hZF (owner.read_source_l hZF) mu owner.theory
-          parent mz up reverse family coherent
+        obtain_dep ⟨q, pq, copied⟩ := fillₛ big.active_l via [owner.read_source_l hZF, owner.theory]
         exact_pack ⟨k, u, z, v, g, q, pred, hu, hz, hv, hg,
           (moves i q).mpr (Or.inr ⟨N, B, σ, u, U, β, p, κ, ρ, F, κ', ρ', F', ai, hp, pay, hκ, hρ, hF, pq⟩),
           Or.inr copied⟩
@@ -275,22 +267,19 @@ theoremₛ Ic_history_d.nice_l {ω c T Q G E L H Q' G' o X₀ A₀ π₀ c' Z₀
     ⟪i ∈ D ↦ a ∈ C | ∃ p κ F, Rd_entry_d(i, p, E') ∧ It_payload_d(p, κ, a, F)⟫ using I with lf, level
   have levels i a : Rd_entry_d i a L' ↔ ∃ p κ F, Rd_entry_d i p E' ∧ It_payload_d p κ a F := by
     refine (level i a).trans ⟨And.right, fun h => ⟨(ds i).mpr ⟨?_, a, h⟩, h⟩⟩
-    obtain_dep ⟨p, _, _, hp, _⟩ := h
-    exact ef.input_mem_of_pairMember hp
+    chaseₛ
   refine ⟨E', L', ⟨tree, lf.1, levels, ?_, ?_⟩, moves⟩
   · intro i q κ' ρ' F' hq pq
     obtain_dep ⟨X, A, π, z, Z, α, p, κ, ρ, F, k, r, f, here, hp, pay, hκ, hρ, hF, pay'⟩ := ((moves i q).mp hq).active_l pq
     obtain_dep ⟨e₁, e₂, e₃⟩ := pay'.unique_l pq
     subst k r f
-    obtain_dep ⟨b, hb, hz, row⟩ := hist.row_l hZF here
-    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := row
+    obtain_dep ⟨b, hb, hz, _, _, _, _, _, _, _, _, _, _, _, _, _, _, map⟩ := hist.row_l hZF here
     obtain_dep ⟨κ₀, ρ₀, F₀, hκ₀, hρ₀, hF₀, good⟩ := quality here hp pay
     have eκ := map.1.1.1.2 κ κ₀ κ' hκ₀ hκ
     have eρ := map.1.1.1.2 ρ ρ₀ ρ' hρ₀ hρ
     have eF := map.1.1.1.2 F F₀ F' hF₀ hF
     subst κ₀ ρ₀ F₀
-    obtain_dep ⟨R, _, trans, mz, _, strong, card⟩ := good
-    exact ⟨z, Z, R, hz, mz, trans, strong, card⟩
+    balance via [good]
   · intro i j a b hi hj hij
     obtain_dep ⟨p', κ', F', hp', pp'⟩ := (levels i a).mp hi
     obtain_dep ⟨q', μ', G', hq', qq'⟩ := (levels j b).mp hj

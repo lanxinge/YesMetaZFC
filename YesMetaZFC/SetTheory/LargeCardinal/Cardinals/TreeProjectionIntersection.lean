@@ -127,8 +127,7 @@ private theoremₛ tp_inter_read_l {ω A Γ Λ D Y C L H F G T S f g U V W x}
       (fp : Fn0_d ω Y p) (fq : Fn0_d ω C q)
       (xsw : Td_zip_d x s w) (uvs : Td_zip_d u v s) (xup : Td_zip_d x u p) (xvq : Td_zip_d x v q) :
       Branch_d H W w ↔ Branch_d F T p ∧ Branch_d G S q := by
-    obtain_dep ⟨wp,wq⟩ := tp_fork_recode_l Z ff fg read fw fu fv (fn0_function_l K fp).1.1 (fn0_function_l K fq).1.1
-      xsw uvs xup xvq
+    obtain_dep ⟨wp,wq⟩ := fillₛ tp_fork_recode_l via [(fn0_function_l K fp).1.1, (fn0_function_l K fq).1.1]
     exact (tree_inter_branch_l iv).trans (and_congr
       (pu.branch_l I Z hw ff space ws (fn0_function_l K fw) wp)
       (pv.branch_l I Z hw fg space ws' (fn0_function_l K fw) wq))

@@ -26,8 +26,7 @@ include hZFC hω hχ hωχ hZ
 private theoremₛ rd_quad_mem_h_l {s x y z w} (pack : Rd_quad_d s x y z w)
     (hx : M.mem x Z) (hy : M.mem y Z) (hz : M.mem z Z) (hw : M.mem w Z) : M.mem s Z := by
   obtain_dep ⟨p, hp, q, hq, code⟩ := pack
-  exact ZFC.h_kpair_l hZFC hω hχ hωχ hZ code hx
-    (ZFC.h_kpair_l hZFC hω hχ hωχ hZ hq hy (ZFC.h_kpair_l hZFC hω hχ hωχ hZ hp hz hw))
+  balance [ZFC.h_kpair_l]
 
 theoremₛ it_model_mem_l {c X R} (model : Smdl_d I c X R)
     (trans : M.TransitiveSet X) (count : M.CardinalLessOrEqual I X ω) : M.mem c Z ∧ M.mem X Z ∧ M.mem R Z := by
@@ -53,9 +52,7 @@ theoremₛ It_diagram_d.h_mem_l {α T Q G} (diagram : It_diagram_d (kp_pair_l (Z
     have ij := diagram.order.bound i j ⟨p, pair, hp⟩
     exact ⟨i, ij.1, j, ij.2, pair⟩)
   have hq := ZFC.h_function_l hZFC hω hχ hωχ hZ hα (F := Q) ⟨diagram.model_function, diagram.model_domain, fun i hi => by
-    obtain_dep ⟨c, hc⟩ := (diagram.model_domain i).mp hi
-    obtain_dep ⟨_, _, _, owned, _⟩ := model hc
-    exact ⟨c, owned, hc⟩⟩
+    chaseₛ [diagram]⟩
   refine ⟨ht, hq, ZFC.h_function_l hZFC hω hχ hωχ hZ ht ⟨diagram.map_function, diagram.map_domain, ?_⟩⟩
   intro r hr
   obtain_dep ⟨f, hf⟩ := (diagram.map_domain r).mp hr
@@ -127,8 +124,7 @@ theoremₛ Wi_tree_d.mem_l {t c X R T Q G E L} (hωZ : M.mem ω Z)
     fun hi => (step i hi).elim fun _ ⟨ρ, _, hρ, _⟩ => ⟨ρ, hρ⟩,
     fun ⟨ρ, hρ⟩ => ((nice.levels i ρ).mp hρ).elim fun p ⟨_, _, hp, _⟩ => (ed i).mp ⟨p, hp⟩⟩,
     fun i hi => (step i hi).elim fun _ ⟨ρ, _, hρ, _, owned⟩ => ⟨ρ, owned, hρ⟩⟩
-  obtain_dep ⟨p, pp, pack'⟩ := pack
-  exact rd_quad_mem_h_l hZFC hω hχ hωχ hZ pack' ht hq hg (ZFC.h_kpair_l hZFC hω hχ hωχ hZ pp he hl)
+  balance [rd_quad_mem_h_l, ZFC.h_kpair_l] via [pack]
 
 theoremₛ Wi_answer_d.mem_l {a A S o s₀ α H t B s} (hωZ hA) (ho : ∀ x, ¬ M.mem x o) (next : ∀ β, M.SuccessorOf β α → M.mem β Z)
     (answer : Wi_answer_d hZF ω a A S o s₀ α H t B s) : M.mem B Z ∧ M.mem s Z := by
@@ -168,8 +164,7 @@ theoremₛ Wi_selector_d.answer_l {ω a A S o s₀ Z Ψ r u α H t B s}
     Wi_answer_d hZF ω a A S o s₀ α H t B s := by
   obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := h.selects r u edge available
   obtain ⟨rfl, rfl, rfl⟩ := request.unique_l hr
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M response hu
-  exact answer
+  chaseₛ
 
 /-! 强请求/选择层只消费实际强应答证书。其存在性仍需后续把强关系内部公式化，
 这里先提供严格可调用接口和到旧选择层的投影。 -/
@@ -195,8 +190,7 @@ theoremₛ Wi_selector_tree_d.answer_l {ω a A S o s₀ Z Ψ r u α H t B s}
     Wi_answer_tree_d hZF ω a A S o s₀ α H t B s := by
   obtain_dep ⟨β, H', t', B', s', request, response, answer⟩ := h.selects r u edge available
   obtain ⟨rfl, rfl, rfl⟩ := request.unique_l hr
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M response hu
-  exact answer
+  chaseₛ
 
 /-! 若调用方提供强请求关系及其回退选择公式，ZFC 的同一 uniformization
 直接生成强 selector。 -/
@@ -215,8 +209,7 @@ theoremₛ wi_selector_tree_exists_of_formula_l
   obtain_dep ⟨Ψ, hf, selects⟩ := ZFC.uniformize_formula_l I hZFC φ η
     (X := Z) (Y := Z) (fun r _ => by
       by_cases good : ∃ v, M.mem v Z ∧ Wi_request_tree_d hZF ω a A S o s₀ r v
-      · obtain_dep ⟨u, hu, answer⟩ := good
-        exact ⟨u, hu, (sat r u).mpr (Or.inl answer)⟩
+      · chaseₛ
       · exact ⟨u₀, hu₀, (sat r u₀).mpr (Or.inr ⟨rfl, good⟩)⟩)
   refine ⟨Ψ, fn0_of_function_l (ZF.modelsKP hZF) hf, ?_, ?_⟩
   · intro r u edge
@@ -312,8 +305,7 @@ theoremₛ Wi_drive_d.unique_l (hKP) {o Ψ F α H s v}
   have eq := kpair_unique_l M hKP.1 pq pq'
   subst q'
   have eq := kpair_unique_l M hKP.1 pr pr'
-  subst r'
-  exact (kpair_injective_l M (hp.2 r u u' edge edge' ▸ pair) pair').2
+  chaseₛ
 
 theoremₛ wi_run_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ F}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -460,8 +452,7 @@ theoremₛ Wi_public_d.unique_l {o Ψ Z F B C}
   have eq := kpair_unique_l M hZF.1 pq pp
   subst q
   have eq := kpair_unique_l M hZF.1 qr pr
-  subst r'
-  exact (kpair_injective_l M pair (hΨ.2 r u' u edge' edge ▸ pair')).1
+  chaseₛ
 
 theoremₛ wi_strategy_exists_l (hZFC : M.Models ZFC) {ω χ Z Ω a A S o s₀ Ψ}
     (hω : M.IsOmega ω) (hχ : M.IsRegularCardinal (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) χ)
@@ -563,8 +554,7 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
         obtain_dep ⟨c, hc⟩ := (state.diagram.model_domain ξ).mp succ.predecessor_mem
         obtain_dep ⟨U, Q', G', E, L, pt, nice⟩ := legal ξ i v T Q G P c t hi succ ((rh.2 ξ v).mp hv).2 pack hc move
         exact wi_answer_successor_l hZFC hist succ ⟨v, hv, pack⟩ hc pt nice rank ma
-      · obtain_dep ⟨v, av⟩ := wi_answer_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)
-        exact ⟨o, v, av⟩
+      · balance via [wi_answer_limit_l hZFC hist limit (count i hi) ma (o := o) (s₀ := s₀) (t := t)]
     obtain_dep ⟨C, v, av⟩ := available
     have next β (hb : M.SuccessorOf β i) : M.mem β Z := by
       have cn := ZF.countable_insert_l I' hZF' hω (count i hi) (fun x => (hb x).trans
@@ -592,9 +582,7 @@ theoremₛ wi_run_wins_l {ω χ Z Ω a A S o s₀ Ψ F R θ α₀ T₀ Q₀ G₀
         obtain_dep ⟨J, rj, drive⟩ := run.2 i (sub i read.1) s read.2
         exact answer (sub i read.1) rj (ih i read.1 J rj) drive
       refine ⟨fn0_of_function_l (ZF.modelsKP hZF') (rh.isSetFunctionFromTo run.1.2 sub), ?_, ?_⟩
-      · intro i s hs
-        obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, β, T, Q, G, P, hβ, pack, state, _⟩ := get i s hs
-        exact ⟨β, T, Q, G, P, hβ, pack, state⟩
+      · balance via [get]
       · intro i j T Q G P U Q' G' P' hij ⟨s, hs, ps⟩ ⟨t, ht, pt⟩
         obtain_dep ⟨J, _, _, _, _, rj, _, _, _, _, _, V, Q'', G'', P'', _, pack, _, past, _⟩ := get j t ht
         obtain_dep ⟨eqT, eqQ, eqG, eqP⟩ := pack.unique_l pt
@@ -773,8 +761,7 @@ theoremₛ it_nice_weakly_iterable_l {ω c X R K θ a A S π}
     have fn := fn0_of_function_l (ZF.modelsKP hZF)
       (rf.isSetFunctionFromTo (fn0_function_l (ZF.modelsKP hZF) moves) (hb.transitive α hα))
     obtain_dep ⟨B, _, chosen⟩ := strategy.2.1.2.1 F' ((strategy.1 F').mpr ⟨α, ξ, sub α hα, succ, fn⟩)
-    exact ⟨B, chosen, strategy.play_l hZF (fn0_function_l (ZF.modelsKP hZF) select.function).1
-      ho moves run replies hα succ rf chosen⟩
+    exact ⟨B, chosen, (fillₛ strategy.play_l via [(fn0_function_l (ZF.modelsKP hZF) select.function).1])⟩
 
 end
 

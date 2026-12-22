@@ -37,8 +37,7 @@ theoremₛ mh_iteration_l {ω κ U S P} (hω : M.IsOmega ω) (hκ : M.IsOrdinal 
     ∃ V Q, M.IsFunctionSpace I V P U ∧ Fn0_d ω V Q ∧
       ∀ n F, Rd_entry_d n F Q → Mh_table_d I n P U F := by
   have hKP := ZF.modelsKP hZF
-  obtainₛ V, hV := ⟪P ⟶ U⟫ using I
-  obtainₛ D, hD := ⟪ω × V⟫ using I
+  letₛ D := ⟪ω × (P ⟶ U as V)⟫ using I
   obtain_dep ⟨z, hz, _⟩ := hω.1.1
   -- 全部旧表上的规范后继均有唯一实际图，故可一次收集为状态函数。
   let I₀ := I

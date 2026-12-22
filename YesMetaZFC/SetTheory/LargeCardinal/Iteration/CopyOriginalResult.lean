@@ -55,15 +55,13 @@ theoremₛ Ic_history_d.original_prefix_l
     · exact Or.inr ⟨r,ρ,t,φ,V,W,D,f,a,b,R,T,hir,hrj,
         (old_level r ρ (prior (index aj) hrj)).mpr hρ,
         fun ν hν => first ν ((old_level i ν hin).mp hν),codes i a (index ai) hi,codes j b (index aj) hj,mx,my,same⟩
-  · intro i j X A π z Z α Y B σ u U β f g ai aj hf hg x x' y y' hxx hxy hyy
-    exact hist.squares i j X A π z Z α Y B σ u U β f g ai aj (maps i j f (index aj) hf) hg x x' y y' hxx hxy hyy
+  · balance [hist.squares, maps, index]
   · intro i j r X B σ u U β Y A π z Z α P C τ v V γ p κ ρ F f succ pred ai ar aj hp pay hf
     have hj := index aj
     have hr := mo.transitive j hj r pred.1
     have pred₀ : It_pred_d T r j := ⟨pred.1,fun i =>
       (old_order i j hj).symm.trans ((pred.2 i).trans (or_congr Iff.rfl (old_order i r hr)))⟩
-    exact hist.steps i j r X B σ u U β Y A π z Z α P C τ v V γ p κ ρ F f
-      succ pred₀ ai ar aj (moves i p (prior hj succ.predecessor_mem) hp) pay hf
+    exact fillₛ hist.steps via [moves i p (prior hj succ.predecessor_mem) hp]
   · intro i j p succ hj hp empty
     exact hist.pads i j p succ hj (moves i p (prior hj succ.predecessor_mem) hp) empty
   · intro i j r X A π z Z α Y B σ u U β ρ ψ a b ai aj succ hr hρ hψ ha hb hij

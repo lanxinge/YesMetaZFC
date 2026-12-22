@@ -41,16 +41,14 @@ theoremₛ It_ordinal_trace_d.cut_l {ω B Q G f q O V} (hw : M.IsOmega ω)
   obtain_dep ⟨A,sub,⟨a,ha⟩,descending⟩ := trace.bad_range_l Z hw lim
   have no : ¬ It_wp_d O V a := fun p => by
     obtain_dep ⟨b,hb,least⟩ := it_cut_min_l Z lim.linear sub ha p
-    obtain_dep ⟨c,hc,bc⟩ := descending b hb
-    exact least c hc bc
+    balance [least] via [descending]
   refine_pack ⟨W,D,ws,read,
     ⟨a,(read a).mpr ⟨sub a ha,no⟩⟩,?_,?_⟩
   · intro a b aD bO ab
     obtain_dep ⟨aO,notA⟩ := (read a).mp aD
     apply (read b).mpr
     refine ⟨bO,fun wb => notA fun S ne subS => wb S ne (fun x hx => ?_)⟩
-    obtain_dep ⟨xO,xa⟩ := subS x hx
-    exact ⟨xO,lim.linear.2.1.2 x xO a aO b bO xa ab⟩
+    chaseₛ [lim.linear.2.1]
   · intro a aD
     obtain_dep ⟨_,notA⟩ := (read a).mp aD
     apply Classical.byContradiction
@@ -177,10 +175,7 @@ theoremₛ It_ordinal_cut_d.progress_l {ω T Q G B q O V W D}
       exact ((Formula.satisfies_falsum_iff ..).mp ((Formula.satisfies_forallMem_iff ..).mp empty' u ut)).elim
     · have pX := tr x (map.1.1.input_mem_of_pairMember xt) p su.predecessor_mem
       obtain_dep ⟨p',_,pp'⟩ := map.1.1.2.2 p pX
-      have tr := smap_delta_l I Z hw tr tr' mc me map (n := 2) (KP.succ0_m .newest (.bound 1))
-        (KP.succ0_m_freeClosed _ _ rfl rfl) (KP.succ0_delta_l ..)
-        ⟨Fin.cases x (fun _ => p),fun _ => p⟩ ⟨Fin.cases t (fun _ => p'),fun _ => p'⟩ (Fin.cases xt (fun _ => pp'))
-      have su' : M.SuccessorOf t p' := (KP.succ0_sat_l Z.1 ..).mp (tr.mp ((KP.succ0_sat_l Z.1 ..).mpr su))
+      have su' : M.SuccessorOf t p' := by transferₛ from su via map
       obtain_dep ⟨v,pv⟩ := lim.value i p hi op ⟨c,X,R,hc,mc.1.1,pX⟩
       have pv' := lim.move i j g p p' v hj hg pp' pv
       have vD : M.mem v D := by

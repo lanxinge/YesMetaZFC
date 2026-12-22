@@ -58,8 +58,7 @@ theoremₛ mc_choice_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B P}
   let φ : BinarySchema 7 := {
     code := closedₛ mc_next_m (𝒞 := kpair_convention_l) (.bound 8) (.bound 7) (.bound 6) (.bound 5)
       (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest }
-  let η : Env M 7 := ⟨Fin.cases B (Fin.cases V (Fin.cases R (Fin.cases H
-    (Fin.cases c (Fin.cases κ (fun _ => ω)))))), fun _ => H⟩
+  let η := envₛ[B, V, R, H, c, κ, ω]
   have sat X Y : φ.denote η X Y ↔ Mc_next_d I ω κ c H R V B X Y := readₛ mc_next_sat_l I hZF.1 ..
   have into X (good : Mc_hull_d I ω κ c H R V B X) : M.mem X P := by
     obtain_dep ⟨_, d, S, μ, sub, _, _, _, _⟩ := good

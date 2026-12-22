@@ -91,8 +91,7 @@ theoremₛ Td_state_d.advance_l {g} {v} {a}
     (input : M.mem x (g 3) ∧ Rd_entry_d x (g 8) (g 4)) :
     ∃ w b, Td_state_d hZF g w b ∧ Td_run_step_d hZF g x v w a b := by
   classical
-  have map := h.tree.diagram.elementary (g 2) (v 5) (v 3) (g 1) (g 3) (g 4)
-    (v 2) (v 0) (v 1) h.origin h.root_node h.node root.model h.model
+  haveₛ map := h.tree.diagram.elementary .. h.origin h.root_node h.node root.model h.model
   have native := ZFC.models_zf_l ((root.map_l hZF h.tree.omega h.model map).native_l I hZF h.tree.omega)
   have hN := ZF.modelsKP native
   let N := smdl_structure_l I (R := v 1) h.model.2.1

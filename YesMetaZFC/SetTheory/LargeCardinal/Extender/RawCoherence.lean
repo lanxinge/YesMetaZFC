@@ -245,9 +245,8 @@ theoremₛ Ep_source_d.rank_l {ω κ K Z S α V c R μ}
   have theory := source.rank_theory_l hZF hV rank hα hm
   have seq := source.rank_sequences_l hZF hV rank hα hω hm
   obtain_dep ⟨L, hs⟩ := seq.space_l I hμ
-  have core := Er_source_d.of_mem_l I hZF.1 source.omega ht hm hω
-    (sc_ordinal_small_l hZF source.omega ht hm theory hμ ho) hs theory
-    (source.rank_collection_l hZF hV rank hα regular hm) seq (source.rank_collapse_l hZF hV rank hα regular hm)
+  haveₛ core := Er_source_d.of_mem_l via [hZF.1, source.omega, sc_ordinal_small_l hZF source.omega ht hm theory hμ ho,
+    source.rank_collection_l hZF hV rank hα regular hm, source.rank_collapse_l hZF hV rank hα regular hm]
   exact_pack ⟨L, core, source.omega, hw, ht, hω, hμ, c, hm⟩
 
 /-- 反塌缩的全初等图回拉全部源性质，不另给新模型的闭包证书。 -/
@@ -393,10 +392,7 @@ theoremₛ fs_read0_relative_l (hKP : M.Models KP) {Ω Γ} (hΩ : M.IsOmega Ω) 
   have ext := rt_model_ext_l hKP.1 trans nc
   have pair (p a b : (rt_model_l Γ nc).Domain) :
       Pair_d (rt_model_l Γ nc) p a b ↔ Pair_d M p.val a.val b.val := by
-    let ρ : Env (rt_model_l Γ nc) 3 := ⟨Fin.cases p (Fin.cases a (fun _ => b)), fun _ => w⟩
-    have read := (pair0_sat_l ext ρ .newest (.bound 1) (.bound 2)).symm.trans
-      ((rt_model_delta_l trans nc (pair0_delta_l ..) ρ).trans (pair0_sat_l hKP.1 ..))
-    exact read
+    transferₛ via trans
   rw [fs_read0_sat_l ext]
   constructor
   · rintro ⟨localω, limit, pairs, unions, spaces⟩
@@ -648,8 +644,7 @@ include hZF hX ground
 theoremₛ fs_sequences_relative_l (ω : (N).Domain) (hω : M.IsOmega ω.val)
     {c R} (model : Smem_d I c X R) : Sc_sequences_d I ω.val X R := by
   have hw := rt_omega_l hX nx hZF.1 ω hω
-  let ρ : Env N 1 := ⟨fun _ => ω, fun _ => ω⟩
-  exact ⟨fun _ => ω.property, (smem_formula_l I model nx sc_seq0_m ρ).mp
+  exact ⟨fun _ => ω.property, (smem_formula_l I model nx sc_seq0_m envₛ[ω]).mp
     (sc_sequences_models_l ground hw)⟩
 
 omit hZF hX in
@@ -769,8 +764,7 @@ theoremₛ ep_set_source_pull_l {ω κ K V R μ K' W S c d π a b B Q J}
   have ht : M.TransitiveSet A := tr.mpr child.transitive
   obtain_dep ⟨p, restriction, hp⟩ := ep_set_restriction_l hZF source target mv mw hj ma.1 mb.1 hAB
     (ep_set_membership_l hZF source target mv mw hj ma mb hAB)
-  obtain_dep ⟨H, hs⟩ := child.pull_l hZF ht hωA ma mb hp hωA (source.omega.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)
-  balance via []
+  balance via [child.pull_l hZF ht hωA ma mb hp hωA (source.omega.isOrdinal (ZF.modelsKP hZF)) (fun _ h => h)]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

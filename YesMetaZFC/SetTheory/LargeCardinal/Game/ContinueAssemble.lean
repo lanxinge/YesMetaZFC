@@ -112,15 +112,10 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
       newLanguage.2.2.2.2.2.1, ?_, ?_, hχ⟩
     · simp only [ts_program_m, Formula.satisfies_bind]
       apply (Formula.closed_env_l ts_program0_m ts_program0_closed_l (ρ := _) (η := _) ?_).mp program
-      funext i
-      exact Fin.cases rfl (Fin.cases mi.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
+      rowₛ
     · simp only [ee_language_m, Formula.satisfies_bind]
       apply (Formula.closed_env_l ee_language0_m ee_language0_closed_l (ρ := θ) (η := _) ?_).mp language
-      funext i
-      exact Fin.cases same (Fin.cases θτ (Fin.cases θm (Fin.cases θB (Fin.cases θV
-        (Fin.cases θP (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
+      rowₛ
     · simp only [ee_elastic_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at elastic ⊢
       change (M.mem (θ.bound 6).val w.val ∧ M.mem (θ.bound 7).val w.val) ∧
         M.mem (θ.bound 8).val w.val ∧ M.mem (θ.bound 9).val w.val
@@ -128,17 +123,8 @@ theoremₛ tg_continue_assemble_l {ω C k₀ l₀}
       exact elastic
     · simp only [tx_exceeds_m, Formula.satisfies_bind] at exceeds ⊢
       apply (Formula.closed_env_l tx_exceeds0_m tx_exceeds0_closed_l (ρ := _) (η := _) ?_).mp exceeds
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
-  · intro i
-    exact Fin.cases same.symm (Fin.cases θτ.symm (Fin.cases θm.symm (Fin.cases θB.symm
-      (Fin.cases θV.symm (Fin.cases θP.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun j => Fin.elim0 j)))))))))) i
-  · intro i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))))) i
+      rowₛ
+  · rowₛ
+  · rowₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -34,8 +34,7 @@ theoremₛ nm_stage_iterate_l (hZFC : M.Models ZFC)
       Rd_entry_d κ₀ κ' k ∧ M.mem a κ' ∧ Nm_normal_step_d Z ω Y K Y' d' k κ₀ U₁.val a ∧
       ∀ x t y, M.mem x X → Nm_term_d Z ω α G t → Nm_ground_term_d S x t →
         (Rd_entry_d x y J ↔ Nm_stage_value_d q j t y) := by
-  obtain_dep ⟨k,t,κ₀,r,a,seed,generate⟩ := nm_stage_successor_generate_l Z hZFC hw hκ wκ oa succ
-    reg rank κX measure space funs src diag old new
+  obtain_dep ⟨k,t,κ₀,r,a,seed,generate⟩ := fillₛ nm_stage_successor_generate_l via []
   obtain_dep ⟨J,m,κ₁,U₁,κ',Jm,theory,ek,kk,uu,native,base,trace,kκ,ak,ground⟩ :=
     nm_stage_seed_filter_l Z hZFC hw hκ wκ oa succ reg rank κX uX measure space funs src diag old new seed
   have ⟨_,_,_,_,_,_,_,_,_,_,_,_,ty,_,_,_⟩ := old
@@ -52,8 +51,6 @@ theoremₛ nm_stage_iterate_l (hZFC : M.Models ZFC)
   obtain_dep ⟨f,A,hf,hA,ff,fs⟩ := sc_constant_l Z hw ty m theory hκ₀ hx
   have cf : Rs_const_d κ₀ x f := fun v hv => (fs v x).mpr ⟨hv,rfl⟩
   have hF := (fam f).mpr ⟨hf,ff.mono_target_l (ty A hA)⟩
-  obtain_dep ⟨B,hB,fb⟩ := model.map.projection.2.2 f hF
-  obtain_dep ⟨v,_,Bv⟩ := iso.function.2.1 B hB
-  exact_pack ⟨hx,f,B,hF,cf,fb,seed.elementary.1.1.1.2 x v y (commute x f B v cf fb Bv) xy ▸ Bv⟩
+  chaseₛ [model.map.projection.2, iso.function.2, seed.elementary.1.1.1]
 
 end YesMetaZFC.SetTheory.LargeCardinal

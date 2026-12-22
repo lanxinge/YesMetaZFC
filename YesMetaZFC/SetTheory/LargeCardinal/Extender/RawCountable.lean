@@ -65,8 +65,7 @@ theoremₛ Er_count_repr_d.unique_l {N T Y S k r v E E' A H}
   subst V'
   have eq := ext.eq_of_same_members G' G (fun g => (family' g).trans (family g).symm)
   subst G'
-  have eq := model'.map.projection.1.1.eq_of_pairMember_iff ext model.map.projection.1.1
-    (fun g B => (model'.map.classes g B).trans (model.map.classes g B).symm)
+  have eq : p' = p := by chaseₛ [model'.map, model.map]
   subst p'
   have eq := graph'.unique_l I ext ft ((family g').mp hg').1 ((family g).mp hg).1 graph
   subst g'

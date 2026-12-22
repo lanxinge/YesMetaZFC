@@ -74,8 +74,7 @@ private theoremₛ ep_return_node_pair_l {π η u a C y} (hu : KPair_d M u a C) 
     Ep_return_node_d π η u y ↔ ∃ b f, M.mem f C ∧ Rd_entry_d a b η ∧ Ee_value_d π b f y := by
   refine ⟨?_,fun ⟨b,f,hf,ab,v⟩ => ⟨a,b,C,f,hu,hf,ab,v⟩⟩
   rintro ⟨a',b,C',f,p,hf,ab,v⟩
-  obtain_dep ⟨rfl,rfl⟩ := kpair_injective_l M hu p
-  exact ⟨b,f,hf,ab,v⟩
+  chaseₛ
 
 
 variable (hE : Extensional M) (I' : kpair_convention_l.Interpretation M) in
@@ -214,8 +213,7 @@ theoremₛ It_ultra_d.high_return_l
     obtain_dep ⟨_,B,_,_,g,_,hB,eg,gs⟩ := atNode u hu
     obtain_dep ⟨y,_,by'⟩ := eg.1.1.2.2 B hB
     refine ⟨y, eg.1.1.output_mem_of_pairMember ((gs y).mpr ((gs y).mp by')), ((gs y).mp by'), ?_⟩
-    intro y' hy
-    exact eg.1.1.1.2 B y y' ((gs y).mpr ((gs y).mp by')) ((gs y').mpr hy)
+    chaseₛ
   have any {u a B x g} (up : KPair_d M u a B) (ux : Rd_entry_d u x f)
       (h : M.mem g B) : ∃ a', Rd_entry_d a a' η ∧ Ee_value_d σ a' g x := by
     obtain_dep ⟨o,D,R,ao,_,mm,hB⟩ := ep_at_model_l Z models
@@ -247,8 +245,7 @@ theoremₛ It_ultra_d.high_return_l
     have jfix := ep_fixed_fn_on_l hZFC hw xt nt mx mn hj source.omega_mem hm hn hr nX rX
     have wN := hj.1.1.output_mem_of_pairMember (hj.omega_l I Z hw xt nt mx mn source.omega_mem)
     have nat := ret.natural_l Z hw nt vt mn mv wN
-    have rη := ep_fixed_fn_on_l hZFC hw nt vt mn mv ret wN hm hn hr
-      (ret.1.1.input_mem_of_pairMember (nat n hn)) (hj.1.1.output_mem_of_pairMember jfix)
+    haveₛ rη := ep_fixed_fn_on_l via [ret.1.1.input_mem_of_pairMember (nat n hn), hj.1.1.output_mem_of_pairMember jfix]
     have rσ := ((cut.2 r r).mp ((comp.2 r r).mpr ⟨r,jfix,rη⟩)).2
     have move := (ret.composition_l Z hw nt vt mn mv (nat m hm) (nat n hn) kk rη bb aa).mp
       (cp.retarget_l (hb.mono_target_l lk))
@@ -264,11 +261,8 @@ theoremₛ It_ultra_d.high_return_l
     obtain_dep ⟨l,el,ls⟩ := smap_comp_l I Z es ek
     refine ⟨l,el,fun u y => (ls u y).trans (and_congr_right fun hu => ?_)⟩
     constructor
-    · rintro ⟨E,ue,ey⟩
-      exact (spec u y).mpr ⟨((stage.2.1 u).mp hu).1,((ks u E y ((ss u E).mp ue).2).mp ey).2⟩
-    · intro uy
-      obtain_dep ⟨E,hE,ue⟩ := es.1.1.2.2 u hu
-      exact ⟨E,ue,(ks u E y ((ss u E).mp ue).2).mpr ⟨hE,((spec u y).mp uy).2⟩⟩
+    · chaseₛ [spec, stage.2, ss]
+    · chaseₛ
   obtain_dep ⟨g,eg,law,_⟩ := di_factor_elementary_l Z hw system.diagram limit elem mdl my.1
     (fn0_of_function_l kp hf) comm cone
   have wf := wf_of_map_l Z ((it_wf_mem_l kp my).read_l I my.1) (fn0_of_function_l kp eg.1.1)

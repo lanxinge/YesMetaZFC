@@ -338,8 +338,7 @@ noncomputable def tg_generic_target_m {d} (p : Tg_params_d (Term d)) (ℓ s t k 
 
 theoremₛ tg_generic_target_sat_l {d} (ρ : Env M d) (p : Tg_params_d (Term d)) (ℓ s t k N β g a₀ b₀ κ C a u : Term d) :
     Formula.satisfies ρ (tg_generic_target_m p ℓ s t k N β g a₀ b₀ κ C a u) ↔ Tg_generic_target_d hZF (p.map_l (fun t => t.eval ρ)) (ℓ.eval ρ) (s.eval ρ) (t.eval ρ) (k.eval ρ) (N.eval ρ) (β.eval ρ) (g.eval ρ) (a₀.eval ρ) (b₀.eval ρ) (κ.eval ρ) (C.eval ρ) (a.eval ρ) (u.eval ρ) := by
-  simpa only [tg_generic_target_m, Tg_generic_target_d, Tg_params_d.values_map_l] using
-    (tg_generic_target_fields_sat_l hZF ρ p.values_l ℓ s t k N β g a₀ b₀ κ C a u)
+  balance [tg_generic_target_fields_sat_l]
 
 noncomputable def tg_generic_target0_m : Formula 1 25 :=
   tg_generic_target_fields_m (fun i => .bound (i.castAdd 13)) (.bound 12) (.bound 13) (.bound 14) (.bound 15) (.bound 16) (.bound 17) (.bound 18) (.bound 19) (.bound 20) (.bound 21) (.bound 22) (.bound 23) (.bound 24)
@@ -364,8 +363,7 @@ noncomputable def tg_dense_hit_m {d} (p : Tg_params_d (Term d)) (ℓ s t k N β 
 
 theoremₛ tg_dense_hit_sat_l .. (ρ p) (ℓ s t k N β g a₀ b₀ E q : Term d) :
     Formula.satisfies ρ (tg_dense_hit_m p ℓ s t k N β g a₀ b₀ E q) ↔ Tg_dense_hit_d hZF (p.map_l (fun t => t.eval ρ)) (ℓ.eval ρ) (s.eval ρ) (t.eval ρ) (k.eval ρ) (N.eval ρ) (β.eval ρ) (g.eval ρ) (a₀.eval ρ) (b₀.eval ρ) (E.eval ρ) (q.eval ρ) := by
-  simpa only [tg_dense_hit_m, Tg_dense_hit_d, Tg_params_d.values_map_l] using
-    (tg_dense_hit_fields_sat_l hZF ρ p.values_l ℓ s t k N β g a₀ b₀ E q)
+  balance [tg_dense_hit_fields_sat_l]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -410,11 +408,7 @@ noncomputable def Tg_level_table_d (p : Tg_params_d M.Domain) (X Z R : M.Domain)
 
 theoremₛ tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R, Tg_level_table_d hZF p X Z R := by
   obtainₛ P, power := ⟪𝒫(Z)⟫
-  obtainₛ D₁, prod₁ := ⟪X × P⟫ using I
-  obtainₛ D₂, prod₂ := ⟪p.ω × D₁⟫ using I
-  obtainₛ D₃, prod₃ := ⟪X × D₂⟫ using I
-  obtainₛ ν, succ := ⟪succₛ(p.ν)⟫
-  obtainₛ C, union := ⟪D₃ ∪ ν⟫
+  letₛ C := ⟪(X × (p.ω × (X × P as D₁) as D₂) as D₃) ∪ (succₛ(p.ν) as ν)⟫ using I with union
   let ρ : Env M 7 := ⟨fun i => [p.ω, p.e, p.δ, p.S, p.ν, X, Z].get i, fun _ => p.ω⟩
   let φ : BinarySchema 7 := { code := closedₛ set[9] ⟪∃ a k t g,
     ⌜rd_quad_m⌝ₚ(⌜(.bound 1 : Term 9)⌝ₛ, a, k, t, g) ∧
@@ -431,9 +425,9 @@ theoremₛ tg_level_table_l (p : Tg_params_d M.Domain) (X Z : M.Domain) : ∃ R,
   refine ⟨R, rel.1, fun q α => (read q α).trans ⟨fun h => h.2.2, fun h => ?_⟩⟩
   obtain_dep ⟨a, k, t, g, code, key⟩ := h
   obtain_dep ⟨v, vg, w, kw, aw⟩ := code
-  have hq := (prod₃ q).mpr ⟨a, key.1, w, (prod₂ w).mpr ⟨k, key.2.1, v,
-    (prod₁ v).mpr ⟨t, key.2.2.1, g, (power g).mpr key.2.2.2.1, vg⟩, kw⟩, aw⟩
-  have hα := key.2.2.2.2.1.elim (fun h => (succ α).mpr (Or.inl h)) (fun eq => eq.symm ▸ succ.predecessor_mem)
+  have hq := (hD₃ q).mpr ⟨a, key.1, w, (hD₂ w).mpr ⟨k, key.2.1, v,
+    (hD₁ v).mpr ⟨t, key.2.2.1, g, (power g).mpr key.2.2.2.1, vg⟩, kw⟩, aw⟩
+  have hα := key.2.2.2.2.1.elim (fun h => (hν α).mpr (Or.inl h)) (fun eq => eq.symm ▸ hν.predecessor_mem)
   exact ⟨(union q).mpr (Or.inl hq), (union α).mpr (Or.inr hα),
     ⟨a, k, t, g, ⟨v, vg, w, kw, aw⟩, key⟩⟩
 

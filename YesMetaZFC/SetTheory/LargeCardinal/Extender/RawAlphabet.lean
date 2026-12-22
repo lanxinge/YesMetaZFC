@@ -234,17 +234,13 @@ theoremₛ Er_rank_cut_at_d.alphabet_l
   have fn := fn0_of_function_l (ZF.modelsKP hZF)
     (rest.isSetFunctionFromTo embed.1.1 (fun x hx => ((domain x).mp hx).1))
   have bound x y (hxy : Rd_entry_d x y t) : M.mem y E := by
-    obtain_dep ⟨hx,hxy⟩ := (rest.2 x y).mp hxy
-    exact (range y).mpr ⟨embed.1.1.output_mem_of_pairMember hxy,
-      (full y).mpr ⟨x,((domain x).mp hx).2,hxy⟩⟩
+    chaseₛ
   have ft := fn0_function_l (ZF.modelsKP hZF) (fn.retarget_l bound)
   have bij : M.IsSetBijectionFromTo I t D E := by
     refine ⟨⟨ft,fun x y z hx hy => embed.1.2 x y z
       ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_⟩
     intro y hy
-    obtain_dep ⟨x,hx,hxy⟩ := (full y).mp ((range y).mp hy).2
-    have hxD := (domain x).mpr ⟨embed.1.1.input_mem_of_pairMember hxy,hx⟩
-    exact ⟨x,hxD,(rest.2 x y).mpr ⟨hxD,hxy⟩⟩
+    chaseₛ
   refine_pack ⟨D,E,t,domain,range,bij,rest,?_⟩
   intro n f ff
   obtainₛ f', fg, graph := ⟪t ∘ f⟫ via (fn0_function_l (ZF.modelsKP hZF) ff), ft
@@ -269,8 +265,7 @@ theoremₛ Er_rank_cut_at_d.alphabet_codes_l
     data.alphabet_l hZF α B a rank member below image next
   obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,target,_,_,_,embed,_,_,_,_,_,_,_,tail⟩ := data
   obtain_dep ⟨U,_,_,_,_,l,H,D₀,u,_,_,_,P,_,_,κ₀,bκ,κ',_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,tail⟩ := tail
-  obtain_dep ⟨w₀,w₁,z₀,z₁,_,_,_,source,numbers,_⟩ := tail
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, w₀, w₁, z₀, z₁, _, _, _, source, numbers, _⟩ := tail
   refine_pack ⟨D,E,t,w₀,w₁,z₀,z₁,domain,range,bij,rest,source,numbers,?_⟩
   intro n f F fn code
   obtain_dep ⟨f',fn',assign⟩ := lift n f fn

@@ -162,14 +162,8 @@ theoremₛ Ab_run_d.returned_limit_l {Ω T₀ α V₀ d₀ S₀ P c₀ R₀ π :
       (points a ha) ((cut.2 s b).mp sb).2 image).mp as
   have initial : It_comp_d (v 3) χ j := by
     refine ⟨original.1.1,fun a b => ⟨?_,?_⟩⟩
-    · intro ab
-      have ha := original.input_mem_of_pairMember ab
-      obtain_dep ⟨s,hs,as⟩ := frame.returns.1.1.2.2 a ha
-      obtain_dep ⟨b',_,sb⟩ := uncollapse.1.1.2.2 s hs
-      obtain_dep rfl := original.1.2 a b' b (map_entry ha as sb) ab
-      exact ⟨s,as,sb⟩
-    · rintro ⟨s,as,sb⟩
-      exact map_entry (frame.returns.1.1.input_mem_of_pairMember as) as sb
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨j',_,commute⟩ := it_comp_elementary_l hZF root returned
   obtain_dep rfl := (square.assoc_l compose commute).unique_l hZF.1 initial
   -- 极限先单射进内部返回目标，再单射进可数测试壳。
@@ -262,8 +256,7 @@ theoremₛ Ab_counter_run_d.limit_l {c X R dY Y S π G K} (source : Smem_d I c X
   have empty' : ∀ t, ¬ N'.mem t (e o) := by
     transferₛ from empty via elem reading Formula.satisfies_isEmpty_iff
   have first' := (em_entry_l hN.1 hN'.1 e elem o κ A).mp first
-  obtain_dep ⟨t,kt,tk⟩ := (commute.2 κ.val K).mp image
-  have image' : Rd_entry_d (e κ).val K η := (root'.1.1.1.2 _ _ _ kt (values κ)) ▸ tk
+  have image' : Rd_entry_d (e κ).val K η := by chaseₛ
   have nat := root'.natural_l hZF hw xt lim.transitive source lim.model ω.property
   have real := (smem_fn0_l I hZF.1 source xt ω ω a).mp binary.1
   have fixed := root'.fixed_function_l hZF hw xt lim.transitive source lim.model

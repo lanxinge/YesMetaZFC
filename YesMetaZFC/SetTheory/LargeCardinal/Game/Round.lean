@@ -17,7 +17,7 @@ local_alias "hZF" => ZFC.models_zf_l hZFC
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ tg_image_read_l {ω μ K Z R η C}
-    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K Z R) (power : Sc_power_d Z) (context : Tg_context_d I ω Z R η C)
+    (owner : Ep_source_d (kp_pair_l (ZF.modelsKP hZF)) ω μ K Z R) (context : Tg_context_d I ω Z R η C)
     (nc : Nonempty {x // M.mem x C}) {k} (ρ : Env (rt_model_l C nc) k)
     (o κ δ l n U D u τ Q w b z r q h : Term k) (σ : Fin 7 → Term k) (hw : (o.eval ρ).val = ω)
     (hδ : M.IsLimitOrdinal (δ.eval ρ).val) (regular : Sc_regular_d Z (δ.eval ρ).val)
@@ -42,7 +42,7 @@ theoremₛ tg_image_read_l {ω μ K Z R η C}
   obtain_dep ⟨hXZ, full, K₀, source, hLδ, hκL, hτL, loc, card, strong, mx, my, actual, crit, bound, limit, hU, hD, hu⟩ :=
     ti_image_read_l hZFC nc ε (a o) (a κ) (a δ) (a τ) (a U) (a D) (a u)
       (t 13) (t 12) (t 11) (t 10) (t 9) (t 8) (t 7) (t 6) (t 5) (t 4) (t 3) (t 2) (t 1) (t 0)
-      owner power context.member (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code) fs
+      owner context.member (context.rank_l (ZF.modelsKP hZF) owner.transitive owner.code) fs
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hδ)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using regular) core
@@ -107,10 +107,9 @@ theoremₛ Tg_context_d.tree_image_l {c₀ α ξ T J G E H k c d R Y S K K' ζ V
       (∀ μ, M.mem μ L → Ea_agree_d ω μ X N) ∧
       ∃ V₀, M.mem V₀ Y ∧ Vr_d Y (v κ) V₀ ∧ M.mem V₀ N ∧ Vr_d N (v κ) V₀ ∧
         ∀ x, M.mem x V₀ → Rd_entry_d x x j := by
-  obtain_dep ⟨_, pₛ, _, _⟩ := owner.read_l hZF
   obtain_dep ⟨A, K₁, R₁, L, F, a, a', B, S₁, f, κ', U', D', u', hA, cut, small,
     _, hκL, hτL, queryRank, loc, inacc, strength, ma, mb, smallUltra, crit, _, limit, iU, iD, iu, reply⟩ :=
-    tg_image_read_l hZFC owner.source pₛ context nc ρ o κ δ l n U D u τ Q w b z r q h σ hw hδ regular valid
+    tg_image_read_l hZFC owner.source context nc ρ o κ δ l n U D u τ Q w b z r q h σ hw hδ regular valid
   have hL := inacc.limit_l (ZF.modelsKP hZF) small.transitive (small.algebra_l (ZF.modelsKP hZF)).pair
   obtain_dep ⟨β, T', J', G', E', H', d', j, N, R', K₀, W, κ₀,
     next, extension, target, edge, mn, ready, ultra, critical, bound, payload, heights, hW, common, level, agreement, same₀, fixed⟩ :=
@@ -259,10 +258,9 @@ theoremₛ Tg_context_d.round_scope_l {μ K R}
   obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, image⟩ := data
   let s : Fin 7 → Term 54 := Fin.cases (.bound 47) (Fin.cases (.bound 48) (Fin.cases (.bound 49)
     (Fin.cases (.bound 50) (Fin.cases (.bound 51) (Fin.cases (.bound 52) (fun _ => .bound 53))))))
-  obtain_dep ⟨_, pₛ, _, _⟩ := owner.read_l hZF
   obtain_dep ⟨A, _, _, L, _, _, _, _, _, _, _, _, _, _, hA, cut, _, hLδ, hκL, _,
       ⟨W, hW, hWC, rank, _⟩, _, inacc, _⟩ :=
-    tg_image_read_l hZFC owner.source pₛ context nc ρ
+    tg_image_read_l hZFC owner.source context nc ρ
       (.bound 16) (.bound 21) (.bound 18) (.bound 23) (.bound 24) (.bound 31) (.bound 32) (.bound 34)
       (.bound 15) (.bound 12) (.bound 11) (.bound 36) (.bound 38) (.bound 2) (.bound 1) (.bound 0)
       s hw hδ regδ image

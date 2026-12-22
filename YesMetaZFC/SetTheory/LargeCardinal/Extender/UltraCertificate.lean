@@ -85,8 +85,7 @@ theoremₛ ep_repr_bounded_l {ω κ K L X R F J O Z A p T S q C W n a D f B H E}
   have en := hra.1.domain_eq_l hZF.1 ha
   have el := hs'.domain_eq_l hZF.1 hs
   subst n' l'
-  obtain_dep ⟨f', _, hff, pull, fv⟩ := ep_repr_reindex_l hZF source family system limit hn hl hr hsJ hs hra hD hV
-    (value.source_l hZF family system limit).1 hf value
+  obtain_dep ⟨f', _, hff, pull, fv⟩ := fillₛ ep_repr_reindex_l via [(value.source_l hZF family system limit).1]
   have fc : Rs_const_d V B f' := by
     intro v hv
     obtain_dep ⟨t, ht⟩ := cp0_exists_l (ZF.modelsKP hZF) hr ((hV v).mp hv)
@@ -107,8 +106,7 @@ theoremₛ ep_repr_bounded_l {ω κ K L X R F J O Z A p T S q C W n a D f B H E}
   obtain_dep ⟨z, hz, _⟩ := bound v hv
   obtain_dep ⟨g'', hg'', hfn, eq⟩ := rs_bound_l hZF source.omega source.transitive code source.theory
     (source.space_mem_l hZF hl hV) hB hg' hgg hz ultra.base.bounds ⟨P, hPU, bound⟩
-  obtain_dep ⟨E', _, ev⟩ := ep_repr_exists_l hZF family system limit hsJ hs hV hg''
-    (hfn.mono_target_l (source.transitive B hB))
+  obtain_dep ⟨E', _, ev⟩ := fillₛ ep_repr_exists_l via [hfn.mono_target_l (source.transitive B hB)]
   have ee := (ep_repr_atoms_l hZF family system limit hsU gv' ev).1.mpr eq
   exact_pack ⟨l, s, V, g'', hl, hsJ, hs, hV, hg'', hfn, ee.symm ▸ ev⟩
 

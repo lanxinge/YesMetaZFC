@@ -76,8 +76,7 @@ theoremₛ It_desc_vectors_d.bound_l (CM : M.Models ZFC)
   have oγ' := map.ordinal_l Z hw (v_transitive_l I rank) tr mW m gg ord
   have tg := (Smap_d.member_l I Z hw mW m map ai gg).mp aγ
   refine_pack ⟨g,γ',hg,gg,oγ',fun v E h b x iv vEh bx => ?_⟩
-  have e := (fn0_function_l kp vectors.function).1.2 i v u iv iu
-  have same := (kpair_injective_l M (e ▸ vEh) p).2
+  have same : h = f := by chaseₛ [vectors]
   exact oγ'.transitive t tg x (read b x (same ▸ bx))
 
 end

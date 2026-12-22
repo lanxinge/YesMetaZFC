@@ -450,8 +450,7 @@ theoremₛ Tg_iteration_edge_d.last_l {ω c o C₀ S₀ γ Bγ A x s t n}
   obtain_dep ⟨n',num,fn⟩ := old.play_l hZF current
   have fn : Fn0_d n A (v 28) := num.unique_l index ▸ fn
   have vn : v 27 = n := index.read_l v ps
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,succ,y,ends,even,_⟩ := next
-  obtain_dep ⟨l,k,last⟩ := ends
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, succ, y, ⟨l,k,last⟩, even, _⟩ := next
   have kn := last.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   exact_pack ⟨w 27,v 28,w 28,y,⟨w,pt,rfl⟩,current,⟨w,pt,rfl⟩,vn ▸ succ,
     ⟨l,k,last⟩,kn ▸ last.last_value,vn ▸ even⟩
@@ -528,8 +527,7 @@ theoremₛ Tg_iteration_choice_d.strategy_l {ω c o C₀ S₀ γ Bγ A r X D K a
     obtain_dep ⟨y,hy⟩ := h.response_l hZF zero empty ha hn fs
     refine ⟨y, ?_, hy, ?_⟩
     · balance [h.response_bound_l]
-    · intro y' hy'
-      exact h.response_unique_l hZF zero empty fs.1 hy hy'
+    · balance [h.response_unique_l, fs.1]
   exact ⟨σ,by balance [fn0_of_function_l] ,values⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -157,8 +157,7 @@ theoremₛ Ic_history_d.fixed_bound_l
       subst S'
       have eq := (smdl_unique_l I mn'' mn).2
       subst R'
-      obtain_dep ⟨_,_,_,own⟩ := hist.row_l hZF an
-      obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,copy⟩ := own
+      obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, copy⟩ := hist.row_l hZF an
       have equal := (common.height_unique_l hZF same hw mx ma map copy.1).1
       have χν : χ = ν := endpoint.symm.trans equal
       exact χν.symm ▸ nice.increasing k n ν ρ hν active kn

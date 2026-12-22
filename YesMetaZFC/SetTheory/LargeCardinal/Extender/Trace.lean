@@ -213,9 +213,8 @@ theoremₛ Er_source_d.of_mem_l (hE : Extensional M) {ω c κ K X R}
     Er_source_d I ω ω κ K X R := by
   refine_pack ⟨by balance [rf_ext_mem_l] , ?_, small, finite, theory, collection, sequences, collapse⟩
   let nx : Nonempty {x // M.mem x X} := ⟨⟨ω, hw⟩⟩
-  let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨ω, hw⟩, fun _ => ⟨ω, hw⟩⟩
   apply (rr_truth_native_l I model.1.2.1 (Formula.isOmega .newest) er_omega_closed_l (fun _ => ⟨ω, hw⟩)).mpr
-  exact (smem_formula_l I model nx (Formula.isOmega .newest) ρ).mp
+  exact (smem_formula_l I model nx (Formula.isOmega .newest) envₛ[(rt_model_l X nx) | ω]).mp
     ((Formula.satisfies_isOmega_iff ..).mpr (rt_omega_l trans nx hE ⟨ω, hw⟩ hω))
 
 /-- 完整自然数坐标确定后继源的真实自然数对象。 -/
@@ -462,9 +461,7 @@ theoremₛ ep_source_exists_l (hZFC) (A : M.Domain) {ω κ}
   let hZF := ZFC.models_zf_l hZFC
   let I := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨K, hK⟩ := ZF.fseq_space_exists_l I hZF hω κ
-  obtainₛ P, hP := ⟪{κ, K}⟫
-  obtainₛ B, hB := ⟪{ω, A}⟫
-  obtainₛ Q, hQ := ⟪{B, P}⟫
+  letₛ Q := ⟪{({ω, A} as B), ({κ, K} as P)}⟫
   obtain_dep ⟨χ, X, hχ, hωχ, hX, hQX⟩ := ZFC.h_cover_l I hZFC hω Q
   have ht := ZF.h_transitive_l I hZF hX
   have hBX := ht Q hQX B ((hQ B).mpr (Or.inl rfl))
@@ -580,8 +577,7 @@ theoremₛ Em_family_d.rank_mem_l (hZF : M.Models ZF) {ω κ L F δ X}
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l I hZF hω L
   have hKX := ZF.v_fseq_mem_l I hZF hX hδ hω hωX hκX hK
   have hSX := ZF.v_fseq_mem_l I hZF hX hδ hω hωX hLX hS
-  obtainₛ P, hP := ⟪𝒫(K)⟫
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
+  letₛ Q := ⟪𝒫((𝒫(K) as P))⟫
   have hQX := v_power_mem_l I hX hδ (v_power_mem_l I hX hδ hKX hP) hQ
   obtain_dep ⟨B, hB, hSB, hQB⟩ := v_joint_bound_l I hX hSX hQX
   apply v_relation_mem_l I hX hδ hB
@@ -718,9 +714,7 @@ theoremₛ eb_trace_l {ω κ K L X R F J m D E a f}
         (Fin.cases source.cardinal_mem (fun _ => source.omega_mem))))))))))))) hT
   refine_pack ⟨Z, hZ, B, J, U, R₀, ι, T, hB, hJ, hU, hR₀, hι, hT, kb, indices, range, membership₀, fb, fi, ?_, ?_,
     (fun t ht => ((spec t).mp ht).1), fun t ht => (spec t).trans ((and_iff_right ht).trans (sat t))⟩
-  · intro s hs
-    obtain_dep ⟨x, _, hsx⟩ := fi.2.1 s hs
-    exact (eqs s x).mp (is s x hsx) ▸ hsx
+  · chaseₛ
   · exact fun t => (seq t).trans (exists_congr fun n => and_congr_right fun _ =>
       ⟨by balance [fn0_of_function_l] , by balance [fn0_function_l]⟩)
 

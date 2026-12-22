@@ -57,16 +57,7 @@ theoremₛ ep_comparison_l (hZF : M.Models ZF) {ω X A Y B j R q c C V}
     · rintro ⟨E, u, hE, hu, value⟩
       obtain_dep ⟨z, hz, hEz⟩ := bij.1.1.2.2 E hE
       exact ⟨z, (ks z y).mpr ⟨hz, E, (inverse E z).mpr hEz, (gs E y).mpr ⟨hE, u, hu, value⟩⟩⟩
-  · intro x y z hxy
-    obtain_dep ⟨_, E, hxE, hEy⟩ := (is x y).mp hxy
-    constructor
-    · intro hyz
-      obtain_dep ⟨_, H, hyH, hHz⟩ := (ks y z).mp hyz
-      have eq := bij.1.2 H E y ((inverse H y).mp hyH) hEy
-      exact (constant x E z hxE).mp (eq ▸ hHz)
-    · intro hxz
-      exact (ks y z).mpr ⟨hi.1.1.output_mem_of_pairMember hxy, E,
-        (inverse E y).mpr hEy, (constant x E z hxE).mpr hxz⟩
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

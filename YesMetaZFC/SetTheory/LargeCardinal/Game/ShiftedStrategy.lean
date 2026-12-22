@@ -31,8 +31,7 @@ theoremₛ Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.D
   have root := tree.tree.root o ho
   refine_balance [cone.fixed_l hZF, tree.tree.diagram, mx.1]
   intro i hi
-  obtain_dep ⟨k, hk, ik, m, r, t, hr, pair⟩ := odd i (branch.subset i hi)
-  obtain_dep ⟨p, pp, hp⟩ := hr
+  obtain_dep ⟨k, hk, ik, m, r, t, ⟨p, pp, hp⟩, pair⟩ := odd i (branch.subset i hi)
   obtain_dep ⟨v, l, s, ls, code, hp⟩ := (columns 5 p).mp hp
   have run := (h.read_l hZF ls code).1
   obtain_dep ⟨k', Y, R, μ, K, η, C, L, V, q, cell, source, _⟩ := run.past.rows m r ⟨p, pp, hp⟩
@@ -51,9 +50,7 @@ theoremₛ Tg_sequence_d.branch_fixed_l {ω c o C γ Z A D f X R b d N W P : M.D
   obtain_dep ⟨_, H, _, t, _, layer, _, fixed⟩ := anchor
   refine_pack ⟨k,j,a,Y,R,hk,branch.forward_l tree.tree.diagram.order hi hk ik,
     edge',node',my.1,layer.transitive,?_,?_⟩
-  · intro x hx
-    obtain_dep ⟨y,_,xy⟩ := layer.injection.1.2.2 x hx
-    exact ⟨y,fixed x y xy⟩
+  · chaseₛ [layer.injection.1.2]
   · intro x y hx xy z
     obtain_dep ⟨y',_,xy'⟩ := layer.injection.1.2.2 x hx
     have same := jt.1.1.1.2 x y' y (fixed x y' xy') xy
@@ -122,8 +119,7 @@ theoremₛ Tg_sequence_d.branch_limit_l {ω c o C γ Z A D f b d N W P : M.Domai
     obtain_dep ⟨t, ht, it⟩ := leg.1.1.2.2 (w 41) (member 41)
     obtain_dep ⟨g, hg, ig⟩ := leg.1.1.2.2 (w 42) (member 42)
     have nat := leg.natural_l hZF hw yt nt my mn saved.context.omega_mem (w 22) hn
-    have image : ∀ a : Fin 5, Rd_entry_d ([w 22,w 19,w 40,w 41,w 42].get a) ([w 22,S,s,t,g].get a) j :=
-      Fin.cases nat (Fin.cases iS (Fin.cases is (Fin.cases it (Fin.cases ig (fun a => Fin.elim0 a)))))
+    have image : ∀ a : Fin 5, Rd_entry_d ([w 22,w 19,w 40,w 41,w 42].get a) ([w 22,S,s,t,g].get a) j := by rowₛ
     exact_pack ⟨w 22, S, s, t, g, hn, hS, hs, ht, hg,
       by balance [Iff.mp, leg.tg_node_l] ,
       Y, R', μ, K', η, C', L, V, q, w, row, cq, rfl,
@@ -235,8 +231,7 @@ theoremₛ Tg_sequence_d.wf_projection_l {ω c o C γ Z A D H X R w S x Y F b : 
   obtain ⟨g₀, union₀⟩ := seq.union_l hZF 0
   obtain ⟨g₁, union₁⟩ := seq.union_l hZF 1
   obtain ⟨g₂, union₂⟩ := seq.union_l hZF 2
-  have unions : ∀ a : Fin 3, Tg_return_union_d hZF ω N F₀ a ([g₀,g₁,g₂].get a) :=
-    Fin.cases union₀ (Fin.cases union₁ (Fin.cases union₂ (fun a => Fin.elim0 a)))
+  have unions : ∀ a : Fin 3, Tg_return_union_d hZF ω N F₀ a ([g₀,g₁,g₂].get a) := by rowₛ
   obtain_dep ⟨S', σ, iS, origin⟩ := h.branch_tree_l hZF tree columns ho model memS branch odd mn sn.transitive cone hj identity
     (h.root_tree_l hZF columns names) (h.archive_play_l hZF tree columns root model played)
   obtain_dep ⟨Y₀, q, t, u, cofinal, ft, fu, join⟩ := seq.image_l hZF sn.transitive mn origin input unions

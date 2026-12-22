@@ -1,3 +1,4 @@
+import YesMetaZFC.SetTheory.LargeCardinal.Extender.PrincipalPower
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.LevelTransfer
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.TreeBranch
 import YesMetaZFC.SetTheory.LargeCardinal.Extender.NormalSource
@@ -9,8 +10,8 @@ import YesMetaZFC.Model.SetTheory.Reflection.TransitiveSequence
 /-! # 所属模型内部测度族的实际相对解释
 
 有限函数由有限读写闭包回收，极大性通过源内扩张滤子读成子集二择。
-测度读取只需各有限幂的相对幂集；一个已拥有的有限列幂集通过实际分离给出
-这些见证，全相对幂集闭包也直接提供它们。全部读取及有界商都无需完整超幂源。
+有限幂的相对幂集从主测度本身收回。测度读取和定向极限不另需幂集闭包。
+有界商还要收集任意指定小值域上的函数，因此仍用所属源的相对幂集。
 -/
 namespace YesMetaZFC.SetTheory.LargeCardinal
 open Definitional.Project InnerModel Internal FilterZF
@@ -30,18 +31,8 @@ theoremₛ It_local_d.function_l {ω X R κ L F} (ht : M.TransitiveSet X)
   have graph := (Formula.satisfies_isFunction_iff J he _ _).mp loc.1.2.2.2.2.2.1
   exact (rt_function_l ht nx hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) pair ⟨F, hf⟩).mp graph
 
-/-- 一个已拥有的有限列相对幂集，实际分离出每个有限幂的相对幂集。 -/
-theoremₛ sf_finite_power_l {ω κ K X R P} (hω : M.IsOmega ω) (hX : M.TransitiveSet X)
-    (code) (theory : Sc_theory_d I ω X R)
-    (finite : Fseq_space_d I ω κ K) (hP : M.mem P X) (power : Source_d X K P) :
-    ∀ n D, M.mem n ω → M.mem D X → Ep_space_d κ n D → ∃ Q, M.mem Q X ∧ Source_d X D Q := by
-  obtain_dep ⟨c, model⟩ := code
-  intro n D hn hD space
-  exact sc_power_subset_l hZF hω hX model theory hD hP power
-    (fun s hs => (finite s).mpr ⟨n, hn, fn0_function_l (ZF.modelsKP hZF) ((space s).mp hs)⟩)
-
 theoremₛ em_family_relative_l {ω κ c X R L F}
-    (hω) (source : Fs_read_d ω X) (model : Smem_d I c X R) (theory)
+    (hω : M.IsOmega ω) (source : Fs_read_d ω X) (model : Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (powers : ∀ n D, M.mem n ω → M.mem D X → Ep_space_d κ n D → ∃ Q, M.mem Q X ∧ Source_d X D Q)
     (hκ : M.mem κ X) (hL : M.mem L X) (hF : M.mem F X)
     (family : Formula.satisfies
@@ -76,12 +67,15 @@ theoremₛ em_family_relative_l {ω κ c X R L F}
     exact_pack ⟨n.val, D.val, hn, (rt_fn_l source.transitive ne hZF.1 ..).mp ha, space,
       sf_maximal_relative_l hZF hω source.transitive model theory ne D ⟨U, au.2⟩ ⟨Q, hQ⟩ subsets hU⟩
 
-theoremₛ It_local_d.measures_l {ω κ X R L F} (hω source code theory powers)
+theoremₛ It_local_d.measures_l {ω κ X R L F} (hω : M.IsOmega ω) (source : Fs_read_d ω X)
+    (code : ∃ c, Smem_d I c X R) (theory : Sc_theory_d I ω X R)
     (locality : It_local_d I ω X R κ L F) : Em_source_d ω κ L X F := by
-  obtain_dep ⟨_, hκ, hL, hF, loc⟩ := (it_local_mem_l I code).mp locality
-  obtain_dep ⟨c, model⟩ := code
-  simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff] at loc
-  balance [em_family_relative_l, loc.1.2.2.2.2.2.2.1]
+  obtain_dep ⟨c,model⟩ := code
+  have powers n D (hn : M.mem n ω) (hd : M.mem D X) (sp : Ep_space_d κ n D) :=
+    locality.finite_power_l hZF source.transitive model hω theory hn hd sp
+  obtain_dep ⟨_,hκ,hL,hF,loc⟩ := (it_local_mem_l I ⟨c,model⟩).mp locality
+  simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff] at loc
+  exact em_family_relative_l hZF hω source model theory powers hκ hL hF loc.1.2.2.2.2.2.2.1
 
 theoremₛ ec_coherent_relative_l .. (source hκ hL hF) (coherent : Formula.satisfies
       (⟨Fin.cases ⟨F, hF⟩ (Fin.cases ⟨L, hL⟩ (Fin.cases ⟨κ, hκ⟩ (fun _ => ⟨ω, source.omega_mem⟩))),
@@ -110,8 +104,7 @@ theoremₛ ec_coherent_relative_l .. (source hκ hL hF) (coherent : Formula.sati
     constructor
     · intro h s
       refine ⟨fun hs => ?_, ?_⟩
-      · obtain_dep ⟨hs, t, ht, comp⟩ := (h ⟨s, source.transitive _ (Z.eval ρ).property s hs⟩).mp hs
-        exact ⟨hs, t.val, ht, comp⟩
+      · balance via [(h ⟨s, source.transitive _ (Z.eval ρ).property s hs⟩).mp hs]
       · rintro ⟨hs, t, ht, comp⟩
         exact (h ⟨s, finite hκ hn hs⟩).mpr
           ⟨hs, ⟨t, source.transitive _ (A.eval ρ).property t ht⟩, ht, comp⟩
@@ -227,17 +220,16 @@ theoremₛ It_local_d.normal_l {ω κ X R L F} (source code loc) : En_source_d �
 
 omit hZF in
 /-- 内部所属判断和子集一致性直接生成施加源的完整初等定向极限。 -/
-theoremₛ It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F P}
+theoremₛ It_local_d.apply_l (hZFC : M.Models ZFC) {ω κ K K' X R Y S L F}
     (source : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K X R)
     (owner : Ep_source_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ K' Y S)
-    (hP : M.mem P Y) (power : Source_d Y K' P) (agree : Ea_agree_d ω κ Y X)
+    (agree : Ea_agree_d ω κ Y X)
     (locality : It_local_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω Y S κ L F) : ∃ J O Z A p T V q c C W,
       Ep_system_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω κ L X R F J O Z A p T V ∧ Di_limit_d A p T V q C W ∧
       Smdl_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) c C W ∧
       Di_elementary_d (kp_pair_l (ZF.modelsKP (ZFC.models_zf_l hZFC))) ω O A p T V := by
   let hZF := ZFC.models_zf_l hZFC
   have family := locality.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP power)
   have coherent := locality.coherent_l hZF (owner.read_source_l hZF) owner.code
   balance [ep_apply_l]
 
@@ -249,8 +241,7 @@ theoremₛ It_local_d.bounded_model_l {ω κ X S L F Q R a U}
     ∃ n D G d p C T, M.mem n ω ∧ Fn0_d n L a ∧ Ep_space_d κ n D ∧
       M.mem G X ∧ M.mem d X ∧ M.mem p X ∧ M.mem C X ∧ M.mem T X ∧
       (∀ f, M.mem f G ↔ M.mem f X ∧ Fn0_d D Q f) ∧ Rp_model_d I D Q U R d G p C T := by
-  obtain_dep ⟨n, D, hn, hna, space, ultra⟩ := (locality.measures_l hZF hω source code theory
-    (fun _ D _ hD _ => power D hD)).measure a U ha
+  obtain_dep ⟨n, D, hn, hna, space, ultra⟩ := (locality.measures_l hZF hω source code theory).measure a U ha
   obtain_dep ⟨_, hκ, _, hF, _⟩ := locality
   obtain_dep ⟨D₀, hD₀, ds⟩ := source.spaces κ n hκ hn
   have eq := hZF.1.eq_of_same_members D₀ D (fun s => (ds s).trans (space s).symm)

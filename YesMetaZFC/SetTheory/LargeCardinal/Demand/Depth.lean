@@ -126,9 +126,8 @@ theoremₛ Td_depth_d.pick_l {Ω X R U d F z₀}
   by_cases task : ∃ n i e, M.SuccessorOf d n ∧ M.mem i Ω ∧ M.mem e Ω ∧ Oc_pair_d I i e n
   · obtain_dep ⟨n,i,e,succ,hi,he,code⟩ := task
     have bound := oc_pair_left_bound_l I hZF hΩ hi he code
-    have hid := ordinal_down_l (ZF.modelsKP hZF)
-      (hΩ.members_areOrdinals (ZF.modelsKP hZF) i hi)
-      (hΩ.members_areOrdinals (ZF.modelsKP hZF) d table.natural) bound succ.predecessor_mem
+    haveₛ hid := ordinal_down_l via [ZF.modelsKP hZF, hΩ.members_areOrdinals (ZF.modelsKP hZF) i hi,
+      hΩ.members_areOrdinals (ZF.modelsKP hZF) d table.natural, succ.predecessor_mem]
     obtain_dep ⟨D,product,fn⟩ := table.table
     obtain_dep ⟨p,pair⟩ := (I).total i e
     obtain_dep ⟨z,hz,pz⟩ := fn.2.1 p ((product p).mpr ⟨i,hid,e,he,pair⟩)

@@ -59,9 +59,7 @@ theoremₛ td_trace_native_l {N R} (nx : ∃ x, M.mem x N)
   have values : (fun i : Fin 8 => (v.bound i).val) =
       (fun i => [(v.bound 0).val,(v.bound 1).val,(v.bound 2).val,(v.bound 3).val,
         (v.bound 4).val,(v.bound 5).val,(v.bound 6).val,(v.bound 7).val].get i) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))) i
+    rowₛ
   change Rr_truth_d I N R td_trace0_m _ ↔ _
   exact (iff_of_eq (congrArg (Rr_truth_d I N R td_trace0_m) values.symm)).trans
     ((rr_truth_native_l I nx td_trace0_m td_trace0_closed_l v.bound).trans
@@ -329,9 +327,7 @@ theoremₛ Td_archive_view_d.read_l {cN N R g z m} {v}
   let kn := (⟨k,trace.1 5⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
   let τn := (⟨τ,trace.1 6⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
   let wn := (⟨w,trace.1 7⟩ : (smdl_structure_l I (R := R) mn.2.1).Domain)
-  let ρ : Env (smdl_structure_l I (R := R) mn.2.1) 8 :=
-    ⟨fun i => [c,e,a,n,h,kn,τn,wn].get i,fun _ => c⟩
-  exact ⟨kn,τn,wn,(td_trace_native_l I mn.2.1 hN ρ).mp trace,
+  exact ⟨kn,τn,wn,(td_trace_native_l I mn.2.1 hN envₛ[c, e, a, n, h, kn, τn, wn]).mp trace,
     Fin.cases ik (Fin.cases iτ (Fin.cases iw (fun i => Fin.elim0 i)))⟩
 
 /-- 任意真实历史延长保持整列旧对应，涵盖回答、实数落子与下一请求。 -/
@@ -400,8 +396,7 @@ theoremₛ Td_archive_links_d.extend_l (hZF : M.Models ZF)
   intro m r s entry code
   obtain_dep ⟨node,root,p,κ,F,move,payload⟩ := links m r s entry code
   have hi := (tree.diagram.model_domain s.i).mpr ⟨s.c,node⟩
-  exact_pack ⟨extension.2.2.1 s.i s.c node,(extension.2.2.2.1 o s.i s.p hi).mpr root,
-    p,κ,F,extension.2.2.2.2.1 s.i p move,payload⟩
+  chaseₛ [extension.2.2, extension.2.2.2, extension.2.2.2.2]
 
 /-- 精确追加的行码决定同一源行，不重新选择模型、节点或根边。 -/
 theoremₛ Td_archive_links_d.push_l {o Q G E D D' m r p κ F : M.Domain}
@@ -501,8 +496,7 @@ theoremₛ Td_archive_d.step_l
     (fun h => (v_ordinal_l (kp_pair_l hN) rank).transitive
       ⟨χ,(mn.2.2.2 χ κ.val bound).1⟩ bound ⟨l,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',W',g',next,cap,graph⟩ := step.native_archive_step_l hZF mn mp hN
-    (ep.native_l I mp.2.1) κ K rank below square s.X s.R s.L l s.U W Δ g common low
+  obtain_dep ⟨l',W',g',next,cap,graph⟩ := fillₛ step.native_archive_step_l via [ep.native_l I mp.2.1]
   exact_pack ⟨s,code,source,l',W',Δ,g',next,Or.inl cap,
     by balance [root.comp_l, common.graph_comp_l] ,
     by balance [view.image_l]⟩
@@ -540,9 +534,7 @@ theoremₛ Td_archive_d.advance_l
   have low : Rd_entry_d l₀ κ R := upper.elim
     (fun h => ordinal.transitive ⟨χ,(mn.2.2.2 χ κ bound).1⟩ bound ⟨l₀,common.right_rank.1⟩ h)
     (fun eq => eq.symm ▸ bound)
-  obtain_dep ⟨l',B',g',next,cap,graph⟩ := first.native_archive_image_l hZF second mn mp my hN hP
-    (ey.native_l I my.2.1) κ₀ K rank point below above inverse square
-      row.X row.R row.L l₀ row.U B Dg g common low
+  obtain_dep ⟨l',B',g',next,cap,graph⟩ := fillₛ first.native_archive_image_l via [ey.native_l I my.2.1]
   exact_pack ⟨row,code,source,l',B',Dg,g',next,Or.inl cap,
     by balance [root.comp_l, common.graph_comp_l] ,
     by balance [view.image_l]⟩

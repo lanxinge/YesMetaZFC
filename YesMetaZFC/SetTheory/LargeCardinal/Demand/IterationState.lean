@@ -138,8 +138,7 @@ theoremₛ Td_game_d.raw_start_l
   obtain_dep ⟨q,edge⟩ := tree.diagram.map_l hZF (tree.diagram.order.refl o succ.predecessor_mem)
   have map := tree.diagram.elementary o o q c X R c X R edge node node certificate.model certificate.model
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
-    obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x hx
-    exact (tree.diagram.identity o q edge x y xy).symm ▸ xy
+    chaseₛ [tree.diagram]
   obtainₛ A₀, carrier := ⟪x ∈ X | rd_entry0_sat_l(x, ⌜p.A.val⌝ₛ, R)⟫
   obtain ⟨D₀,cut⟩ := tg_root_cut_l hZF certificate.model rawRank rawLimit omegaLow
     letters carrier
@@ -303,18 +302,13 @@ noncomputable def td_digit_values_d {α : Type u} (u b : Fin 47 → α) (h t y z
 
 theoremₛ td_digit_values_map_l {α : Type u} {β : Type v} (f : α → β) (u b : Fin 47 → α) (h t y z : α) :
     (fun i => f (td_digit_values_d u b h t y z i)) =
-      td_digit_values_d (fun i => f (u i)) (fun i => f (b i)) (f h) (f t) (f y) (f z) :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (fun i => Fin.elim0 i))))))))))))
+      td_digit_values_d (fun i => f (u i)) (fun i => f (b i)) (f h) (f t) (f y) (f z) := by rowₛ
 
 noncomputable def td_copy_frame_d {α : Type u} (v : Fin 19 → α) : Fin 9 → α :=
   fun i => v ([5,6,7,8,9,10,0,1,13].get i)
 
 theoremₛ td_copy_frame_values_l {α : Type u} (v : Fin 19 → α) :
-    td_copy_frame_d v = fun i => [v 5,v 6,v 7,v 8,v 9,v 10,v 0,v 1,v 13].get i :=
-  funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i))))))))))
+    td_copy_frame_d v = fun i => [v 5,v 6,v 7,v 8,v 9,v 10,v 0,v 1,v 13].get i := by rowₛ
 
 noncomputable def Td_run_step_d (g : Fin 10 → M.Domain) (x : M.Domain) (v w : Fin 19 → M.Domain)
     (a b : Fin 47 → M.Domain) : Prop :=

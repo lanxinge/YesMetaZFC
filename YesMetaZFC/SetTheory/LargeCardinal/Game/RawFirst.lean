@@ -209,9 +209,8 @@ theoremₛ Tg_raw_request_d.first_l
   obtain_dep ⟨γp,Vγp,tp,parentSlice,_,_⟩ := baseOld
   obtain_dep ⟨Xc,Kc,Rc,L,F,cN,dN,Nc,Tc,jN,κc,Uc,Dc,uc,
     rankX,source,hLδ,hκL,hτL,hχL,loc,card,strong,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,subtypec⟩ := raw
-  let src : Env Nn 17 := ⟨fun i => [wn,(ν.bound 3).val,κc,(ν.bound 8).val,(ν.bound 9).val,Uc,
-    (ν.bound 13).val,(ν.bound 14).val,(ν.bound 16).val,uc,(ν.bound 21).val,(ν.bound 22).val,
-    (ν.bound 23).val,(ν.bound 24).val,(ν.bound 25).val,(ν.bound 26).val,(ν.bound 27).val].get i,fun _ => wn⟩
+  let π i := (ν.bound i).val
+  let src := envₛ[wn, π 3, κc, π 8, π 9, Uc, π 13, π 14, π 16, uc, π 21, π 22, π 23, π 24, π 25, π 26, π 27]
   obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d,P,S,j,q',p,
     factory,mp₀,Ac,Qc,Bc,ec,Dp,Γp,ts,
     collapse,domain,_,pool,present,_,_,native17,
@@ -317,9 +316,8 @@ theoremₛ Tg_raw_request_d.first_l
       Eq.mp (congrArg (fun x => Rd_entry_d y x.val.val R) (newEq 2)) h
     exact (common.pred _ _ (candidatePoints 3) x).mpr ⟨y,h',yx⟩
   refine_pack ⟨m₀,r₀,row,hm₀,index,stored,tuple,link,mx,saved,name,vs,code,?_⟩
-  refine_pack ⟨nc,ι,ν,eq,issued,seed,result,arity,boundEq,newEq,?_⟩
-  refine_pack ⟨s,t,a,play,short,size,labels,b,is,it,γ,Vγ,tγ,slice,omegaSlice,lower,?_⟩
-  refine_pack ⟨L,U,rankU,small,cofinal,highχ,highτ,?_⟩
+  refine_pack ⟨nc, ι, ν, eq, issued, seed, result, arity, boundEq, newEq, s, t, a, play, short, size, labels, b, is,
+    it, γ, Vγ, tγ, slice, omegaSlice, lower, L, U, rankU, small, cofinal, highχ, highτ, ?_⟩
   refine_pack ⟨θ,T₁,Q₁,G₁,E₁,Λ₁,d,P,S,j,q',p,next,extension,node,edge,move,rootEdge,lf₁,levels₁,entries,?_⟩
   refine_pack ⟨mp,target,embed,rootMap,rootComp,critical,?_⟩
   refine_pack ⟨l,V,Γ,g,common,roots,Bp,ts,fullPool,restrict,endpoint,layer,Pκ,rankK,lowSquare,?_⟩

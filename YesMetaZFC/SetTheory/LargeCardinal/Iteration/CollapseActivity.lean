@@ -20,8 +20,7 @@ private theoremₛ it_iso_inverse_l {B N s t}
   refine ⟨⟨⟨ht, fun x₁ x₂ y h₁ h₂ =>
     hsb.1.1.1.2 y x₁ x₂ ((inv x₁ y).mp h₁) ((inv x₂ y).mp h₂)⟩,
     fun y hy => ?_⟩, inv⟩
-  obtain_dep ⟨x, hx, hyx⟩ := hsb.1.1.2.2 y hy
-  exact ⟨x, hx, (inv x y).mpr hyx⟩
+  chaseₛ
 
 /-- 三个节点各换成其指定坍塌。扩展器载荷沿所属图搬运，商按同一
 有限支撑及源内代表复制，给出的常值图与原边及两端坍塌逐点交换。 -/
@@ -68,10 +67,7 @@ theoremₛ It_active_d.collapse_l
   have by₀ := cy.bijection_l kp
   have digit n m' : Rd_entry_d n m' z' ↔ ∃ m, Rd_entry_d n m z ∧ Rd_entry_d m m' σ := by
     constructor
-    · intro h
-      obtain ⟨hn,rfl⟩ := (zs n m').mp h
-      obtain_dep ⟨m,_,nm⟩ := numbers.injection.1.2.2 n hn
-      exact ⟨m,nm,digits n m nm⟩
+    · chaseₛ [numbers.injection.1.2]
     · rintro ⟨m,nm,mm'⟩
       exact (zs n m').mpr ⟨numbers.injection.1.input_mem_of_pairMember nm,
         fx.1.1.1.2 m n m' (digits n m nm) mm'⟩
@@ -84,8 +80,7 @@ theoremₛ It_active_d.collapse_l
   have agree := agreement'.mem_l Z fs mx' my' cy.transitive zs
   have locality := loc.map_l Z hw mx mx'.1 fx wω kκ lℓ fF
   obtain_dep ⟨u,_,ku⟩ := agreement.injection.1.2.2 κ agreement.critical
-  obtain_dep ⟨u',hu',uu⟩ := fy.1.1.2.2 u (agreement.injection.1.output_mem_of_pairMember ku)
-  have hκY : M.mem κ' Y' := (identity κ' u' ((chart κ' u').mpr ⟨κ,u,ku,kκ,uu⟩)).symm ▸ hu'
+  have hκY : M.mem κ' Y' := by chaseₛ [fy.1.1.2, agreement.injection.1]
   have ord := (locality.ordinals_l kp cx.transitive ⟨c',mx'⟩).1
   have hN' := fx.native_models_l Z hw mx mx'.1 hx
   have hωκ' : M.mem ω κ' := ((mx'.2 ω κ').mp
@@ -93,7 +88,7 @@ theoremₛ It_active_d.collapse_l
       ⟨ω, locality.1⟩ ⟨κ', locality.2.1⟩ ⟨ℓ', locality.2.2.1⟩ ⟨F', locality.2.2.2.1⟩).uncountable).2.2
   obtain_dep ⟨K,source⟩ := parent.rebase_l hκY (ord.transitive ω hωκ')
     (sc_ordinal_small_l Z hw cy.transitive my' parent.theory hκY ord)
-  have family := (locality.measures_l Z hw fs ⟨c',mx'⟩ owner.theory (fun _ D _ hD _ => power D hD)).transfer_l agree
+  have family := (locality.measures_l Z hw fs ⟨c',mx'⟩ owner.theory).transfer_l agree
   have coherent := (locality.coherent_l Z fs ⟨c',mx'⟩).transfer_l Z agree
   obtain_dep ⟨J',O',Z',A',q',V',W',r',a,B,U,system,lim,mb,_⟩ := ep_ultrapower_l Z source family coherent
   have raw' := system.toEp_graph_d.raw_l Z fs mx' owner.theory source my' hκ' hℓ' hF' numbers' zs
@@ -142,8 +137,7 @@ theoremₛ It_active_d.collapse_l
   obtain_dep ⟨e,ee,ec⟩ := smap_comp_l I Z et fn
   have be : M.IsSetBijectionFromTo I e B N' := ⟨ee.1,fun y hy => by
     obtain_dep ⟨x,hx₀,xy⟩ := cn.onto y hy
-    obtain_dep ⟨v,hv,vx⟩ := bt.2 x hx₀
-    exact ⟨v,hv,(ec v y).mpr ⟨hv,x,vx,xy⟩⟩⟩
+    chaseₛ⟩
   have iso : Wc_iso_d B U N' e :=
     ⟨cn.transitive,fn0_of_function_l kp ee.1.1,be.2,fun x _ y _ z _ => be.1.2 x y z,
       fun x _ y _ v _ w _ hx₀ hy =>

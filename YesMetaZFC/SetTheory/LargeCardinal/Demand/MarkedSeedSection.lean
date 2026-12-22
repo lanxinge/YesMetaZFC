@@ -77,9 +77,7 @@ theoremₛ Td_seed_table_d.section_l {ω D e P F θ S A J Y H η W γ s l}
       obtain rfl := ns.eq Z.1 ns'
       have rr := ((ds_restrict_iff_l I (fn0_function_l kp (fn0_of_function_l kp fr)) fs.1).mpr sub).eq Z.1
         ((ds_restrict_iff_l I (fn0_function_l kp fr') fs.1).mpr rs')
-      subst r'
-      obtain rfl := seeds.function.1.2 r u u' ru ru'
-      exact (kpair_injective_l M pair pair').1
+      chaseₛ [seeds]
   obtainₛ X, px := ⟪l × C⟫ using I
   have xW := ZF.v_product_mem_l I Z rank lim lW cW px
   have kW := v_subset_mem_l I rank xW (fun x hx => by
@@ -172,8 +170,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     balance [ds_prefix_mono_l, Iff.mpr, ds_restrict_iff_l, fs.1, fn0_function_l]
   obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
   obtain_dep ⟨_,_,S₀,_,_,_,_,_,mW,_,model,_,_,_,_⟩ := rr
-  obtain_dep ⟨_,_,jz,rr₁⟩ := hist.row_l Z last
-  obtain_dep ⟨_,_,S₁,_,_,_,_,_,m₁,_,model₁,_,_,_,_⟩ := rr₁
+  obtain_dep ⟨_, _, jz, _, _, S₁, _, _, _, _, _, m₁, _, model₁, _, _, _, _⟩ := hist.row_l Z last
   have tr₁ := model₁.source.transitive
   have map := d.elementary o j g z W S₀ z₁ W₁ S₁ hg oz jz mW.1 m₁.1
   obtain_dep ⟨β,_,γβ⟩ := map.1.1.2.2 γ γW
@@ -191,8 +188,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
       here,iz,hj₀,γβ₀,b₀V,a₀V,f₀V,fn⟩ :=
       coord.capture_l Z CM (nw hn) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
     have nA := (sec.domain n A₀).mpr ⟨hn,k,r,w,b,ns,fr,front hn ns fr rh,rw,pair⟩
-    obtain_dep ⟨_,_,_,r₀⟩ := hist.row_l Z here
-    obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := r₀
+    obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
     have tr := model₀.source.transitive
     have step := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
     have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
@@ -205,9 +201,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     have eβ := map.1.1.1.2 γ β₁ β (d.comp o i j j₀ g₀ g hj₀ ig hg γ β₀ β₁ γβ₀ β₀β₁) γβ
     exact ⟨A₀,nA,(step.function_l Z hw tr tr₁ m₀ m₁ AA (eβ ▸ β₀β₁) by₀).mp fn⟩
   refine ⟨seq.function,?_,?_⟩
-  · intro n hn A₀ _ y _ nA ny
-    obtain_dep ⟨A₂,nB,fn⟩ := norm hn ny
-    exact fc.1.2 n A₂ A₀ nB nA ▸ fn
+  · chaseₛ
   intro n hn m hm nm A₀ _ x _ y _ mA nx my r hr ξ _ rξ
   have co₀ := ((seq.coordinate n x).mp nx).2
   have co₁ := ((seq.coordinate m y).mp my).2
@@ -219,8 +213,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
     co₁.capture_l Z CM (nw hm) seeds letters bad p work empty code power card closed₀ γW bound tree hist root cut
   have s₁s := front hm ms ft s₁h
   have mD := (sec.domain m D₁).mpr ⟨hm,k₁,s₁,w₁,f₁,ms,ft,s₁s,s₁w,wq⟩
-  have eD := fc.1.2 m A₀ D₁ mA mD
-  have rD := eD ▸ hr
+  have rD : M.mem r D₁ := by chaseₛ
   have nk : M.mem n k₁ := (ms n).mpr (.inl nm)
   have sub : M.MemberSubset s₀ s₁ := by
     have ksub : M.MemberSubset k₀ k₁ := fun q hq => ((ns q).mp hq).elim
@@ -234,15 +227,12 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   have iw := (d.model_domain i).mpr ⟨z₀,iz⟩
   obtain_dep ⟨lt,ik⟩ := cut.edges n m u v p₀ p₁' i k nm (push s₀h nu) (push s₁h mv) ui vk
   obtain ⟨g₂,ikg⟩ := d.map_l Z ik
-  obtain_dep ⟨_,_,_,row₀⟩ := hist.row_l Z here
-  obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,model₀,_,_,_,_⟩ := row₀
-  obtain_dep ⟨_,_,_,row₂⟩ := hist.row_l Z there
-  obtain_dep ⟨_,_,R₂,_,_,_,_,_,m₂,_,model₂,_,_,_,_⟩ := row₂
+  obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, model₀, _, _, _, _⟩ := hist.row_l Z here
+  obtain_dep ⟨_, _, _, _, _, R₂, _, _, _, _, _, m₂, _, model₂, _, _, _, _⟩ := hist.row_l Z there
   have tr₂ := model₂.source.transitive
   have step := d.elementary i k g₂ z₀ V₀ R₀ z₂ V₂ R₂ ikg iz kz m₀.1 m₂.1
   have closed := (hist.continuum_l Z CM tree empty root closed₀ power card i X₀ A₂ π₀ z₀ V₀ α₀ iw here).1
-  obtain_dep ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := F₀.transport_l Z CM dsc bad p work empty code cut F₁
-    sub s₁h nu mv ui vk lt ikg m₀ m₂ tr₂ step model₀.source closed power size f₀V b₀V fn₀
+  obtain_dep ⟨_,_,b,β',bV,bβ,fb,_,fn,drop⟩ := fillₛ F₀.transport_l via [model₀.source]
   have step₁ := d.elementary k j g₁ z₂ V₂ R₂ z₁ W₁ S₁ kg kz jz m₂.1 m₁.1
   obtain_dep ⟨x',_,bx⟩ := step₁.1.1.2.2 b bV
   have endMap := d.elementary i j g₀ z₀ V₀ R₀ z₁ W₁ S₁ ig iz jz m₀.1 m₁.1
@@ -256,9 +246,7 @@ theoremₛ Td_seed_section_d.concentrates_l (CM : M.Models ZFC)
   obtain_dep ⟨ξ',_,ii⟩ := step₁.1.1.2.2 ξ₀ (tr₂ β₂ b₂V ξ₀ ξ₀β₂)
   obtain_dep ⟨η',_,jj⟩ := step₁.1.1.2.2 η (tr₂ β' bβ η (fn.bound_l rη).2)
   have ry := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr ii fy).mp rξ₀
-  obtain_dep ⟨_,mD',fn'⟩ := norm hm my
-  have de := fc.1.2 m _ D₁ mD' mD
-  have ye := (fn0_function_l kp (de ▸ fn')).1.2 r ξ' ξ ry rξ
+  have ye : ξ' = ξ := by chaseₛ
   have rx := (step₁.entry_l Z hw tr₂ tr₁ m₂ m₁ rr jj bx').mp rη
   obtain_dep ⟨_,nD,fn'⟩ := norm hn nx
   exact ⟨η',(fn'.bound_l rx).2,rx,ye ▸ (Smap_d.member_l I Z hw m₂ m₁ step₁ ii jj).mp lt⟩

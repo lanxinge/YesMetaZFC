@@ -52,8 +52,7 @@ theoremₛ It_frames_d.even_branch_l (hZF : M.Models ZF) {n} {idx : Fin 14 → F
       ((h.read_l hZF v hs ps).tree.diagram.order.refl _ (heads i s v hs ps).predecessor_mem))
     have wh := keep hr pr (wz.2.2.2 (w (idx 7))
       ((h.read_l hZF w ht pt).tree.diagram.order.refl _ (heads j t w ht pt).predecessor_mem))
-    exact tree.diagram.order.chain x y (z (idx 7))
-      (tree.diagram.order.trans x _ _ xv vh) (tree.diagram.order.trans y _ _ yw wh)
+    balance [tree.diagram.order.chain, tree.diagram.order.trans]
   · intro x y xy hy
     obtain_dep ⟨v,i,s,hs,ps,yv⟩ := (iff y).mp hy
     exact (iff x).mpr ⟨v,i,s,hs,ps,tree.diagram.order.trans x y (v (idx 7)) xy yv⟩

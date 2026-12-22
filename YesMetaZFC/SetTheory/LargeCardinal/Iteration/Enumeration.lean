@@ -59,9 +59,7 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     obtain_dep ⟨n, _, hpn⟩ := fu.2.1 p hp
     obtain_dep ⟨_, _, _, _, _, x, _, _, _, _, hxn, _⟩ := (sat p n).mp (us p n hpn)
     refine ⟨x, inj.1.input_mem_of_pairMember hxn, ⟨n, hpn, hxn⟩, ?_⟩
-    intro y hy
-    obtain_dep ⟨m, hpm, hym⟩ := hy
-    exact inj.2 x y n hxn ((fn0_function_l (ZF.modelsKP hZF) fu).1.2 p m n hpm hpn ▸ hym)
+    chaseₛ
   have coordinates p i k (hp : KPair_d M p i k) (hr : ∃ x, Rd_entry_d p x r) : M.mem i α ∧ M.mem k ν := by
     obtain_dep ⟨x, hx⟩ := hr
     obtain_dep ⟨i', hi, k', hk, hp'⟩ := (hd p).mp (fr.input_mem_of_pairMember hx)
@@ -96,14 +94,11 @@ theoremₛ ja_enum_bound_l {ω ν α T Q G Z ι} (ord : M.IsOrdinal ν)
     exact ⟨n, hn, (project.2 n x).mpr ⟨p, hp, onto p i n c X R x hp hc mx.1 hx hxn⟩⟩
   obtain_dep ⟨E, ef, ed, es⟩ := it_projects_l hZF (B := α) (r := r) (fun i hi => by
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF hi
-    obtain_dep ⟨e, _, ep, _⟩ := row i c X R hc mx
-    exact ⟨e, ep⟩)
+    chaseₛ)
   refine ⟨E, ef, ed, fun i e c X R he hc hp => ?_⟩
   obtain_dep ⟨X', R', mx⟩ := h.models i c hc
   obtain_dep ⟨ex, er⟩ := kpair_injective_l M mx.1 hp
-  subst X' R'
-  obtain_dep ⟨f, ff, fp, onto⟩ := row i c X R hc mx
-  exact fp.unique_l hZF.1 ((es i e).mp he).2 ▸ ⟨ff, onto⟩
+  chaseₛ
 
 theoremₛ ja_enum_l {ω α T Q G Z ι} (hω : M.IsOmega ω)
     (h) (inj : M.IsSetInjectionFromTo I ι Z ω)
@@ -142,8 +137,7 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF (inside i hi)
     have row := fn0_function_l (ZF.modelsKP hZF) (en.rows i e c X R he hc mx.1).1
     obtain_dep ⟨x, hx, hnx⟩ := row.2.2 n hn
-    obtain_dep ⟨y, _, hxy⟩ := (cone.elementary i g c X R hg hc mx).1.1.2.2 x hx
-    exact ⟨y, i, n, e, g, x, pair, he, hnx, hg, hxy⟩
+    balance via [(cone.elementary i g c X R hg hc mx).1.1.2.2 x hx]
   · intro p hp y z hy hz
     obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
     obtain_dep ⟨i', n', e', g', x', pair', he', hnx', hg', hxz⟩ := hz
@@ -172,10 +166,7 @@ theoremₛ It_cone_d.enumeration_l {ω ν α T Q G B d N W P E}
     change M.PairMember I p y f ↔ _
     rw [graph]
     constructor
-    · rintro ⟨hp, hy⟩
-      obtain_dep ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩ := hy
-      exact_pack ⟨i, n, e, g, x, (coordinates hp pair).1, (coordinates hp pair).2,
-        pair, he, hnx, hg, hxy⟩
+    · chaseₛ
     · rintro ⟨i, n, e, g, x, hi, hn, pair, he, hnx, hg, hxy⟩
       exact ⟨(product p).mpr ⟨i, hi, n, hn, pair⟩,
         ⟨i, n, e, g, x, pair, he, hnx, hg, hxy⟩⟩

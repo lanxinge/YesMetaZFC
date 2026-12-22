@@ -56,12 +56,8 @@ theoremₛ Eb_pool_d.evaluation_l {ω κ K X R L F J O Z A p T S q C W B R' P G 
     exact (reads u v E H' huE hvH).trans
       (wc.member_l (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1) bij.1.2 hEx hHy)
   refine ⟨t, ⟨trans, (fn0_of_function_l (ZF.modelsKP hZF) tf).retarget_l into, onto, ?_⟩, ?_, member⟩
-  · intro u _ x _ hux y hy
-    exact ⟨fun hyx => (onto y hy).elim fun v hv => ⟨v, hv.1, (member v u y x hv.2 hux).mpr hyx, hv.2⟩,
-      fun ⟨v, _, hvu, hvy⟩ => (member v u y x hvy hux).mp hvu⟩
-  · intro u x
-    exact (ts u x).trans ⟨fun ⟨hu, E, huE, hEx⟩ => ⟨hu, E, ((values u E).mp huE).2, hEx⟩,
-      fun ⟨hu, E, value, hEx⟩ => ⟨hu, E, (values u E).mpr ⟨hu, value⟩, hEx⟩⟩
+  · chaseₛ
+  · chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -383,9 +379,7 @@ theoremₛ eb_collapse_sat_l (hKP) .. (ρ ω κ L K X B F A Q Y e H seq) :
       obtain_dep ⟨a, ha, b, hb, code⟩ := shape p hp
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M code pair
       exact ⟨ha, hb, (edges a ha b hb).mp ⟨p, pair, hp⟩⟩
-    · intro u v x y hu hv
-      balance [member, (wc.function.bound_l hu).1, (wc.function.bound_l hv).1,
-        (wc.function.bound_l hu).2, (wc.function.bound_l hv).2]
+    · chaseₛ [wc]
   · rintro ⟨J, P, G, U, R, pool, indices, hU, hR, hQ, he, range, rel, shape, edges, wc, member⟩
     exact_pack ⟨J, pool.indices, P, pool.powers, G, pool.functions, U, hU, R, hR, pool, indices, hQ, he,
       range, rel, shape, fun u hu v hv => (edges u v).trans ⟨fun h => h.2.2, fun h => ⟨hu, hv, h⟩⟩,
@@ -449,9 +443,8 @@ theoremₛ Eb_collapse_d.rank_l {ω κ K X α V R L B A Q Y e F W}
     refine ⟨fun p hp => ?_, fun u v h => ⟨((edges u v).mp h).1, ((edges u v).mp h).2.1⟩⟩
     balance via [shape p hp]
   -- 用原求值图的完整关系反映在截断中塌缩，唯一性给出原像的所属判断。
-  obtain_dep ⟨hY, he⟩ := sc_presentation_l hZF source.omega source.transitive hm source.theory source.collapse
-    pool'.carrier hQV (pool'.rank_small_l hZF source hL limit level hκ hB)
-    relation wc.transitive wc.function wc.onto member
+  obtain_dep ⟨hY, he⟩ := fillₛ sc_presentation_l via [source.omega, source.transitive, source.theory, source.collapse,
+    pool'.carrier, pool'.rank_small_l hZF source hL limit level hκ hB, wc.transitive, wc.function, wc.onto]
   balance via []
 
 omit hZF in
@@ -523,25 +516,13 @@ theoremₛ Eb_collapse_d.owner_image_l {Ω c N T c' N' T' σ}
         (∀ u u' x x', Rd_entry_d u u' σ → Rd_entry_d x x' σ → (Rd_entry_d u x s ↔ Rd_entry_d u' x' s')) := by
   obtain_dep ⟨h, hh, hH⟩ := map.1.1.2.2 H.val H.property
   let H' : (smdl_structure_l I (R := T') my.2.1).Domain := ⟨h, hh⟩
-  let ρ₀ : Env (smdl_structure_l I (R := T) mx.2.1) 3 :=
-    ⟨Fin.cases H (Fin.cases ℓ (fun _ => w)), fun _ => w⟩
-  let η₀ : Env (smdl_structure_l I (R := T') my.2.1) 3 :=
-    ⟨Fin.cases H' (Fin.cases ℓ' (fun _ => w')), fun _ => w'⟩
-  have finite := smap_source_l I hZF hΩ mx my map
-    (fseq_space_m (𝒞 := kpair_convention_l) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ₀ η₀ (Fin.cases hH (Fin.cases hℓ (fun _ => hw)))
-  have sequences' := (fseq_space_sat_l (kp_pair_l hN') hN'.1 η₀ (.bound 2) (.bound 1) .newest).mp
-    (finite.mp ((fseq_space_sat_l (kp_pair_l hN) hN.1 ρ₀ (.bound 2) (.bound 1) .newest).mpr sequences))
-  let ρ : Env (smdl_structure_l I (R := T) mx.2.1) 12 :=
-    ⟨fun i => [H, e, Y, Q, A, F, B, X, K, ℓ, κ, w].get i, fun _ => w⟩
-  let η : Env (smdl_structure_l I (R := T') my.2.1) 12 :=
-    ⟨fun i => [H', e', Y', Q', A', F', B', X', K', ℓ', κ', w'].get i, fun _ => w'⟩
+  have sequences' : Fseq_space_d (kp_pair_l hN') w' ℓ' ⟨h, hh⟩ := by transferₛ from sequences along σ
+  let ρ := envₛ[H, e, Y, Q, A, F, B, X, K, ℓ, κ, w]
+  let η := envₛ[H', e', Y', Q', A', F', B', X', K', ℓ', κ', w']
   have tr := smap_source_l I hZF hΩ mx my map
     (eb_collapse_m (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
       (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)
-    (by simp -implicitDefEqProofs) ρ η
-    (Fin.cases hH (Fin.cases he (Fin.cases hY (Fin.cases hQ (Fin.cases hA (Fin.cases hF
-      (Fin.cases hB (Fin.cases hX (Fin.cases hK (Fin.cases hℓ (Fin.cases hκ (Fin.cases hw (fun i => Fin.elim0 i)))))))))))))
+    (by simp -implicitDefEqProofs) ρ η (by rowₛ)
   have owned' := (eb_collapse_sat_l hN' η (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest sequences').mp
       (tr.mp ((eb_collapse_sat_l hN ρ (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
@@ -587,8 +568,7 @@ theoremₛ Eb_collapse_d.read_mem_l {ω μ K₀ c N T z}
   have actual : Fseq_space_d I w.val ℓ.val H.val := hw.symm ▸
     ((sc_fseq_mem_l I (ZF.modelsKP hZF) work.omega work.transitive model work.omega_mem
       ℓ.property H.property algebra.pair algebra.union).mp (hw ▸ finite))
-  let ρ : Env (smdl_structure_l I (R := T) model.1.2.1) 12 :=
-    ⟨fun i => [H, e, Y, Q, A, F, B, X, K, ℓ, κ, w].get i, fun _ => w⟩
+  let ρ := envₛ[H, e, Y, Q, A, F, B, X, K, ℓ, κ, w]
   have valid := (eb_collapse_sat_l hN ρ (.bound 11) (.bound 10) (.bound 9) (.bound 8) (.bound 7) (.bound 6)
     (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest sequences).mpr owned
   have moved := (smem_delta_image_l I model work.transitive (eb_collapse_delta_l ..) ρ).mp valid

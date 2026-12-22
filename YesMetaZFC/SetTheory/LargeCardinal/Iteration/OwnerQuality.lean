@@ -33,8 +33,7 @@ theoremₛ it_native_quality_sat_l (hKP : M.Models KP) {d} (ρ : Env M d) (ω κ
   rw [it_native_quality_fields_read_l hKP]
   refine exists_congr fun δ => exists_congr fun X => exists_congr fun K => exists_congr fun R =>
     and_congr_right fun _ => and_congr_right fun _ => and_congr_right fun source => ?_
-  let σ : Env M 5 := ⟨Fin.cases (F.eval ρ) (Fin.cases X (Fin.cases (L.eval ρ)
-    (Fin.cases (κ.eval ρ) (fun _ => ω.eval ρ)))), fun _ => ω.eval ρ⟩
+  let σ := envₛ[F.eval ρ, X, L.eval ρ, κ.eval ρ, ω.eval ρ]
   exact (ex_quality_read_l hKP hKP.1 σ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
     (ex_quality_sat_l hKP σ (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest source)
 

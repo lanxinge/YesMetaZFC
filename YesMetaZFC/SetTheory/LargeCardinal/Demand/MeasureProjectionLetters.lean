@@ -40,14 +40,14 @@ theoremₛ rq_proj_letters_l {ω P Q J}
   have decode {u v} (h : Rq_proj_letter_d ω P C J R u v) :
       ∃ a b c d s r, M.mem a ω ∧ M.mem b ω ∧ M.mem c P ∧ KPair_d M s a b ∧ Rd_entry_d s d J ∧
         KPair_d M u d c ∧ KPair_d M r b c ∧ KPair_d M v a r := by
-    obtain_dep ⟨a,aw,b,bw,d,_,c,cp,s,_,r,_,ab,sd,dc,bc,ar⟩ := h
-    exact_pack ⟨a,b,c,d,s,r,aw,bw,cp,ab,sd,dc,bc,ar⟩
+    balance via [h]
   have build {u v a b c d s r} (aw : M.mem a ω) (bw : M.mem b ω) (cp : M.mem c P)
       (ab : KPair_d M s a b) (sd : Rd_entry_d s d J) (dc : KPair_d M u d c)
       (bc : KPair_d M r b c) (ar : KPair_d M v a r) : Rq_proj_letter_d ω P C J R u v :=
     ⟨a,aw,b,bw,d,digits.1.1.output_mem_of_pairMember sd,c,cp,s,(codes s).mpr ⟨a,aw,b,bw,ab⟩,
       r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ab,sd,dc,bc,ar⟩
-  obtainₛ f, fn, edges := ⟪u ∈ Q ↦ v ∈ V | Rq_proj_letter_d(ω, P, C, J, R, u, v)⟫ using I
+  obtainₛ (via [decode, new, support]) f, fn, edges :=
+    ⟪u ∈ Q ↦ v ∈ V | Rq_proj_letter_d(ω, P, C, J, R, u, v)⟫ using I
   case total =>
     intro u h
     obtain_dep ⟨d,dw,c,cp,dc⟩ := (old u).mp h
@@ -64,10 +64,6 @@ theoremₛ rq_proj_letters_l {ω P Q J}
     obtain rfl := digits.1.2 s s' d sd sd'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab ab'
     exact kpair_unique_l M Z.1 ar ((kpair_unique_l M Z.1 bc' bc) ▸ ar')
-  case bound =>
-    intro u v _ h
-    obtain_dep ⟨a,b,c,d,s,r,aw,bw,cp,_,_,_,bc,ar⟩ := decode h
-    exact (new v).mpr ⟨a,aw,r,(support r).mpr ⟨b,bw,c,cp,bc⟩,ar⟩
   have inj : M.IsSetInjective I f := by
     intro u u' v uv u'v
     obtain_dep ⟨a,b,c,d,s,r,_,_,_,ab,sd,dc,bc,ar⟩ := decode ((edges u v).mp uv).2
@@ -100,8 +96,7 @@ theoremₛ Rq_proj_letters_d.zip_l {ω P Q J C R V f n x y d c u r v}
     obtain_dep ⟨_,a,_,b,_,e,_,c₀,_,s,_,r₀,_,ab,se,ec,bc,ar⟩ := (h.read p q).mp pq
     obtain_dep ⟨e',c',ie,ic,ec'⟩ := (old i p).mp ip
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ec ec'
-    obtain_dep ⟨a',b',ia,ib,ab'⟩ := (pair.2 i e).mp ie
-    obtain_dep ⟨s',as,ss⟩ := ab'
+    obtain_dep ⟨a', b', ia, ib, s', as, ss⟩ := (pair.2 i e).mp ie
     obtain rfl := h.digits.1.2 s s' e se ss
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M ab as
     exact ⟨a,r₀,ia,(tag i r₀).mpr ⟨b,c₀,ib,ic,bc⟩,ar⟩
@@ -139,11 +134,7 @@ theoremₛ Rq_proj_letters_d.image_l {N : Structure.{v}} (ZN : N.Models ZF)
   have seq := bij h.bij
   have truth (x y : M.Domain) :
       Rq_proj_letter_d ω P C J R x y ↔ Rq_proj_letter_d (e ω) (e P) (e C) (e J) (e R) (e x) (e y) := by
-    let ρ : Env M 7 := ⟨fun i => [ω,P,C,J,R,x,y].get i,fun _ => x⟩
-    let φ := rq_proj_letter_m (.bound (0 : Fin 7)) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
-    exact (rq_proj_letter_sat_l Z.1 ρ ..).symm.trans
-      ((delta0_image_l e ei ef (rq_proj_letter_delta_l ..) ρ (φ := φ)).trans
-        (rq_proj_letter_sat_l ZN.1 (image_env_l e ρ) ..))
+    transferₛ via e
   refine_pack ⟨product h.old,product h.codes,bij h.digits,product h.support,new,seq,fun u v => ⟨?_,?_⟩⟩
   · intro uv
     obtain ⟨x,xQ,rfl⟩ := (ef Q u).mp (seq.1.1.input_mem_of_pairMember uv)

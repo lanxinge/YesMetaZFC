@@ -375,9 +375,7 @@ theoremₛ It_local_d.rank_absolute_l {ω κ X R δ L F}
     refine_pack ⟨m.val, b.val, V.val, γ.val, B.val, hm, (rt_successor_l ht nx hKP.1 m n').mp succ,
       (fn m l b).mp fb, (sub a' b).mp ab, (entry n' γ b).mp last, lt, (entry b V e).mp hbV, hBV, fun s hs => ?_⟩
     let s' : N.Domain := ⟨s, ht B.val B.property s hs⟩
-    let η : Env N 5 := ⟨Fin.cases s' (Fin.cases f' (Fin.cases A' (Fin.cases k (fun _ => n')))), fun _ => n'⟩
-    exact ((en_graph_sat_l en η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-      ((rt_model_delta_l ht nx (en_graph_delta_l ..) η).trans (en_graph_sat_l hKP.1 ..))).mp (graph s' hs)
+    transferₛ from (graph s' hs) via ht
   · intro n a U hn ha hu A
     let n' : N.Domain := ⟨n, ht ω hw n hn⟩
     let a' : N.Domain := ⟨a, (ends a U hu).1⟩
@@ -562,9 +560,7 @@ theoremₛ Ex_short_d.local_l {ω κ L F δ X R} (h : Ex_short_d (kp_pair_l (ZF.
       let B' : N.Domain := ⟨B, ht W bw.2 B hBW⟩
       refine_pack ⟨m', b', W', β', B', hm, (rt_successor_l ht nx hZF.1 ..).mpr succ, (fn ..).mpr fb,
         (sub ..).mpr ab, (entry ..).mpr last, lt, (entry ..).mpr hbW, hBW, fun s hs => ?_⟩
-      let η : Env N 5 := ⟨Fin.cases s (Fin.cases f (Fin.cases A (Fin.cases k (fun _ => n)))), fun _ => n⟩
-      exact ((en_graph_sat_l he η (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest).symm.trans
-        ((rt_model_delta_l ht nx (en_graph_delta_l ..) η).trans (en_graph_sat_l hZF.1 _ _ _ _ _ _))).mpr (graph s.val hs)
+      transferₛ from (graph s.val hs) via ht
     · intro n a U hn ha hu A
       refine (h.principal n.val a.val U.val hn ((fn ..).mp ha) ((entry ..).mp hu) A.val).trans (and_congr ?_ Iff.rfl)
       exact ⟨fun all s hs => (fn ..).mpr (all s.val hs),
@@ -624,8 +620,7 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
   have entry x : Rd_entry_d x x Q ↔ ∃ a, M.mem a T ∧ Rd_entry_d a x e := by
     constructor
     · rintro ⟨p, pair, hp⟩
-      obtain_dep ⟨a, ha, y, _, hay, code⟩ := (read p).mp ((qs p).mp hp).2
-      exact ⟨a, ha, (kpair_injective_l M code pair).1 ▸ hay⟩
+      chaseₛ
     · rintro ⟨a, ha, hax⟩
       obtain_dep ⟨p, hp⟩ := (I).total x x
       have hx := inj.1.output_mem_of_pairMember hax
@@ -647,8 +642,7 @@ theoremₛ Ea_subset_d.indexed_subset_l {ω κ K X R K' Y S A e T}
       obtain_dep ⟨b, hb, hbx⟩ := (entry x).mp hx
       exact inj.2 b a x hbx hax ▸ hb
     · intro ha
-      obtain_dep ⟨x, hx, hax⟩ := inj.1.2.2 a (sub a ha)
-      exact ⟨sub a ha, x, hx, hax, (entry x).mpr ⟨a, ha, hax⟩⟩)
+      chaseₛ)
   exact eq ▸ hB
 
 /-- 层族由其全部有限列之并及列长度唯一确定，无须预先共享整张 ω 列。 -/
@@ -698,8 +692,7 @@ theoremₛ Ea_subset_d.levels_l {ω κ K X R K' Y S H}
     (fn0_function_l (ZF.modelsKP hZF) gf).1.1 (fun n A => ⟨fun hnA => by
       obtain_dep ⟨B, _, hnB⟩ := gf.2.1 n (fn.bound_l hnA).1
       exact (row n A B hnA hnB).symm ▸ hnB, fun hnA => by
-      obtain_dep ⟨B, _, hnB⟩ := fn.2.1 n (gf.bound_l hnA).1
-      exact row n B A hnB hnA ▸ hnB⟩)
+      chaseₛ⟩)
   exact eq.symm ▸ hG
 
 /-- 较小所属模型的局部短扩展器，决定较大施加源中已有层族的共同纤维。 -/

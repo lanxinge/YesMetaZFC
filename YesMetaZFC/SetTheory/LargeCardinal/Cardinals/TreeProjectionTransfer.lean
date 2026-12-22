@@ -117,9 +117,7 @@ theoremₛ np_decode_function_l
     obtain_dep ⟨c, d, _, _, hn', hcq⟩ := hq
     obtain ⟨rfl, rfl⟩ := np_injective_l I hJ hn hn'
     balance [I.unique]
-  refine ⟨f, hf, ?_⟩
-  intro v p
-  exact graph v p
+  chaseₛ
 
 theoremₛ np_encode_function_l
     (hZF) ..
@@ -149,9 +147,7 @@ theoremₛ np_encode_function_l
   intro p v
   rw [hfg p v]
   constructor
-  · intro hp
-    obtain_dep ⟨hv, a, b, ha, hb, hn, hcode⟩ := (hgg v p).mp hp
-    exact_pack ⟨(hP p).mpr ⟨a, ha, b, hb, hcode⟩, a, b, ha, hb, hn, hcode⟩
+  · chaseₛ
   · rintro ⟨hp, a, b, ha, hb, hn, hcode⟩
     exact (hgg v p).mpr ⟨(np_type_l I hJ hn).2.2, a, b, ha, hb, hn, hcode⟩
 
@@ -168,9 +164,7 @@ theoremₛ np_left_recode_l
     Fseq_recode_d (kp_pair_l (ZF.modelsKP hZF)) d q x := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨?_, ?_⟩
-  · intro z hz
-    obtain_dep ⟨i, y', iz⟩ := fx.1.1 z hz
-    exact ⟨i, y', iz⟩
+  · balance via [fx.1.1]
   · intro i a
     constructor
     · intro ia
@@ -233,18 +227,12 @@ theoremₛ np_inverse_recode_l
     Fseq_recode_d (kp_pair_l (ZF.modelsKP hZF)) e q p := by
   let I := kp_pair_l (ZF.modelsKP hZF)
   refine ⟨?_, ?_⟩
-  · intro z hz
-    obtain_dep ⟨i, y', iz⟩ := fp.1.1 z hz
-    exact ⟨i, y', iz⟩
+  · balance via [fp.1.1]
   · intro i v
     constructor
     · intro iv
       obtain_dep ⟨a, b, ia, ib, hn⟩ := (hr.2 i v).mp iv
-      obtain_dep ⟨r, hcode⟩ := I.total a b
-      have iq := (qgraph i r).mpr ⟨fx.input_mem_of_pairMember ia, a, b, ia, ib, hcode⟩
-      have er := (encode_graph r v).mpr ⟨fq.output_mem_of_pairMember iq,
-        a, b, fx.output_mem_of_pairMember ia, fy.output_mem_of_pairMember ib, hn, hcode⟩
-      exact ⟨r, iq, er⟩
+      chaseₛ
     · rintro ⟨r, ir, rv⟩
       obtain_dep ⟨_, a, b, ia, ib, hcode⟩ := (qgraph i r).mp ir
       obtain_dep ⟨_, a', b', _, _, hn, hcode'⟩ := (encode_graph r v).mp rv
@@ -278,7 +266,6 @@ theoremₛ np_tree_pullback_l
   obtain_dep ⟨S, pull⟩ := tr_pull_exists_l I hZF d F T
   have f_tree : Tree_d F S := by balance [pull.tree_l]
   refine_pack ⟨d, F, S, fd, dgraph, fspace, pull, f_tree, ?_⟩
-  intro q t fq ft recode
   balance [pull.branch_l]
 
 /-! 组合 pair-code 重编码、树回拉和左投影，直接把一条 `Rp_d` 分支
@@ -349,10 +336,7 @@ theoremₛ tp_to_rp_l
     have eab := I.injective hL (ep ▸ hR)
     have epab : p = pL := I.unique hp (eab.2 ▸ hL)
     have ip : M.PairMember I i p q := epab ▸ ipL
-    have pv : M.PairMember I p v d := (dgraph p v).mpr
-      ⟨(hP p).mpr ⟨a, left.1.output_mem_of_pairMember ia, b,
-        right.1.output_mem_of_pairMember ib, hp⟩, a, b,
-        left.1.output_mem_of_pairMember ia, right.1.output_mem_of_pairMember ib, hn, hp⟩
+    have pv : M.PairMember I p v d := by chaseₛ [left.1, right.1]
     exact (dt.2 i v).mpr ⟨p, ip, pv⟩
 
 /-! `an_prefix_iff_l` 的树正规形现在与 `Tp_projection_d` 完全等价。

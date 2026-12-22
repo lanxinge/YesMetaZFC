@@ -95,8 +95,7 @@ theoremₛ ed_critical_normal_measure_l (hZF) {ω δ X C Y E j κ k P}
     (hω hV hδ h hY hc) (hκk : M.mem κ k) (hP : M.IsPowerSetOf P κ) :
     ∃ U, Ed_filter_d I j κ κ U ∧ FilterZF.Maximal_d (ℳ := M) κ U ∧
       Ed_nonprincipal_d U ∧ Ed_complete_d κ κ U ∧ Nm_normal_d κ U := by
-  obtain_dep ⟨U, hU, hu, hn⟩ := ed_critical_measure_l I hZF hω h (v_transitive_l I hV) hY hc hκk hP
-    (v_power_mem_l I hV hδ hc.source hP)
+  obtain_dep ⟨U, hU, hu, hn⟩ := fillₛ ed_critical_measure_l via [v_transitive_l I hV, v_power_mem_l I hV hδ hc.source hP]
   exact_pack ⟨U, hU, hu, hn, by balance [ed_complete_l, hc.image] ,
     by balance [ed_critical_normal_l]⟩
 

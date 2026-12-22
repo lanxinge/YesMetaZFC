@@ -47,8 +47,7 @@ theoremₛ Pn_row_d.cell_l {ω a X P π ι C} (h : Pn_row_d hZF ω a X P π ι)
   obtain_dep ⟨t, ht, pair⟩ := algebra.kpair_l (ct P hP π hp) (ct P hP ι hi)
   obtain_dep ⟨q, hq, triple⟩ := algebra.kpair_l ha ht
   obtain_dep ⟨v, hv, pair'⟩ := algebra.kpair_l hP hq
-  obtain_dep ⟨r, hr, pair''⟩ := algebra.kpair_l (ct P hP X hX) hv
-  exact ⟨r, hr, q, ⟨v, pair', pair''⟩, t, pair, triple⟩
+  balance via [algebra.kpair_l (ct P hP X hX) hv]
 
 section
 variable (hKP : M.Models KP)
@@ -108,9 +107,7 @@ theoremₛ pn_history_start_l {ω Q L C z o a X P π ι r}
   have only i (hi : M.mem i o) : i = z := ((ho i).mp hi).elim (fun hi => (hz i hi).elim) (hZF.1.eq_of_same_members i z)
   letₛ H := ⟪o ↦ r ∈ C⟫ using I via hr with fn, spec
   refine ⟨H, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, ?_, ?_⟩, (spec z r).mpr ⟨ho.predecessor_mem, rfl⟩⟩
-  · intro i s hs
-    obtain ⟨hi, rfl⟩ := (spec i s).mp hs
-    exact_pack ⟨a, X, P, π, ι, cell, (only i hi).symm ▸ hq, row⟩
+  · chaseₛ
   · intro i j u v a₀ X₀ P₀ π₀ ι₀ a₁ X₁ P₁ π₁ ι₁ _ hj hij _ _
     exact (hz i (only j (fn.input_mem_of_pairMember hj) ▸ hij)).elim
 
@@ -132,8 +129,7 @@ theoremₛ Pn_history_d.push_l {ω Q L C m H a X P π ι s}
       (fun eq => ⟨s, (spec i s).mpr (Or.inr ⟨eq, rfl⟩)⟩), fun ⟨t, ht⟩ =>
     (km i).mpr (((spec i t).mp ht).elim (fun h' => Or.inl (h.function.bound_l h').1) (fun e => Or.inr e.1))⟩, fun i hi => by
     rcases (km i).mp hi with hi | rfl
-    · obtain_dep ⟨t, ht, hit⟩ := h.function.2.1 i hi
-      exact ⟨t, ht, (spec i t).mpr (Or.inl hit)⟩
+    · chaseₛ [h]
     · exact ⟨s, hC, (spec _ s).mpr (Or.inr ⟨rfl, rfl⟩)⟩⟩
   refine ⟨k, G, hk, ⟨fn0_of_function_l (ZF.modelsKP hZF) fn, ?_, ?_⟩, spec⟩
   · intro i t ht
@@ -275,8 +271,7 @@ theoremₛ pn_copy_step_l
   have level : Er_level_d N L V := ⟨hV, hv, C, f, hC, hf, iso⟩
   obtain_dep ⟨P', R', o', j', k, next', mdl', ultra', hk, hLP, hLP', fixed, endpoint, _, _, _,
     pb, ph, pp, pc, ps, pcl, back, countable, models, ⟨KP, ready⟩, KP', ready'⟩ :=
-    ep_copy_successor_l hZFC source target owner owner' agree agree' inside branches hierarchy power cover small
-      ob op oc hm hn hπ hκπ h₀ h₁ hσ hκσ hLσ hFσ maps loc limit level mdl ultra
+    (fillₛ ep_copy_successor_l via [])
   have hP := ready.transitive
   have hP' := ready'.transitive
   have hj := ultra.elementary_l hZF hm.1 mdl.1
@@ -340,8 +335,7 @@ theoremₛ pn_copy_step_l
   obtain_dep ⟨β, _, hαβ⟩ := hk.1.1.2.2 α hα
   obtain_dep ⟨A, a', Q', r, hA, ra, regularA, hDA, modelA, rs, er⟩ :=
     ep_rank_restriction_l hZF ready ready' mdl mdl' hk hD rank regular hd hαβ
-  have hLA := ((mdl'.2 L' A).mp ((hk.relation_l I hZF ready.omega mdl.1 mdl'.1 endpoint hDA).mp
-    ((mdl.2 L D).mpr ⟨ready.cardinal_mem, hD, hLD⟩))).2.2
+  have hLA : M.mem L' A := by chaseₛ
   have hLβ := ra.ordinal_height_l hZF hP' hA limit'.1 hLA
   have bo : M.IsOrdinal β := by obtain_dep ⟨_, _, _, _, cert⟩ := ra; exact (cert A hA).1
   have wa := (ra.compare_l hZF hP' hA wP'.member wP'.hierarchy (bo.transitive L' hLβ)).1
@@ -371,8 +365,7 @@ theoremₛ pn_copy_step_l
       ⟨W, hWN, hWD, wN, wD, fun x y hx => ⟨kept x y (Or.inl hx), ?_⟩⟩,
       ⟨W', hWN', hZ, wN', zB⟩, hLσ, kept L L' (Or.inr rfl) hLσ⟩
     intro hxy
-    obtain_dep ⟨v, _, hxv⟩ := hσ.1.1.2.2 x (owner.transitive W hWN x hx)
-    exact elem.1.1.1.2 x v y (kept x v (Or.inl hx) hxv) hxy ▸ hxv
+    chaseₛ
   have row : Pn_row_d hZF ω a D B s ζ := ⟨dt, Q, T, e, L', J, hd, mb,
     ⟨sb, bb, bh, bp, bc, bs, bcl (pcl closure)⟩, hs, hζ, elem, ct⟩
   exact ⟨B, s, ζ, hBN, row, exactness, adjacent⟩
@@ -439,18 +432,14 @@ theoremₛ pn_cut_step_l
   have level : Er_level_d B L W := ⟨hw, wr, U, q, hu, hq, iso⟩
   have ll := inaccessibleB.limit_l (ZF.modelsKP hZF) bt (sb.algebra_l (ZF.modelsKP hZF)).pair
   have exactB := strength.rank_l hZF sb owner.transitive hB rb limit hLB hFB ll hκL level
-  have powerB := (sc_power_iff_l hZF owner.omega bt sz.source.transitive mb mz es).mpr sz.power
-  obtain_dep ⟨V, hv, powers⟩ := powerB KB sb.finite.mem_l
   have ab := owner.rank_agree_l hZF hB rb limit hκB
   have full : Ea_agree_d ω κ B X := fun n D A hn hd sub =>
     (ab n D A hn hd sub).trans (agree n D A hn hd sub).symm
-  have family := (localB.measures_l hZF sb.omega (sb.read_source_l hZF) sb.code sb.theory
-    (sf_finite_power_l hZF sb.omega sb.transitive sb.code sb.theory (sb.finite_l (ZF.modelsKP hZF)) hv powers)).transfer_l full
+  have family := (localB.measures_l hZF sb.omega (sb.read_source_l hZF) sb.code sb.theory).transfer_l full
   have coherent := (localB.coherent_l hZF (sb.read_source_l hZF) sb.code).transfer_l hZF full
   have lo := (loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code).2
   obtain_dep ⟨la, KA, a', R', γ', V', v, S', j', sa, code, _, eαγ, hV, rv, gv, mv, edge, _, _⟩ :=
-    it_ultra_rank_l hZFC source family coherent
-      mx mp ultra hA ra ga hκA ko
+    (fillₛ it_ultra_rank_l via [])
   have eq := (ultra.elementary_l hZF mx.1 mp.1).1.1.1.2 α γ' γ eαγ image
   subst γ'
   obtain ⟨rfl, rfl⟩ := smem_unique_l I hZF.1 code ma
@@ -576,8 +565,7 @@ theoremₛ pn_history_active_l
     (fun n D A hn hd sub => (agree n D A hn hd sub).symm) ultra hW rw gw hωW hV rv gv hρ hF hB rb gb hρB
     mw mv mb image decrease loc strength inaccessible row' row previous.1 previous.2
   have cell₀ := cell
-  obtain_dep ⟨u, path, _⟩ := cell₀
-  obtain_dep ⟨v, pv, pr⟩ := path
+  obtain_dep ⟨u, ⟨v, pv, pr⟩, _⟩ := cell₀
   have hZC := (pv.mem_l M ct (pr.mem_l M ct hrC).2).1
   obtain_dep ⟨s', hs', cell''⟩ := new.cell_l hZF ct algebra (codes m d' hd') (ct Z hZC B' hBZ)
   obtain_dep ⟨l, J, succ, result, entries⟩ := history.active_push_l hZF hm (hω.members_areOrdinals (ZF.modelsKP hZF) n hn)
@@ -831,18 +819,16 @@ theoremₛ it_pnice_no_drop_l {ω c T Q G E L A D z a X P π ι}
   obtain ⟨s₀, pair₀⟩ := I.total z H₀
   have first : Pn_state_d hZF ω D' L C s₀ := ⟨z, H₀, o, pair₀, hzω, ho, history₀⟩
   obtain_dep ⟨S, seq⟩ := ZF.fseq_space_exists_l I hZF hω C
-  letₛ U := ⟪ω × S⟫ using I with product
-  letₛ B := ⟪s ∈ U | Pn_state_d(ω, D', L, C, s)⟫ with bs
+  letₛ B := ⟪s ∈ (ω × S as U) | Pn_state_d(ω, D', L, C, s)⟫ using I with bs
   have state s : M.mem s B ↔ Pn_state_d hZF ω D' L C s := by
     rw [bs s]
     refine ⟨And.right, fun h => ⟨?_, h⟩⟩
     obtain_dep ⟨n, H, m, pair, hn, hm, hist⟩ := h
-    exact (product s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, fn0_function_l (ZF.modelsKP hZF) hist.function⟩, pair⟩
+    exact (hU s).mpr ⟨n, hn, H, (seq H).mpr ⟨m, succ_mem hn hm, fn0_function_l (ZF.modelsKP hZF) hist.function⟩, pair⟩
   have last_exists s (hs : M.mem s B) : ∃ P, Pn_last_d s P := by
     obtain_dep ⟨n, H, m, pair, _, hm, hist⟩ := (state s).mp hs
     obtain_dep ⟨r, _, hr⟩ := hist.function.2.1 n hm.predecessor_mem
-    obtain_dep ⟨a, X, P, π, ι, cell, _⟩ := hist.rows n r hr
-    exact ⟨P, n, H, r, a, X, π, ι, pair, hr, cell⟩
+    balance via [hist.rows n r hr]
   have last_mem s P (hs : M.mem s B) (hp : Pn_last_d s P) : M.mem P C := by
     obtain_dep ⟨n, H, m, pair, _, _, hist⟩ := (state s).mp hs
     obtain_dep ⟨n', H', r, a, X, π, ι, pair', hr, q, path, _⟩ := hp

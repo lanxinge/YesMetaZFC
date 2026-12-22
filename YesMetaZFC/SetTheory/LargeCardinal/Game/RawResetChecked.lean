@@ -127,8 +127,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   obtain_dep ⟨γ₂,Vγ₂,tγ₂,_,iVγ,_,slice₂,_,lower₂,roots,a₂,B,fA,iA,_,range,bij,restriction⟩ :=
     Tg_root_slice_d.reset_l hZF cut h₀ slice common mn mp hN hP (ρ.bound 21).val Pκ rankP high
       (fun x hx y => square x y hx) below right.1.1 rootMap.1.1.1 rootGraph iC boundκ ordinal request.alphabet
-  have rootComp : It_comp_d q j₂ q₂ := ⟨rootMap.1.1.1.1,fun x y => (rootGraph x y).trans
-    ⟨And.right,fun ⟨v,xv,vy⟩ => ⟨right.1.1.input_mem_of_pairMember xv,v,xv,vy⟩⟩⟩
+  have rootComp : It_comp_d q j₂ q₂ := by chaseₛ
   have oldPoints i : Rd_entry_d (v i) (ι₂.bound i).val.val j₂ := (eq i) ▸ points i
   have eqA : a₂ = (ι₂.bound 6).val.val := embed.1.1.1.2 (v 6) a₂ _ iA (oldPoints 6)
   have range : ∀ y, M.mem y B ↔ M.mem y P ∧ Rd_entry_d y (ι₂.bound 6).val.val R₂ := by
@@ -191,8 +190,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
                   (Fin.cases (sameReply 15).symm (fun i => Fin.elim0 i)))))))))))))))))))))) i
   have answerTruth := (Formula.closed_env_l tg_reply0_m tg_reply0_closed_l aligned).mp tableReply
   have requestTruth : Formula.satisfies
-      (⟨fun i => [ι₂.bound 0,ε₂.bound 4,ι₂.bound 26,ι₂.bound 1,ι₂.bound 1].get i,
-        fun _ => ι₂.bound 0⟩ : Env (rt_model_l Cp nd) 5) tg_query_request0_m :=
+      envₛ[(rt_model_l Cp nd) | ι₂.bound 0, ε₂.bound 4, ι₂.bound 26, ι₂.bound 1, ι₂.bound 1] tg_query_request0_m :=
     (Formula.closed_env_l tg_query_request0_m tg_query_request0_closed_l rfl).mp key
   -- 原轮号由两份实际数字图保持，故档案索引没有重新选择。
   have digits := (request.numbers.omega_map_l I hZF tree.omega mn mp embed sourceZc.ext target.ext numbers).2
@@ -205,10 +203,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   have indexEq := numbers.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   have index : Tg_round_index_d I ω z₂ mp.2.1 wn (ι₂.bound 19).val k := indexEq ▸ index
   have letters x (hx : M.mem x A) : ∃ y, M.mem y N ∧ Rd_entry_d x y q := by
-    have ha := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
-    have hd := cut.down_l hZF h₀ A₀ x ha ((cut.letters x).mp hx).2
-    obtain_dep ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
-    exact ⟨y,hy,slice.root x y xy⟩
+    chaseₛ
   have play := prior.map_l hZF tree.omega mn mp embed sourceZc.ext target.ext request.numbers numbers
     letters (tree.omega.transitive (ZF.modelsKP hZF) k request.finite) rootMap.1.1.1
     (fun x y z xy yz => (rootComp.2 x z).mpr ⟨y,xy,yz⟩) iC (oldPoints 4) (oldPoints 3) (oldPoints 20)
@@ -260,9 +255,7 @@ theoremₛ Tg_raw_request_d.reset_checked_l
   have savedRoots : Tg_root_square_d D₀ q₁ q₂ t :=
     fun a ha x ax y => roots a ha x ((same a x).mp ax) y
   -- 重置短图是同一原空集，完整旧视图由原控制规则直接读取。
-  have emptyImage : (ι₂.bound 23).val.val = (ι₂.bound 1).val.val := embed.1.1.1.2 (ι.bound 1).val.val _ _
-    (Eq.mp (congrArg (fun x => Rd_entry_d x (ι₂.bound 23).val.val j₂)
-      (congrArg (fun x => x.val.val) empty')) (points 23)) (points 1)
+  have emptyImage : (ι₂.bound 23).val.val = (ι₂.bound 1).val.val := by chaseₛ
   have shortEq : (ρ.bound 40).val.val = (ρ.bound 41).val.val := shortZero.trans labelZero.symm
   have shortPoint : Rd_entry_d (ρ.bound 40).val.val (ι₂.bound 1).val.val t :=
     Eq.mpr (congrArg (fun x => Rd_entry_d x (ι₂.bound 1).val.val t) shortEq)

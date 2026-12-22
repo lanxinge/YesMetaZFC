@@ -22,8 +22,7 @@ theoremₛ It_cone_d.countable_enum_l {M : Structure} (hZF0 : M.Models ZF)
     M.CardinalLessOrEqual (kp_pair_l (ZF.modelsKP hZF0)) N ω := by
   obtain_dep ⟨D, f, product, fn, onto, _⟩ := cone.enumeration_l hZF0 diagram inside en
   letₛ id := ⟪idₛ(ω)⟫ using (kp_pair_l (ZF.modelsKP hZF0)) with hid
-  have count := ZF.countable_product_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hω
-    countB ⟨id, hid.1⟩ product
+  haveₛ count := ZF.countable_product_l .. hZF0 hω countB ⟨id, hid.1⟩ product
   exact ZF.ordinal_image_bound_l (kp_pair_l (ZF.modelsKP hZF0)) hZF0 (hω.isOrdinal (ZF.modelsKP hZF0)) count fn onto
 
 section
@@ -52,13 +51,10 @@ theoremₛ It_cone_d.countable_l {ω α T Q G B d N W P}
     obtain_dep ⟨f, hf⟩ := (cone.domain i).mp hi
     have ff := (cone.elementary i f c X R hf hc mx).1.1
     have fd : M.IsSetFunctionFromTo I f X D := ⟨ff.1, ff.2.1, fun x hx => by
-      obtain_dep ⟨y, hy, hxy⟩ := ff.2.2 x hx
-      exact ⟨y, (spec y).mpr ⟨hy, (sat i y).mpr ⟨f, x, hf, hxy⟩⟩, hxy⟩⟩
+      chaseₛ⟩
     obtain ⟨g, hg⟩ := ZFC.surjection_bound_l I hZFC fd (by
       intro y hy
-      obtain_dep ⟨f', x, hf', hxy⟩ := (sat i y).mp ((spec y).mp hy).2
-      have hxy := cone.function.2 i f' f hf' hf ▸ hxy
-      exact ⟨x, ff.input_mem_of_pairMember hxy, hxy⟩)
+      chaseₛ [cone.function])
     obtain_dep ⟨h, hh⟩ := count i c X R hi hc mx.1
     exact ZF.exists_compositionInjection hZF I hg hh
   · intro y hy
@@ -92,8 +88,7 @@ theoremₛ countable_surjection_zf_l {M} (hZF0)
     (kp_pair_l (ZF.modelsKP hZF0)) hZF0 hg (fun x hx => hx) ha
   refine ⟨e, he, ?_⟩
   intro x hx
-  obtain_dep ⟨i, hi, hix⟩ := hg.1.2.2 x hx
-  exact ⟨i, hi, retract x i hix⟩
+  chaseₛ
 
 /-- 可数列的返回极限可继续作为下一棵 nice ω 树的可数完整源。 -/
 theoremₛ it_countable_limit_l {ω α T Q G B z c₀ d Y W P}

@@ -21,9 +21,7 @@ structure Td_seed_sequence_d (Y J h G j l U a : M.Domain) : Prop where
 private theoremₛ td_seed_arrow_function_l {ω T Q G i j g}
     (d : It_diagram_d I ω ω T Q G) (ig : It_map_d G i j g) : M.IsSetFunction I g := by
   obtain_dep ⟨iw,jw⟩ := d.order.bound i j (d.map_bound_l Z ig)
-  obtain_dep ⟨c,X,R,ic,mx⟩ := d.model_l Z iw
-  obtain_dep ⟨e,Y,S,je,my⟩ := d.model_l Z jw
-  exact (d.elementary i j g c X R e Y S ig ic je mx my).1.1.1
+  chaseₛ [d]
 
 theoremₛ Td_seed_coordinate_d.unique_l {ω Y D A J h T Q G j n x y}
     (fh : M.IsSetFunction I h)
@@ -83,10 +81,8 @@ theoremₛ Td_seed_table_d.sequence_l (CM : M.Models ZFC)
     nu.elim fun b b' => ⟨b,b'.1,wv b b'.2⟩
   obtain_dep ⟨m,l,B₁,φ,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,β,ms,fs,_,_,mv,vj,first,jz,hg,_,_,_,_,_,_,U,YU,_⟩ :=
     seeds.capture_l Z CM letters bad p work empty code power card closed₀ γW bound tree hist root cut sh sw
-  obtain_dep ⟨_,_,_,row₁⟩ := hist.row_l Z first
-  obtain_dep ⟨_,_,R₁,_,_,_,_,_,m₁,_,model₁,_,_,_,_⟩ := row₁
-  obtain_dep ⟨_,_,oz,row⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := row
+  obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, model₁, _, _, _, _⟩ := hist.row_l Z first
+  obtain_dep ⟨_, _, oz, _, _, R, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hist.row_l Z root
   have tr := model₁.source.transitive
   have vm := push sh mv
   obtain_dep ⟨q',_,j',jw',vj'⟩ := (marks.alphabet v).mp ((fn0_function_l kp fs).output_mem_of_pairMember mv)
@@ -108,8 +104,7 @@ theoremₛ Td_seed_table_d.sequence_l (CM : M.Models ZFC)
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M cw cw₀
     have kk := (fn0_function_l kp fr).2.1.eq Z.1 (fn0_function_l kp fr₀).2.1
     have nn := Structure.SuccessorOf.predecessor_eq Z.1 ((hw.isOrdinal kp).mem (nw hn)) ns (kk.symm ▸ ns₀)
-    have uu := (fn0_function_l kp fr).1.2 n u u₀ nu (nn.symm ▸ nu₀)
-    have ii := (kpair_injective_l M (uu ▸ ui) ui₀).2
+    have ii : i = i₀ := by chaseₛ
     obtain_dep ⟨_,_,_,row₀⟩ := hist.row_l Z here
     obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,_,_,_,_,_⟩ := row₀
     have m := d.elementary i j g₀ z₀ W₀ R₀ z₁ W₁ R₁ ig₀ (ii.symm ▸ iz) jz m₀.1 m₁.1
@@ -144,8 +139,7 @@ theoremₛ Td_seed_table_d.sequence_l (CM : M.Models ZFC)
       have nm := ((ms n).mp hn).elim Or.inr (fun eq => Or.inl (Z.1.eq_of_same_members n m eq))
       have ij := cut.seed_edge_l Z d.order fh uh vm ui vj jw nm
       obtain_dep ⟨a',ha'⟩ := d.map_l Z ij
-      obtain_dep ⟨_,_,_,row₀⟩ := hist.row_l Z node
-      obtain_dep ⟨_,_,R₀,_,_,_,_,_,m₀,_,_,_,_,_,_⟩ := row₀
+      obtain_dep ⟨_, _, _, _, _, R₀, _, _, _, _, _, m₀, _, _, _, _, _, _⟩ := hist.row_l Z node
       have map := d.elementary i j a' z₀ W₀ R₀ z₁ W₁ R₁ ha' iz jz m₀.1 m₁.1
       obtain_dep ⟨y,_,fy⟩ := map.1.1.2.2 f₀ fW
       exact ⟨y,(sat n y).mpr ⟨k,r,w₀,D₀,f₀,u,b,i,a',ns,fn0_of_function_l kp fr,
@@ -187,8 +181,7 @@ theoremₛ Td_seed_coordinate_d.capture_l (CM)
   obtain ⟨rfl,rfl⟩ := kpair_injective_l M wf wf₀
   have kk := (fn0_function_l kp fr).2.1.eq Z.1 (fn0_function_l kp fr₀).2.1
   have nn := Structure.SuccessorOf.predecessor_eq Z.1 ((tree.omega.isOrdinal kp).mem nw) ns (kk.symm ▸ ns₀)
-  have uu := (fn0_function_l kp fr).1.2 n u u₀ nu (nn.symm ▸ nu₀)
-  have ii := (kpair_injective_l M (uu ▸ ui) ui₀).2
+  have ii : i = i₀ := by chaseₛ
   exact_pack ⟨k,r,w,B,f,u,a,i,g,X₀,A₁,π₀,z₀,V₀,α₀,b,β,ns,fr,rh,rw,wf,nn.symm ▸ fiber,nu,ui,ig,fy,
     ii.symm ▸ here,ii.symm ▸ iz,ii.symm ▸ hb,γβ,βV,bV,fV,fn⟩
 
@@ -220,8 +213,7 @@ theoremₛ Td_seed_sequence_d.prefix_l
   have ft := fn0_function_l kp fs₁
   have lω := hw.transitive kp l₀ lω₀
   have lsub : M.MemberSubset l₀ l₁ := fun n hn => by
-    obtain_dep ⟨u,_,nu⟩ := fs.2.2 n hn
-    exact ft.input_mem_of_pairMember (push sub nu)
+    chaseₛ
   have ms := lsub m₀ ms₀.predecessor_mem
   have mm := ((ms₁ m₀).mp ms).elim Or.inr (fun eq => Or.inl (Z.1.eq_of_same_members m₀ m₁ eq))
   have later₀ := push sh₁ (push sub mu₀)

@@ -442,8 +442,7 @@ theoremₛ Tg_sequence_d.odd_limit_l {ω c o C γ Z A D f X B b : M.Domain} {U :
   obtain_dep ⟨g, hg, ig⟩ := leg.1.1.2.2 (s 44) (smallMember 42)
   have fixed := leg.natural_l hZF hw sy.transitive sn.transitive my mn sy.omega_mem n hn
   let y' : Fin 5 → M.Domain := fun a => [n, S, s', t', g].get a
-  have image : ∀ a, Rd_entry_d (x a) (y' a) j :=
-    Fin.cases fixed (Fin.cases iS (Fin.cases is (Fin.cases it (Fin.cases ig (fun a => Fin.elim0 a)))))
+  have image : ∀ a, Rd_entry_d (x a) (y' a) j := by rowₛ
   exact_pack ⟨n, S, s', t', g, hn, hS, hs', ht', hg,
     by balance [Iff.mp, leg.tg_node_l, sy.transitive, sn.transitive] ,
     Y, R, μ, K, η, C, L, V, q, (fun a => (ρ.bound a).val), row, cq, rfl,
@@ -487,8 +486,7 @@ theoremₛ Tg_sequence_d.branch_l {ω c o C γ Z A D H θ X R S x Y F}
   obtain ⟨g₁,union₁⟩ := returned.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := returned.union_l hZF 2
   let g : Fin 3 → M.Domain := Fin.cases g₀ (Fin.cases g₁ (fun _ => g₂))
-  have unions : ∀ a, Tg_return_union_d hZF ω N F' a (g a) :=
-    Fin.cases union₀ (Fin.cases union₁ (Fin.cases union₂ (fun a => Fin.elim0 a)))
+  have unions : ∀ a, Tg_return_union_d hZF ω N F' a (g a) := by rowₛ
   obtain_dep ⟨S',σ,origin⟩ := returnedModel.tree_l hZF hw ho tree.tree.diagram root memS (params 1) rootTree plays
   obtain_dep ⟨Y',q,t,u,cofinal,ft,fu,join⟩ := returned.image_l hZF (v_transitive_l I rank) model origin input unions
   have full := cofinal.branch_l hZF hw space closed
@@ -550,9 +548,7 @@ theoremₛ Tg_game_d.transfer_projection_win_l
     ..
     (game woodin root win ha space tree) :
     Tg_projection_win_d hZF false p.ω p.A Y T p.S := by
-  obtain_dep ⟨F, J, B, W, τ, finite, functions, turns, payoff, win⟩ :=
-    game.transfer_l hZFC woodin root win ha space tree
-  balance via []
+  balance via [game.transfer_l hZFC woodin root win ha space tree]
 
 end Transfer
 end YesMetaZFC.SetTheory.LargeCardinal

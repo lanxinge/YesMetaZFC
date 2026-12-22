@@ -25,14 +25,11 @@ theoremₛ it_comp0_iff_l {B f g h}
   constructor
   · intro c
     refine ⟨?_,fun x z => ⟨?_,?_⟩⟩
-    · intro p hp
-      obtain_dep ⟨x, _, z, _, tag⟩ := c.1 p hp
-      exact ⟨x, z, tag⟩
+    · balance via [c.1]
     · rintro ⟨p,tag,ph⟩
       obtain_dep ⟨x₀,hx,z₀,hz,tag₀⟩ := c.1 p ph
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M tag tag₀
-      obtain_dep ⟨y, _, xy, yz⟩ := (c.2 x hx z hz).mp ⟨p, tag, ph⟩
-      exact ⟨y, xy, yz⟩
+      balance via [(c.2 x hx z hz).mp ⟨p, tag, ph⟩]
     · rintro ⟨y,xy,yz⟩
       exact (c.2 x (bf xy).1 z (bg yz).2).mpr ⟨y,(bf xy).2,xy,yz⟩
   · intro c
@@ -45,12 +42,11 @@ theoremₛ it_comp0_iff_l {B f g h}
 /-- 一组有序对的全部坐标落在该集合的二重并中。 -/
 theoremₛ it_pair_bound_l (K : M.Models KP) (P : M.Domain) :
     ∃ B, ∀ {p x z : M.Domain}, M.mem p P → KPair_d M p x z → M.mem x B ∧ M.mem z B := by
-  letₛ U := ⟪⋃P⟫ with un
-  letₛ B := ⟪⋃U⟫ with b
+  letₛ B := ⟪⋃(⋃P as U)⟫ with b
   refine ⟨B,fun {p x z} hp tag => ?_⟩
   have bound a (ha : a = x ∨ a = z) : M.mem a B := by
     obtain_dep ⟨w,pw,wa⟩ := (kpair_union_l M tag a).mpr ha
-    exact (b a).mpr ⟨w,(un w).mpr ⟨p,hp,pw⟩,wa⟩
+    exact (b a).mpr ⟨w,(hU w).mpr ⟨p,hp,pw⟩,wa⟩
   exact ⟨bound x (.inl rfl),bound z (.inr rfl)⟩
 
 section

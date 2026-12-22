@@ -63,10 +63,7 @@ theoremₛ nm_uncurry_l {κ n m D E X H g} (hn : M.IsOrdinal n) (hm : M.Successo
       have ha := fh.input_mem_of_pairMember ax
       obtain_dep ⟨t,app,ft⟩ := nm_append_full_l Z hn hm ((hd s).mp sd) ha
       exact ⟨ha,t,app,(table t x).mpr ⟨(he t).mpr ft,⟨s,a,h,ha,app,sh,ax⟩⟩⟩
-    · rintro ⟨ha,t,app,tx⟩
-      obtain_dep ⟨u,b,k,_,app',uk,bx⟩ := ((table t x).mp tx).2
-      obtain ⟨rfl,rfl⟩ := unique sd (fg.input_mem_of_pairMember uk) app app'
-      exact (fg.1.2 s h k sh uk).symm ▸ bx
+    · chaseₛ
   refine ⟨fun sh => ⟨fg.input_mem_of_pairMember sh,read sh⟩,?_⟩
   rintro ⟨sd,fh,hs⟩
   obtain_dep ⟨k,_,sk⟩ := fg.2.2 s sd
@@ -99,8 +96,7 @@ theoremₛ nm_curry_l {κ n m D E X H f} (hn hm hd) (he : ∀ s, M.mem s E ↔ F
     intro s hs h h' sh sh'
     obtain_dep ⟨fh,read⟩ := sh
     obtain_dep ⟨fh',read'⟩ := sh'
-    exact (fn0_function_l kp fh).1.1.eq_of_pairMember_iff Z.1 (fn0_function_l kp fh').1.1
-      (fun a x => (read a x).trans (read' a x).symm)
+    chaseₛ
   exact ⟨g,fg,read⟩
 
 /-- 等号和成员关系在两个实际函数截面上的正规超幂比较，精确给出
@@ -167,13 +163,10 @@ theoremₛ nm_curry_atom_l (b : Bool) {ω κ U n m D E V W S X H R f g f' g'}
   have narrow : M.mem B V ↔ ∃ Q, M.mem Q V ∧ ∀ s, M.mem s Q → ∃ h, M.mem h H ∧ ∃ k, M.mem k H ∧
       Rd_entry_d s h f' ∧ Rd_entry_d s k g' ∧ ∃ A, M.mem A U ∧ ∀ a, M.mem a A → Rp_atom_d I b X R h k a := by
     refine ⟨fun h => ⟨B,h,fun s sb => ?_⟩,?_⟩
-    · obtain_dep ⟨h,hh,sh⟩ := ff.2.2 s (bd s sb)
-      obtain_dep ⟨k,hk,sk⟩ := fg.2.2 s (bd s sb)
-      exact_pack ⟨h,hh,k,hk,sh,sk,local_read sh sk |>.mp sb⟩
+    · chaseₛ
     · rintro ⟨Q,hQ,qs⟩
       exact old.1.2.2.1 Q B hQ (fun s hs => by
-        obtain_dep ⟨h,_,k,_,sh,sk,r⟩ := qs s hs
-        balance [Iff.mpr, local_read]) bd
+        chaseₛ) bd
   refine wide.symm.trans ((w C).trans ((and_iff_right ce).trans ((nm_fubini_l Z hw hκ wκ measure hn hm space sections).trans ?_)))
   refine Iff.trans ?_ narrow
   refine ⟨fun ⟨A,hA,as⟩ => (v B).mpr ⟨bd,A,hA,fun s fs si => (bs s).mpr

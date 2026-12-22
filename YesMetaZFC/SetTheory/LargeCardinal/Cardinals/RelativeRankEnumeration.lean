@@ -45,8 +45,7 @@ theoremₛ ea_rank_cover_l {ω L K X R K' Y S V}
   obtain ⟨K₁, sy⟩ := target.rebase_l (target.transitive L target.cardinal_mem ν hν) ων (target.cardinal_small.mono_mem_l I hd (target.transitive L target.cardinal_mem ν hν) νL)
   obtain_dep ⟨hWY, hfY⟩ := (forward ν hν).collapse_l hZF sx sy (target.transitive L target.cardinal_mem μ hμ)
     ((sy.cardinal_small_l (ZF.modelsKP hZF)).mono_l μν) hT (fun p hp => by
-      obtain_dep ⟨a, ha, b, hb, pair⟩ := bound p hp
-      exact ⟨a, μν a ha, b, μν b hb, pair⟩) iso
+      chaseₛ) iso
   balance via []
 
 /-- 只需一个源的实际小秩层枚举，两侧逐层有限幂一致性便识别整个支撑秩段。 -/
@@ -172,8 +171,7 @@ private theoremₛ er_enumeration_l {ω L K X R W}
       obtain_dep ⟨s, sf, sz, so⟩ := ep_two_values_l hZF hzo
         ((ht z).mpr (Or.inl ho.predecessor_mem)) ht.predecessor_mem hβ hm
       have hs := ((source.finite_l (ZF.modelsKP hZF)) s).mpr ⟨t, htω, by balance [fn0_function_l]⟩
-      obtain_dep ⟨i, hi, hsi⟩ := qi.1.2.2 s hs
-      exact ⟨i, hi, (decode x i).mpr ⟨β, hβ, m, hm, f, hfc, s, hs, hβf, sz, so, hmx, hsi⟩⟩)
+      chaseₛ)
   have inj : M.IsSetInjectionFromTo I e W L := by
     refine ⟨by balance [fn0_function_l] , fun x y i hxi hyi => ?_⟩
     obtain_dep ⟨β, _, m, _, f, _, s, hs, hβf, sz, so, hmx, hsi⟩ := (decode x i).mp (es x i hxi)

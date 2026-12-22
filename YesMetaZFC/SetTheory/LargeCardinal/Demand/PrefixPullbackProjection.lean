@@ -34,8 +34,7 @@ theoremₛ tp_prefix_pull_l {ω P Q F K g T}
   obtain_dep ⟨k,kw,af⟩ := (space a).mp ha
   have ac := (ds_restrict_iff_l I af bf.1).mpr ab
   have kn : M.MemberSubset k n := fun i ik => by
-    obtain_dep ⟨p,_,ip⟩ := af.2.2 i ik
-    exact bf.input_mem_of_pairMember ((ac.2 i p).mp ip).2
+    chaseₛ
   obtainₛ s₀, sc := ⟪s ↾ k⟫ using I
   obtainₛ v₀, vc := ⟪v ↾ k⟫ using I
   obtainₛ w₀, wc := ⟪w ↾ k⟫ using I
@@ -70,9 +69,7 @@ theoremₛ Tp_prefix_pull_d.fiber_l {ω P Q F g T R n s t v}
     have ⟨a',c'⟩ := (z₀.subset_l z fs₀ fv₀ fb zip).mp (fun _ h => h)
     have es := z.1.eq_of_same_members s s₀ (fun x => ⟨a x,a' x⟩)
     have ev := z.1.eq_of_same_members v v₀ (fun x => ⟨c x,c' x⟩)
-    subst s₀ v₀
-    have et := map.2 s t₀ t st₀ st
-    exact ⟨w,wT,fw,et ▸ z₁⟩
+    chaseₛ
   · rintro ⟨w,wT,fw,zip⟩
     obtain_dep ⟨b,fb,z₀⟩ := td_zip_exists_l z pair fs fv
     exact ⟨b,(r b).mpr ⟨(space b).mpr ⟨n,nw,by balance [fn0_function_l]⟩,

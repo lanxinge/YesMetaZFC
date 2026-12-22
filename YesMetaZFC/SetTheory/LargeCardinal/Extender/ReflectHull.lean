@@ -48,8 +48,7 @@ theoremₛ ep_reflect_hull_l {ω} (hω : M.IsOmega ω) {n m}
   obtain_dep ⟨X, d, T, B, F, π, b, R, _, cover, _, _, bt, collapse, count, inverse, mb, hj⟩ :=
     selem_hull_collapse_l hZFC hω ut mu inside small
   have preimage x (hx : M.mem x A₀) : ∃ y, Rd_entry_d y x π := by
-    obtain_dep ⟨y, _, hy⟩ := collapse.function.2.1 x (cover x hx)
-    exact ⟨y, (inverse x y).mpr hy⟩
+    chaseₛ [collapse, collapse.function]
   have param i : ∃ x, Rd_entry_d x (w i) π :=
     preimage (w i) ((seed (w i)).mpr (Or.inr ((pset (w i)).mpr ⟨i, rfl⟩)))
   have rel x y a c (hx : Rd_entry_d x a π) (hy : Rd_entry_d y c π) := hj.member_l I hZF hω mb mu hx hy

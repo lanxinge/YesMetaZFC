@@ -107,14 +107,10 @@ theoremₛ Ea_maps_d.set_function_l {ω κ κ' K K₀ X R Y S N R₀ N' R₁ c d
     (Fin.cases l (Fin.cases q (Fin.cases r (Fin.cases D (fun _ => E))))))))), fun _ => E⟩
   have tr := hπ.forall_delta_l hZF source.omega source.transitive hY hm hn φ closed delta ρ
     ⟨Fin.cases f' (Fin.cases A' (Fin.cases κ' (Fin.cases n (Fin.cases m
-      (Fin.cases l (Fin.cases q (Fin.cases r (Fin.cases D' (fun _ => E'))))))))), fun _ => E'⟩
-    (Fin.cases hff (Fin.cases hAA (Fin.cases hκπ (Fin.cases (natπ n hnω) (Fin.cases (natπ m hmω)
-      (Fin.cases (natπ l hl) (Fin.cases qπ (Fin.cases rπ (Fin.cases hDD (fun _ => hEE))))))))))
+      (Fin.cases l (Fin.cases q (Fin.cases r (Fin.cases D' (fun _ => E'))))))))), fun _ => E'⟩ (by rowₛ)
   have tr' := hσ.forall_delta_l hZF source.omega owner.transitive hN' h₀ h₁ φ closed delta ρ
     ⟨Fin.cases f'' (Fin.cases A' (Fin.cases κ' (Fin.cases n (Fin.cases m
-      (Fin.cases l (Fin.cases q (Fin.cases r (Fin.cases D' (fun _ => E'))))))))), fun _ => E'⟩
-    (Fin.cases hff'' (Fin.cases hAσ (Fin.cases hκσ (Fin.cases (natσ n hnω) (Fin.cases (natσ m hmω)
-      (Fin.cases (natσ l hl) (Fin.cases qσ (Fin.cases rσ (Fin.cases hDσ (fun _ => hEσ))))))))))
+      (Fin.cases l (Fin.cases q (Fin.cases r (Fin.cases D' (fun _ => E'))))))))), fun _ => E'⟩ (by rowₛ)
   simp only [φ, Formula.satisfies_forallMem_iff, Formula.satisfies_imp_iff, Formula.satisfies_conj_iff,
     Formula.satisfies_subset_iff, Formula.satisfies_iff_iff, Formula.satisfies_mem_iff,
     rd_entry0_sat_l hZF.1, ep_pair_at_sat_l hZF.1] at tr tr'

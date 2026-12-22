@@ -60,9 +60,7 @@ theoremₛ ep_copy_restriction_l {ω κ K X R μ K₀ Z V K' Y S c d j σ U ζ B
     exact ⟨a, (bounded a v ha ((entry a v).mp ⟨q, hq', hq⟩).2).1, v, hv, hq'⟩)
   have res : M.IsRestrictionOf I p j κ := by
     refine ⟨fun q hq => (shape q hq).elim fun a ha => ha.2.elim fun v hv => ⟨a, v, hv.2⟩, fun a v => ⟨?_, ?_⟩⟩
-    · intro hav
-      obtain_dep ⟨ha, hav⟩ := (entry a v).mp hav
-      exact ⟨ha, fixed a v ha hav⟩
+    · chaseₛ
     · rintro ⟨ha, hav⟩
       obtain_dep ⟨w, _, haw⟩ := hσ.2.1 a (hU κ (hσ.bound_l hκσ).1 a ha)
       exact (entry a v).mpr ⟨ha, hj.1.1.1.2 a w v (fixed a w ha haw) hav ▸ haw⟩
@@ -349,13 +347,8 @@ theoremₛ ep_copy_collapse_l
   have law E E' x y (hx : Rd_entry_d E x g) (hy : Rd_entry_d E' y g') :
       Rd_entry_d x y k ↔ Rd_entry_d E E' τ := by
     constructor
-    · intro hxy
-      obtain_dep ⟨_, H, hxH, hHy⟩ := (ks x y).mp hxy
-      obtain_dep ⟨_, B, hxB, hBH⟩ := (ts x H).mp hxH
-      exact bij.1.2 B E x ((inverse x B).mp hxB) hx ▸ bij'.1.2 H E' y hHy hy ▸ hBH
-    · intro hEE
-      exact (ks x y).mpr ⟨bij.1.1.output_mem_of_pairMember hx, E',
-        (ts x E').mpr ⟨bij.1.1.output_mem_of_pairMember hx, E, (inverse x E).mpr hx, hEE⟩, hy⟩
+    · chaseₛ
+    · chaseₛ
   have κtr := smap_delta_l I hZF source.omega source.transitive target.transitive hm hn hπ (n := 1)
     (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
     ⟨fun _ => κ, fun _ => κ⟩ ⟨fun _ => κ', fun _ => κ'⟩ (fun _ => hκπ)
@@ -363,8 +356,7 @@ theoremₛ ep_copy_collapse_l
     (Formula.isTransitive .newest) (by simp -implicitDefEqProofs) (Formula.isTransitive_delta0 _)
     ⟨fun _ => L, fun _ => L⟩ ⟨fun _ => L', fun _ => L'⟩ (fun _ => hLσ)
   simp only [Formula.satisfies_isTransitive_iff] at κtr Ltr
-  obtain_dep ⟨cover, fixed⟩ := ep_seed_collapse_l hZF source hκ hL family coherent atoms normal h limit wc
-    (fn0_of_function_l (ZF.modelsKP hZF) bij.1.1)
+  obtain_dep ⟨cover, fixed⟩ := fillₛ ep_seed_collapse_l via [fn0_of_function_l (ZF.modelsKP hZF) bij.1.1]
   obtain_dep ⟨cover', fixed'⟩ := ep_seed_collapse_l hZF target (κtr.mp hκ) (Ltr.mp hL) family' coherent'
     atoms' normal' h' limit' wc' (fn0_of_function_l (ZF.modelsKP hZF) bij'.1.1)
   refine_pack ⟨k, hk, cover, cover', law, ?_⟩
@@ -439,9 +431,7 @@ theoremₛ ep_copy_successor_l
     balance via [((wc.2 E x hEx).2.2 y).mp hy, bij.1.1.output_mem_of_pairMember]
   have loc' := loc.map_l hZF source.omega h₀.1 h₁.1 hσ
     (hσ.omega_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hκσ hLσ hFσ
-  obtain_dep ⟨P₁, hP₁, power₁⟩ := op K₁ owner'.finite.mem_l
   have old_power := (sc_power_iff_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ).mpr op
-  obtain_dep ⟨P₀, hP₀, power₀⟩ := old_power K₀ owner.finite.mem_l
   have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
   have ord' := loc'.ordinals_l (ZF.modelsKP hZF) owner'.transitive owner'.code
   have local_copy := loc
@@ -452,10 +442,8 @@ theoremₛ ep_copy_successor_l
     (hσ.omega_l I hZF source.omega owner.transitive owner'.transitive h₀ h₁ owner.omega_mem) hLσ).mp hωL
   have reverse : Ea_agree_d ω κ N X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
   have reverse' : Ea_agree_d ω κ' N' Y := fun n D A hn hd sub => (agree' n D A hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP₀ power₀)).transfer_l reverse
-  have family' := (loc'.measures_l hZF owner'.omega (owner'.read_source_l hZF) owner'.code owner'.theory
-    (sf_finite_power_l hZF owner'.omega owner'.transitive owner'.code owner'.theory (owner'.finite_l (ZF.modelsKP hZF)) hP₁ power₁)).transfer_l reverse'
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
+  have family' := (loc'.measures_l hZF owner'.omega (owner'.read_source_l hZF) owner'.code owner'.theory).transfer_l reverse'
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have coherent' := (loc'.coherent_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF reverse'
   have atoms := loc.atoms_l hZF (owner.read_source_l hZF) owner.code
@@ -463,7 +451,7 @@ theoremₛ ep_copy_successor_l
   have normal := (loc.normal_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF owner source agree.subset_l
   have normal' := (loc'.normal_l hZF (owner'.read_source_l hZF) owner'.code).transfer_l hZF owner' target agree'.subset_l
   obtain_dep ⟨J', O', Z', A', p', T', V', q', c₁, C', W', h', limit', model', _, elementary', collapse'⟩ :=
-    loc'.limit_l hZFC target owner' branches cover power inside agree' ob hP₁ power₁
+    loc'.limit_l hZFC target owner' branches cover power inside agree' ob
   obtain_dep ⟨_, d₀, i', P', g', _, o', Rₚ', j', code', hi', constants', hP', wc', bij', mdl', hg', _, _, _, hj', js', next'⟩ := collapse'
   obtain_dep ⟨ed, _⟩ := smem_unique_l I hZF.1 code' hn
   subst d₀
@@ -525,8 +513,7 @@ theoremₛ ep_copy_successor_l
     rcases Structure.IsOrdinal.trichotomy hZF.1 ord.2 hΓ (KP.difference_exists_d (ZF.modelsKP hZF))
       (KP.intersection_exists_d (ZF.modelsKP hZF) L Γ) with eq | lt | gt
     · have eqL := hZF.1.eq_of_same_members L Γ eq
-      have eqL' := hσ.1.1.1.2 Γ L' Γ' (eqL ▸ hLσ) hΓσ
-      simpa only [eqL, eqL'] using endpoint
+      chaseₛ
     · balance [below]
     · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) Γ (bound Γ gt)).elim
   have subset_maps := ep_copy_subsets_l hZFC source target target (fun _ h => h) owner owner' hm hn hπ h₀ h₁ hσ
@@ -572,7 +559,7 @@ theoremₛ ep_copy_successor_l
         ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi'.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
   exact_pack ⟨P', Rₚ', o', j', k, successor, mdl', ultra', hk, hLP, hLP', fixed, support, subset_maps, commute,
     ⟨Γ, Γ', hΓN, hκΓ, hκΓ', hΓσ, endpoint, below⟩,
-    loc'.branch_l hZF target owner' (ZFC.dc_l I hZFC target.omega) branches cover power inside agree' ob hP₁ power₁
+    loc'.branch_l hZF target owner' (ZFC.dc_l I hZFC target.omega) branches cover power inside agree' ob
       h' limit' model' elementary' hP' base'.omega_mem (base'.algebra_l (ZF.modelsKP hZF)) mdl' hg' (fun y hy => (bij'.2 y hy).imp fun _ h => h.2),
     (sc_hierarchy_iff_l hZF target.omega target.transitive hP' hn mdl' hj').mp hierarchy,
     (sc_power_iff_l hZF target.omega target.transitive hP' hn mdl' hj').mp power,

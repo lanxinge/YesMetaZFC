@@ -42,8 +42,7 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
   have unique i x y (hx : P i x) (hy : P i y) : x = y := by
     obtain_dep ⟨p, _, a, _, hp, hpi⟩ := hx
     obtain_dep ⟨q, _, b, _, hq, hqi⟩ := hy
-    have eq := countable.2 p q i hpi hqi
-    exact (kpair_injective_l M (eq ▸ hp) hq).2
+    chaseₛ
   have value_bound i y (hy : P i y) : M.mem y φ := by
     obtain_dep ⟨p, hp, a, ha, hpa, _⟩ := hy
     exact into a y ha ⟨p, hpa, hp⟩
@@ -66,8 +65,7 @@ theoremₛ smap_countable_bound_l (hZF : M.Models ZF) {ω φ K Z S U R c d σ ι
     ρ (Fin.cases hσZ (Fin.cases hιZ (Fin.cases κZ (Fin.cases owner.cardinal_mem
       (fun _ => owner.transitive ω owner.omega_mem z hzω))))) owner.omega_mem owner.cardinal_mem (fun i _ => by
         by_cases hi : ∃ y, M.mem y φ ∧ P i y
-        · obtain_dep ⟨y, hy, hiy⟩ := hi
-          exact ⟨y, hy, (sat i y).mpr (Or.inl hiy)⟩
+        · chaseₛ
         · exact ⟨z, hzφ, (sat i z).mpr (Or.inr ⟨hi, rfl⟩)⟩)
   obtain_dep ⟨μ, hμ, bound⟩ := regular f hfZ hf
   refine ⟨μ, hμ, fun a b ha hab => ?_⟩

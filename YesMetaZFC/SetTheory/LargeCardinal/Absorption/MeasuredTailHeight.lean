@@ -66,16 +66,13 @@ theoremₛ nm_tail_end_l
   obtain ⟨μ',uU⟩ := (rr U₀).mp h.2.2.1
   obtain_dep ⟨o,empty,ho,zero⟩ := target.zero
   obtain_dep ⟨P,oP⟩ := (seq.2.2 o).mp (seq.1.transitive ℓ ll o ho)
-  have p₀ := base o P empty oP
-  have sub : M.MemberSubset H₀ H := p₀ ▸ h.2.2.2.2 o ho P oP
+  have sub : M.MemberSubset H₀ H := by chaseₛ
   obtain_dep ⟨i,ei,comm,_⟩ := nm_range_factor_l Z er ret' hr (fun z hz => (rr z).mp (sub z hz))
   have lift {a b c a'} (ab : Rd_entry_d a b τ) (bc : Rd_entry_d b c J) (a'c : Rd_entry_d a' c r) :
       Rd_entry_d a a' i := by
     obtain_dep ⟨x,_,ax⟩ := ei.1.1.2.2 a (ret.1.1.input_mem_of_pairMember ab)
     obtain_dep ⟨v,_,xv⟩ := ret'.1.1.2.2 x (ei.1.1.output_mem_of_pairMember ax)
-    have ac := (rs a c).mpr ⟨ret.1.1.input_mem_of_pairMember ab,b,ab,bc⟩
-    have eq := er.1.1.1.2 a v c (comm a x v ax xv) ac
-    exact ret'.1.2 x a' c (eq ▸ xv) a'c ▸ ax
+    chaseₛ
   have ki : Rd_entry_d D D' i := lift dκ kJ dK
   have ui : Rd_entry_d μ μ' i := lift μU uJ uU
   have oK := target.origin.ordinal_l Z hw ty tw src target.terminal kJ oκ
@@ -107,9 +104,7 @@ theoremₛ nm_tail_end_l
     obtain_dep ⟨v,_,av⟩ := target.seeds.2.2 a ha
     obtain_dep ⟨x,xv⟩ := (rr v).mp (seed a v av).1
     refine ⟨x, (ret'.member_l I Z hw mn target.terminal xv dK).mpr (seed a v av).2, ⟨v,av,xv⟩, ?_⟩
-    intro y ay
-    obtain_dep ⟨w,aw,yw⟩ := ay
-    exact ret'.1.2 x y v xv ((target.seeds.1.2 a v w av aw).symm ▸ yw)
+    chaseₛ [ret'.1, target.seeds.1]
   have inc a b x y (ab : M.mem a b) (ax : Rd_entry_d a x e) (by₀ : Rd_entry_d b y e) : M.mem x y := by
     obtain_dep ⟨_,v,av,xv⟩ := (graph a x).mp ax
     obtain_dep ⟨_,w,bw,yw⟩ := (graph b y).mp by₀

@@ -13,9 +13,7 @@ local_alias "J" => kp_pair_l (ZF.modelsKP ZN)
 
 include Z ZN ei ef in
 theoremₛ rq_fn_image_l (D X f : M.Domain) : Fn0_d D X f ↔ Fn0_d (e D) (e X) (e f) := by
-  let ξ : Env M 3 := ⟨fun i => [D,X,f].get i,fun _ => f⟩
-  exact (fn0_sat_l Z.1 ξ (.bound 0) (.bound 1) (.bound 2)).symm.trans
-    ((delta0_image_l e ei ef (fn0_delta_l ..) ξ).trans (fn0_sat_l ZN.1 _ _ _ _))
+  transferₛ via e
 
 include Z ZN ei ef in
 /-- 内部有限维数上的全部实际支撑都来自原地面。 -/

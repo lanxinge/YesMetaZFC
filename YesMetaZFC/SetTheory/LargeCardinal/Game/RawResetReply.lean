@@ -162,10 +162,7 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
   have carry (x : Nn.Domain) i a (hx : Nn.mem x V) (hi : Rd_entry_d x (vals i) j₁)
       (ha : x.val = a) : Rd_entry_d a (ε.bound i).val j₂ := by
     have hxΓ := (carrier x.val).mpr ⟨x.property,(v_transitive_l (kp_pair_l hN) rankX) V hVX x hx⟩
-    have hi : Rd_entry_d x (ψ.bound i).val j₁ :=
-      Eq.mp (congrArg (fun y => Rd_entry_d x y j₁) (values i).symm) hi
-    exact ha ▸ (commute x (ψ.bound i).val x.val (ε.bound i).val hx hi
-      ((graph x.val x.val).mpr ⟨hxΓ,rfl⟩)).mp (replyPoints i)
+    chaseₛ
   have internalMap := ultra.elementary_l native mx.1 my.1
   have internalTrans := ultra.transitive_l native my.1
   have iw₀ := internalMap.omega_l (kp_pair_l hN) native source.omega source.transitive internalTrans mx my source.omega_mem
@@ -228,8 +225,7 @@ theoremₛ Tg_image_at_d.raw_reset_reply_l
     (commute x x a y (low x hx) (natural x hx)
       ((graph x.val a).mpr ⟨(carrier x.val).mpr ⟨x.property,finite.transitive _ finite.omega_mem x hx⟩,ha⟩)).mpr iy
   have scalarω y (iy : Rd_entry_d (ι.bound 0).val.val y j₂) : Rd_entry_d (ρ.bound 16).val.val y t₀ := by
-    have eq := embed.1.1.1.2 (ι.bound 0).val.val (ε.bound 0).val y (linked 0) iy
-    exact ew.symm ▸ eq ▸ points 0
+    chaseₛ
   have scalars : ∀ i : Fin 4, ∀ y, Rd_entry_d (ι.bound ([0,1,27,28].get i)).val.val y j₂ →
       Rd_entry_d (ρ.bound ([16,17,23,24].get i)).val.val y t₀ :=
     Fin.cases scalarω (Fin.cases (fun y iy => scalar _ _ y heω (request 1) iy)

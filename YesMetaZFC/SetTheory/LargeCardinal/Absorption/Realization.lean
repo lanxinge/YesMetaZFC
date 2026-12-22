@@ -192,10 +192,8 @@ theoremₛ Ab_run_d.dense_hit_l ..
   obtain_dep ⟨j,r,v,jr,vr,cursor,finished,hit,accepted⟩ := run.fair_l hZF model trans hΩ k hk
   have state := run.queues j r v jr vr
   have kt : M.mem k (v 14) := cursor ▸ (state.done finished).1
-  have bt := ordinal_down_l (ZF.modelsKP hZF)
-    (hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hb)
-    (hΩ.members_areOrdinals (ZF.modelsKP hZF) _ state.birth.history.natural)
-    (oc_pair_left_bound_l I hZF hΩ hb hl code) kt
+  haveₛ bt := ordinal_down_l via [ZF.modelsKP hZF, hΩ.members_areOrdinals (ZF.modelsKP hZF) _ hb,
+    hΩ.members_areOrdinals (ZF.modelsKP hZF) _ state.birth.history.natural, oc_pair_left_bound_l I hZF hΩ hb hl code]
   obtain_dep ⟨a,ar,old⟩ := run.timing_l hZF.1 model trans start
   obtain_dep ⟨w,wr,now⟩ := run.timing_l hZF.1 model trans jr
   have ib := rt_tuple_inj_l ar tuple₀ ▸ old.index

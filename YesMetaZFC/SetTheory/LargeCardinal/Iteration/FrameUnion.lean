@@ -60,8 +60,7 @@ theoremₛ it_tree_extend_l {ω c₀ α ξ T Q G E k c d b X R Y S j p}
       · exact ⟨α, hβ.predecessor_mem, hα⟩
     · rintro ⟨η, hη, hηi⟩
       rcases older η hη with hη | rfl
-      · obtain_dep ⟨a, ha⟩ := (tree.move_domain i).mpr ⟨η, hη, hηi⟩
-        exact ⟨a, (es i a).mpr (Or.inl ha)⟩
+      · chaseₛ [tree.move_domain, es]
       · have eq := Structure.SuccessorOf.predecessor_eq hZF.1 (order.ordinal.mem hηi.predecessor_mem) hηi hα
         exact ⟨p, (es i p).mpr (Or.inr ⟨eq, rfl⟩)⟩
   have steps i η (hη : M.mem η β) (hηi : M.SuccessorOf η i) : It_step_d hZF ω U Q' G' E' i η := by
@@ -99,8 +98,7 @@ theoremₛ it_apply_l {ω c₀ α ξ T Q G E k c d b j p}
       Rd_entry_d α b Q' ∧ It_map_d G' k α j ∧ Rd_entry_d ξ p E' ∧
       ∀ i f g, It_map_d G i k f → It_comp_d f j g → It_map_d G' i α g := by
   have active := h
-  obtain_dep ⟨κ, ℓ, F, X, R, Y, S, _, _, parent, data⟩ := h
-  obtain_dep ⟨w, z, Γ, t, L, J, O, Z, A, q, V, W, r, N, B, _, _, data⟩ := data
+  obtain_dep ⟨κ, ℓ, F, X, R, Y, S, _, _, parent, w, z, Γ, t, L, J, O, Z, A, q, V, W, r, N, B, _, _, data⟩ := h
   obtain_dep ⟨_, _, _, _, _, target, map, _⟩ := data
   obtain_dep ⟨β, U', Q', G', E', hβ, next, us, qs, gs, es, edge⟩ :=
     it_tree_extend_l hZF tree hα hc hd parent target map source (Or.inr active)
@@ -141,9 +139,7 @@ theoremₛ It_extension_d.levels_pad_l
   classical
   intro i ρ
   constructor
-  · intro hi
-    obtain_dep ⟨p,κ,F,hp,pay⟩ := (levels i ρ).mp hi
-    exact ⟨p,κ,F,extension.2.2.2.2.1 i p hp,pay⟩
+  · chaseₛ [extension.2.2.2.2]
   · rintro ⟨p,κ,F,hp,pay⟩
     by_cases eq : i = n
     · subst i
@@ -174,8 +170,7 @@ theoremₛ It_tree_d.levels_extend_l
   constructor
   · intro hi
     rcases (entries i ρ).mp hi with hi | ⟨rfl,rfl⟩
-    · obtain_dep ⟨q,a,B,hq,pay⟩ := (levels i ρ).mp hi
-      exact ⟨q,a,B,extension.2.2.2.2.1 i q hq,pay⟩
+    · chaseₛ [extension.2.2.2.2]
     · exact ⟨p,κ,F,move,payload⟩
   · rintro ⟨q,a,B,hq,pay⟩
     by_cases eq : i = n
@@ -316,10 +311,7 @@ theoremₛ It_pnice_d.step_l {ω c₀ α T Q G E L i j}
   · have raw := op
     obtain_dep ⟨κ, ρ, F, _, _, Y, S, payload, _, my, _⟩ := op
     obtain_dep ⟨a, X, R, ha, mx, trans, strength, inaccessible⟩ := h.exactness i p κ ρ F hp payload
-    have eq := h.tree.diagram.model_function.2 i a c ha hc
-    subst a
-    exact_pack ⟨k, c, d, b, f, p, κ, ρ, F, X, R, Y, S, pred, hc, hd, hb, hf, hp, payload, mx, trans, my,
-      raw, strength, inaccessible, (h.levels i ρ).mpr ⟨p, κ, F, hp, payload⟩⟩
+    chaseₛ [h.tree.diagram, h.levels]
 
 /-- 原树步中的 padding 与非空扩展器码矛盾，故读取的是同一条实际超幂边。 -/
 theoremₛ It_nice_d.step_l {ω c₀ α T Q G E L i j}
@@ -365,8 +357,7 @@ theoremₛ it_pnice_apply_l {ω c₀ α ξ T Q G E L k c d b j X R κ ρ F p}
     rw [ls]
     constructor
     · rintro (hi | ⟨rfl, rfl⟩)
-      · obtain_dep ⟨q, μ, H, hi, pay⟩ := (h.levels i φ).mp hi
-        exact ⟨q, μ, H, (moves i q).mpr (Or.inl hi), pay⟩
+      · chaseₛ [h.levels, moves]
       · exact ⟨p, κ, F, hp, payload⟩
     · rintro ⟨q, μ, H, hq, pay⟩
       rcases (moves i q).mp hq with hq | ⟨rfl, rfl⟩
@@ -443,8 +434,7 @@ theoremₛ it_payload_pull_l {ω B R b U S u π p p' κ' L' F'}
     ∃ κ L F, It_payload_d p κ L F ∧ Rd_entry_d κ κ' π ∧ Rd_entry_d L L' π ∧ Rd_entry_d F F' π := by
   obtain_dep ⟨r', hp, hr⟩ := big
   obtain_dep ⟨κ, r, _, _, pair, hk, hrr⟩ := hj.kpair_preimage_l hZF hω bt ut mb mu hpp hp
-  obtain_dep ⟨L, F, _, _, pair', hl, hf⟩ := hj.kpair_preimage_l hZF hω bt ut mb mu hrr hr
-  exact ⟨κ, L, F, ⟨r, pair, pair'⟩, hk, hl, hf⟩
+  balance via [hj.kpair_preimage_l hZF hω bt ut mb mu hrr hr]
 
 /-! ## 工作模型中的实际正则秩段列 -/
 
@@ -469,10 +459,8 @@ theoremₛ it_root_cut_l {ω c X R K β V} (source : Ep_source_d (kp_pair_l (ZF.
       It_cut_d hZF ω α Q z A D ∧ Rd_entry_d z a D ∧ Smem_d I a V S := by
   obtain_dep ⟨z, α, T, Q, G, hz, hα, nice⟩ := it_nice_root_l hZF (it_source_mem_l hZF model source)
   obtain_dep ⟨a, S, code⟩ := smdl_membership_l I hZF ⟨ω, hω⟩
-  letₛ C := ⟪{β}⟫ with cs
-  letₛ A := ⟪α ↦ β ∈ C⟫ using I via (cs β).mpr rfl with af, as
-  letₛ B := ⟪{a}⟫ with bs
-  letₛ D := ⟪α ↦ a ∈ B⟫ using I via (bs a).mpr rfl with df, ds
+  letₛ A := ⟪α ↦ β ∈ ({β} as C)⟫ using I via (hC β).mpr rfl with af, as
+  letₛ D := ⟪α ↦ a ∈ ({a} as B)⟫ using I via (hB a).mpr rfl with df, ds
   refine_pack ⟨z, α, T, Q, G, A, D, a, S, hz, hα, nice, ⟨af.1, af.2.1, df.1, df.2.1, ?_, ?_, ?_, ?_⟩,
     (ds z a).mpr ⟨hα.predecessor_mem, rfl⟩, code⟩
   · intro i d hd
@@ -534,8 +522,7 @@ theoremₛ It_pnice_d.models_before_l {ω c α T Q G E L n b}
       exact ⟨D,ds⟩
     · intro m empty _ b hb mb i a bound ha
       rcases bound with eq | hi
-      · subst i
-        exact (nice.tree.diagram.model_function.2 m a b ha hb).symm ▸ mb
+      · chaseₛ [nice.tree.diagram]
       · exact (empty i hi).elim
     · intro m hm ih s succ hs b hb mb
       obtain_dep ⟨k,d,a,e,f,p,_,hd,_,he,_,hp,step⟩ := nice.tree.steps m s hs succ
@@ -546,8 +533,7 @@ theoremₛ It_pnice_d.models_before_l {ω c α T Q G E L n b}
           exact nice.tree.diagram.model_function.2 m d' d hd' hd ▸ ⟨X,R,mx,xt⟩
       intro i a bound ha
       rcases bound with eq | hi
-      · subst i
-        exact (nice.tree.diagram.model_function.2 s a b ha hb).symm ▸ mb
+      · chaseₛ [nice.tree.diagram]
       · apply ih (nice.tree.diagram.order.ordinal.transitive s hs m succ.predecessor_mem) d hd before i a
         · exact ((succ i).mp hi).elim Or.inr (fun eq => Or.inl (hZF.1.eq_of_same_members i m eq))
         · exact ha
@@ -667,8 +653,7 @@ theoremₛ Tg_run_keep_d.merge_l (hZF : M.Models ZF) {n} {idx}
       rcases (hj i).mp hij with hik | hik
       · exact (ih i x z hik hx hz).trans_l (next k j z y hj hz hy)
       · have eq := hZF.1.eq_of_same_members i k hik
-        subst i
-        exact (fn0_function_l (ZF.modelsKP hZF) hf).1.2 k x z hx hz ▸ next k j z y hj hz hy
+        chaseₛ
   have mono {i j s t} {v w : Fin (n+1) → M.Domain} (ij : M.mem i j)
       (hs : Rd_entry_d i s f) (ht : Rd_entry_d j t f) (ps : Rt_tuple_d v s) (pt : Rt_tuple_d w t) : Tg_tree_keep_d (fun i => v (idx i)) (fun i => w (idx i)) := by
     obtain_dep ⟨v', w', ps', pt', keep⟩ := all j (hf.bound_l ht).1 i s t ij hs ht
@@ -810,9 +795,7 @@ theoremₛ It_frames_d.union_l .. (h)
     have bounds := (read hs code).tree.diagram.order.bound i j ij
     exact ⟨hω.transitive (ZF.modelsKP hZF) _ (finite hs code) i bounds.1, hω.transitive (ZF.modelsKP hZF) _ (finite hs code) j bounds.2⟩
   have stage (i) (hi : M.mem i ω) : ∃ s, ∃ v : Fin (n+1) → M.Domain, Rd_entry_d i s f ∧ Rt_tuple_d v s := by
-    obtain_dep ⟨s, _, hs⟩ := h.function.2.1 i hi
-    obtain_dep ⟨v, code, _⟩ := h.rows i s hs
-    exact ⟨s, v, hs, code⟩
+    chaseₛ [h]
   -- 以下只在包含终点的旧阶段核验序、模型、箭头与扩展器。
   have order : It_order_d ω (U 0) := by
     refine_pack ⟨hω.isOrdinal (ZF.modelsKP hZF), ?_, fun _ _ ij => bound ij, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -904,10 +887,8 @@ theoremₛ It_frames_d.union_l .. (h)
     · intro i j k a b d ha hb hd x y z hxy hyz
       obtain_dep ⟨s, v, hs, code⟩ := stage k (bound (mapBound hb)).2
       have st := (read hs code).tree.diagram
-      exact st.comp i j k a b d
-        ((mapOld hs code (small st.order (read hs code).span (mapBound hb)) a).mp ha)
-        ((mapOld hs code (read hs code).span b).mp hb)
-        ((mapOld hs code (read hs code).span d).mp hd) x y z hxy hyz
+      exact fillₛ st.comp via [(mapOld hs code (small st.order (read hs code).span (mapBound hb)) a).mp ha,
+        (mapOld hs code (read hs code).span b).mp hb, (mapOld hs code (read hs code).span d).mp hd]
   have sources i a (ha : Rd_entry_d i a (U 1)) : It_source_d hZF ω a := by
     obtain_dep ⟨k, s, v, hs, code, ha⟩ := (entries 1 i a).mp ha
     exact (read hs code).tree.sources i a ha

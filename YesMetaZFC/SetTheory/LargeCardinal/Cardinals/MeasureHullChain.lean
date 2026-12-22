@@ -103,13 +103,9 @@ theoremₛ mc_hull_union_l (hZFC : M.Models ZFC) {ω κ c H R V B D N μ}
     (hμ : M.mem μ κ) (small : M.CardinalLessOrEqual I D μ) : Mc_hull_d I ω κ c H R V B N := by
   let hZF := ZFC.models_zf_l hZFC
   obtain_dep ⟨d, S, sub, elem⟩ := mh_elementary_union_l I hZF hω model hne union directed (by
-    intro X hx
-    obtain_dep ⟨_, d, S, μ, sub, elem, _⟩ := stages X hx
-    exact ⟨d, S, sub, elem⟩)
+    balance via [stages])
   obtain_dep ⟨ν, hν, size⟩ := ZFC.small_union_l I hZFC hω hκ hωκ hμ small union (by
-    intro X hx
-    obtain_dep ⟨_, d, S, μ, _, _, hμ, size, _⟩ := stages X hx
-    exact ⟨μ, hμ, size⟩)
+    balance via [stages])
   obtain ⟨X₀, hx₀⟩ := hne
   have base := (stages X₀ hx₀).1
   refine_pack ⟨fun x hx => (union x).mpr ⟨X₀, hx₀, base x hx⟩, d, S, ν, sub, elem, hν, size, fun x => ⟨?_, ?_⟩⟩
@@ -153,8 +149,7 @@ theoremₛ mc_chain_invariant_l (hZFC : M.Models ZFC) {ω κ c H R V B P C}
   let φ : UnarySchema 8 := {
     code := closedₛ .imp (.mem .newest (.bound 7))
       (mc_stage_m (𝒞 := 𝒞) (.bound 8) (.bound 7) (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest) }
-  let ρ : Env M 8 := ⟨Fin.cases C (Fin.cases B (Fin.cases V (Fin.cases R
-    (Fin.cases H (Fin.cases c (Fin.cases κ (fun _ => ω))))))), fun _ => H⟩
+  let ρ := envₛ[C, B, V, R, H, c, κ, ω]
   have sat i : φ.denote ρ i ↔ (M.mem i κ → Mc_stage_d I ω κ c H R V B C i) := by
     simp only [φ, schema_eval, Formula.satisfies_imp_iff,
       Formula.satisfies_mem_iff, mc_stage_sat_l I hZF.1]
@@ -368,8 +363,7 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   have regular := measurable.regular_l I hZF
   obtainₛ P, power := ⟪𝒫(H)⟫
-  obtain_dep ⟨F, fnF, selected⟩ := mc_choice_l hZFC hω hχ hωχ hH model hκB hUB hVB hωκ hκ hU
-    nonprincipal complete hρ rank base power
+  obtain_dep ⟨F, fnF, selected⟩ := fillₛ mc_choice_l via []
   have hBP : M.mem B P := by
     obtain_dep ⟨_, d, S, μ, sub, _, _, _, _⟩ := base
     exact (power B).mpr sub.subset
@@ -384,17 +378,16 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
   have growth i j X Y (succ : M.SuccessorOf j i) (hiX : M.PairMember I i X C) (hjY : M.PairMember I j Y C) :
       Mc_growth_d κ X Y := (step i j X Y succ hiX hjY).elim (fun h => h.2.2)
         (fun h => (h.1 (stages i X hiX)).elim)
-  obtainₛ D, range := ⟪ranₛ(C)⟫
-  obtainₛ N, union := ⟪⋃D⟫
+  letₛ N := ⟪⋃(ranₛ(C) as D)⟫ with union
   have allUnion : Cc_union_d I C N := fun x => (union x).trans
-    ⟨fun ⟨X, hx, hxX⟩ => ((range X).mp hx).elim fun i hiX => ⟨i, X, hiX, hxX⟩,
-      fun ⟨i, X, hiX, hxX⟩ => ⟨X, (range X).mpr ⟨i, hiX⟩, hxX⟩⟩
+    ⟨fun ⟨X, hx, hxX⟩ => ((hD X).mp hx).elim fun i hiX => ⟨i, X, hiX, hxX⟩,
+      fun ⟨i, X, hiX, hxX⟩ => ⟨X, (hD X).mpr ⟨i, hiX⟩, hxX⟩⟩
   obtain_dep ⟨X₀, _, hωX₀⟩ := fnC.2.2 ω hωκ
-  have hX₀ := (range X₀).mpr ⟨ω, hωX₀⟩
+  have hX₀ := (hD X₀).mpr ⟨ω, hωX₀⟩
   have directed X Y (hx : M.mem X D) (hy : M.mem Y D) :
       ∃ Z, M.mem Z D ∧ M.MemberSubset X Z ∧ M.MemberSubset Y Z := by
-    obtain_dep ⟨i, hiX⟩ := (range X).mp hx
-    obtain_dep ⟨j, hjY⟩ := (range Y).mp hy
+    obtain_dep ⟨i, hiX⟩ := (hD X).mp hx
+    obtain_dep ⟨j, hjY⟩ := (hD Y).mp hy
     rcases hκ.wellOrder.linear.compare i (fnC.input_mem_of_pairMember hiX)
         j (fnC.input_mem_of_pairMember hjY) with eq | lt | gt
     · have eq := hZF.1.eq_of_same_members i j eq
@@ -404,9 +397,8 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     · exact ⟨X, hx, fun _ h => h, mono j i Y X gt hjY hiX⟩
   obtain_dep ⟨d, S, sub, elem⟩ := mh_elementary_union_l I hZF hω model.1 ⟨X₀, hX₀⟩ union directed (by
     intro X hx
-    obtain_dep ⟨i, hiX⟩ := (range X).mp hx
-    obtain_dep ⟨_, d, S, μ, sub, elem, _⟩ := stages i X hiX
-    exact ⟨d, S, sub, elem⟩)
+    obtain_dep ⟨i, hiX⟩ := (hD X).mp hx
+    balance via [stages])
   have incl : M.MemberSubset B N := fun y hy => (allUnion y).mpr ⟨ω, X₀, hωX₀, (stages ω X₀ hωX₀).1 y hy⟩
   have low y : M.mem y N ∧ M.mem y V ↔ M.mem y B ∧ M.mem y V := by
     refine ⟨?_, fun hy => ⟨incl y hy.1, hy.2⟩⟩
@@ -414,8 +406,7 @@ theoremₛ mc_chain_exists_l (hZFC : M.Models ZFC) {ω χ c H R κ U ρ V B}
     obtain_dep ⟨i, X, hiX, hyX⟩ := (allUnion y).mp hyN
     obtain_dep ⟨_, d, S, μ, _, _, _, _, same⟩ := stages i X hiX
     exact (same y).mp ⟨hyX, hyV⟩
-  obtain_dep ⟨q, cap, size⟩ := mc_trace_size_l I hZFC regular.isLimitOrdinal fnC mono growth allUnion
-  balance via []
+  balance via [mc_trace_size_l I hZFC regular.isLimitOrdinal fnC mono growth allUnion]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_4_MeasureHullChain

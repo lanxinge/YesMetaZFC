@@ -45,12 +45,8 @@ theoremₛ It_cone_d.collapse_returns_l
       (ug.2 x y).trans (exists_congr fun a => (and_congr (inv x a) (lg.2 a y)).trans
         ⟨fun ⟨ax,b,ab,by₀⟩ => ⟨b,ax,ab,by₀⟩,fun ⟨b,ax,ab,by₀⟩ => ⟨ax,b,ab,by₀⟩⟩)
     refine_pack ⟨Y,a,T,f,iso,my,es,ef,⟨ef.1.1.1.1,s,l,is,il,spec⟩,g,eg,lg,eg.1.1.1.1,fun x y => ⟨?_,?_⟩⟩
-    · intro xy
-      obtain_dep ⟨z,_,xz⟩ := es.1.1.2.2 x (eg.1.1.input_mem_of_pairMember xy)
-      exact ⟨z,xz,(ug.2 z y).mpr ⟨x,(inv z x).mpr xz,xy⟩⟩
-    · rintro ⟨z,xz,zy⟩
-      obtain_dep ⟨w,zw,wy⟩ := (ug.2 z y).mp zy
-      exact es.1.2 x w z xz ((inv z w).mp zw) ▸ wy
+    · chaseₛ
+    · chaseₛ
   have unique i f g (hf : Nm_branch_leg_d C P η i f) (hg : Nm_branch_leg_d C P η i g) : f = g := by
     obtain_dep ⟨rf,s,l,is,il,fs⟩ := hf
     obtain_dep ⟨rg,t,u,it,iu,gs⟩ := hg
@@ -67,9 +63,6 @@ theoremₛ It_cone_d.collapse_returns_l
   letₛ (via [total]) A := ⟪i ∈ B ↦ f | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with range
   letₛ (via [total, unique, range]) F := ⟪i ∈ B ↦ f ∈ A | Nm_branch_leg_d(C, P, η, i, f)⟫ using I with fn, spec
   refine ⟨F,fn.1,fn.2.1,spec,?_⟩
-  intro i f s l c X R if₀ is il ic mx
-  obtain_dep ⟨Y,a,T,g,iso,my,es,eg,step,rest⟩ := row i s l c X R is il ic mx
-  have eq := unique i g f step (((spec i f).mp if₀).2)
-  exact_pack ⟨Y,a,T,iso,my,es,eq ▸ eg,eq ▸ rest⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

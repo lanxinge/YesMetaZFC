@@ -85,8 +85,7 @@ theoremₛ ep_copy_bounded_l
   subst K₂
   have collapse' := collapse.map_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ hσ owner'.theory
     owner.omega_mem hκσ hLσ hKK hκσ hFσ hDD hQQ hΓσ hee
-  obtain_dep ⟨same, evaluation'⟩ := collapse'.realize_l hZF target owner' common' target.cardinal_mem family'
-    system' limit' wc' bij' ff' constant' fv' hHΓ' hΓ'
+  obtain_dep ⟨same, evaluation'⟩ := fillₛ collapse'.realize_l via [target.cardinal_mem]
   refine ⟨same, ?_⟩
   intro x x' hx hxx
   obtain_dep ⟨u, hu, hux⟩ := map.onto x hx
@@ -102,9 +101,6 @@ theoremₛ ep_copy_bounded_l
   have pair' : KPair_d M u' a' f' := by
     transferₛ from pair via hσ using [source.omega, owner.transitive, owner'.transitive]
   have hux' := (hσ.entry_l hZF source.omega owner.transitive owner'.transitive h₀ h₁ huu hxx hee).mp hux
-  obtain_dep ⟨_, a'', f'', pair'', E', ev', hE'x'⟩ := (evaluation' u' x').mp hux'
-  obtain_dep ⟨ea, ef⟩ := kpair_injective_l M pair'' pair'
-  subst a'' f''
-  exact copied a a' f f' x x' haa hff ⟨E, ev, hEx⟩ ⟨E', ev', hE'x'⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

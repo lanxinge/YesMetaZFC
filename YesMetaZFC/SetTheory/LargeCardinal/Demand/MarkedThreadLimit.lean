@@ -171,16 +171,14 @@ theoremₛ td_thread_rank_false_l
     have eq := fn.1.2 k S' Q' qs' kQ'
     have sub : M.MemberSubset a b := kn.elim (fun hn => coherent k n a b hn ka nb)
       (fun kn => by
-        have eq := (fn0_function_l kp table).1.2 n a b (kn ▸ ka) nb
-        exact eq ▸ fun _ h => h)
+        chaseₛ)
     exact ⟨a,eq ▸ aS,(rows k a ka).1,sub⟩
   have table' : Fn0_d ω T' B :=
     ⟨fun p hp => by
        obtain_dep ⟨n,nw,b,_,pair⟩ := table.1 p hp
        exact ⟨n,nw,b,domain n b ⟨p,pair,hp⟩,pair⟩,
       fun n nw => by
-        obtain_dep ⟨b,_,nb⟩ := table.2.1 n nw
-        exact ⟨b,domain n b nb,nb⟩,
+        chaseₛ,
       fun n nw b _ a _ nb na => table.2.2 n nw b (table.bound_l nb).2 a (table.bound_l na).2 nb na⟩
   have rk : Cg_rank_d ω Y' T' β' r' := by transferₛ from rank via map reading cg_rank0_sat_l
   refine_balance [rk.no_chain_l]
@@ -213,12 +211,7 @@ private theoremₛ Td_limit_coord_d.unique_l {Y J S D h K n x y}
   have sr := (ds_restrict_iff_l I sf fh).mpr sh
   have sr' := (ds_restrict_iff_l I (fn0_function_l kp fs') fh).mpr sh'
   obtain rfl := sr.eq Z.1 sr'
-  obtain rfl := tab.1.2 _ _ _ sw sw'
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M cf cf'
-  obtain rfl := sf.1.2 _ _ _ nu nu'
-  obtain ⟨rfl,rfl⟩ := kpair_injective_l M ui ui'
-  obtain rfl := legs.2 _ _ _ ig ig'
-  exact (leg _ _ ig).2 _ _ _ fx fy
+  chaseₛ
 
 /-- 对实际良基标记分支，任意一列各层测度一集合都有共同线程。
     极限种子表在背景构造，逐项由标记的同一锥腿读取。 -/
@@ -300,9 +293,7 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
       have kmap := cone.elementary i k z₁ W₁ S₁ ik iz m₁.1
       have gmap := diag.elementary o i g z W R₀ z₁ W₁ S₁ hg oz iz src.1 m₁.1
       obtain_dep ⟨b,bN,ab⟩ := kmap.1.1.2.2 a aV
-      obtain_dep ⟨Y₂,_,yy₂⟩ := kmap.1.1.2.2 Y₁ (gmap.1.1.output_mem_of_pairMember gy)
-      have yEq := jmap.1.1.1.2 Y Y₂ Y' (cone.commute o i g j k hg oj ik Y Y₁ Y₂ gy yy₂) yy
-      have yk : Rd_entry_d Y₁ Y' k := yEq ▸ yy₂
+      have yk : Rd_entry_d Y₁ Y' k := by chaseₛ [cone.commute]
       have kn := kmap.natural_l Z hw tV nt m₁ dst b₁.source.omega_mem
       have fb := (kmap.function_l Z hw tV nt m₁ dst (kn n nw) yk ab).mp seq.function
       have row₁ := meas.row_l Z hw nw cut fh sh ml fs mv vq hg seq
@@ -336,10 +327,7 @@ theoremₛ Td_seed_table_d.thread_complete_l (CM : M.Models ZFC)
   obtainₛ (via [tests.2.1, total]) B₀, fn, entries :=
     ⟪n ∈ ω ↦ b ∈ N | Td_limit_seed_d(⌜μ.Y⌝ₛ, J, h, K, Y', n, b)⟫ using I
   case bound =>
-    intro n b nw hb
-    obtain_dep ⟨Q,_,nQ⟩ := tests.2.1 n nw
-    obtain_dep ⟨a,aN,h,_⟩ := total n Q nQ
-    exact value h hb ▸ aN
+    chaseₛ
   have seed n b (nb : Rd_entry_d n b B₀) := ((entries n b).mp nb).2
   have coherent n m b a (nm : M.mem n m) (nb : Rd_entry_d n b B₀) (ma : Rd_entry_d m a B₀) :
       M.MemberSubset b a := by

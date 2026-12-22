@@ -31,9 +31,8 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
       Wd_crit_d I X j κ κ' ∧ M.MemberSubset L κ' ∧ M.IsLimitOrdinal κ' ∧
       Rd_entry_d U U' j ∧ Rd_entry_d D D' j ∧ Rd_entry_d u u' j ∧ Tt_pool_d I ω n U' D' ∧
       Ts_subtype_d ω n κ' τ m U' w b σ z u' := by
-  obtain_dep ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL,
-    hχL, loc, inacc, strength, _, _, _, stretch, subtype⟩ := step χ hχ
-  obtain_dep ⟨c, d, Y, S, j, u', mx, my, ultra, huu, cut⟩ := stretch
+  obtain_dep ⟨ℓ, X, K, R, L, F, C, V, Q, v, _, hℓ, hτℓ, _, hX, source, hLδ, hκL, hℓL, hχL, loc, inacc, strength, _,
+    _, _, ⟨c, d, Y, S, j, u', mx, my, ultra, huu, cut⟩, subtype⟩ := step χ hχ
   have hj := ultra.elementary_l hZF mx.1 my.1
   have hY := ultra.transitive_l hZF my.1
   have theory := source.theory.map_l I hZF hω mx.1 my.1 hj
@@ -45,9 +44,7 @@ theoremₛ Ee_one_step_d.image_l {ω κ δ n u τ m w b a z B U D η A c₀ R₀
   obtain_dep ⟨D', _, hD⟩ := hj.1.1.2.2 D hDX
   have κlimit := (hj.limit_l hZF hω source.transitive hY mx my hκj).mp language.limit
   have hκU := (hj.member_l I hZF hω mx my hκj hU).mp ((language.constants κ).mpr (Or.inr rfl))
-  obtain_dep ⟨P, hP, power⟩ := sc_v_power_l (ZF.modelsKP hZF) hδ hX K source.finite.mem_l
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP power)
   have ord := loc.ordinals_l (ZF.modelsKP hZF) source.transitive source.code
   have bound := ultra.support_l hZF source family (loc.coherent_l hZF (source.read_source_l hZF) source.code) (loc.atoms_l hZF (source.read_source_l hZF) source.code)
     (loc.normal_l hZF (source.read_source_l hZF) source.code) ord.1 ord.2 mx my hκj
@@ -210,7 +207,6 @@ theoremₛ Ee_one_step_d.dcp_image_l
   have drop' := (hj.type_dcp_l hZF hw source.transitive yt mx my
     (source.algebra_l (ZF.modelsKP hZF)).pair (theory.algebra_l _ (ZF.modelsKP hZF) yt my).pair
     (fixed q prog.finite) (fixed n type.finite) hD hu hv).mp drop
-  exact_pack ⟨X,K,R,L,F,c,d,Y,S,j,κ',U',D',u',v',hX,source,hLδ,hκL,hτL,hχL,
-    loc,inacc,strength,mx,my,ultra,critical,bound,κlimit,hU,hD,hu,pool,drop',subtype⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

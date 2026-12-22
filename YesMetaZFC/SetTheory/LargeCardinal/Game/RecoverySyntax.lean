@@ -97,8 +97,7 @@ theoremₛ tg_reply_base0_closed_l : tg_reply_base0_m.FreeClosed := tg_reply_bas
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
     (tg_reply_base_m ω e l n r b h).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_reply_base0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, he, hl, hn, hr, hb, hh, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_reply_base_sat_l (hKP : M.Models KP) .. (ρ : Env M d) (ω e l n r b h) :
     Formula.satisfies ρ (tg_reply_base_m ω e l n r b h) ↔
@@ -178,8 +177,7 @@ theoremₛ tg_query_base0_closed_l : tg_query_base0_m.FreeClosed := tg_query_bas
     (hm : m.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) (hq : q.freeSupport = []) :
     (tg_query_base_m ω e l n k s t r m b h q).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_query_base0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hω, he, hl, hn, hk, hs, ht, hr, hm, hb, hh, hq, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_query_base_sat_l (hKP : M.Models KP) .. (ρ ω e l n k s t r m b h q) :
     Formula.satisfies ρ (tg_query_base_m ω e l n k s t r m b h q) ↔
@@ -203,8 +201,7 @@ theoremₛ tg_query_row_iff_l {M} (ρ : Env M 12) :
   have base : Formula.satisfies ρ (tg_query_base0_m.bind f) ↔ Formula.satisfies ρ tg_query_base0_m := by
     apply (Formula.satisfies_bind ρ f tg_query_base0_m).trans
     apply Formula.closed_env_l _ tg_query_base0_closed_l
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => j.elim0)))))))))))) i
+    rowₛ
   simp only [tg_query_row0_m, Formula.satisfies_conj_iff, tg_query_base_m, Formula.satisfies_isSuccessor_iff]
   exact and_congr base Iff.rfl
 
@@ -237,11 +234,9 @@ theoremₛ tg_query_base_l (hZF : M.Models ZF) {ω e l n k s t}
     (hω : M.IsOmega ω) (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hl : M.mem l n) (hel : M.mem e l) :
     ∃ r m b h q, Tg_query_base_d (kp_pair_l (ZF.modelsKP hZF)) ω e l n k s t r m b h q := by
   let J := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ A, pair := ⟪{ω, s}⟫
-  obtainₛ B, pair' := ⟪{t, k}⟫
-  obtainₛ U, union := ⟪A ∪ B⟫
+  letₛ U := ⟪({ω, s} as A) ∪ ({t, k} as B)⟫ with union
   have basis x : M.mem x U ↔ x = ω ∨ x = s ∨ x = t ∨ x = k := by
-    simpa only [or_assoc] using (union x).trans (or_congr (pair x) (pair' x))
+    simpa only [or_assoc] using (union x).trans (or_congr (hA x) (hB x))
   obtain_dep ⟨D, pool⟩ := tt_pool_exists_l J hZF hω n U
   have hen := (hω.members_areOrdinals (ZF.modelsKP hZF) n hn).transitive l hl e hel
   obtain_dep ⟨r, b, h, reply⟩ := tg_reply_base_l hZF hω he hen hl

@@ -71,9 +71,7 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
     apply (Formula.satisfies_exists_iff η _).mpr
     refine ⟨q,(Formula.satisfies_bind (env := η.push q) _ _).mpr ?_⟩
     exact (Formula.closed_env_l _ ab_measured_next_m_freeClosed
-      (η := η.push q) (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (fun k => k.elim0))))))))))))))).mpr
+      (η := η.push q) (funext (by rowₛ))).mpr
       ((ab_measured_next_sat_l Z (ρ := η.push q)).mpr ⟨next,step⟩)
   have pulled := (test.formula_l Z hw ab_measured_exists_m ab_measured_exists_m_freeClosed
     (by simp [ab_measured_queries_l]) ρ η bs).mpr existsNext
@@ -84,9 +82,7 @@ theoremₛ ab_measured_hull_step_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W
   have body : Formula.satisfies (ρ.push q') ab_measured_next_m := by
     have h := (Formula.satisfies_bind (env := ρ.push q') _ _).mp next'
     exact (Formula.closed_env_l _ ab_measured_next_m_freeClosed
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (fun k => k.elim0))))))))))))))).mp h
+      (funext (by rowₛ))).mp h
   have next := (test.formula_l Z hw ab_measured_next_m ab_measured_next_m_freeClosed
     (by simp [ab_measured_queries_l]) (ρ.push q') (η.push q) im).mp body
   exact ⟨q,⟨q'.val,qq⟩,(ab_measured_next_sat_l Z (ρ := η.push q)).mp next⟩
@@ -129,15 +125,13 @@ theoremₛ ab_measured_hull_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W 
     subst j'
     obtain_dep ⟨x,hx,jx⟩ := enum.2.2 j hj
     obtain_dep ⟨hr,a,_,before⟩ := (row i r).mp old
-    obtain_dep ⟨s,hs,next,step⟩ := ab_measured_hull_step_l hZFC test hw hω mv rankV regκ mt rankU regU measure
-      params hj ((space x).mp hx).1 ((space x).mp hx).2 ij hr before
+    obtain_dep ⟨s,hs,next,step⟩ := fillₛ ab_measured_hull_step_l via [((space x).mp hx).1, ((space x).mp hx).2]
     exact ⟨s,(row j s).mpr ⟨hs,x,jx,next⟩,(move i r s).mpr ⟨j,x,ij,jx,step⟩⟩)
   refine_pack ⟨D,F,fn,first,fun i r ir => (row i r).mp (rows i r ir),?_⟩
   intro i j r s x ij ir js jx
   obtain_dep ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
   have eq := ij'.eq Z.1 ij
-  subst j'
-  exact enum.1.2 j x' x jx' jx ▸ step
+  chaseₛ
 
 /-- 把每个成对背景记录沿同一反坍塌取原像，再取原低层坐标。
 这样得到的相对记录和边恰好是该测度运行的低层数据。 -/
@@ -169,11 +163,7 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
     · exact (ab.mem_l M test.transitive (test.map.1.1.input_mem_of_pairMember qp)).1
     · intro s' hs
       obtain_dep ⟨p',q',b,ip',qp',qb⟩ := hs
-      have ep := fn.1.2 i p p' ip ip'
-      subst p'
-      have eq := test.map.1.2 q q' p qp qp'
-      subst q'
-      exact (kpair_injective_l M ab qb).1
+      chaseₛ [fn.1, test.map.1]
   let N := smdl_structure_l I (R := R₀) test.model.1.2.1
   let w : N.Domain := ⟨ω,hω⟩
   have fw := test.map.omega_l I Z hw test.transitive vt test.model test.target hω
@@ -224,7 +214,6 @@ theoremₛ ab_measured_low_run_l {ω T β V₀ d₀ S₀ P c₀ R₀ π cV V W c
       test.transitive,test.count,test.map,test.seed,test.fixed,test.params⟩
   exact ⟨H,ab_relative_finish_l hZFC base hw hω rank target cC yV sW space enum onto fnH
     (fun i r ir => by
-      obtain_dep ⟨x,_,ix⟩ := enum.2.2 i (fnH.input_mem_of_pairMember ir)
-      exact ⟨x,ix,row i r x ir ix⟩) move,read⟩
+      chaseₛ) move,read⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

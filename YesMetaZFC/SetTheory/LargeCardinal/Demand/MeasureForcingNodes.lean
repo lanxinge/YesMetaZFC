@@ -61,8 +61,7 @@ theoremₛ rq_label_step_image_l {ω P Q T s t ℓ κ θ U_t C L n m U V a b}
     (?_ : (∃ z, Rq_lift_value_d Y X θ t₀ q r a z ∧ M.mem b z) ↔ _)
   refine Iff.trans ?_ (rq_label_step_at_l ZN new.function uc' vd' cc' dd' fp' law').symm
   constructor
-  · rintro ⟨z,az,bz⟩
-    exact ⟨e z,(lift z).mp az,(image_member_l e ei ef).mpr bz⟩
+  · chaseₛ
   · rintro ⟨z,az,bz⟩
     have zg : N.mem z (e γ) := az.elim fun f ⟨g,_,gz,_⟩ => k'.function.output_mem_of_pairMember gz
     obtain ⟨z₀,_,rfl⟩ := (ef γ z).mp zg
@@ -223,13 +222,8 @@ theoremₛ rq_complement_image_l {ω P Q T U_t L i κ θ C D Λ Y H R}
       obtain_dep ⟨n,nw,fn⟩ := (space b).mp bh
       balance [rq_complement_node_image_l, fn.1.1]
     constructor
-    · intro pr
-      obtain ⟨p₀,pR,rfl⟩ := (ef R p).mp pr
-      obtain_dep ⟨ph,check⟩ := (nodes p₀).mp pR
-      exact ⟨(image_member_l e ei ef).mpr ph,(node ph).mp check⟩
-    · rintro ⟨ph,check⟩
-      obtain ⟨p₀,ph₀,rfl⟩ := (ef H p).mp ph
-      exact (image_member_l e ei ef).mpr ((nodes p₀).mpr ⟨ph₀,(node ph₀).mpr check⟩)
+    · chaseₛ
+    · chaseₛ
   have pair' := image_product_l (hEN := ZN.1) (hPN := KP.exists_pair (ZF.modelsKP ZN)) e ei ef pair
   have space' := image_fseq_l Z ZN e ei ef hw hw' space
   obtain_dep ⟨R',tree,node',proj⟩ := rq_complement_tree_l ZN hw' pair' space'

@@ -37,8 +37,7 @@ theoremₛ it_short_apply_l (hZFC : M.Models ZFC)
   obtain_dep ⟨eX, eR⟩ := smdl_unique_l I mx.1 owner.1
   subst X' R'
   have family := ex.measures.source_l (ZF.modelsKP hZF) (fun _ D _ _ => ZF.exists_powerSet hZF D) Y
-  obtain_dep ⟨p, payload, active⟩ := ultra.active_l hZF (sx.read_source_l hZF) owner sx.theory
-    source parent localExt agree family (ex.coherent.source_l I Y)
+  obtain_dep ⟨p, payload, active⟩ := fillₛ ultra.active_l via [sx.read_source_l hZF, sx.theory, ex.coherent.source_l I Y]
   obtain_dep ⟨β, U, Q', G', E', built, extension, hb, edge, move, _⟩ :=
     it_apply_l hZF active tree hα hc hd next
   exact_pack ⟨β, U, Q', G', E', b, j, p, built, extension, hb, edge, ultra, payload, move⟩
@@ -79,8 +78,7 @@ theoremₛ it_ultra_agree_l (hZFC : M.Models ZFC)
     fun ⟨_, hx⟩ => bij.1.1.output_mem_of_pairMember hx⟩
   have range' : M.IsRangeOf I N' e' := fun x => ⟨fun hx => (bij'.2 x hx).imp fun _ hh => hh.2,
     fun ⟨_, hx⟩ => bij'.1.1.output_mem_of_pairMember hx⟩
-  exact ep_successor_agree_l hZFC source source' agree family coherent atoms normal hκ hL
-    hs limit model hN nx he range wc hs' limit' model' hN' ny he' range' wc'
+  balance [ep_successor_agree_l]
 
 theoremₛ it_short_apply_agree_l (hZFC)
     {ω c₀ α ξ T Q G E k c d X R Y S κ L F}
@@ -128,8 +126,7 @@ theoremₛ it_short_apply_agree_l (hZFC)
   have hm := hμ.elim (next.transitive L hLN μ) (fun eq => eq.symm ▸ hLN)
   have hm' := hμ.elim (next'.transitive L hLN' μ) (fun eq => eq.symm ▸ hLN')
   obtain_dep ⟨K, hk⟩ := next.rebase_l hm hωμ (sc_ordinal_small_l hZF next.omega next.transitive code₁ next.theory hm ho)
-  obtain_dep ⟨K', hk'⟩ := next'.rebase_l hm' hωμ (sc_ordinal_small_l hZF next'.omega next'.transitive code' next'.theory hm' ho)
-  exact ⟨K, K', hk, hk'⟩
+  balance via [next'.rebase_l hm' hωμ (sc_ordinal_small_l hZF next'.omega next'.transitive code' next'.theory hm' ho)]
 
 /-! ## 真正分叉的三结点迭代树
 

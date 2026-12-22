@@ -20,8 +20,7 @@ set_predicate It_strength_native_d / it_strength_m (ω κ L X F) in M using hZF,
 private theoremₛ ic_strength0_fields_sat_l (hKP : M.Models KP) {ω κ L X F K H : M.Domain}
     (sk : Fseq_space_d (kp_pair_l hKP) ω κ K) (sl : Fseq_space_d (kp_pair_l hKP) ω L H) :
     Ex_strength0_fields_d ω κ L X F K H ↔ Ex_strength_d (kp_pair_l hKP) ω κ L X F := by
-  let σ : Env M 7 := ⟨Fin.cases H (Fin.cases K (Fin.cases F (Fin.cases X
-    (Fin.cases L (Fin.cases κ (fun _ => ω)))))), fun _ => ω⟩
+  let σ := envₛ[H, K, F, X, L, κ, ω]
   exact (ex_strength0_read_l hKP σ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)
     (.bound 1) .newest).symm.trans
       (ex_strength0_sat_l hKP σ (.bound 6) (.bound 5) (.bound 4) (.bound 3) (.bound 2)

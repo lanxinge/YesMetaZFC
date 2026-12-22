@@ -37,8 +37,7 @@ theoremₛ fj_fseq_space_absolute_l {ω κ V P} (hω : M.IsOmega ω)
   · intro h s
     constructor
     · intro hs
-      obtain_dep ⟨n, hn, fn⟩ := (h ⟨s, trans _ (st.eval ρ).property s hs⟩).mp hs
-      exact ⟨n.val, hn, fn⟩
+      balance via [(h ⟨s, trans _ (st.eval ρ).property s hs⟩).mp hs]
     · rintro ⟨n, hn, fn⟩
       exact (h ⟨s, finite hn fn⟩).mpr ⟨⟨n, number n hn⟩, hn, fn⟩
   · intro h s
@@ -85,8 +84,7 @@ theoremₛ fj_stationary_absolute_l .. (hω limit above rank power np) (ρ) (wt 
     have subS := fj_fseq_subset_l hZF hω limit above rank subX space
     refine ⟨space, fun a ha => subsets ⟨a, trans _ (atm.eval ρ).property a ha⟩ ha,
       inhabited.elim (fun a ha => ⟨a.val, ha⟩), fun F hF => ?_⟩
-    obtain_dep ⟨a, ha, close⟩ := club ⟨F, fj_graph_power_l hZF limit rank power subS subX hF⟩ hF
-    exact ⟨a.val, ha, close⟩
+    balance via [club ⟨F, fj_graph_power_l hZF limit rank power subS subX hF⟩ hF]
   · intro h
     refine ⟨h.1, fun a ha => h.2.1 a.val ha, ?_, fun F hF => ?_⟩
     · obtain_dep ⟨a, ha⟩ := h.2.2.1

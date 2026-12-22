@@ -26,14 +26,11 @@ private theoremₛ nm_range_factor_l {ω c d e X Y U A B s t}
     obtain_dep ⟨z,_,xz⟩ := left.1.1.2.2 x hx
     obtain_dep ⟨y,yz⟩ := (tb z).mp (incl z ((sa z).mpr ⟨x,xz⟩))
     refine ⟨y, right.1.1.input_mem_of_pairMember yz, ⟨z,xz,yz⟩, ?_⟩
-    intro y' hy'
-    obtain_dep ⟨z',xz',yz'⟩ := hy'
-    exact right.1.2 y y' z yz ((left.1.1.1.2 x z' z xz' xz) ▸ yz')
+    chaseₛ
   have read x y := (fs x y).trans (
     ⟨And.right,fun h => ⟨h.elim fun _ h => left.1.1.input_mem_of_pairMember h.1,h⟩⟩)
   exact ⟨f,smap_factor_l I Z left right hf (fun x y z xy yz => by
-    obtain_dep ⟨v,xv,yv⟩ := (read x y).mp xy
-    exact right.1.1.1.2 y v z yv yz ▸ xv),hf.1.1,read⟩
+    chaseₛ),hf.1.1,read⟩
 
 /-- 对每个已经实现的返回像取其唯一传递表示。两张内部表保存模型码
 和返回图；因子图完全由同一目标里的像包含决定。 -/
@@ -182,11 +179,8 @@ theoremₛ nm_range_diagram_l
     · intro i t c X R it ic mx
       obtain_dep ⟨A,ia⟩ := (seq.2.2 i).mp (qf.input_mem_of_pairMember ic)
       obtain_dep ⟨X',R',m,_,em,_⟩ := model i A c t ia ic ((rest.2 i t).mp it).2
-      obtain_dep ⟨ex,er⟩ := smdl_unique_l I m.1 mx
-      subst X' R'
-      exact em
-    · intro i j f s t ij is jt x y z xy yz
-      exact comm ij ((rest.2 i s).mp is).2 ((rest.2 j t).mp jt).2 xy yz
+      chaseₛ
+    · chaseₛ
   exact_pack ⟨Q,G,P₀,diag,output,fun i A c t ia ic it => model i A c t ia ic ((rest.2 i t).mp it).2⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -43,9 +43,7 @@ theoremₛ td_reply_source_l {d} (ρ : Env N d)
   have code := ts_subtype_source_l hKP hX nx _ _ _ _ _ _ _ _ _ _ _ _ code
   simp only [Definitional.Term.eval_weaken,Definitional.Term.eval_newest] at drop code
   have eq : (fun i => (s i).eval ε |>.val) = (fun i => (σ i).eval ρ |>.val) := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+    rowₛ
   have code : Ts_subtype_d (ω.eval ρ).val (q.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
       (m.eval ρ).val (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (s i).eval ε |>.val)
       (z.eval ρ).val v.val := code
@@ -193,7 +191,6 @@ theoremₛ td_reply_pool_l
       (∀ i, (ρ.bound i).val = td_reply_values_d ω q n m κ' τ U' E' Dw u' w b z pp pb ph σ i) ∧
       Formula.satisfies ρ td_reply0_m := by
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (fun _ D _ hD _ => sc_v_power_l (ZF.modelsKP hZF) height rankX D hD)
   have hj := ultra.elementary_l hZF mx.1 my.1
   have yt := ultra.transitive_l hZF my.1
   have hβX := ZF.v_mem_l I hZF rank rankX below

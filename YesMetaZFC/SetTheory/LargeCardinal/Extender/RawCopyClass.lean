@@ -76,8 +76,7 @@ theoremₛ It_local_d.raw_reduced_l {ω c X R c' Y S q Γ H k N T z L n a}
   have measure := actual.measures.at_l hN.1 hbu support' space
   -- 同一个原测度读成当前源的完整相对超滤，子集族在两侧逐项相同。
   obtain_dep ⟨D, t₀, t, v, P, V, dc, ft₀, id, rt, ft, hdv, hvH, domain, _, ownerP, targetP, ultra, spec⟩ :=
-    rr_cross_measure_l hZF hω mx theory model hq nx hN U d u finite.transitive carrier ownerClosed
-      fk image pred closed hd (powers m d hn' space) measure
+    (fillₛ rr_cross_measure_l via [finite.transitive, powers m d hn' space])
   have hv := fk.1.output_mem_of_pairMember hdv
   have ft := fn0_of_function_l (ZF.modelsKP hZF) ft
   have same A : M.mem A V ↔ M.mem A P ∧ M.mem A V :=
@@ -399,8 +398,7 @@ theoremₛ Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G 
   subst u'
   have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
-  have eq := (fn0_function_l (ZF.modelsKP hZF) fi').1.1.eq_of_pairMember_iff hZF.1
-    (fn0_function_l (ZF.modelsKP hZF) fi).1.1 (fun x y => (id' x y).trans (id x y).symm)
+  have eq : i' = i := by chaseₛ
   subst i'
   have eq := rt'.1.eq_of_pairMember_iff hZF.1 rt.1 (fun x y => (rt'.2 x y).trans (rt.2 x y).symm)
   subst t'
@@ -410,12 +408,10 @@ theoremₛ Er_frame_d.unique_l {ω L N T w z Y S k a c c' n m b d u D i t y V G 
   subst V'
   have eq := hZF.1.eq_of_same_members G' G (fun g => (family' g).trans (family g).symm)
   subst G'
-  have hp := model.map.projection.1.1.eq_of_pairMember_iff hZF.1 model'.map.projection.1.1
-    (fun g B => (model.map.classes g B).trans (model'.map.classes g B).symm)
+  have hp : p = p' := by chaseₛ [model.map, model'.map]
   have hc := model.unique_l Kp hZF.1 model'
   subst c' p'
-  obtain ⟨rfl, rfl⟩ := smdl_unique_l Kp model.code model'.code
-  exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+  balance via [smdl_unique_l Kp model.code model'.code]
 
 /-- 同一支撑的实际分量证书唯一，因而其规范结构码唯一。 -/
 theoremₛ Er_code_d.unique_l {ω L N T w z Y S k a c c'}
@@ -517,8 +513,7 @@ theoremₛ Er_code_d.constant_l {ω c X R c' Y S q Γ H k N T z L a o}
         ∃ g, Fn0_d D Y g ∧ M.mem g B ∧ Rs_const_d D x g := by
   obtain_dep ⟨_, _, _, d, _, _, _, _, _, _, _, _, hd, _,
     D, _, t, y, P, V, G, p, C, W, dc, _, _, rt, ft, hdy, _, source, ultra, _, family, quotient⟩ :=
-    code.read_l hZF hω mx theory model hq nx hN U w ξ ℓ f numbers finite powers
-      carrier ownerClosed fk image pred closed hξ length loc
+    (fillₛ code.read_l via [])
   have hy := fk.1.output_mem_of_pairMember hdy
   let d' : (smdl_structure_l Kp (R := S) model.2.1).Domain := ⟨y, hy⟩
   have hyH := (image y).mpr ⟨d.val, (carrier d.val).mpr ⟨d.property, hd⟩, hdy⟩
@@ -637,8 +632,7 @@ private theoremₛ er_project_native_l {N T} (nx : ∃ x, M.mem x N)
   rcases p with ⟨p, hp⟩
   let v : Fin 7 → M.Domain := Fin.cases p (Fin.cases e (Fin.cases d (Fin.cases b
     (Fin.cases a (Fin.cases L (fun _ => ξ))))))
-  have hv : ∀ i, M.mem (v i) N := Fin.cases hp (Fin.cases he (Fin.cases hd (Fin.cases hb
-    (Fin.cases ha (Fin.cases hL (fun _ => hξ))))))
+  have hv : ∀ i, M.mem (v i) N := by rowₛ
   let ρ : Env (smdl_structure_l I (R := T) nx) 7 := ⟨fun i => ⟨v i, hv i⟩, fun _ => ⟨p, hp⟩⟩
   exact ⟨fun ⟨_, valid⟩ => (er_native_sat_l ext ρ (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest).mp valid,
@@ -745,8 +739,7 @@ theoremₛ Er_coord_d.unique_l {ω L N T z a b D E t D' E' t' w}
   have eq := ec_factor_unique_l ext nativeInj fr' fr factor' factor
   subst r'
   have eq := fp'.ext_l ext fp (fun s hs => by
-    obtain_dep ⟨q, _, hsq⟩ := fp'.2.1 s hs
-    exact ⟨q, hsq, (ps s q).mpr ((ps' s q).mp hsq)⟩)
+    chaseₛ [fp'.2])
   subst p'
   have eqD := hZF.1.eq_of_same_members D D' (fun x => (dc x).trans (dc' x).symm)
   have eqE := hZF.1.eq_of_same_members E E' (fun x => (ec x).trans (ec' x).symm)
@@ -779,9 +772,8 @@ theoremₛ Er_coord_d.native_l {ω L N T w z A B D E t}
       Fn0_d m n q ∧ Cp0_d m n ℓ q b a ∧ Fn0_d e d p ∧
       (∀ s v, Rd_entry_d s v p ↔ (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).mem s e ∧ Cp0_d m n ξ q s v) ∧
       ∀ s v : (smdl_structure_l Kp (R := T) ⟨w, numbers.member⟩).Domain, Rd_entry_d s.val v.val t ↔ Rd_entry_d s v p := by
-  obtain_dep ⟨a', b', d', e', p, ca', cb', native, dc, ec, ft, graph⟩ :=
-    h.read_l Kp ⟨w, numbers.member⟩ ext ξ ℓ
-  obtain_dep ⟨m', n', q, fa', fb', fq, factor, ds', es', fp, ps⟩ := native
+  obtain_dep ⟨a', b', d', e', p, ca', cb', ⟨m', n', q, fa', fb', fq, factor, ds', es', fp, ps⟩, dc, ec, ft,
+    graph⟩ := h.read_l Kp ⟨w, numbers.member⟩ ext ξ ℓ
   have eq : a' = a := Subtype.ext (ca'.unique_l hZF numbers ext ca)
   subst a'
   have eq : b' = b := Subtype.ext (cb'.unique_l hZF numbers ext cb)
@@ -811,8 +803,7 @@ theoremₛ Er_coord_d.refl_l {ω L N T z a D}
       ∀ x y, Rd_entry_d x y t ↔ M.mem x D ∧ x = y := by
   obtain_dep ⟨r, fr, ir⟩ := fn0_identity_l hN m
   have factor : Cp0_d m m ℓ r u u := ⟨fa, fun x hx => by
-    obtain_dep ⟨y, hy, hxy⟩ := fa.2.1 x hx
-    exact ⟨x, hx, y, hy, (ir x x).mpr ⟨hx, rfl⟩, hxy, hxy⟩⟩
+    chaseₛ⟩
   obtain_dep ⟨p, fp, ps⟩ := cp0_projection_l hN fr ds ds
   obtain_dep ⟨E, F, t, ec, fc, ft, graph⟩ := smdl_graph_l hZF nx hN.1 d d p fp
   have eq := hZF.1.eq_of_same_members E D (fun x => (ec x).trans (dc x).symm)
@@ -906,9 +897,7 @@ theoremₛ Er_class_d.support_l
   obtain_dep ⟨v', _, hvv⟩ := map.1.2.2 v (inside v hv)
   have ix := assign i (fa'.bound_l hiy).1 x x' hix hxx
   have jv := assign j (fa'.bound_l hjy).1 v v' hjv hvv
-  have ex := (fn0_function_l (ZF.modelsKP hZF) fa').1.2 i x' y ix hiy
-  have ev := (fn0_function_l (ZF.modelsKP hZF) fa').1.2 j v' y jv hjy
-  exact inj i j x hix (map.2 v x y (ev ▸ hvv) (ex ▸ hxx) ▸ hjv)
+  chaseₛ
 
 /-- 给定原支撑与所属图后，类公式中的目标支撑等于实际逐点像。 -/
 theoremₛ Er_class_d.support_eq_l

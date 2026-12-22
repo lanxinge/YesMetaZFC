@@ -141,27 +141,22 @@ theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
         ∃ a, Fn0_d ω Q a ∧ ∀ n B, Rd_entry_d n B E →
           ∃ r, M.mem r B ∧ Fn0_d n Q r ∧ M.MemberSubset r a := by
   let tf := fn0_function_l K ft
-  obtainₛ L, fn, graph := ⟪n ∈ ω ↦ E ∈ V | Rq_proj_at_d(A, t, N, G, n, E)⟫ using I
-  case total =>
+  obtainₛ (point) L, fn, graph := ⟪n ∈ ω ↦ E ∈ V | Rq_proj_at_d(A, t, N, G, n, E)⟫ using I
+  case value =>
     intro n nw
     obtain_dep ⟨s,fs,st,_⟩ := ds_prefix_l I Z hw tf nw
     obtain_dep ⟨μ,μU,nμ⟩ := old.2.1 n nw
     obtain_dep ⟨X,wX,uX⟩ := arity n μ nμ
     obtain_dep ⟨k,key⟩ := (I).total s μ
     obtain_dep ⟨E,_,_,kE,_,_,_⟩ := pool.tag_l Z prod nw (fn0_of_function_l K fs) μU ((rq_words_l Z).mp wX) uX key
-    exact ⟨E,⟨s,μ,k,fn0_of_function_l K fs,(ds_restrict_iff_l I fs tf.1).mp st,nμ,key,kE⟩⟩
-  case unique =>
-    intro n _ E F e f
-    obtain_dep ⟨s,μ,k,fs,st,nμ,key,kE⟩ := e
-    obtain_dep ⟨s',μ',k',fs',st',nμ',key',kF⟩ := f
-    obtain rfl := ((ds_restrict_iff_l I (fn0_function_l K fs') tf.1).mpr st').eq Z.1
-      ((ds_restrict_iff_l I (fn0_function_l K fs) tf.1).mpr st)
-    obtain rfl := (fn0_function_l K old).1.2 n μ μ' nμ nμ'
-    exact (fn0_function_l K pool.function).1.2 k E F kE (kpair_unique_l M Z.1 key' key ▸ kF)
-  case bound =>
-    intro n E _ h
-    obtain_dep ⟨_,_,k,_,_,_,_,kE⟩ := h
-    exact (pool.range E).mpr ⟨k,kE⟩
+    refine ⟨E, ?_, ⟨s,μ,k,fn0_of_function_l K fs,(ds_restrict_iff_l I fs tf.1).mp st,nμ,key,kE⟩, ?_⟩
+    · exact (pool.range E).mpr ⟨k,kE⟩
+    · intro F f
+      obtain_dep ⟨s',μ',k',fs',st',nμ',key',kF⟩ := f
+      obtain rfl := ((ds_restrict_iff_l I (fn0_function_l K fs') tf.1).mpr st').eq Z.1
+        ((ds_restrict_iff_l I (fn0_function_l K (fn0_of_function_l K fs)) tf.1).mpr ((ds_restrict_iff_l I fs tf.1).mp st))
+      obtain rfl := (fn0_function_l K old).1.2 n μ μ' nμ nμ'
+      exact (fn0_function_l K pool.function).1.2 k E F kE (kpair_unique_l M Z.1 key' key ▸ kF)
   have read n E (nE : Rd_entry_d n E L) := ((graph n E).mp nE).2
   have data n E (nE : Rd_entry_d n E L) :
       ∃ s μ X Y f, Fn0_d n A s ∧ M.MemberSubset s t ∧ Rd_entry_d n μ N ∧ Rq_words_d n P X ∧
@@ -206,8 +201,7 @@ theoremₛ Rq_proj_pool_d.tower_l (CM : M.Models ZFC) {ω A P Q U D G V N t}
     obtain_dep ⟨C',E',fe',graph'⟩ := ZFC.collect_choice_l I CM ψ η ω choose
     have hit n B (nB : Rd_entry_d n B E') := (sat n B).mp (graph' n B nB)
     obtain_dep ⟨a,fa,thread⟩ := complete C' E' (fn0_of_function_l K fe') (fun n B nB => by
-      obtain_dep ⟨_,_,_,μ,_,_,_,_,_,_,_,_,nμ,_,_,_,_,_,_,_,bμ⟩ := hit n B nB
-      exact ⟨μ,nμ,bμ⟩)
+      balance via [hit])
     obtain_dep ⟨b,fb,zip⟩ := td_zip_exists_l Z prod ft fa
     refine ⟨b,fb,fun n D nD => ?_⟩
     obtain_dep ⟨B,_,nB⟩ := fe'.2.2 n (fe.bound_l nD).1

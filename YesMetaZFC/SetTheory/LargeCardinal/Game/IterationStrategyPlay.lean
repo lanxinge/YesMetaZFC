@@ -65,8 +65,7 @@ theoremₛ Tg_iteration_run_d.archive_growth_l
   obtain_dep ⟨a,b,ca,cb,_⟩ := step
   obtain_dep ⟨_,l,hl,iv⟩ := hv.read_l I hZF.1 u.archive.2.1.2 old_entry old_tuple ca
   obtain_dep ⟨_,k,hk,iw⟩ := hw.read_l I hZF.1 u.archive.2.1.2 new_entry new_tuple cb
-  have between := u.tree.diagram.elementary old.i row.i j old.c old.X old.R row.c row.X row.R
-    edge old_node new_node old_model new_model
+  haveₛ between := u.tree.diagram.elementary via []
   have left := cone.elementary old.i l old.c old.X old.R hl old_node old_model
   have right := cone.elementary row.i k row.c row.X row.R hk new_node new_model
   balance [step₀.image_l, cone.commute, old.i, row.i, u.tree.omega, between.1.1, left.1.1.1]
@@ -113,9 +112,8 @@ private theorem Tg_iteration_run_d.even_trace_l
       fun p hp => (u.columns 2 p).mpr ⟨v, i, s, hs, ps, hp⟩,
       row.model, ⟨_, _, q.context, q.numbers⟩, q.record, q.values⟩
   · intro i j s t succ hs ht
-    obtain_dep ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, strict, _⟩ :=
-      h.steps i j s t succ hs ht
-    obtain_dep ⟨z, hz, ne, sub⟩ := strict
+    obtain_dep ⟨_, _, v, w, ps, pt, _, _, _, _, _, k, _, _, _, edge, control, ⟨z, hz, ne, sub⟩,
+      _⟩ := h.steps i j s t succ hs ht
     exact ⟨v, w, ps, pt, k, z, edge, control, hz, ne, sub⟩
 
 theoremₛ Tg_iteration_run_d.limit_values_l
@@ -197,14 +195,11 @@ theoremₛ Tg_iteration_run_d.branch_fixed_l
   have edge : It_map_d (U 2) o row.i row.p := by
     obtain_dep ⟨q,qp,p,pp,hp⟩ := links.2.2.1
     exact ⟨q,qp,p,pp,(u.columns 2 p).mpr ⟨v,l,s,hs,pack,hp⟩⟩
-  have map := u.tree.diagram.elementary o row.i row.p c X₀ R₀ row.c row.X row.R
-    edge root node mx my
+  haveₛ map := u.tree.diagram.elementary via []
   obtain_dep ⟨_,V,_,t,_,layer,_,fixed⟩ := basis.anchor_l I
   refine_pack ⟨row.i,row.p,row.c,row.X,row.R,hk,
     branch.forward_l u.tree.diagram.order hi hk ik,edge,node,my,layer.transitive,?_,?_⟩
-  · intro x hx
-    obtain_dep ⟨y,_,xy⟩ := layer.injection.1.2.2 x hx
-    exact ⟨y,fixed x y xy⟩
+  · chaseₛ [layer.injection.1.2]
   · intro x y hx xy z
     obtain_dep ⟨y',_,xy'⟩ := layer.injection.1.2.2 x hx
     have same := map.1.1.1.2 x y' y (fixed x y' xy') xy
@@ -330,8 +325,7 @@ theoremₛ Tg_archive_tail_d.cofinal_l (hE : Extensional M)
   obtain_dep ⟨z, hz, _, node, later⟩ := tail
   apply branch.cofinal_of_tail_l hE ordinal hz node
   intro y hy zy
-  obtain_dep ⟨m, r, row, entry, pack, index, _⟩ := later y hy zy
-  obtain_dep ⟨t, pair, _⟩ := pack
+  obtain_dep ⟨m, r, row, entry, ⟨t, pair, _⟩, index, _⟩ := later y hy zy
   have pair : KPair_d M r row.i t := pair
   exact ⟨m, r, t, entry, index ▸ pair⟩
 
@@ -509,8 +503,7 @@ theoremₛ Tg_iteration_run_d.archive_real_l
     obtain_dep ⟨q,qp,hq⟩ := state.root_node
     exact ⟨q,qp,(u.columns 1 q).mpr ⟨ρ,l,t,ht,pack,hq⟩⟩
   have rootMap := cone.elementary o j₀ c X₀ R₀ rootLeg rootNode root.model
-  have eq := rootMap.1.1.1.2 z y z
-    (cone.commute o row.i row.p j₀ j edge rootLeg leg z x y source image) (fixed z low)
+  have eq : y = z := by chaseₛ [cone]
   obtain_dep ⟨q,qp,hq⟩ := iz
   exact kpair_unique_l M hZF.1 qp (eq ▸ pair) ▸ hq
 
@@ -558,8 +551,7 @@ theoremₛ Tg_iteration_run_d.branch_union_l {ω c o C₀ S₀ γ Bγ A X K r a 
   obtain ⟨g₁,union₁⟩ := seq.toTg_node_sequence_d.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := seq.toTg_node_sequence_d.union_l hZF 2
   let g : Fin 3 → M.Domain := fun i => [g₀,g₁,g₂].get i
-  have unions : ∀ a, Tg_return_union_d hZF ω N F a (g a) :=
-    Fin.cases union₀ (Fin.cases union₁ (Fin.cases union₂ (fun i => Fin.elim0 i)))
+  have unions : ∀ a, Tg_return_union_d hZF ω N F a (g a) := by rowₛ
   obtain_dep ⟨Y,q,cofinal,join⟩ := seq.toTg_node_sequence_d.branch_join_l hZF name unions
   exact_pack ⟨d,N,W,P,L,J,F,S,j,g,model,nt,source,wf.1,cone,seq,root,image,fixed,hS,name,unions,Y,q,cofinal,join⟩
 
@@ -663,8 +655,7 @@ theoremₛ Tg_archive_full_tree_d.projection_l
     ix.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   have eq : g 0 = f := fg.1.1.eq_of_pairMember_iff hZF.1 ff.1.1 (fun i x =>
     ⟨front i x,fun ix => by
-      obtain_dep ⟨y,_,iy⟩ := (unions 0).1.2.1 i (input.bound_l ix).1
-      exact ff.1.2 i y x (front i y iy) ix ▸ iy⟩)
+      chaseₛ⟩)
   have graph a : Tg_graph_d I ω (g a) :=
     ⟨(fn0_function_l (ZF.modelsKP hZF) (unions a).1).1,(fn0_function_l (ZF.modelsKP hZF) (unions a).1).2.1⟩
   exact_pack ⟨d,N,W,P,j,Y',F',S,target,ready,cone,leg,iY,iF,image,space,tree,
@@ -742,8 +733,7 @@ theoremₛ Tg_iteration_choice_d.play_l {ω c o C₀ S₀ γ Bγ A r X D K a F �
       have entry : Rd_entry_d i v f := by
         rcases (succ i).mp (fq.input_mem_of_pairMember iv) with hi | eq
         · obtain_dep ⟨l,k,d⟩ := ends
-          have kn := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
-          exact ((cut.2 i v).mp ((d.prefix_restriction.2 i v).mpr ⟨kn.symm ▸ hi,iv⟩)).2
+          chaseₛ [cut, d.prefix_restriction]
         · have eq := hZF.1.eq_of_same_members i n eq
           subst i
           exact (fq.1.2 n v y iv last).symm ▸ yz.symm ▸ nz

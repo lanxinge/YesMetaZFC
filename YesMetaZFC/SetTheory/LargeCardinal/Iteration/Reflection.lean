@@ -254,9 +254,8 @@ theoremₛ Ic_model_d.apply_l {ω κ K X R K' Y S L F c}
   simp only [ex_short_m, ex_pre_m, Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at pre
   have hwL := hL.1.transitive κ pre.1.2.2.2.2.1 ω pre.1.2.2.1
   have below := hL.1.transitive ω hwL
-  obtain_dep ⟨P, hP, ps⟩ := op K' owner.finite.mem_l
   obtain_dep ⟨J, O, Z, A, p, T, U, q, b, C, W, system, limit, model, _, _, collapse⟩ :=
-    loc.closed_limit_l hZFC h.source owner closed agree hP ps
+    loc.closed_limit_l hZFC h.source owner closed agree
   obtain_dep ⟨_, c₀, i, N, e, _, d, V, j, mx, hi, constants, ht, wc, bij, hn, he, _, _, _, hj, js, _⟩ := collapse
   obtain_dep ⟨eq, _⟩ := smem_unique_l I hZF.1 mx hm
   subst c₀
@@ -265,8 +264,7 @@ theoremₛ Ic_model_d.apply_l {ω κ K X R K' Y S L F c}
     fun x y => (js x y).trans ⟨And.right, fun ⟨z, hxz, hzy⟩ => ⟨hi.1.1.input_mem_of_pairMember hxz, z, hxz, hzy⟩⟩⟩
   obtain_dep ⟨K₁, next⟩ := h.ultra_l hZFC owner agree closed op oc bound sizes hL loc strength hm hn ultra
   have reverse : Ea_agree_d ω κ Y X := fun n D B hn hd sub => (agree n D B hn hd sub).symm
-  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory
-    (sf_finite_power_l hZF owner.omega owner.transitive owner.code owner.theory (owner.finite_l (ZF.modelsKP hZF)) hP ps)).transfer_l reverse
+  have family := (loc.measures_l hZF owner.omega (owner.read_source_l hZF) owner.code owner.theory).transfer_l reverse
   have coherent := (loc.coherent_l hZF (owner.read_source_l hZF) owner.code).transfer_l hZF reverse
   have ord := loc.ordinals_l (ZF.modelsKP hZF) owner.transitive owner.code
   have seed := (ep_seed_collapse_l hZF h.source ord.1.transitive hL.1.transitive family coherent

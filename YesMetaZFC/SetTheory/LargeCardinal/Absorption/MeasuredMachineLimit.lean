@@ -125,8 +125,7 @@ theoremₛ ab_measured_run_l {ω cV V W κ cU U S α μ o p E X}
   intro i j r s x ij ir js jx
   obtain_dep ⟨j',x',ij',jx',step⟩ := (move i r s).mp (steps i j r s ij ir js)
   have eq := ij'.eq Z₀.1 ij
-  subst j'
-  exact enum.1.2 j x' x jx' jx ▸ step
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasuredMachine
@@ -203,9 +202,7 @@ theoremₛ ab_measured_history_l {ω cV V W cU U κ μ F E C}
     have eq : w = v := rt_tuple_inj_l wr vr
     subst w
     exact_pack ⟨v 7,v 22,v 23,v 24,v 25,wi ▸ frame.queue.stage,quad,frame.history⟩
-  · intro i t it
-    obtain_dep ⟨_,_,_,_,_,v,_,quad⟩ := read i t it
-    exact ⟨v 22,v 23,v 24,v 25,quad⟩
+  · balance via [read]
   · intro i j T Q G P T' Q' G' P' ij h₀ h₁
     obtain_dep ⟨t,it,quad⟩ := h₀
     obtain_dep ⟨u,ju,quad'⟩ := h₁
@@ -332,13 +329,11 @@ theoremₛ ab_measured_limit_l
     subst b
     balance via []
   have present i A (ia : Rd_entry_d i A H) : ∃ c t, Nm_range_model_d Z ω cU U A c t := by
-    obtain_dep ⟨_,_,_,_,a,_,_,_,_,_,m,trans,em,ra,_⟩ := state i A ia
-    exact_pack ⟨a 0,a 3,a 1,a 2,m,trans,em,ra⟩
+    balance via [state i A ia]
   have nested i j A B (ij : Rd_entry_d i j T) (ia : Rd_entry_d i A H) (jb : Rd_entry_d j B H) :
       M.MemberSubset A B := by
     rcases history.diagram.order.forward i j ij with eq | ij'
-    · subst j
-      exact fun y hy => hH.2.1.2 i A B ia jb ▸ hy
+    · chaseₛ [hH.2.1]
     · balance [mono]
   have branch := history.branch_l Z
   obtain_dep ⟨Q₁,G₁,P₁,diagram,back,read⟩ := fillₛ nm_range_diagram_l via [Z, history.diagram.order]
@@ -365,8 +360,7 @@ theoremₛ ab_measured_limit_l
   obtain_dep ⟨_,_,_,_,_,v,a,_,_,_,_,frame,oq,or₀,ma,at₀,ea,_,kκ,uμ,xV,_,_,_⟩ := paired o ho
   have wY := at₀ (v 1) (ea.1.1.input_mem_of_pairMember xV) ω frame.queue.frame.inside.1
   have wU := ea.1.1.output_mem_of_pairMember (ea.omega_l I Z hw at₀ ut ma mt wY)
-  obtain_dep ⟨_,S',full⟩ := ic_regular_model_l hZFC hw
-    (ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) wU) regU rankU
+  obtain_dep ⟨_,S',full⟩ := fillₛ ic_regular_model_l via [ZF.v_ordinal_height_l Z rankU (hw.isOrdinal kp) wU]
   obtain_dep ⟨_,mt'⟩ := full.source.code
   obtain_dep ⟨_,eS⟩ := smem_unique_l I Z.1 mt' mt
   subst S'

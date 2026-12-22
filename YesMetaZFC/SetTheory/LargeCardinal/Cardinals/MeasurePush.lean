@@ -121,7 +121,6 @@ theoremₛ ed_push_complete_l (hZF) {X Y L U f V}
   obtain_dep ⟨C', hiC', hd⟩ := ((spec i D).mp hiD).2
   have eq := hF.2.2 i hi C' (hF.bound_l hiC').2 C hCV hiC' hiC
   obtain_dep ⟨_, z, hz, hxz⟩ := (hd x).mp (hxE i hi D hDU hiD)
-  have ez := hf.2.2 x hxX z (hf.bound_l hxz).2 y hyX hxz hxy
-  exact eq ▸ ez ▸ hz
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

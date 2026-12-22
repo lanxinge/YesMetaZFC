@@ -84,10 +84,9 @@ theoremₛ Ep_source_d.finite_evaluation_l {ω κ K Z S b A R E n L F}
     obtain_dep ⟨c, hc⟩ := (hF.2.1.2.2 r).mp (fnH.input_mem_of_pairMember hY)
     exact fun f hf => ((seval_row_l I hZF hF hH hc hY f).mp hf).1
   obtain ⟨c₀, model⟩ := source.code
-  let ρ : Env M 2 := ⟨Fin.cases H (fun _ => Z), fun _ => H⟩
   let φ : UnarySchema 2 := { code := closedₛ .forallE (.imp
     (rd_entry0_m (.bound 1) .newest (.bound 2)) (.mem .newest (.bound 3))) }
-  have sat r : φ.denote ρ r ↔ ∀ Y, Rd_entry_d r Y H → M.mem Y Z := by
+  have sat r : φ.denote envₛ[H, Z] r ↔ ∀ Y, Rd_entry_d r Y H → M.mem Y Z := by
     simp only [φ, schema_eval, Formula.satisfies_forall_iff, Formula.satisfies_imp_iff,
       rd_entry0_sat_l hZF.1, Formula.satisfies_mem_iff]; rfl
   have rows r (hr : M.mem r n) : ∀ Y, Rd_entry_d r Y H → M.mem Y Z := by
@@ -207,17 +206,12 @@ theoremₛ Ep_source_d.matrix_l {ω κ K X R D b G}
         exact .existsMem _ (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))
       ρ (Fin.cases hG (Fin.cases hC (fun _ => source.transitive D hD v hv)))
       (source.transitive ω source.omega_mem b hb) hB (fun i hi => by
-        obtain_dep ⟨f, _, hif⟩ := fg.2.1 i hi
-        obtain_dep ⟨x, _, hvx⟩ := (reps i f hif).2.1 v hv
-        exact ⟨x, bounded v f x (functions i f hif).2 hvx,
-          (sat i x).mpr ⟨f, (functions i f hif).2, hif, hvx⟩⟩)
+        chaseₛ)
     have read i f x (hif : Rd_entry_d i f G) (hix : Rd_entry_d i x t) : Rd_entry_d v x f := by
-      obtain_dep ⟨f', _, hif', hvx⟩ := (sat i x).mp (select i x hix)
-      exact (fn0_function_l (ZF.modelsKP hZF) fg).1.2 i f' f hif' hif ▸ hvx
+      chaseₛ
     refine ⟨t, (space t).mpr (fn0_function_l (ZF.modelsKP hZF) ft), fun i f x hif => ⟨read i f x hif, ?_⟩⟩
     intro hvx
-    obtain_dep ⟨y, _, hiy⟩ := ft.2.1 i (fg.bound_l hif).1
-    exact (fn0_function_l (ZF.modelsKP hZF) (reps i f hif)).1.2 v y x (read i f y hif hiy) hvx ▸ hiy
+    chaseₛ
   let ρ : Env M 4 := ⟨Fin.cases G (Fin.cases C (Fin.cases B (fun _ => b))), fun _ => b⟩
   let φ : BinarySchema 4 := { code := closedₛ Formula.forallMem (.bound 5) (Formula.forallMem (.bound 4)
     (Formula.forallMem (.bound 6) (.imp (rd_entry0_m (.bound 2) (.bound 1) (.bound 5))
@@ -238,8 +232,7 @@ theoremₛ Ep_source_d.matrix_l {ω κ K X R D b G}
   refine_pack ⟨B, E, V, hB, hE, hV, space, fv, fun v t i f x hvt hif => ?_⟩
   have point := (sat v t).mp (select v t hvt) i (fg.bound_l hif).1 f (functions i f hif).2 x
   have ft := fn0_of_function_l (ZF.modelsKP hZF) ((space t).mp (fv.bound_l hvt).2)
-  exact ⟨fun hix => (point (ft.bound_l hix).2 hif).mp hix,
-    fun hvx => (point (bounded v f x (functions i f hif).2 hvx) hif).mpr hvx⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

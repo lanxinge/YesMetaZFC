@@ -212,8 +212,7 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
   obtain_dep ⟨f₂, fn₂, graph₂⟩ := compose 2
   let f : Fin 3 → M.Domain := Fin.cases f₀ (Fin.cases f₁ (fun _ => f₂))
   have fn : ∀ a, M.IsSetFunctionFromTo I (f a) ω X := Fin.cases fn₀ (Fin.cases fn₁ (Fin.cases fn₂ (fun a => Fin.elim0 a)))
-  have graph : ∀ a i y, Rd_entry_d i y (f a) ↔ M.mem i ω ∧ ∃ x, Rd_entry_d i x (g a) ∧ Rd_entry_d x y σ :=
-    Fin.cases graph₀ (Fin.cases graph₁ (Fin.cases graph₂ (fun a => Fin.elim0 a)))
+  have graph : ∀ a i y, Rd_entry_d i y (f a) ↔ M.mem i ω ∧ ∃ x, Rd_entry_d i x (g a) ∧ Rd_entry_d x y σ := by rowₛ
   have front i y (iy : Rd_entry_d i y f₀) : Rd_entry_d i y x := by
     obtain_dep ⟨hi,z,⟨p,pair,hp⟩,zy⟩ := (graph₀ i y).mp iy
     obtain_dep ⟨j,r,v,jr,code,hp⟩ := ((unions 0).2.1 p).mp hp
@@ -223,8 +222,7 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
     exact entry.elim fun p hp => ⟨p,hp.1,sub p hp.2⟩
   have fnx := fn0_function_l (ZF.modelsKP hZF) input
   have ex : f₀ = x := fn₀.1.1.eq_of_pairMember_iff hZF.1 fnx.1.1 (fun i y => ⟨front i y,fun iy => by
-    obtain_dep ⟨z,_,iz⟩ := fn₀.2.2 i (input.bound_l iy).1
-    exact fnx.1.2 i z y (front i z iz) iy ▸ iz⟩)
+    chaseₛ⟩)
   obtain_dep ⟨V, Y, q, _, _, fq, join⟩ := tg_join_exists_l I hZF fn₀ fn₁ fn₂
   refine_pack ⟨Y,q,f₁,f₂,⟨by balance [fn0_of_function_l] ,fun n hn => ?_⟩,
     ⟨fn₁.1,fn₁.2.1⟩,⟨fn₂.1,fn₂.2.1⟩,ex ▸ join⟩
@@ -237,8 +235,7 @@ theoremₛ Tg_return_sequence_d.image_l {ω H π P N b D J F c X R S S' σ x A :
   obtain_dep ⟨t, _, it⟩ := map.1.1.2.2 (v 3) (member 3)
   obtain_dep ⟨u, _, iu⟩ := map.1.1.2.2 (v 4) (member 4)
   let w : Fin 5 → M.Domain := Fin.cases (v 0) (Fin.cases S (Fin.cases s (Fin.cases t (fun _ => u))))
-  have images : ∀ a, Rd_entry_d (v a) (w a) σ := Fin.cases (nat _ hvω)
-    (Fin.cases (treeEq.symm ▸ treeImage) (Fin.cases is (Fin.cases it (Fin.cases iu (fun a => Fin.elim0 a)))))
+  have images : ∀ a, Rd_entry_d (v a) (w a) σ := by rowₛ
   have new := (map.tg_node_l hZF h.omega h.transitive xt mn mx images).mp node
   have sub : ∀ a : Fin 3, M.MemberSubset (w ([2,3,4].get a)) (f a) := by
     intro a

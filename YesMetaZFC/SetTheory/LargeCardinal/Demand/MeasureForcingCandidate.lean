@@ -75,10 +75,7 @@ theoremₛ rq_reindex_charts_l (CN : N.Models ZFC)
     obtain_dep ⟨rfl,rfl,rfl,rfl⟩ := (quad code).unique_l oldcode'
     obtain_dep ⟨rfl,rfl,_,rfl⟩ := newcode.unique_l newcode'
     refine_pack ⟨A',r,code',v,comp,fun B => (basis B).trans (and_congr_right fun _ => ?_),h,?_⟩
-    · exact ⟨fun ⟨y,yu,yb⟩ => by
-        obtain ⟨C,cu,rfl⟩ := (ef U y).mp yu
-        exact ⟨C,cu,yb⟩,
-      fun ⟨C,cu,cb⟩ => ⟨e C,(image_member_l e ei ef).mpr cu,cb⟩⟩
+    · chaseₛ
     · intro f a fa
       have hf := (fn0_function_l kp old.function).input_mem_of_pairMember uc
       obtain_dep ⟨n,Y,G,γ,w,_,c',_,_,h₀⟩ := old.row U c uc
@@ -93,9 +90,7 @@ theoremₛ rq_reindex_charts_l (CN : N.Models ZFC)
     obtain_dep ⟨A',r,cd,v,_,_,h,_⟩ := read uc code uv vd
     exact_pack ⟨e n,e X,A',e δ,r,(image_member_l e ei ef).mpr nw,cd,
       by balance [rq_words_image_l] ,v,h⟩
-  · obtain_dep ⟨d,_,vd⟩ := kf.2.2 V (bij.1.1.output_mem_of_pairMember uv)
-    obtain_dep ⟨A',r,rest⟩ := read uc code uv vd
-    exact ⟨d,A',r,vd,rest⟩
+  · chaseₛ
 
 include Z ZN ei ef in
 /-- 扩张中所有提升候选词沿字母双射继承原词编号。 -/
@@ -114,10 +109,7 @@ theoremₛ rq_reindex_words_l {ω U_t L i} {V_t π}
   have ei' := image_injection_l (hEN := ZN.1) (hPN := KP.exists_pair kn) e ei ef ii
   obtain_dep ⟨i',fn,comp⟩ := ZF.exists_compositionFunction ZN J gb.1.1 ei'.1
   refine ⟨L',i',words',⟨fn,?_⟩,fun t' j => ?_⟩
-  · intro p q j pj qj
-    obtain_dep ⟨_,u,pu,uj⟩ := (comp p j).mp pj
-    obtain_dep ⟨_,v,qv,vj⟩ := (comp q j).mp qj
-    exact gb.1.2 p q u pu ((ei'.2 u v j uj vj).symm ▸ qv)
+  · chaseₛ
   · constructor
     · intro tj
       obtain_dep ⟨_,u,tu,uj⟩ := (comp t' j).mp tj

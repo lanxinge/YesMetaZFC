@@ -76,9 +76,8 @@ theoremₛ Tg_saved_d.common_l
     (fun x hx => ((succ x).mp hx).elim (on.transitive i hi x)
       (fun eq => (hZF.1.eq_of_same_members x i eq).symm ▸ hi)) hnM
   obtain_dep ⟨pE,κE,FE,hpE,pay⟩ := (levels i L).mp active
-  obtain_dep ⟨κq,Lq,Fq,_,supportImage,_,quality⟩ :=
-    hist.quality_l hZF ai hpE pay hjM succ (tree.steps i j hjM succ)
-  obtain_dep ⟨_,_,_,_,_,_,card⟩ := quality
+  obtain_dep ⟨κq, Lq, Fq, _, supportImage, _, _, _, _, _, _, _,
+    card⟩ := hist.quality_l hZF ai hpE pay hjM succ (tree.steps i j hjM succ)
   have support := sourceRow.inaccessible_l hZF mx nx saved.ext supportImage card
   let Xn := smdl_structure_l I (R := R) mx.2.1
   let Ln : Xn.Domain := ⟨L,same.common.left_rank.1⟩
@@ -207,9 +206,8 @@ theoremₛ Tg_continue_raw_d.saved_copy_l
   let wn : Nn.Domain := ⟨w',current.omega_mem⟩
   obtain_dep ⟨Xc,Kc,Rc,Lc,Fc,cN,dN,Nc,Tc,jc,κc,Uc,Dc,uc,
     rankc,sourcec,hLδ,hκL,hτL,hχL,locc,cardc,strongc,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,subtypec⟩ := raw
-  let ψc : Env Nn 17 := ⟨fun j => [wn,(ν.bound 3).val,κc,(ν.bound 8).val,(ν.bound 9).val,Uc,
-    (ν.bound 13).val,(ν.bound 14).val,(ν.bound 16).val,uc,(ν.bound 21).val,(ν.bound 22).val,
-    (ν.bound 23).val,(ν.bound 24).val,(ν.bound 25).val,(ν.bound 26).val,(ν.bound 27).val].get j,fun _ => wn⟩
+  let π₀ i := (ν.bound i).val
+  let ψc := envₛ[wn, π₀ 3, κc, π₀ 8, π₀ 9, Uc, π₀ 13, π₀ 14, π₀ 16, uc, π₀ 21, π₀ 22, π₀ 23, π₀ 24, π₀ 25, π₀ 26, π₀ 27]
   obtain_dep ⟨Ls,Js,Os,Zs,Ds,ps,Vs,Ws,qs,d₁,N₁,S₁,j₁,q₁,p₁,
     factory,target,A₁,Q₁,B₁,e₁,D₁,Γ₁,t₁,
     pool₁,domain₁,_,ft₁,present₁,_,_,η₁,
@@ -586,8 +584,7 @@ theoremₛ Tg_saved_d.prepare_l
   have lettersN : Rd_entry_d (ι.bound 6).val.val VgN S := by
     obtain_dep ⟨x,hx,ix⟩ := alphabet
     obtain_dep ⟨y,_,iy⟩ := layerN.injection.1.2.2 x hx
-    have eq := right.1.1.1.2 x y (ι.bound 6).val.val (fixedN x y iy) ix
-    exact (layerN.image _).mpr ⟨x,hx,eq ▸ iy⟩
+    chaseₛ [layerN.image]
   -- 原结果的同一工厂与恢复池交给完整两步复制，主证明只组合其结论。
   have replyNum : ε₁.bound 3 = ν.bound 3 := rn₀.trans (oldEq 2).symm
   have replyω : ε₁.bound 0 = ν.bound 0 := rw₀.trans (oldEq 0).symm

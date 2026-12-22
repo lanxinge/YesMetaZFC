@@ -257,8 +257,7 @@ theoremₛ td_continue_input_l
     current.2.2.1 currentDomain heightQuery maxQuery heightMember drop elasticCurrent.1 exceeds
   -- 两条节点码在同一完整实现中比较；新编译不改变原候选。
   have currentReal := exceeds
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,witness⟩ := currentReal
-  obtain_dep ⟨Y,c,R,r,_,_,_,rankY,modelY,type,_⟩ := witness
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, Y, c, R, r, _, _, _, rankY, modelY, type, _⟩ := currentReal
   obtain_dep ⟨B',U',base',constants',hs,_⟩ := queryRequest.2.2
   have eB : B' = B := ZF.v_unique_l I hZF base' rankCurrent
   subst B'
@@ -301,10 +300,7 @@ theoremₛ td_continue_input_l
     refine_pack ⟨rules.omega,?_,?_,queryRequest.1,hκ,rankCurrent,constantsCurrent,elastic,?_,hχ⟩
     · simp only [ts_program_m,Formula.satisfies_bind]
       apply (Formula.closed_env_l ts_program0_m ts_program0_closed_l (ρ := _) (η := _) ?_).mp program
-      funext i
-      exact Fin.cases rfl (Fin.cases nextArity.symm (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j)))))))))))) i
+      rowₛ
     · simp only [ee_language_m,Formula.satisfies_bind]
       apply (Formula.closed_env_l ee_language0_m ee_language0_closed_l (ρ := θ) (η := _) ?_).mp language
       funext i

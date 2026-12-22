@@ -88,15 +88,11 @@ set_predicate Ep_rel_d / ep_rel_m (Z a B D) in M :=
 theoremₛ ep_at_read_l {J Q Z a c C S B} (hz : Fn0_d J Q Z)
     (hac : Rd_entry_d a c Z) (hc : KPair_d M c C S) : Ep_at_d Z a B ↔ M.mem B C := by
   refine ⟨fun ⟨d, D, T, had, hd, hB⟩ => ?_, fun hB => ⟨c, C, S, hac, hc, hB⟩⟩
-  have e := hz.2.2 a (hz.bound_l hac).1 d (hz.bound_l had).2 c (hz.bound_l hac).2 had hac
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M (e ▸ hd) hc
-  exact hB
+  chaseₛ
 
 theoremₛ ep_rel_read_l {J Q Z a c C S B D} (hz hac hc) : Ep_rel_d Z a B D ↔ Rd_entry_d B D S := by
   refine ⟨fun ⟨d, E, T, had, hd, hBD⟩ => ?_, fun hBD => ⟨c, C, S, hac, hc, hBD⟩⟩
-  have e := hz.2.2 a (hz.bound_l hac).1 d (hz.bound_l had).2 c (hz.bound_l hac).2 had hac
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M (e ▸ hd) hc
-  exact hBD
+  chaseₛ
 
 theoremₛ ep_at_model_l (hZF : M.Models ZF) {ω κ L X R F Z a B}
     (models : ∀ a c, Rd_entry_d a c Z → Ep_component_d (kp_pair_l (ZF.modelsKP hZF)) ω κ L X R F a c)
@@ -146,10 +142,7 @@ structure Ep_system_d (I : kpair_convention_l.Interpretation M) (ω κ L X R F J
 variable {I : kpair_convention_l.Interpretation M} {ω κ L X R F J O Z A p T S : M.Domain}
 
 theoremₛ Eg_graph_d.at_l (h : Eg_graph_d ω κ L X J O Z A p T S)
-    {u a B} (hu : M.mem u A) (hc : KPair_d M u a B) : Ep_at_d Z a B := by
-  obtain_dep ⟨b, C, hc', hb⟩ := (h.nodes u).mp hu
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hc hc'
-  exact hb
+    {u a B} (hu : M.mem u A) (hc : KPair_d M u a B) : Ep_at_d Z a B := by chaseₛ [h.nodes]
 
 theoremₛ Eg_graph_d.label_l (h)
     {u a} (hua : Rd_entry_d u a p) : ∃ B, KPair_d M u a B ∧ Ep_at_d Z a B := by
@@ -163,19 +156,13 @@ theoremₛ Eg_graph_d.arrow_l (h)
     {u v a b B C} (hu : KPair_d M u a B) (hv : KPair_d M v b C) :
     Rd_entry_d u v T ↔ M.mem u A ∧ M.mem v A ∧ Ep_arrow_d ω κ L X a b B C := by
   refine (h.arrows u v).trans ⟨?_, fun ⟨huA, hvA, hab⟩ => ⟨huA, hvA, a, b, B, C, hu, hv, hab⟩⟩
-  rintro ⟨huA, hvA, a', b', B', C', hu', hv', hab⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu'
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-  exact ⟨huA, hvA, hab⟩
+  chaseₛ
 
 theoremₛ Eg_graph_d.relation_l (h)
     {u v a B C} (hu : KPair_d M u a B) (hv : KPair_d M v a C) :
     Rd_entry_d u v S ↔ M.mem u A ∧ M.mem v A ∧ Ep_rel_d Z a B C := by
   refine (h.relations u v).trans ⟨?_, fun ⟨huA, hvA, hab⟩ => ⟨huA, hvA, a, B, C, hu, hv, hab⟩⟩
-  rintro ⟨huA, hvA, a', B', C', hu', hv', hab⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu'
-  obtain ⟨_, rfl⟩ := kpair_injective_l M hv hv'
-  exact ⟨huA, hvA, hab⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -195,15 +182,12 @@ theoremₛ eg_graphs_l (hZF : M.Models ZF) {ω κ L X J O Z Q}
     (hj : ∀ a, M.mem a J ↔ Ei_d ω L a) (hz : Fn0_d J Q Z) :
     ∃ A p T S, Eg_graph_d ω κ L X J O Z A p T S := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  obtainₛ Q₁, h₁ := ⟪⋃Q⟫
-  obtainₛ Q₂, h₂ := ⟪⋃Q₁⟫
-  obtainₛ P, hP := ⟪⋃Q₂⟫
+  letₛ P := ⟪⋃(⋃(⋃Q as Q₁) as Q₂)⟫
   have bound a B (hat : Ep_at_d Z a B) : M.mem a J ∧ M.mem B P := by
     obtain_dep ⟨c, C, S, hac, ⟨s, t, hs, _, pair⟩, hB⟩ := hat
-    have hCQ := (h₂ C).mpr ⟨s, (h₁ s).mpr ⟨c, (hz.bound_l hac).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
+    have hCQ := (hQ₂ C).mpr ⟨s, (hQ₁ s).mpr ⟨c, (hz.bound_l hac).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
     exact ⟨(hz.bound_l hac).1, (hP B).mpr ⟨C, hCQ, hB⟩⟩
-  obtainₛ W, hW := ⟪J × P⟫ using I
-  obtainₛ A, ha := ⟪u ∈ W | ∃ a B, KPair_d(u, a, B) ∧ Ep_at_d(Z, a, B)⟫
+  letₛ A := ⟪u ∈ (J × P as W) | ∃ a B, KPair_d(u, a, B) ∧ Ep_at_d(Z, a, B)⟫ using I with ha
   have node u : M.mem u A ↔ ∃ a B, KPair_d M u a B ∧ Ep_at_d Z a B := by
     refine (ha u).trans ⟨And.right, fun ⟨a, B, hu, hat⟩ => ?_⟩
     exact ⟨(hW u).mpr ⟨a, (bound a B hat).1, B, (bound a B hat).2, hu⟩, a, B, hu, hat⟩
@@ -212,15 +196,9 @@ theoremₛ eg_graphs_l (hZF : M.Models ZF) {ω κ L X J O Z Q}
     intro u hu
     balance via [node]
   case unique =>
-    intro u _ a b ha hb
-    obtain_dep ⟨B, hu⟩ := ha
-    obtain_dep ⟨C, hv⟩ := hb
-    exact (kpair_injective_l M hu hv).1
+    chaseₛ
   case bound =>
-    intro u a hu hat
-    obtain_dep ⟨b, B, hb, hatB⟩ := (node u).mp hu
-    obtain_dep ⟨C, hc⟩ := hat
-    exact (kpair_injective_l M hb hc).1 ▸ (bound b B hatB).1
+    chaseₛ
   have index u a B (hu : KPair_d M u a B) : Rd_entry_d u a p ↔ M.mem u A :=
     ⟨hp.input_mem_of_pairMember, fun huA => (ps u a).mpr ⟨huA, ⟨B, hu⟩⟩⟩
   obtainₛ T, _rel, arrows := ⟪u, v ∈ A |
@@ -346,9 +324,7 @@ theoremₛ Eg_graph_d.system_l (hZF : M.Models ZF) {ω κ L X J O Z A p T S}
     have e := hj.2 B C D ((spec B D).mpr ⟨hBE, hDG, ((h.arrow_l hu hw).mp huw).2.2⟩)
       ((spec C D).mpr ⟨hCE, hDG, ((h.arrow_l hv hw).mp hvw).2.2⟩)
     exact kpair_unique_l M hZF.1 (e ▸ hu) hv
-  · intro u v huv
-    obtain_dep ⟨huA, hvA, a, B, C, hu, hv, _⟩ := (h.relations u v).mp huv
-    exact ⟨a, (h.index u a B hu).mpr huA, (h.index v a C hv).mpr hvA⟩
+  · chaseₛ [h.relations, h.index]
   · intro u v a w z b hua hva hwb hzb huw hvz
     obtain_dep ⟨B, hu, huB⟩ := label u a hua
     obtain_dep ⟨C, hv, hvC⟩ := label v a hva
@@ -555,8 +531,7 @@ theoremₛ ep_inclusion_l {ω κ L X R Y S F c d J O Z A p T V q C W J' O' Z' A'
       ∀ a f E E', Ep_repr_d q a f E → (Rd_entry_d E E' g ↔ Ep_repr_d q' a f E') := by
   have lift u a B f (hu : M.mem u A) (pair : KPair_d M u a B) (hf : M.mem f B) :
       ∃ E, M.mem E C' ∧ Ep_repr_d q' a f E := by
-    obtain_dep ⟨H, _, huH⟩ := limit.projection.2.1 u hu
-    have old : Ep_repr_d q a f H := ⟨u, B, pair, hf, huH⟩
+    obtain_dep ⟨H, old⟩ : ∃ H, Ep_repr_d q a f H := by balance via [limit.projection.2.1]
     obtain_dep ⟨hfX, n, hno, ha, D, hd, fn⟩ := old.source_l hZF family h limit
     exact ep_repr_exists_l hZF family' h' limit' ((h'.indices a).mpr ((h.indices a).mp (old.index_l hZF h limit)))
       ha hd (inside f hfX) (fn.mono_target_l inside)
@@ -568,18 +543,12 @@ theoremₛ ep_inclusion_l {ω κ L X R Y S F c d J O Z A p T V q C W J' O' Z' A'
     obtain_dep ⟨_, _, _, _, D', _, gf⟩ := gh.source_l hZF family h limit
     have eq : Rp_eq_d X U f g ↔ Rp_eq_d Y U f g := by
       constructor <;> rintro ⟨B, hB, eq⟩ <;> refine ⟨B, hB, fun s hs => ?_⟩
-      · obtain_dep ⟨x, hx, hf, hg⟩ := eq s hs
-        exact ⟨x, inside x hx, hf, hg⟩
-      · obtain_dep ⟨x, _, hf, hg⟩ := eq s hs
-        exact ⟨x, (ff.bound_l hf).2, hf, hg⟩
+      · chaseₛ
+      · chaseₛ
     have rel : Rp_rel_d I X U R f g ↔ Rp_rel_d I Y U S f g := by
       constructor <;> rintro ⟨B, hB, rel⟩ <;> refine ⟨B, hB, fun s hs => ?_⟩
-      · obtain_dep ⟨x, hx, y, hy, hf, hg, hxy⟩ := rel s hs
-        exact_pack ⟨x, inside x hx, y, inside y hy, hf, hg,
-          (hn.2 x y).mpr ⟨inside x hx, inside y hy, ((hm.2 x y).mp hxy).2.2⟩⟩
-      · obtain_dep ⟨x, _, y, _, hf, hg, hxy⟩ := rel s hs
-        exact_pack ⟨x, (ff.bound_l hf).2, y, (gf.bound_l hg).2, hf, hg,
-          (hm.2 x y).mpr ⟨(ff.bound_l hf).2, (gf.bound_l hg).2, ((hn.2 x y).mp hxy).2.2⟩⟩
+      · chaseₛ
+      · chaseₛ
     have left := ep_repr_atoms_l hZF family h limit haU fe gh
     have right := ep_repr_atoms_l hZF family' h' limit' haU fe' gh'
     exact ⟨left.1.trans (eq.trans right.1.symm), left.2.trans (rel.trans right.2.symm)⟩
@@ -591,8 +560,7 @@ theoremₛ ep_inclusion_l {ω κ L X R Y S F c d J O Z A p T V q C W J' O' Z' A'
     have models := h.components
     obtain_dep ⟨_, _, _, _, comp, model, hb⟩ := ep_at_model_l hZF models hat
     obtain_dep ⟨_, _, _, ⟨f, hf⟩, _⟩ := ep_representatives_l I hZF.1 family comp model hb
-    obtain_dep ⟨E, _, he⟩ := lift u a B f hu pair hf
-    exact ⟨E, ⟨a, B, f, pair, hf, he⟩⟩
+    chaseₛ
   case unique =>
     intro u hu E H he hh
     obtain_dep ⟨a, B, f, pair, hf, fe⟩ := he
@@ -606,9 +574,7 @@ theoremₛ ep_inclusion_l {ω κ L X R Y S F c d J O Z A p T V q C W J' O' Z' A'
     exact (atoms a f g E₀ E₀ E H U haU fv ⟨u, B, pair, hg, huE⟩ fe gh).1.mp rfl
   have spec u E := ts u E
   have any u a B f E (pair : KPair_d M u a B) (hf : M.mem f B) (huE : Rd_entry_d u E t) : Ep_repr_d q' a f E := by
-    obtain_dep ⟨H, _, fh⟩ := lift u a B f (ht.input_mem_of_pairMember huE) pair hf
-    have hH := (ts u H).mpr ⟨ht.input_mem_of_pairMember huE, ⟨a, B, f, pair, hf, fh⟩⟩
-    exact ht.1.2 u H E hH huE ▸ fh
+    chaseₛ
   have comm u v E H (edge : Rd_entry_d u v T) (huE : Rd_entry_d u E t) (hvH : Rd_entry_d v H t) : E = H := by
     obtain_dep ⟨_, a, B, f, pair, hf, fe⟩ := (spec u E).mp huE
     obtain_dep ⟨b, D, pair', _⟩ := (h.nodes v).mp (ht.input_mem_of_pairMember hvH)
@@ -634,8 +600,7 @@ theoremₛ ep_inclusion_l {ω κ L X R Y S F c d J O Z A p T V q C W J' O' Z' A'
     exact ⟨((limit.kernel u v E₀ H₀ hu₀ hv₀).trans (h.diagram.eq_at_l hua hva)).symm.trans compare.1,
       ((limit.relation u v E₀ H₀ hu₀ hv₀).trans (h.diagram.rel_at_l hua hva
         (h.diagram.identity u (ht.input_mem_of_pairMember huE)) (h.diagram.identity v (ht.input_mem_of_pairMember hvH)))).symm.trans compare.2⟩
-  obtain_dep ⟨g, hg, gs, rel, _⟩ := di_factor_embedding_l hZF h.diagram limit
-    (fn0_of_function_l (ZF.modelsKP hZF) ht) comm fiber
+  obtain_dep ⟨g, hg, gs, rel, _⟩ := fillₛ di_factor_embedding_l via [h.diagram, fn0_of_function_l (ZF.modelsKP hZF) ht]
   refine ⟨g, hg, rel, fun a f E E' old => ?_⟩
   obtain_dep ⟨u, B, pair, hf, huE⟩ := old
   constructor
@@ -679,8 +644,7 @@ theoremₛ ep_tag_l (hZF : M.Models ZF) {ω J Z A p S a c C V d Y W}
     · obtain_dep ⟨a', B', pair, hat⟩ := (nodes x).mp (((stage.2.1 x).mp hx).1)
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp pair
       exact (ep_at_read_l hz hac hm.1).mp hat
-    · intro D hd
-      exact (kpair_injective_l M hp hd).2
+    · chaseₛ
   have bij : M.IsSetBijectionFromTo I e Y C := by
     refine ⟨⟨he, fun x y B hx hy => I.unique (((spec x B).mp hx).2) (((spec y B).mp hy).2)⟩, fun B hb => ?_⟩
     obtain_dep ⟨x, hp⟩ := I.total a B
@@ -692,10 +656,8 @@ theoremₛ ep_tag_l (hZF : M.Models ZF) {ω J Z A p S a c C V d Y W}
     obtain_dep ⟨hyY, hpy⟩ := (spec y D).mp hy
     have hxA := ((stage.2.1 x).mp hxY).1
     have hyA := ((stage.2.1 y).mp hyY).1
-    have localW : Rd_entry_d x y W ↔ Rd_entry_d x y S := (stage.2.2 x y).trans
-      ⟨And.right ∘ And.right, fun hr => ⟨hxY, hyY, hr⟩⟩
-    have localS : Rd_entry_d x y S ↔ Ep_rel_d Z a B D := (relation hpx hpy).trans
-      ⟨And.right ∘ And.right, fun hr => ⟨hxA, hyA, hr⟩⟩
+    have localW : Rd_entry_d x y W ↔ Rd_entry_d x y S := by chaseₛ [stage.2]
+    have localS : Rd_entry_d x y S ↔ Ep_rel_d Z a B D := by chaseₛ
     exact localW.trans (localS.trans (ep_rel_read_l hz hac hm.1))
   obtainₛ u, hu, us := ⟪invₛ(e)⟫ via bij
   exact_pack ⟨e, u, smap_of_iso_l I hZF hω stage.1 hm bij rel,
@@ -725,18 +687,12 @@ theoremₛ ep_tag_change_l {ω κ L X R F J O Z D p T V V' q C W a b H U e U' d 
   obtain_dep ⟨t, s, ht, hs, ts, ss⟩ := ep_tag_l hZF hω system.codes system.nodes system.index
     system.toEg_graph_d.label_l system.toEg_graph_d.relation_l st hab old
   have bt : M.IsSetBijectionFromTo I t Q H := ⟨ht.1, fun E hE => by
-    obtain_dep ⟨x, hx, hEx⟩ := hs.1.1.2.2 E hE
-    exact ⟨x, hx, (ts x E).mpr ((ss E x).mp hEx)⟩⟩
+    chaseₛ⟩
   have bs : M.IsSetBijectionFromTo I s H Q := ⟨hs.1, fun x hx => by
-    obtain_dep ⟨E, hE, hxE⟩ := ht.1.1.2.2 x hx
-    exact ⟨E, hE, (ss E x).mpr ((ts x E).mp hxE)⟩⟩
+    chaseₛ⟩
   obtain_dep ⟨r, hr, rs, rr⟩ := di_projection_l hZF changed limit stage
   have rel x y E H (hxE : Rd_entry_d x E t) (hyH : Rd_entry_d y H t) : Rd_entry_d x y S ↔ Rd_entry_d E H U' := by
-    obtain_dep ⟨u, _, hxu⟩ := hr.1.2.2 x (ht.1.1.input_mem_of_pairMember hxE)
-    obtain_dep ⟨w, _, hyw⟩ := hr.1.2.2 y (ht.1.1.input_mem_of_pairMember hyH)
-    exact (rr x y u w hxu hyw).trans (vr E H u w
-      ((vs E u).mpr ⟨ht.1.1.output_mem_of_pairMember hxE, x, ((ts x E).mp hxE).2, ((rs x u).mp hxu).2⟩)
-      ((vs H w).mpr ⟨ht.1.1.output_mem_of_pairMember hyH, y, ((ts y H).mp hyH).2, ((rs y w).mp hyw).2⟩)).symm
+    chaseₛ
   exact_pack ⟨t, s, smap_of_iso_l I hZF hω stage.1 new bt rel,
     smap_of_iso_l I hZF hω new stage.1 bs (fun E H x y hx hy =>
       (rel x y E H ((ts x E).mpr ((ss E x).mp hx)) ((ts y H).mpr ((ss H y).mp hy))).symm), ts, ss⟩
@@ -808,12 +764,7 @@ theoremₛ ep_stage_embedding_l (hZF) {ω κ L X J O Z A p T S q c C V a d D W}
   obtain_dep ⟨k, hk, ks⟩ := di_elementary_limit_l hZF hω diagram limit elementary ht model
   obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF he hk
   refine ⟨j, hj, fun B E => (js B E).trans (and_congr_right fun hB => ?_)⟩
-  apply exists_congr
-  intro u
-  refine ⟨fun ⟨hBu, huE⟩ => ⟨((es B u).mp hBu).2, ((ks u E).mp huE).2⟩, fun ⟨hu, huE⟩ => ?_⟩
-  have huA := (h.nodes u).mpr ⟨a, B, hu, d, D, W, had, stage.1, hB⟩
-  have huD := (ht.2.1 u).mpr ⟨huA, (h.index u a B hu).mpr huA⟩
-  exact ⟨(es B u).mpr ⟨huD, hu⟩, (ks u E).mpr ⟨huD, huE⟩⟩
+  chaseₛ [es, ks, h.nodes, ht.2, h.index]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -855,13 +806,7 @@ theoremₛ ep_constant_limit_l (hZF : M.Models ZF) {ω κ K L X R F J O Z A p T 
   obtain_dep ⟨j, hj, js⟩ := smap_comp_l I hZF hi hk
   refine_pack ⟨b, j, n, D, U, G, r, Y, W, hX, hj, hn, ha, hD, haU, hG, hm, fun x E =>
     (js x E).trans (and_congr_right fun hx => ?_)⟩
-  constructor
-  · rintro ⟨B, hxB, hBE⟩
-    obtain_dep ⟨_, f, hf, hc, hfr⟩ := (is x B).mp hxB
-    balance via [(ks B E).mp hBE]
-  · rintro ⟨f, B, u, hf, hc, hfr, hu, huE⟩
-    exact ⟨B, (is x B).mpr ⟨hx, f, hf, hc, hfr⟩,
-      (ks B E).mpr ⟨hm.map.projection.output_mem_of_pairMember hfr, u, hu, huE⟩⟩
+  chaseₛ
 
 /-- 原始商的常值图与外延性先于任何良基性或坍塌构造。 -/
 theoremₛ ep_constant_l (hZF) {ω κ K L X R F J O Z A p T S q c C V}

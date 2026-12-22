@@ -109,9 +109,7 @@ theoremₛ Rq_common_table_d.prefix_large_l (CM : M.Models ZFC)
   subst l'
   have eq := ((ds_restrict_iff_l I (fn0_function_l kp fr') tf.1).mpr rt').eq Z.1
     ((ds_restrict_iff_l I rf tf.1).mpr rt)
-  subst r'
-  have eq := c.function.1.2 r S' S rs' rs
-  exact eq ▸ ((law v).mp (sub k E km ke v va)).2
+  chaseₛ [c]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureCommonPrefix
@@ -162,8 +160,7 @@ theoremₛ rq_pair_tree_l {ω P Q T x U_t L K K₀ C F B C' G Y H}
     subst m
     have dn := (ds_restrict_iff_l I df bf.1).mpr db
     have kn : M.MemberSubset k n := fun i ik => by
-      obtain_dep ⟨p,_,ip⟩ := df.2.2 i ik
-      exact bf.input_mem_of_pairMember ((dn.2 i p).mp ip).2
+      chaseₛ
     obtainₛ s, rs := ⟪t ↾ k⟫ using I
     obtainₛ u, ru := ⟪v ↾ k⟫ using I
     have tf := fn0_function_l kp ft

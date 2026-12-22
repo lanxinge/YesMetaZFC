@@ -28,8 +28,7 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
     obtain_dep ⟨a,_,ia⟩ := fn.2.1 i (branch.subset i hi)
     obtain_dep ⟨f,fi⟩ := (cone.domain i).mp hi
     obtain_dep ⟨ci,X,S,ic,m,ax⟩ := src ia
-    obtain_dep ⟨x, hx, ax'⟩ := (cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax
-    exact ⟨a, f, x, ia, fi, ax', hx⟩
+    balance via [(cone.elementary i f ci X S fi ic m.1).1.1.2.2 a ax]
   have nonempty : ∃ x, M.mem x U := by
     obtain_dep ⟨o,_,ow⟩ := hw.1.1
     obtain_dep ⟨i,ib,_⟩ := branch.cofinal o ow
@@ -46,8 +45,7 @@ theoremₛ It_return_at_d.no_desc_l {ω o T Q G d Y π B D}
   obtain_dep ⟨t,at₀,bt⟩ := desc.2.2 i j g a b ij ig ia jd
   obtain_dep ⟨ci,X,S,ic,m,aX⟩ := src ia
   obtain_dep ⟨cj,Y,T₀,jc,n,bY⟩ := src jd
-  have map := diagram.elementary i j g ci X S cj Y T₀ ig ic jc m.1 n.1
-  have tY := map.1.1.output_mem_of_pairMember at₀
+  have tY : M.mem t Y := by chaseₛ [diagram]
   have leg := cone.elementary j h cj Y T₀ jh jc n.1
   obtain_dep ⟨s,_,ts⟩ := leg.1.1.2.2 t tY
   have a_s := cone.commute i j g f h ig fi jh a t s at₀ ts
@@ -81,10 +79,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
     (fun i c ic => by
       obtain_dep ⟨X,R,_,m,s⟩ := nodes i c ic
       exact ⟨X,R,m,s.source.transitive⟩)
-    (fun i c X R ic m => by
-      obtain_dep ⟨X',R',_,m',s⟩ := nodes i c ic
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l I m'.1 m.1
-      exact (s.read_l Z).2.1) reflect
+    reflect
   have stage i a (ia : Rd_entry_d i a Q₀) :
       ∃ c X R Y S J, Rd_entry_d i c Q ∧ Rd_entry_d a c π ∧
         Smem_d I a X R ∧ Ep_source_d I ω ω J X R ∧ Smem_d I c Y S ∧ Rd_entry_d X Y π := by
@@ -111,11 +106,7 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
       subst c'
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M cs n.1.1
       have xx := (Smap_d.member_l I Z hw mb mu hπ xy jX).mpr yY
-      let ρ : Env M 1 := ⟨fun _ => x,fun _ => x⟩
-      let ξ : Env M 1 := ⟨fun _ => y,fun _ => y⟩
-      have law := smap_delta_l I Z hw bt ut mb mu hπ (KP.ord0_m .newest)
-        (by decide) (KP.ord0_delta_l _) ρ ξ (fun _ => xy)
-      have ox := (KP.ord0_sat_l kp ρ .newest).mp (law.mpr ((KP.ord0_sat_l kp ξ .newest).mpr oy))
+      have ox : M.IsOrdinal x := by transferₛ from oy via hπ
       exact_pack ⟨ox,a,X,R,ia,m.1.1,xx⟩
     · intro i j g x y ij hg ix jy
       apply it_drop_pull_l Z hw bt ut mb mu hπ sb.omega_mem hGG hDD
@@ -128,7 +119,6 @@ theoremₛ it_pnice_no_ordinal_descent_l (CM : M.Models ZFC)
   obtain_dep ⟨branch,returned⟩ := it_copyable_return_l CM small.tree (small.copyable_l CM)
     m s.transitive countX zero rank mW restrict
   exact returned.no_desc_l Z hw diagram (fun i c ic => by
-    obtain_dep ⟨_,X,R,_,_,_,_,_,m,_,_,_⟩ := stage i c ic
-    exact ⟨X,R,m⟩) smallDesc
+    chaseₛ) smallDesc
 
 end YesMetaZFC.SetTheory.LargeCardinal

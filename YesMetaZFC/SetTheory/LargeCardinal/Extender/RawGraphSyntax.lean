@@ -197,10 +197,7 @@ private theoremₛ er_factor_identity_l {n L a q}
   have fixed i j (hij : Rd_entry_d i j q) : i = j := by
     obtain_dep ⟨x, _, hjx⟩ := fa.2.1 j (fq.bound_l hij).2
     balance [inj, ((factor.value_l fq fa hij).mpr hjx)]
-  intro i j
-  exact ⟨fun h => ⟨(fq.bound_l h).1, fixed i j h⟩, fun ⟨hi, eq⟩ => by
-    obtain_dep ⟨k, _, hik⟩ := fq.2.1 i hi
-    exact ((fixed i k hik).symm.trans eq) ▸ hik⟩
+  chaseₛ
 
 theoremₛ er_projection_identity_l {N T D t X V G r C K j}
     (nx : ∃ x, M.mem x N)
@@ -248,8 +245,7 @@ theoremₛ er_projection_composition_l
     Cp0_d D₂ D₁ D₀ t₁₂ t₀₁ t₀₂ ∧
       ∀ B C, M.PairMember I B C j₀₂ ↔ M.mem B C₀ ∧ ∃ A, M.PairMember I B A j₀₁ ∧ M.PairMember I A C j₁₂ := by
   obtain_dep ⟨s, comp⟩ := cp0_exists_l hN fq₀₁ fq₁₂
-  have factor := Cp0_d.assoc_l fq₁₂ fq₀₁ comp fa f₁₂ f₀₁
-  have eq := ec_factor_unique_l hN.1 inj comp.1 fq₀₂ factor f₀₂
+  have eq : s = q₀₂ := by balance [Cp0_d.assoc_l, ec_factor_unique_l, hN.1, comp.1]
   subst s
   have native := cp0_projection_comp_l fq₀₁ fq₁₂ comp space fr₀₁ fr₁₂ fr₀₂ r₀₁s r₁₂s r₀₂s
   have actual := smdl_graph_composition_l I nx d₀ d₁ d₂ r₀₁ r₁₂ r₀₂ dc₀ dc₁ dc₂ ft₀₂ g₀₁ g₁₂ g₀₂ native
@@ -324,8 +320,7 @@ theoremₛ It_local_d.code_map_l {ω c X R c' Y S q Γ H k N T z L a b o₀ o₁
   obtain_dep ⟨r', p, fr', factor', _, fp, ps, t, K, j, ft, graph, _, fK, graphK, embed, lift, _⟩ :=
     loc.raw_projection_l hZFC hω ex mx theory collection model hq nx hN U w ξ ℓ f
       m' n' b' a' d e u v numbers finite.transitive
-      (products n' m' e d ((numbers.image n'.val).mpr ⟨n, hn, hnn⟩)
-        ((numbers.image m'.val).mpr ⟨m, hm, hmm⟩) es ds)
+      (fillₛ products .. ((numbers.image n'.val).mpr ⟨n, hn, hnn⟩) ((numbers.image m'.val).mpr ⟨m, hm, hmm⟩) es ds)
       carrier ownerClosed fk image pred small hd he length
       hm hn fr factor hmm hnn fb' fa' gb ga ds es hbv hau dc ec fi₀ fi₁ id₀ id₁ rt₀ rt₁ ft₀ ft₁ hdd hee
       ownerP ownerQ sourceP sourceQ ultra₀ ultra₁ su sv family₀ family₁ quotient₀ quotient₁
@@ -383,8 +378,7 @@ theoremₛ Er_code_d.arrow_refl_l {ω c X R c' Y S q Γ H k N T z L a o C W B}
     (pair : KPair_d M o C W) (hB : M.mem B C) : Er_arrow_d J ω L N T ξ.val ℓ.val z Y a a B B := by
   obtain_dep ⟨n, m, b, d, u, hn, fa, hnm, fn, ga, fb, ds, _, _,
     D, _, _, _, _, V, G, p, C', W', dc, _, _, _, _, _, _, _, ultra, _, _, quotient⟩ :=
-    code.read_l hZ hω mx theory model hq nx hN U w ξ ℓ f numbers finite powers
-      carrier ownerClosed fk image pred closed hξ length loc
+    (fillₛ code.read_l via [])
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair quotient.code.1
   obtain_dep ⟨g, gp⟩ := (quotient.map.range B).mp hB
   have hg := quotient.map.representative_l J ultra.base gp
@@ -433,10 +427,7 @@ section Reading
 variable {I : kpair_convention_l.Interpretation M} {ω L N T ξ ℓ F z Y S k J O Z A p V W : M.Domain}
 
 theoremₛ Er_graph_d.at_l (h : Er_graph_d I ω L N T ξ ℓ F z Y S k J O Z A p V W)
-    {u a B} (hu : M.mem u A) (pair : KPair_d M u a B) : Ep_at_d Z a B := by
-  obtain_dep ⟨b, C, pair', hb⟩ := (h.nodes u).mp hu
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M pair pair'
-  exact hb
+    {u a B} (hu : M.mem u A) (pair : KPair_d M u a B) : Ep_at_d Z a B := by chaseₛ [h.nodes]
 
 theoremₛ Er_graph_d.label_l (h)
     {u a} (hua : Rd_entry_d u a p) : ∃ B, KPair_d M u a B ∧ Ep_at_d Z a B := by
@@ -450,19 +441,13 @@ theoremₛ Er_graph_d.arrow_l (h)
     {u v a b B C} (hu : KPair_d M u a B) (hv : KPair_d M v b C) :
     Rd_entry_d u v V ↔ M.mem u A ∧ M.mem v A ∧ Rd_entry_d a b O ∧ Er_arrow_d I ω L N T ξ ℓ z Y a b B C := by
   refine (h.arrows u v).trans ⟨?_, fun ⟨huA, hvA, hab⟩ => ⟨huA, hvA, a, b, B, C, hu, hv, hab⟩⟩
-  rintro ⟨huA, hvA, a', b', B', C', hu', hv', hab⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu'
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hv hv'
-  exact ⟨huA, hvA, hab⟩
+  chaseₛ
 
 theoremₛ Er_graph_d.relation_l (h)
     {u v a B C} (hu : KPair_d M u a B) (hv : KPair_d M v a C) :
     Rd_entry_d u v W ↔ M.mem u A ∧ M.mem v A ∧ Ep_rel_d Z a B C := by
   refine (h.relations u v).trans ⟨?_, fun ⟨huA, hvA, hab⟩ => ⟨huA, hvA, a, B, C, hu, hv, hab⟩⟩
-  rintro ⟨huA, hvA, a', B', C', hu', hv', hab⟩
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu'
-  obtain ⟨_, rfl⟩ := kpair_injective_l M hv hv'
-  exact ⟨huA, hvA, hab⟩
+  chaseₛ
 
 end Reading
 
@@ -478,8 +463,7 @@ theoremₛ Er_graph_d.lift_l (ext : Extensional M) (h : Er_graph_d I ω L N T ξ
   obtain_dep ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, hao, hbo, m₀, m₁, _, spec, D, E, t, coord, any⟩ := h.transition a b hab
   obtain_dep ⟨_, table⟩ := h.codes
   have pair o C W (hc : I.Codes o C W) : KPair_d M o C W := by
-    let ρ : Env M 3 := ⟨Fin.cases o (Fin.cases C (fun _ => W)), fun _ => o⟩
-    balance [Iff.mp, kpair_sat_l, ((I.satisfies_code_iff ρ .newest (.bound 1) (.bound 2)).mpr hc)]
+    balance [Iff.mp, kpair_sat_l, ((I.satisfies_code_iff envₛ[o, C, W] .newest (.bound 1) (.bound 2)).mpr hc)]
   have hj := (spec B C).mpr ⟨by balance [Iff.mp, ep_at_read_l, pair, m₀.1, h.at_l] ,
     by balance [Iff.mp, ep_at_read_l, pair, m₁.1, (h.at_l hvA hv)] , arrow⟩
   balance via [any B C hj g hg]
@@ -517,12 +501,10 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
     loc.code_table_l hZF hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite
       powers carrier ownerClosed fk image pred closed small hξ
   -- 结构码的三次并集给出所有商类的统一集合界。
-  obtainₛ Q₁, h₁ := ⟪⋃Q⟫
-  obtainₛ Q₂, h₂ := ⟪⋃Q₁⟫
-  obtainₛ P, hP := ⟪⋃Q₂⟫
+  letₛ P := ⟪⋃(⋃(⋃Q as Q₁) as Q₂)⟫
   have bound a B (hat : Ep_at_d Z a B) : M.mem a J ∧ M.mem B P := by
     obtain_dep ⟨o, C, W, hao, ⟨s, t, hs, _, pair⟩, hB⟩ := hat
-    have hCQ := (h₂ C).mpr ⟨s, (h₁ s).mpr ⟨o, (table.bound_l hao).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
+    have hCQ := (hQ₂ C).mpr ⟨s, (hQ₁ s).mpr ⟨o, (table.bound_l hao).2, (pair s).mpr (Or.inl rfl)⟩, (hs C).mpr rfl⟩
     exact ⟨(table.bound_l hao).1, (hP B).mpr ⟨C, hCQ, hB⟩⟩
   obtainₛ B, bs := ⟪J × P⟫ using Kp
   obtainₛ A, as := ⟪u ∈ B | ∃ a B, KPair_d(u, a, B) ∧ Ep_at_d(Z, a, B)⟫
@@ -534,15 +516,9 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
     intro u hu
     balance via [node]
   case unique =>
-    intro u _ a b ha hb
-    obtain_dep ⟨B, hu⟩ := ha
-    obtain_dep ⟨C, hv⟩ := hb
-    exact (kpair_injective_l M hu hv).1
+    chaseₛ
   case bound =>
-    intro u a hu ha
-    obtain_dep ⟨b, B, hb, hat⟩ := (node u).mp hu
-    obtain_dep ⟨C, hc⟩ := ha
-    exact (kpair_injective_l M hb hc).1 ▸ (bound b B hat).1
+    chaseₛ
   have index u a B (hu : KPair_d M u a B) : Rd_entry_d u a p ↔ M.mem u A :=
     ⟨fp.input_mem_of_pairMember, fun huA => (ps u a).mpr ⟨huA, ⟨B, hu⟩⟩⟩
   obtainₛ V, _rel, arrows := ⟪u, v ∈ A |
@@ -557,8 +533,7 @@ theoremₛ It_local_d.code_graphs_l {ω c X R c' Y S q Γ H k N T z}
   obtain_dep ⟨o₁, _, hbo⟩ := table.2.1 b hb
   obtain_dep ⟨_, _, _, inj⟩ := (indices b).mp hb
   obtain_dep ⟨j, C₀, W₀, C₁, W₁, first, last, embed, spec, any⟩ :=
-    loc.code_map_l hZFC hω ex mx theory collection model hq nx hN U w ξ ℓ f numbers finite powers products
-      carrier ownerClosed fk image pred closed small hξ length edge inj ((codes a o₀).mp hao).2 ((codes b o₁).mp hbo).2
+    (fillₛ loc.code_map_l via [((codes a o₀).mp hao).2, ((codes b o₁).mp hbo).2])
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -675,9 +650,7 @@ theoremₛ It_local_d.code_system_l {ω c X R c' Y S q Γ H k N T z}
     have eq := fj.2 B C D ((spec B D).mpr ⟨hB, hD, ((h.arrow_l hu hx).mp hux).2.2.2⟩)
       ((spec C D).mpr ⟨hC, hD, ((h.arrow_l hv hx).mp hvx).2.2.2⟩)
     exact kpair_unique_l M hZF.1 (eq ▸ hu) hv
-  · intro u v huv
-    obtain_dep ⟨huA, hvA, a, B, C, hu, hv, _⟩ := (h.relations u v).mp huv
-    exact ⟨a, (h.index u a B hu).mpr huA, (h.index v a C hv).mpr hvA⟩
+  · chaseₛ [h.relations, h.index]
   · intro u v a x y b hua hva hxb hyb hux hvy
     obtain_dep ⟨B, hu, huB⟩ := h.label_l hua
     obtain_dep ⟨C, hv, hvC⟩ := h.label_l hva

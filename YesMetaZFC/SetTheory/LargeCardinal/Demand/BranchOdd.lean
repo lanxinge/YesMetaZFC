@@ -80,8 +80,7 @@ theoremₛ Td_run_d.even_illfounded_l (run : Td_run_d hZF g X K r a f H) (u : Td
     ⟨v,e,s,hs,code,u.tree.diagram.order.refl _ state.finite⟩)
   have map := elem hs code hj
   have images (i : Fin 47) : ∃ y, Rd_entry_d (v (Fin.natAdd 19 i)) y j := by
-    obtain_dep ⟨y,_,hy⟩ := map.1.1.2.2 _ (state.issued.1 i)
-    exact ⟨y,hy⟩
+    balance via [map.1.1.2.2 _ (state.issued.1 i)]
   obtain_dep ⟨w,images⟩ := Classical.axiomOfChoice images
   have moved : Rr_truth_d I N W td_issued0_m w := by
     balance [state.issued.map_l, state.model, target.1, td_issued0_closed_l]

@@ -29,8 +29,7 @@ theoremₛ Er_agree_d.conjugate_l
     exact (range x').trans (exists_congr fun x => hr.2 x x')
   have br : M.IsSetBijectionFromTo I r Γ Γ' :=
     ⟨⟨⟨fr.1,fr.2.1,fun x hx => by
-        obtain_dep ⟨y,_,xy⟩ := fr.2.2 x hx
-        exact ⟨y,(range y).mpr ⟨x,xy⟩,xy⟩⟩,
+        chaseₛ⟩,
       fun x y v hx hy => bx.1.2 x y v ((hr.2 x v).mp hx).2 ((hr.2 y v).mp hy).2⟩,
       fun y hy => ((range y).mp hy).imp fun x hx => ⟨(fr.input_mem_of_pairMember hx),hx⟩⟩
   obtainₛ s, bs, inv := ⟪invₛ(r)⟫ via br
@@ -39,44 +38,27 @@ theoremₛ Er_agree_d.conjugate_l
   have graph x' y' : Rd_entry_d x' y' k' ↔
       ∃ x y, Rd_entry_d x y k ∧ Rd_entry_d x x' σ ∧ Rd_entry_d y y' π := by
     constructor
-    · intro e
-      obtain_dep ⟨_,y,xy,yy⟩ := (ks x' y').mp e
-      obtain_dep ⟨_,x,xx,xy⟩ := (ts x' y).mp xy
-      exact ⟨x,y,xy,((hr.2 x x').mp ((inv x' x).mp xx)).2,yy⟩
-    · rintro ⟨x,y,xy,xx,yy⟩
-      have hx := a.injection.1.input_mem_of_pairMember xy
-      have h := (carrier x').mpr ⟨x,hx,xx⟩
-      exact (ks x' y').mpr ⟨h,y,(ts x' y).mpr ⟨h,x,(inv x' x).mpr ((hr.2 x x').mpr ⟨hx,xx⟩),xy⟩,yy⟩
+    · chaseₛ
+    · chaseₛ [a.injection, hr]
   have rx {x y x' y'} (hx : Rd_entry_d x x' σ) (hy : Rd_entry_d y y' σ) :=
     sx.relation_l I Z hw mx mx' hx hy
   have ry {x y x' y'} (hx : Rd_entry_d x x' π) (hy : Rd_entry_d y y' π) :=
     sy.relation_l I Z hw my my' hx hy
   refine ⟨Γ',k',⟨?_,?_,⟨fk,?_⟩,?_,(carrier κ').mpr ⟨κ,a.critical,hκ⟩,?_⟩,graph⟩
-  · intro x hx
-    balance [sx.1.1.output_mem_of_pairMember] via [(carrier x).mp hx]
+  · chaseₛ
   · intro x' y' hx' hy' hyx'
     obtain_dep ⟨x,hx,xx⟩ := (carrier x').mp hx'
     obtain_dep ⟨y,hy,yy⟩ := bx.2 y' hy'
     exact (carrier y').mpr ⟨y,a.downward x y hx hy ((rx yy xx).mpr hyx'),yy⟩
-  · intro x' v' y' xy' vy'
-    obtain_dep ⟨x,y,xy,xx,yy⟩ := (graph x' y').mp xy'
-    obtain_dep ⟨v,w,vw,vv,wy⟩ := (graph v' y').mp vy'
-    have e := by₀.1.2 y w y' yy wy
-    subst w
-    have e := a.injection.2 x v y xy vw
-    subst v
-    balance [bx.1.1.1.2 x]
+  · chaseₛ [by₀.1, a.injection, bx.1.1.1]
   · intro x' y' hxy v'
     obtain_dep ⟨x,y,xy,xx,yy⟩ := (graph x' y').mp hxy
     constructor
     · intro hv'
       obtain_dep ⟨v,_,vv⟩ := by₀.2 v' (my'.2.2.2 v' y' hv').1
       obtain_dep ⟨s,sx₀,sv⟩ := (a.predecessors x y xy v).mp ((ry vv yy).mpr hv')
-      obtain_dep ⟨s',_,ss⟩ := bx.1.1.2.2 s (mx.2.2.2 s x sx₀).1
-      exact ⟨s',(rx ss xx).mp sx₀,(graph s' v').mpr ⟨s,v,sv,ss,vv⟩⟩
-    · rintro ⟨s',sx₀,sv'⟩
-      obtain_dep ⟨s,v,sv,ss,vv⟩ := (graph s' v').mp sv'
-      exact (ry vv yy).mp ((a.predecessors x y xy v).mpr ⟨s,(rx ss xx).mpr sx₀,sv⟩)
+      chaseₛ [bx.1.1.2, mx.2.2]
+    · chaseₛ [graph, ry, a.predecessors, rx]
   · intro n m' d' hn nm' p'
     obtain_dep ⟨m,nm,mm⟩ := (digits n m').mp nm'
     obtain_dep ⟨d,_,dd⟩ := bx.2 d' (p'.elim fun h _ => h 0)
@@ -89,15 +71,12 @@ theoremₛ Er_agree_d.conjugate_l
       obtain_dep ⟨A,hA,AA⟩ := bx.2 A' hA'
       apply (carrier A').mpr
       refine ⟨A,left A hA ?_,AA⟩
-      intro x hx xA
-      obtain_dep ⟨x',hx',xx⟩ := bx.1.1.2.2 x hx
-      exact (rx xx dd).mpr (sub x' hx' ((rx xx AA).mp xA))
+      chaseₛ
     · intro B' hB' sub
       obtain_dep ⟨B,hB,BB⟩ := by₀.2 B' hB'
       obtain ⟨A,AB⟩ := right B hB (fun x hx xB => by
         obtain_dep ⟨x',hx',xx⟩ := by₀.1.1.2.2 x hx
         exact (ry xx ee).mpr (sub x' hx' ((ry xx BB).mp xB)))
-      obtain_dep ⟨A',_,AA⟩ := bx.1.1.2.2 A (a.domain A (a.injection.1.input_mem_of_pairMember AB))
-      exact ⟨A',(graph A' B').mpr ⟨A,B,AB,AA,BB⟩⟩
+      chaseₛ [bx.1.1.2, a.injection]
 
 end YesMetaZFC.SetTheory.LargeCardinal

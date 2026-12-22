@@ -23,21 +23,14 @@ private set_predicate Nm_branch_row_d / nm_branch_row_m (B H ω e U V F κ μ T 
     Nm_high_row_d(ω, e, U, V, F, κ, μ, i, A) ∧ Nm_range_order_d(T, H, i, A)⟫
 
 private theoremₛ nm_payload_nonempty_l {p κ L F} (h : It_payload_d p κ L F) (empty : ∀ x, ¬ M.mem x p) : False := by
-  obtain_dep ⟨_,hp,_⟩ := h
-  obtain_dep ⟨s,_,_,_,hs⟩ := hp
+  obtain_dep ⟨_, ⟨s,_,_,_,hs⟩, _⟩ := h
   exact empty s ((hs s).mpr (Or.inl rfl))
 
 /-- 沿满射的节点图读回每一点，所以共用原返回图的两个规范腿字面相等。 -/
 private theoremₛ nm_leg_unique_l {X Y s f g h}
     (bij : M.IsSetBijectionFromTo I s X Y) (fg : M.IsSetRelation I f) (gg : M.IsSetRelation I g)
     (fb : ∀ x y, Rd_entry_d x y f → M.mem x Y) (gb : ∀ x y, Rd_entry_d x y g → M.mem x Y)
-    (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) : f = g := by
-  have move {f g} (fb : ∀ x y, Rd_entry_d x y f → M.mem x Y)
-      (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) x y (xy : Rd_entry_d x y f) : Rd_entry_d x y g := by
-    obtain_dep ⟨a,_,ax⟩ := bij.2 x (fb x y xy)
-    obtain_dep ⟨b,ab,by₀⟩ := (gcomp.2 a y).mp ((fcomp.2 a y).mpr ⟨x,ax,xy⟩)
-    exact bij.1.1.1.2 a b x ab ax ▸ by₀
-  exact fg.eq_of_pairMember_iff Z.1 gg (fun x y => ⟨by balance [move] ,by balance [move]⟩)
+    (fcomp : It_comp_d s f h) (gcomp : It_comp_d s g h) : f = g := by chaseₛ
 
 variable (hZFC : M.Models ZFC)
 local_alias "Z₀" => ZFC.models_zf_l hZFC

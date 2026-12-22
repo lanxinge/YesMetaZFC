@@ -33,10 +33,7 @@ private theoremₛ it_comp_inj_l {A B C f g h}
       M.mem x A ∧ ∃ y, M.PairMember I x y f ∧ M.PairMember I y z g)
     (fi : M.IsSetInjectionFromTo I f A B) (gi : M.IsSetInjectionFromTo I g B C) :
     M.IsSetInjectionFromTo I h A C := by
-  refine ⟨hf, fun x y z hx hy => ?_⟩
-  obtain_dep ⟨_, m₁, xm₁, m₁z⟩ := (spec x z).mp hx
-  obtain_dep ⟨_, m₂, ym₂, m₂z⟩ := (spec y z).mp hy
-  exact fi.2 x y m₁ xm₁ ((gi.2 m₁ m₂ z m₁z m₂z).symm ▸ ym₂)
+  chaseₛ [spec]
 
 /-- 根高度可取 `Hartogs(𝒫(κ))`。κ 先覆盖给定的全部根参数以及枝集的编号长度。 -/
 theoremₛ it_vector_rank_cover_l (CM : M.Models ZFC) {ω τ D}
@@ -83,8 +80,7 @@ private theoremₛ it_vpad_l {B P e o D f γ β}
     intro b _ x y bx by₀
     rcases bx with ⟨a,ba,ax⟩ | ⟨nx,rfl⟩ <;>
       rcases by₀ with ⟨c,bc,cy⟩ | ⟨ny,rfl⟩
-    · have eq := gf.1.2 b a c ba bc
-      exact ei.1.1.2 c x y (eq ▸ ax) cy
+    · chaseₛ
     · exact (ny ⟨a,ba⟩).elim
     · exact (nx ⟨c,bc⟩).elim
     · rfl
@@ -121,8 +117,7 @@ theoremₛ it_vector_size_l {ω γ B C κ P μ η}
     obtain_dep ⟨j, f', g', p', q', gf', read'⟩ := hw₀
     obtain ⟨rfl, rfl⟩ := kpair_injective_l M p p'
     have eq := gg.ext_l Z.1 gf' fun b hb => by
-      obtain_dep ⟨a, _, ba⟩ := gg.2.1 b hb
-      exact ⟨a, ba, (read' b a).mpr ((read b a).mp ba)⟩
+      chaseₛ
     subst g'
     exact (I).unique q q'
   have inj : M.IsSetInjectionFromTo I t C K := by
@@ -147,15 +142,13 @@ theoremₛ it_vector_size_l {ω γ B C κ P μ η}
       have bb := ((df b).mp bd).1
       have bx := (read b x).mpr ⟨bb,Or.inl ⟨a,ba,ax⟩⟩
       have by₀ := (read' b y).mpr ⟨bb,Or.inl ⟨c,bc,cy⟩⟩
-      have xy := (fn0_function_l kp gf).1.2 b x y bx by₀
-      exact ⟨a,ba,(ei.2 a c y (xy ▸ ax) cy).symm ▸ bc⟩)
+      chaseₛ)
     exact kpair_unique_l M Z.1 (fe ▸ p) p'
   have le := ZF.power_function_bound_l I Z hw kinf small pow space
   obtain_dep ⟨h,hi⟩ := le
   obtain_dep ⟨k,ki⟩ := card.2.symm Z I
   have fμ := ZF.exists_compositionInjection Z I hi ki.1
-  obtain_dep ⟨m, hm⟩ := ZF.infinite_product_l I Z hw inf inf.2 fμ prod
-  exact ZF.exists_compositionInjection Z I inj hm
+  balance [ZF.exists_compositionInjection] via [ZF.infinite_product_l I Z hw inf inf.2 fμ prod]
 
 private set_predicate It_partial_code_d / it_partial_code_m (B P e o f g) in M using Z.1 :=
   ⟪Fn0_d(B,P,g) ∧ (∀ b x, rd_entry0_sat_l(b,x,g) ↔ b ∈ B ∧ It_vpad_d(e,f,o,b,x))⟫
@@ -185,9 +178,7 @@ theoremₛ it_partial_function_size_l {ω γ A B κ P μ η}
     intro f _ g h fg fh
     obtain_dep ⟨gf,rg⟩ := fg
     obtain_dep ⟨hf,rh⟩ := fh
-    exact gf.ext_l Z.1 hf (fun b hb => by
-      obtain_dep ⟨x,_,bx⟩ := gf.2.1 b hb
-      exact ⟨x,bx,(rh b x).mpr ((rg b x).mp bx)⟩)
+    chaseₛ
   have ti : M.IsSetInjectionFromTo I t A K := by
     refine ⟨fn', ?_⟩
     intro f h g e₁ e₂
@@ -212,8 +203,7 @@ theoremₛ it_partial_function_size_l {ω γ A B κ P μ η}
   obtain_dep ⟨u,ui⟩ := ZF.power_function_bound_l I Z hw kinf small pow space
   obtain_dep ⟨v,vi⟩ := card.2.symm Z I
   letₛ w := ⟪u ∘ t⟫ via ti, ui with wf, we
-  have wi := it_comp_inj_l Z wf we ti ui
-  exact ZF.exists_compositionInjection Z I wi vi.1
+  balance [ZF.exists_compositionInjection, it_comp_inj_l, vi.1]
 
 /-- 载体与关系只占有限层。秩的值域是一个由载体满射到的序数，故其高度
     严格低于根的 Hartogs 界，秩函数也属于同一个根秩段。 -/

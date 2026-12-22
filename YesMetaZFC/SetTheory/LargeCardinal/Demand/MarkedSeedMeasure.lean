@@ -95,12 +95,9 @@ theoremₛ Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
   have fs₀ := fn0_function_l kp fs
   have lw := (fs₀.2.1.eq Z.1 fs'.2.1).symm ▸ l'w
   obtain_dep ⟨P₁,K,R,pc,pW,kW,rW,sec⟩ := seeds.section_l Z letters mark hw code power rank lim wη sT lw fs₀
-  obtain_dep ⟨R',RR',aR⟩ := sec.concentrates_l Z CM seeds letters dsc bad p work empty code power card closed₀ γW
-    bound tree hist root cut fh fs₀ sh lw last hg YY₁ aW seq pc pW kW rW
-  obtain_dep ⟨_,_,oz,rr⟩ := hist.row_l Z root
-  obtain_dep ⟨_,_,R₀,_,_,_,_,_,mW,_,work₀,_,_,_,_⟩ := rr
-  obtain_dep ⟨_,_,_,rr₁⟩ := hist.row_l Z last
-  obtain_dep ⟨_,_,R₁,_,_,_,_,_,m₁,_,work₁,_,_,_,_⟩ := rr₁
+  obtain_dep ⟨R',RR',aR⟩ := fillₛ sec.concentrates_l via []
+  obtain_dep ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, work₀, _, _, _, _⟩ := hist.row_l Z root
+  obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, work₁, _, _, _, _⟩ := hist.row_l Z last
   have map := hist.diagram.elementary o j g z W R₀ z₁ W₁ R₁ hg oz jz mW.1 m₁.1
   obtain_dep ⟨D₀,D₁,U,dW,measure⟩ := sec.measure_l Z letters hw lw rank lim mW m₁ work₁.source.transitive map
     work₀.source.omega_mem YY₁ aW seq.function RR' aR
@@ -109,8 +106,7 @@ theoremₛ Td_seed_table_d.marked_measure_l (CM : M.Models ZFC)
   have fix x (xχ : M.mem x χ) :=
     fixed x (succ.1.mem xχ) ((succ.2 x (succ.1.mem xχ)).mp xχ)
   have complete := measure.complete_l Z hw rank lim mW m₁ work₁.source.transitive map succ.1 fix
-  exact_pack ⟨m,l,v,q,j,X₁,A₁,π₁,z₁,W₁,α₁,g,Y₁,a,P₁,K,R,D₀,D₁,U,ms,fs,mv,vj,last,jz,hg,YY₁,aW,dW,rW,
-    seq,sec,measure,complete⟩
+  chaseₛ
 
 /-- 投影律直接读取两个真实种子。地面子集按图限制取逆像，
     所有判断都沿实际三角形的三条嵌入。 -/
@@ -142,9 +138,7 @@ theoremₛ Td_seed_measure_d.project_l
   obtain_dep ⟨A₁,A₁V,A₀A₁⟩ := edge.1.1.2.2 A₀ A₀V
   have AA₁ := triangle A A₀ A₁ AA₀ A₀A₁
   obtain_dep ⟨B₁,_,BB₁⟩ := endMap.1.1.2.2 B BX
-  obtain_dep ⟨Y₂,_,Y₀Y₂⟩ := edge.1.1.2.2 Y₀ (firstMap.1.1.output_mem_of_pairMember lY₀)
-  have Y₂eq := endMap.1.1.1.2 Y Y₂ Y₁ (triangle Y Y₀ Y₂ lY₀ Y₀Y₂) lY
-  have YY : Rd_entry_d Y₀ Y₁ g := Y₂eq ▸ Y₀Y₂
+  have YY : Rd_entry_d Y₀ Y₁ g := by chaseₛ
   have ff := (edge.function_l Z hw sV st m₀ mt (edge.natural_l Z hw sV st m₀ mt wV l lw)
     YY aimg).mp
       ((first.image_words a (sV D' (firstMap.1.1.output_mem_of_pairMember first.image) a first.seed)).mp first.seed)

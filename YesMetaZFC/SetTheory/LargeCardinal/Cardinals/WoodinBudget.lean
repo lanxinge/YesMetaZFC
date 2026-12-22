@@ -167,8 +167,7 @@ theoremₛ wd_budget_code_l (hE : Extensional M) {p q t a b}
   · rintro ⟨r, s, hr, hrs, hs⟩
     have eq := kpair_unique_l M hE hq hs
     exact (kpair_unique_l M hE hp (eq.symm ▸ hrs)).symm ▸ hr
-  · intro h
-    exact ⟨p, q, h, hp, hq⟩
+  · balance via []
 /-- 同一强性见证在秩窗口内逐个保留已编码的预算值。 -/
 theoremₛ wd_budget_agree_l (hZF) {ω κ L X R A V N S B i k z a b}
     (hV : V_d (kp_pair_l (ZF.modelsKP hZF)) L V) (hL : M.IsLimitOrdinal L)

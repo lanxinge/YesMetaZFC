@@ -226,8 +226,7 @@ theoremₛ Tg_raw_iteration_run_d.archive_real_l
     links.2.2.1 state.root_node links.2.1 root.model model
   obtain_dep ⟨a',_,source⟩ := left.1.1.2.2 a ((cut.letters a).mp ha).1
   have same : a' = x := common.injection.2 a' x x' ((roots a low a' source x').mpr current) ix'
-  have source : Rd_entry_d a x row.p := same ▸ source
-  exact ⟨a,ia,cone.commute o row.i row.p j₀ j edge rootLeg leg a x y source image⟩
+  chaseₛ [cone]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -323,8 +322,7 @@ theoremₛ Tg_raw_iteration_run_d.branch_union_l
   obtain ⟨g₁,union₁⟩ := seq.toTg_node_sequence_d.union_l hZF 1
   obtain ⟨g₂,union₂⟩ := seq.toTg_node_sequence_d.union_l hZF 2
   let g : Fin 3 → M.Domain := fun i => [g₀,g₁,g₂].get i
-  have unions : ∀ a, Tg_return_union_d hZF ω N F a (g a) :=
-    Fin.cases union₀ (Fin.cases union₁ (Fin.cases union₂ (fun i => Fin.elim0 i)))
+  have unions : ∀ a, Tg_return_union_d hZF ω N F a (g a) := by rowₛ
   obtain_dep ⟨Y,q,cofinal,join⟩ := seq.toTg_node_sequence_d.branch_join_l hZF name unions
   exact_pack ⟨d,N,W,P,L,J,F,S,j,g,model,nt,source,wf.1,cone,seq,root,image,hS,name,unions,Y,q,cofinal,join⟩
 
@@ -434,15 +432,7 @@ theoremₛ Tg_raw_archive_full_tree_d.projection_l
     exact h.archive_real_l hZF u root cut input played cone.toIt_embedding_d target nt leg
       trace row.1 row.2.2.1 i y ⟨p,pair,hp⟩
   have fg := fn0_function_l (ZF.modelsKP hZF) (unions 0).1
-  have ff := fn0_function_l (ZF.modelsKP hZF) input
-  have composition : It_comp_d f j (g 0) := by
-    refine ⟨fg.1.1,fun i y => ⟨front i y,?_⟩⟩
-    rintro ⟨x,ix,xy⟩
-    obtain_dep ⟨z,_,iz⟩ := (unions 0).1.2.1 i (input.bound_l ix).1
-    obtain_dep ⟨x',ix',xz⟩ := front i z iz
-    have same := ff.1.2 i x' x ix' ix
-    have eq := map.1.1.1.2 x z y (same ▸ xz) xy
-    exact eq ▸ iz
+  have composition : It_comp_d f j (g 0) := by chaseₛ
   have graph a : Tg_graph_d I ω (g a) :=
     ⟨(fn0_function_l (ZF.modelsKP hZF) (unions a).1).1,
       (fn0_function_l (ZF.modelsKP hZF) (unions a).1).2.1⟩

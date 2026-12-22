@@ -71,8 +71,7 @@ theoremₛ Er_coord_d.pull_l {ω L N T w z A B D D' E t Γ Y k F g h}
   have eq := hZF.1.eq_of_same_members D' D (fun x => (dc' x).trans (dc x).symm)
   subst D'
   obtain_dep ⟨f', comp⟩ := cp0_exists_l hN fp ff
-  obtain_dep ⟨F', fF', grF', value'⟩ := rr_cross_pull_l hZF ⟨w, numbers.member⟩ hN.1 d e β p f f'
-    fp ff comp dc ec fk fF graph gF value pull
+  obtain_dep ⟨F', fF', grF', value'⟩ := fillₛ rr_cross_pull_l via [hN.1]
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -382,9 +381,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
     intro u hu
     let u' : N₀.Domain := ⟨u, ((ca u).mp hu).1⟩
     obtain_dep ⟨α, m, α', d, f, index, code, _, fa, ds, hf, ff, pair⟩ := prepare u' ((ca u).mp hu).2
-    obtain_dep ⟨D, F, g, E, dc, fF, graph, comp, value, _⟩ := h.bounded_value_l hZF hω model ext theory
-      nx hN U w ξ ℓ e β numbers finite powers carrier ownerClosed fk image pred closed hξ length limit hβb
-      m α' d f ((h.indices α).mpr index) code fa ds hf ff loc
+    obtain_dep ⟨D, F, g, E, dc, fF, graph, comp, value, _⟩ := fillₛ h.bounded_value_l via [(h.indices α).mpr index]
     have ec : M.mem E C := by
       obtain_dep ⟨_, _, _, _, edge⟩ := value
       exact (limit.projection.bound_l edge).2
@@ -541,8 +538,7 @@ theoremₛ It_local_d.raw_present_l {ω c' Y S Γ H k N T z L J O Z A p V W r o 
         (values u E).mpr ⟨hu, value⟩⟩
   · refine (covers E).symm.trans ⟨?_, ?_⟩
     · rintro ⟨u, hu, huE⟩
-      obtain_dep ⟨x, hx, hux⟩ := sf.2.1 u hu
-      exact ⟨x, hx, (graph x E).mpr ⟨u, hu, hux, huE⟩⟩
+      chaseₛ
     · rintro ⟨x, _, hxE⟩
       balance via [(graph x E).mp hxE]
   · exact (predecessors x E hx P).trans ⟨fun ⟨y, hy, hyP⟩ => ⟨y, hy.2, hyP⟩,

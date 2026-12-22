@@ -50,8 +50,7 @@ theoremₛ Rq_pool_quotients_d.at_section_l {ω P θ U_t C J Q T x t n U}
   obtain_dep ⟨v,ve⟩ := u.2.1 E ev
   have e := (fn0_function_l kp ((xx v).mp (u.1.1 E ev v ve))).2.1.eq Z.1
     (fn0_function_l kp ((yy v).mp ((read v).mp ve).1)).2.1
-  subst i
-  exact_pack ⟨c,X,G,δ,q,uc,code,xx,u,h⟩
+  chaseₛ
 
 theoremₛ Rq_pool_quotients_d.at_l {ω P θ U_t C J Q T x t n U}
     (charts u_t)
@@ -157,8 +156,7 @@ theoremₛ rq_bad_candidate_labels_l (CM)
     rq_bad_candidate_data_l Z CM hw small power size oκ τκ pool no
   have filter U (u_t : M.mem U U_t) : ∃ n X, Rq_words_d n P X ∧
       FilterZF.IsFilter_d (ℳ := M) X U ∧ FilterZF.Proper_d (ℳ := M) U := by
-    obtain_dep ⟨n,X,_,xx,u,_⟩ := pool U u_t
-    exact ⟨n,X,xx,u.1,u.2.1⟩
+    balance via [pool U u_t]
   obtain_dep ⟨V,A,reps⟩ := rq_common_reps_l Z CM hw words tree nodes common bad filter pair space oθ bound
   obtain_dep ⟨S,B,labels⟩ := rq_common_labels_l Z CM hw words nodes common.domain charts reps
   have len t : M.mem t L ↔ ∃ m, M.mem m ω ∧ Fn0_d m U_t t := by

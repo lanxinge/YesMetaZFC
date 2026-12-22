@@ -42,8 +42,7 @@ theoremₛ Tg_raw_iteration_d.advance_l
     obtain_dep ⟨w₂,η₂,C₂,z₂,l,k',D',r',rr,y,f',b,succk,hy,even,request,points,history,tuple,append,play,ends⟩ := rest
     let row : Tg_raw_archive_row_d M.Domain := ⟨v 6,v 15,v 0,v 1,v 2,v 4,v 5,L,W,r₁,q₁⟩
     -- 重置的实际第一边是恒等边；原树对象的像由其全性和恒等证书给出。
-    have map := mid.diagram.elementary (v 7) (v 6) jp (v 15) (v 0) (v 1) (v 15) (v 0) (v 1)
-      pad (first.2.2.1 (v 7) (v 15) h.node) node h.model h.model
+    haveₛ map := mid.diagram.elementary via [first.2.2.1 (v 7) (v 15) h.node, h.model, h.model]
     have member : M.mem (a 7) (v 0) := treeCoord ▸ code.values_l I hZF.1 19
     obtain_dep ⟨S,_,point⟩ := map.1.1.2.2 (a 7) member
     have eqS : S = vs 19 := (identity (a 7) S point).symm.trans treeCoord.symm

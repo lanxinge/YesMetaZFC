@@ -64,8 +64,7 @@ theoremₛ ab_birth_zero_l {Ω c X R} (hΩ : M.IsOmega Ω)
   obtain_dep ⟨E,family,e,fn,onto⟩ := source.dense_enumeration_l hZF trans native count P T order
   have family' := (df_family_read_l J hZF.1 source trans (ZF.modelsKP native) P T E).mpr family
   have enum := td_enum_of_surj_l hZF trans source E.property fn onto
-  obtain_dep ⟨t,F,empty,table,_⟩ := td_depth_zero_l J (X := X) (R := R) (U := E.val) (z := P.val) hΩ
-  exact_pack ⟨t,E.val,e,F,empty,⟨family',enum,table⟩⟩
+  balance via [td_depth_zero_l J (X := X) (R := R) (U := E.val) (z := P.val) hΩ]
 
 /-- 旧出生行和本轮完整枚举行一并运输，目标的当前枚举重新覆盖其全部稠密集。 -/
 theoremₛ Ab_birth_d.step_l {Ω c X R c' X' R' j t E e F : M.Domain}

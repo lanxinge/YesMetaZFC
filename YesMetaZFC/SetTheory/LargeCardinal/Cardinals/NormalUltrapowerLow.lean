@@ -66,8 +66,7 @@ theoremₛ nu_rank_pred_l (hZFC : M.Models ZFC) {ω κ U V x}
     ⟨by balance [ed_cardinal_l] , ω, U, hω, hωκ, hU, hn, complete⟩
   have regular := measurable.regular_l I hZF
   obtain_dep ⟨α, W, hα, hW, hxW⟩ := (ZF.v_limit_mem_l I hZF rank regular.isLimitOrdinal.2.2 x).mp hx
-  obtain_dep ⟨μ, hμ, e, he⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular
-    (measurable.strong_limit_l I hZFC) hα hW
+  obtain_dep ⟨μ, hμ, e, he⟩ := fillₛ ZFC.inaccessible_level_small_l via [measurable.strong_limit_l I hZFC]
   obtainₛ i, hi := ⟪x ↪ W⟫ using I via ((v_transitive_l I hW) x hxW)
   obtainₛ j, hj := ⟪e ∘ i⟫ via hi, he
   balance [nu_small_pred_l]

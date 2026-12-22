@@ -29,8 +29,7 @@ theoremₛ ep_matrix_value_l {ω κ K L X R F J O Z A p T V q c C W d N S e n D 
     (values : ∀ i f x, Rd_entry_d i f G → Rd_entry_d i x t → Ep_value_d q e a f x) : Ep_value_d q e a H t := by
   obtain_dep ⟨E₀, hE₀, rep⟩ := ep_repr_exists_l hZF family system limit haJ ha space hH
     (fh.mono_target_l (source.transitive E hE))
-  obtain_dep ⟨s, _, hEs⟩ := he.1.1.2.2 E₀ hE₀
-  have value : Ep_value_d q e a H s := ⟨E₀, rep, hEs⟩
+  obtain_dep ⟨s, value⟩ : ∃ s, Ep_value_d q e a H s := by balance via [he.1.1.2.2]
   obtain_dep ⟨c₀, j, code, hj, constants⟩ := ep_value_constants_l hZFC source family coherent system limit model he haJ ha space
   have natural := hj.natural_l hZF source.omega source.transitive hN code target source.omega_mem
   obtain_dep ⟨kb, _, fb, bc, bv⟩ := constants b b (natural b hb)
@@ -205,8 +204,7 @@ theoremₛ ep_set_component_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K'
       have eq := fv.1.2 m y x (assign m (bω m (fg₁.bound_l hmf).1) B y
         (eval m (bω m (fg₁.bound_l hmf).1) f B hmf' hfB) hBy) ((vr.2 m x).mp hmx).2
       exact eq ▸ values f B y hfB hBy)
-  obtain_dep ⟨E, E', hs, ht, truth⟩ := ep_set_value_l hZFC source target family coherent system limit model hm hn he hj
-    constants comp h₀ h₁ hA hnω haJ ha space haU code.2.1 hb bound code.2.2 mv
+  obtain_dep ⟨E, E', hs, ht, truth⟩ := fillₛ ep_set_value_l via [code.2.1, code.2.2]
   have point s t (hsD : M.mem s D) (hst : Rd_entry_d s t H) :
       Pe_sat_d I b D A₀ R₀ Eω F₀ l r g s ↔ Ssat_d I A₀ R₀ E F₀ l r t := by
     obtain_dep ⟨w, hw, pw⟩ := pe_value_exists_l I hZF ext hEω ((hEω g).mpr fg₀) bω (small.transitive D hD₀ s hsD)
@@ -278,9 +276,7 @@ theoremₛ ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K'
   obtain_dep ⟨r, hr, _, reps⟩ := ep_inclusion_l hZF h₀ hm inside family₀ family system₀ limit₀ system limit
   obtain_dep ⟨g, fg, gs⟩ := ZF.exists_compositionFunction hZF I hr.1 he.1.1
   have inj x y z (hx : Rd_entry_d x z g) (hy : Rd_entry_d y z g) : x = y := by
-    obtain_dep ⟨_, E, hxE, hEz⟩ := (gs x z).mp hx
-    obtain_dep ⟨_, H, hyH, hHz⟩ := (gs y z).mp hy
-    exact hr.2 x y H (he.1.2 E H z hEz hHz ▸ hxE) hyH
+    chaseₛ
   have values a f E x (old : Ep_repr_d q₀ a f E) (hEx : Rd_entry_d E x g) : Ep_value_d q e a f x := by
     obtain_dep ⟨_, H, hEH, hHx⟩ := (gs E x).mp hEx
     exact ⟨H, (reps a f E H old).mp hEH, hHx⟩
@@ -305,23 +301,18 @@ theoremₛ ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K'
     obtain_dep ⟨t, ht, ts⟩ := ep_stage_embedding_l hZF small.omega system₀.toEg_graph_d system₀.diagram limit₀ elementary model₀ hao cmp.code
     obtain_dep ⟨k, fk, ks⟩ := ZF.exists_compositionFunction hZF I ht.1.1 hg.1
     have hk : M.IsSetInjectionFromTo I k H A₁ := ⟨fk, fun B D x hBx hDx => by
-      obtain_dep ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
-      obtain_dep ⟨_, E', hDE, hE'x⟩ := (ks D x).mp hDx
-      exact ht.1.2 B D E' (inj E E' x hEx hE'x ▸ hBE) hDE⟩
+      chaseₛ⟩
     have val f₀ B x (hfB : Rd_entry_d f₀ B p') (hBx : Rd_entry_d B x k) : Ep_value_d q e a f₀ x := by
       obtain_dep ⟨_, E, hBE, hEx⟩ := (ks B x).mp hBx
       obtain_dep ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
       exact values a f₀ E x ⟨u, B, hu, cmp.map.representative_l I (family₀.at_l hZF.1 haU ha space).base hfB, huE⟩ hEx
-    have hk' := ep_set_component_l hZFC source target small family coherent system limit model hm hn he hj constants comp
-      h₀ h₁ hA cover hnω ((system.indices a).mpr ((system₀.indices a).mp (hz.bound_l hao).1)) ha space haU hG cmp hk val
+    haveₛ hk' := ep_set_component_l via [(system.indices a).mpr ((system₀.indices a).mp (hz.bound_l hao).1)]
     refine_pack ⟨H, Q, k, cmp.code, hk', fun B x => ⟨?_, ?_⟩⟩
     · intro hBx
       obtain_dep ⟨hB, E, hBE, hEx⟩ := (ks B x).mp hBx
       obtain_dep ⟨_, u, hu, huE⟩ := (ts B E).mp hBE
       exact ⟨hB, u, hu, (fs u x).mpr ⟨(limit₀.projection.bound_l huE).1, E, huE, hEx⟩⟩
-    · rintro ⟨hB, u, hu, hux⟩
-      obtain_dep ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
-      exact (ks B x).mpr ⟨hB, E, (ts B E).mpr ⟨hB, u, hu, huE⟩, hEx⟩
+    · chaseₛ
   have cone a o Y Q (stage : Di_stage_d I D₀ p₀ V₀ a o Y Q) :
       ∃ k, Smap_d I ω o a₁ Y A₁ k ∧ ∀ u x, Rd_entry_d u x k ↔ M.mem u Y ∧ Rd_entry_d u x f := by
     obtain_dep ⟨u, hu⟩ := stage.1.2.1
@@ -335,9 +326,7 @@ theoremₛ ep_set_inclusion_l {ω κ K L X R F J O Z A p T V q c C W d N S μ K'
     · rintro ⟨B, huB, hBx⟩
       obtain_dep ⟨_, v, hv, hvx⟩ := (ks B x).mp hBx
       exact ((I).unique ((ts u B).mp huB).2 hv).symm ▸ hvx
-    · intro hux
-      obtain_dep ⟨B, hB, huB⟩ := ht.1.1.2.2 u hu
-      exact ⟨B, huB, (ks B x).mpr ⟨hB, u, ((ts u B).mp huB).2, hux⟩⟩
+    · chaseₛ
   have comm u v x y (huv : Rd_entry_d u v T₀) (hux : Rd_entry_d u x f) (hvy : Rd_entry_d v y f) : x = y := by
     obtain_dep ⟨_, E, huE, hEx⟩ := (fs u x).mp hux
     obtain_dep ⟨_, H, hvH, hHy⟩ := (fs v y).mp hvy

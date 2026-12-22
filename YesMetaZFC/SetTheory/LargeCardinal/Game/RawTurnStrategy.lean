@@ -269,8 +269,7 @@ theoremₛ tg_control_zero_l
   have node := tree.root o empty
   have rootMap := tree.diagram.elementary o o q c X R c X R edge node node certificate.model certificate.model
   have fixed x (hx : M.mem x X) : Rd_entry_d x x q := by
-    obtain_dep ⟨y,_,image⟩ := rootMap.1.1.2.2 x hx
-    exact (tree.diagram.identity o q edge x y image).symm ▸ image
+    chaseₛ [tree.diagram]
   obtain ⟨F₀,finite⟩ := source.sequences.space_l I p.A.property
   obtain_dep ⟨A₀,J₀,D₀,t₀,carrier,space,domain,bijection,codes,_⟩ :=
     numbers.finite_codes_l hZF hN.1 (KP.exists_pair (ZF.modelsKP hN)) (KP.exists_union (ZF.modelsKP hN))
@@ -457,9 +456,7 @@ theoremₛ tg_control_raw_start_l
     ⟨context,record,tuple,omegaEq,hΩ,numbers,ho,index,sequence,links,edge,name,image,
       views,
       ordinal,emptyBelow,u 24,u 29,t,slice,omega,fun _ h => h⟩
-  exact_pack ⟨η,C,r,u,o,m,T,Q,J,q,A₀,F₀,J₀,D₀,t₀,k₀,f,Dₛ,hH,header,reset,empty,succ,tree,node,
-    sequence.2.1,levels,cut,request,
-    finite,space,domain,bij,codes,letters,restriction,play⟩
+  chaseₛ [sequence.2]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -668,8 +665,7 @@ theoremₛ Tg_raw_iteration_edge_d.last_l {ω c o X₀ R₀ γ₀ D₀ C₀ S₀
   obtain_dep ⟨n',num,fn⟩ := old.play_l hZF current
   have fn : Fn0_d n A (v 19) := num.unique_l index ▸ fn
   have vn : v 18 = n := index.read_l v ps
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,succ,y,_,ends,even,_⟩ := next
-  obtain_dep ⟨l,k,last⟩ := ends
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, succ, y, _, ⟨l,k,last⟩, even, _⟩ := next
   have kn := last.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) fn).2.1
   exact_pack ⟨w 18,v 19,w 19,y,⟨w,pt,rfl⟩,current,⟨w,pt,rfl⟩,vn ▸ succ,
     ⟨l,k,last⟩,kn ▸ last.last_value,vn ▸ even⟩
@@ -820,8 +816,7 @@ theoremₛ Tg_raw_iteration_choice_d.play_l {ω c o X₀ R₀ γ₀ D₀ C₀ S�
       have entry : Rd_entry_d i v f := by
         rcases (succ i).mp (fq.input_mem_of_pairMember iv) with hi | eq
         · obtain_dep ⟨l,k,d⟩ := ends
-          have kn := d.prefix_sequence.2.2.2.eq hZF.1 fs.2.1
-          exact ((cut.2 i v).mp ((d.prefix_restriction.2 i v).mpr ⟨kn.symm ▸ hi,iv⟩)).2
+          chaseₛ [cut, d.prefix_restriction]
         · have eq := hZF.1.eq_of_same_members i n eq
           subst i
           exact (fq.1.2 n v y iv last).symm ▸ yz.symm ▸ nz

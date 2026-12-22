@@ -25,8 +25,7 @@ theoremₛ Td_run_d.real_step_l (run : Td_run_d hZF g X K r a f H) (u : Td_union
   have eq := rt_tuple_inj_l cw' cw
   subst w'
   obtain_dep ⟨j',z,edge',hz,_,sub⟩ := next.history_l hZF wr
-  obtain_dep ⟨_,_,_,_,_,j,_,_,_,edge,_,images,_⟩ := next.2
-  obtain_dep ⟨q,points,head,_⟩ := images
+  obtain_dep ⟨_, _, _, _, _, j, _, _, _, edge, _, ⟨q,points,head,_⟩, _⟩ := next.2
   have eq := wr.tree.diagram.map_unique_l hZF edge' edge
   subst j'
   have lift {v : Fin 66 → M.Domain} {i s x y j : M.Domain}
@@ -156,9 +155,7 @@ theoremₛ Td_run_d.play_l (run : Td_run_d hZF g X K r a f H) (u : Td_union_d hZ
   let I₀ := I
   obtainₛ F, fn, graph := ⟪i ∈ (g 0) ↦ x ∈ A | ∃ n s, Rd_entry_d(n, s, H) ∧ Td_real_record_d(s, i, x)⟫ using I₀
   case bound =>
-    intro i x hi hx
-    obtain_dep ⟨y,hy,trace⟩ := total i hi
-    exact (unique i y x trace hx) ▸ hy
+    chaseₛ
   exact ⟨F,by balance [fn0_of_function_l] ,
     graph⟩
 

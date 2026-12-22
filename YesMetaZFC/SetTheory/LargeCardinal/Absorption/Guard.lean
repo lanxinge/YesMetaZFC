@@ -19,8 +19,7 @@ theoremₛ ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     ∃ Γ, ∀ q p d, Ag_drel_d Γ q p d ↔
       M.mem q Q ∧ M.mem p P ∧ M.mem d D ∧ Ag_demand_d Q T b q p d := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  letₛ A := ⟪P × D⟫ using I with prod
-  letₛ B := ⟪Q × A⟫ using I with pairs
+  letₛ B := ⟪Q × (P × D as A)⟫ using I with pairs
   letₛ Γ := ⟪a ∈ B |
     ∃ q p d z, KPair_d(a, q, z) ∧ KPair_d(z, p, d) ∧ ag_demand_sat_l(Q, T, b, q, p, d)⟫ with read
   refine ⟨Γ,fun q p d => ⟨?_,?_⟩⟩
@@ -30,13 +29,13 @@ theoremₛ ag_demand_relation_l (hZF : M.Models ZF) (Q T b P D : M.Domain) :
     obtain_dep ⟨rfl,rfl⟩ := I.injective aq az
     obtain_dep ⟨rfl,rfl⟩ := I.injective aq ar
     obtain_dep ⟨rfl,rfl⟩ := I.injective zp ws
-    obtain_dep ⟨p',hp,d',hd,zd⟩ := (prod z).mp hz
+    obtain_dep ⟨p',hp,d',hd,zd⟩ := (hA z).mp hz
     obtain_dep ⟨rfl,rfl⟩ := I.injective zp zd
     exact ⟨hq,hp,hd,hit⟩
   · rintro ⟨hq,hp,hd,hit⟩
     obtain_dep ⟨z,zp⟩ := I.total p d
     obtain_dep ⟨a,aq⟩ := I.total q z
-    exact ⟨z,zp,a,aq,(read a).mpr ⟨(pairs a).mpr ⟨q,hq,z,(prod z).mpr ⟨p,hp,d,hd,zp⟩,aq⟩,
+    exact ⟨z,zp,a,aq,(read a).mpr ⟨(pairs a).mpr ⟨q,hq,z,(hA z).mpr ⟨p,hp,d,hd,zp⟩,aq⟩,
       ⟨q,p,d,z,aq,zp,hit⟩⟩⟩
 
 theoremₛ ag_drel_image_l (hM : M.Models KP) {N : Structure.{v}} (hN : Extensional N)

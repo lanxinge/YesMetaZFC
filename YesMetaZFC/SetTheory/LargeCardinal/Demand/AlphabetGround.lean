@@ -44,8 +44,7 @@ theoremₛ Td_pull_d.node_l {ω A Y F π S T n s a b} (pull : Td_pull_d hZF ω A
     subst m
     have same := join.coordinates_l hZF join' gs ga gb
       ⟨(fn0_function_l (ZF.modelsKP hZF) fs').1,(fn0_function_l (ZF.modelsKP hZF) fs').2.1⟩ node.2.1 node.2.2.1
-    obtain ⟨rfl,rfl,rfl⟩ := same
-    exact ⟨fs',t,point,node⟩
+    chaseₛ
   · rintro ⟨fs,t,point,node⟩
     have bounds := alphabet.node_l I hZF.1 node
     have fa : Fn0_d n U a := fn0_of_function_l (ZF.modelsKP hZF)
@@ -110,8 +109,7 @@ theoremₛ td_pull_bound_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (v)
         (v 4 |>.eval ρ) (v 5 |>.eval ρ) s a b q ↔
       Fn0_d n (v 1 |>.eval ρ) s ∧ Fn0_d n (v 2 |>.eval ρ) a ∧ Fn0_d n (v 3 |>.eval ρ) b ∧
         Tg_join_d (kp_pair_l (ZF.modelsKP hZF)) n s a b q := by
-    let η : Env M 10 := ⟨fun i => [n, v 1 |>.eval ρ, v 2 |>.eval ρ, v 3 |>.eval ρ,
-      v 4 |>.eval ρ, v 5 |>.eval ρ, s, a, b, q].get i, fun _ => q⟩
+    let η := envₛ[n, v 1 |>.eval ρ, v 2 |>.eval ρ, v 3 |>.eval ρ, v 4 |>.eval ρ, v 5 |>.eval ρ, s, a, b, q]
     exact (tg_join_bound_formula_l hZF.1 η (.bound 0) (.bound 1) (.bound 2) (.bound 3)
       (.bound 4) (.bound 5) (.bound 6) (.bound 7) (.bound 8) (.bound 9)).symm.trans
       (tg_join_bound_sat_l hZF η _ _ _ _ _ _ _ _ _ _ pair triple)

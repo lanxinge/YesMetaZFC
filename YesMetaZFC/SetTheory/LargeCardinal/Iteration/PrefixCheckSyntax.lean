@@ -19,18 +19,11 @@ private theoremₛ prefix_subset_closed_l : prefix_subset_m.FreeClosed :=
 attribute [local simp] prefix_length_closed_l prefix_digit_closed_l prefix_subset_closed_l
 
 private theoremₛ vec2_eq_l (a b : M.Domain) :
-    Surface.sp_cons a (Surface.sp_cons b Fin.elim0) = (fun i : Fin 2 => [a,b].get i) := by
-  funext i
-  have vals : i.val = 0 ∨ i.val = 1 := by omega
-  have cases : i = 0 ∨ i = 1 := vals.imp Fin.ext Fin.ext
-  rcases cases with rfl | rfl <;> rfl
+    Surface.sp_cons a (Surface.sp_cons b Fin.elim0) = (fun i : Fin 2 => [a,b].get i) := by rowₛ
 
 private theoremₛ vec3_eq_l (a b c : M.Domain) :
     Surface.sp_cons a (Surface.sp_cons b (Surface.sp_cons c Fin.elim0)) = (fun i : Fin 3 => [a,b,c].get i) := by
-  funext i
-  have vals : i.val = 0 ∨ i.val = 1 ∨ i.val = 2 := by omega
-  have cases : i = 0 ∨ i = 1 ∨ i = 2 := vals.imp Fin.ext (Or.imp Fin.ext Fin.ext)
-  rcases cases with rfl | rfl | rfl <;> rfl
+  rowₛ
 
 private set_predicate Prefix_length_d / prefix_length_test_m (X R k A v) in M using I,
     (2 : Nat), prefix_length_m, prefix_length_closed_l :=

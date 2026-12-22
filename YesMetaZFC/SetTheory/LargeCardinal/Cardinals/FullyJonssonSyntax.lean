@@ -29,10 +29,9 @@ set_predicate Fj_points_d / fj_points_m (κ V X A B) in M using I :=
 
 /-- 大点集本身是真实对象模型集合，不用新的集合存在性假设。 -/
 theoremₛ fj_points_exists_l (hZF : M.Models ZF) (κ V X A : M.Domain) : ∃ B, Fj_points_d I κ V X A B := by
-  obtainₛ Q, power := ⟪𝒫(V)⟫
-  obtainₛ B, sep := ⟪Z ∈ Q | Fj_point_d(κ, V, X, A, Z)⟫ using I
+  letₛ B := ⟪Z ∈ (𝒫(V) as Q) | Fj_point_d(κ, V, X, A, Z)⟫ using I with sep
   refine ⟨B, fun Z => (sep Z).trans ?_⟩
-  exact ⟨And.right, fun h => ⟨(power Z).mpr h.1, h⟩⟩
+  exact ⟨And.right, fun h => ⟨(hQ Z).mpr h.1, h⟩⟩
 
 set_predicate Fj_positive_d / fj_positive_m (ω κ V X A) in M using I :=
   ⟪∃ T B, Fj_points_d(κ, V, X, A, B) ∧ stationary(ω, V, T, B)⟫

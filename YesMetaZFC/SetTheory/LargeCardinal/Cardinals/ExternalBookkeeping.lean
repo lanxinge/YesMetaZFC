@@ -171,11 +171,8 @@ theoremₛ Bk_system.schedule_countable_l ..
     (sys count) :
     ∃ z : ∀ n, S n, ∀ m c, ∃ n, ∃ h : m < n,
       z n = sys.transport (Nat.le_of_lt h) (sys.decode m c) := by
-  exact sys.schedule_l
-    (fun n => count.enum
-      (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l n).1)
-    (fun c k => YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l (count.pick c) (k + 1))
-    count.replete_l
+  balance [sys.schedule_l, YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l,
+    YesMetaZFC.Logic.Arithmetic.NatPairing.pair_l, count.replete_l]
 
 /-! 带分支命中前端的调度。
 
@@ -335,8 +332,7 @@ theoremₛ Bk_tail_cover.condensation_countable_l
       (YesMetaZFC.Logic.Arithmetic.NatPairing.unpair_l n).1)
     (fun c k => count.tail_slot cover.system.stage c k)
     (fun c k => by
-      simpa only [Bk_countable.tail_slot] using
-        count.tail_replete_l cover.system.stage c k)
+      balance [count.tail_replete_l])
     branch hit
 
 end YesMetaZFC.SetTheory.LargeCardinal

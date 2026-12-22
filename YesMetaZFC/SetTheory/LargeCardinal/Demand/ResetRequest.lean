@@ -49,10 +49,7 @@ theoremₛ td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_i
   have fixed : Formula.satisfies η td_reset_result0_m := by
     apply (Formula.closed_env_l td_reset_result0_m td_reset_result0_closed_l
       (ρ := _) (η := η) ?_).mp result
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))))))))) i
+    rowₛ
   obtain_dep ⟨v,valid⟩ := (rb_exists_sat_l (n := 43) η td_reset_body0_m).mp fixed
   obtain_dep ⟨seed,body⟩ := (Formula.satisfies_conj_iff ..).mp valid
   let ξ : Env M 43 := ⟨v,ι.free⟩
@@ -100,8 +97,7 @@ theoremₛ td_issued_reset_l (ι : Env M 47) (issued : Formula.satisfies ι td_i
           (fun _ : Fin 1 => ξ.bound 42))))))) := eq ▸ program
   obtain_dep ⟨eb,ez,es⟩ := program.unique_l hZF.1 pf payload.2
   obtain_dep ⟨ρ,same,round⟩ := td_seed_native_l hZFC ξ seed
-  refine_pack ⟨ξ,seed,hc,Fin.cases hw (Fin.cases he (Fin.cases hδ (Fin.cases hS
-    (Fin.cases hν (Fin.cases hA (fun i => Fin.elim0 i)))))),?_,ρ,same,round,
+  refine_pack ⟨ξ,seed,hc,(by rowₛ),?_,ρ,same,round,
       (same 28).trans hU₁,(same 29).trans hU₂,(same 30).trans hz₀⟩
   exact Fin.cases hw (Fin.cases ek (Fin.cases eκ (Fin.cases eq (Fin.cases en (Fin.cases eu
     (Fin.cases eU (Fin.cases eE (Fin.cases eb (Fin.cases ez (Fin.cases (congrFun es 0)

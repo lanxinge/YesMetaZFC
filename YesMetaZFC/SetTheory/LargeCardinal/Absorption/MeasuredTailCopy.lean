@@ -135,8 +135,7 @@ theoremₛ nm_tail_copy_l {ω c d e X R Y S Y' T π j D D' u U a}
       have emb : Spred_emb_d I ω Y o Y' o j := ⟨d,S,e,T,dst.empty_pred_l I empty,next.empty_pred_l I empty,step⟩
       have gs := sc_function_domain_l (thy.algebra_l I kp ty dst) ((owned' g).mp hg).1 ((owned' g).mp hg).2
       obtain_dep ⟨v,_,ev,_⟩ := ed_evaluation_l Z hw emb ty ty' D'D'' ha gs
-      have Av := (graph A v).mpr ⟨es'.1.1.input_mem_of_pairMember Ay,g,eq ▸ gA,ev⟩
-      exact_pack ⟨f,g,((owned f).mp hf).1,((owned f).mp hf).2,fg,es'.1.1.1.2 A v y Av Ay ▸ ev⟩
+      chaseₛ
     · rintro ⟨f,g,hf,ff,fg,gy⟩
       have fG := (owned f).mpr ⟨hf,ff⟩
       have kg := (fr f g).mpr ⟨fG,fg⟩

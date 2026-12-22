@@ -49,8 +49,7 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
         ∀ i y, Rd_entry_d i y F' ↔ ∃ x, Rd_entry_d i x F ∧ Rd_entry_d x y j := by
     obtain_dep ⟨A, hA, bounds⟩ := algebra.envelope_l hF
     have fn : Fn0_d D A F := fn0_of_function_l (ZF.modelsKP hZF) ⟨ff, dom, fun x hx => by
-      obtain_dep ⟨y, hxy⟩ := (dom x).mp hx
-      exact ⟨y, (bounds x y hxy).2, hxy⟩⟩
+      chaseₛ⟩
     obtain_dep ⟨B, _, hAB⟩ := hj.1.1.2.2 A hA
     obtain_dep ⟨F', _, hFF⟩ := hj.1.1.2.2 F hF
     have image := (hj.function_l hZF hω zt ut mz mu hD hAB hFF).mp fn
@@ -103,8 +102,7 @@ theoremₛ it_countable_image_l {ω T Q G E c Z R d U S j}
       obtain_dep ⟨y', _, hxy⟩ := hj.1.1.2.2 x (zt A own.1 x hx)
       have hny' := (hj.entry_l hZF hω zt ut mz mu (natural n hn) hxy hee).mp hnx
       exact ⟨x, hx, fn.2.2 n hn y' (fn.bound_l hny').2 y hy hny' hny ▸ hxy⟩
-    obtain_dep ⟨f, g, mb, bij, forward, backward, fs, gs⟩ := ep_set_iso_image_l hZF hω zt ut mz mu hj ma hab hAB hPV onto
-    exact_pack ⟨B, V, f, g, mb, hAB, hPV, bij, forward, backward, fs, gs, fun e e' => enumeration⟩
+    balance via [ep_set_iso_image_l hZF hω zt ut mz mu hj ma hab hAB hPV onto]
   have models i b (hb : Rd_entry_d i b Q') : ∃ B V, Smdl_d I b B V := by
     obtain_dep ⟨a, ha, hab⟩ := (qs i b).mp hb
     obtain_dep ⟨A, P, ma⟩ := tree.models i a ha

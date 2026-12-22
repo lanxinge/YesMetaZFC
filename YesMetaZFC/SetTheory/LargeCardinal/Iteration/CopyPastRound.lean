@@ -39,8 +39,7 @@ theoremₛ Ic_history_d.archive_agree_l
   have eR := (smdl_unique_l I mx' mx).2
   subst R'
   obtain_dep ⟨el,eV,eW,eD,et⟩ := agree.common_unique_l hZF common hω mx ma map ext
-  rw [el,eV,eW,eD,et] at agree
-  exact ⟨φ,agree⟩
+  chaseₛ
 
 end
 
@@ -99,8 +98,7 @@ theoremₛ ic_copy_past_l
   obtain_dep ⟨Rx',_,_,_,_,_,mx',_,_,_,_,_,_,_,left⟩ := row
   obtain_dep ⟨eX,eR⟩ := smdl_unique_l I mx' mx
   subst X' Rx'
-  obtain_dep ⟨_,_,_,own⟩ := hist.row_l hZF top
-  obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,right⟩ := own
+  obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, right⟩ := hist.row_l hZF top
   have ext : Rf_ext_d I N R := fun x hx y hy same => congrArg Subtype.val
     (hN.1.eq_of_same_members ⟨x,hx⟩ ⟨y,hy⟩ (fun z => same z.val z.property))
   obtain ⟨η,agree⟩ := hist.archive_agree_l hZF tree.omega tree.diagram.model_function lf levels

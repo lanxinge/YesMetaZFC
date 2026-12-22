@@ -54,8 +54,7 @@ theoremₛ nm_min_l (hZF : M.Models ZF) {ω κ U} (hω : M.IsOmega ω)
       apply (model.relation f g B D hf hg).mpr
       obtain_dep ⟨A, hAU, ha⟩ := ((relation f g).mp hfg).2.2
       refine ⟨A, hAU, fun i hi => ?_⟩
-      obtain_dep ⟨x, hx, y, hy, hix, hiy, hxy⟩ := ha i hi
-      exact_pack ⟨x, hx, y, hy, hix, hiy, (hR x y).mpr ⟨hx, hy, hxy⟩⟩)
+      chaseₛ)
   obtainₛ B, candidate := ⟪g ∈ G | ¬ Nm_const_d(κ, U, g)⟫
   -- 非恒值函数形成内部集合，且恒等图属于它；因此可合法使用内部最小元性质。
   obtain_dep ⟨f, hf, minimal⟩ := wellFounded B (fun g hg => ((candidate g).mp hg).1)
@@ -113,8 +112,7 @@ theoremₛ nm_normalize_l (hZF) {ω κ U} (hω hDC) (hωκ : M.mem ω κ)
       (∀ g, Fn0_d κ κ g → Nm_less_d κ U g f → Nm_const_d κ U g) ∧
       Ed_push_d κ κ U f V ∧ FilterZF.Maximal_d (ℳ := M) κ V ∧
       Ed_nonprincipal_d V ∧ Ed_complete_d κ κ V ∧ Nm_normal_d κ V := by
-  obtain_dep ⟨f, hf, nonconst, minimal⟩ := nm_min_l hZF hω hDC hU.1 hn
-    (ed_countable_l hωκ hU.2.1 hc)
+  obtain_dep ⟨f, hf, nonconst, minimal⟩ := fillₛ nm_min_l via [hU.1, ed_countable_l hωκ hU.2.1 hc]
   obtain_dep ⟨V, push, hV⟩ := ed_push_measure_l hZF hU hf
   exact_pack ⟨f, V, hf, nonconst, minimal, push, hV,
     by balance [nm_push_nonprincipal_l] , ed_push_complete_l hZF hU.1 hf push hc,

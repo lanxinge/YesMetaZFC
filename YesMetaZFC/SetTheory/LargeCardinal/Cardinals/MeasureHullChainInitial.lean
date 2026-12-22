@@ -27,8 +27,7 @@ theoremₛ mh_finitary_bound_l (hZFC : M.Models ZFC) {ω μ H S T D K A N}
     · obtainₛ C, hc := ⟪i ∈ ω |
         ∀ B, ⟨i, B⟩[_] ∈ Q → Formula.satisfies_cardinalLessOrEqual_iff(B, μ)⟫ using I
       exact ⟨C, hc⟩
-    · intro z hz B hzB
-      exact hQ.1.2 z A B (zero z hz) hzB ▸ small
+    · chaseₛ
     · intro i hi ih j hji B hjB
       obtain_dep ⟨C, hCP, hiC⟩ := hQ.2.2 i hi
       exact ZF.fc_step_bound_l I hZF hω hμ hS hD hK hT ((power C).mp hCP)
@@ -58,9 +57,8 @@ theoremₛ mh_stationary_initial_l (hZFC) {ω μ c H R B X V A}
   · obtain ⟨x, hx⟩ := nonempty
     obtain_dep ⟨u, C, S, T, D, K, skolem⟩ := ssk_exists_l I hZFC hω c model.2.1
     obtainₛ id, hid := ⟪idₛ(ω)⟫ using I
-    have countT := ZF.countable_product_l I hZF hω
-      (scode_countable_l I hZF hω skolem.codes) ⟨id, hid.1⟩ skolem.labels
-    obtain ⟨p, hp⟩ := countT
+    obtain_dep ⟨p,
+      hp⟩ := ZF.countable_product_l I hZF hω (scode_countable_l I hZF hω skolem.codes) ⟨id, hid.1⟩ skolem.labels
     have smallT := ZF.exists_compositionInjection hZF I hp hj
     obtainₛ E, he := ⟪{x}⟫
     obtain_dep ⟨z, _, hz⟩ := hω.1.1

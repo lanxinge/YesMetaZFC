@@ -57,10 +57,7 @@ theoremₛ Eb_trace_d.map_l {ω κ κ' L L' K K' X R Y S c d σ F F' m D D' E E'
         (Fin.cases m (Fin.cases D (fun _ => E)))))))))))))))), fun _ => E⟩
     ⟨Fin.cases Z' (Fin.cases T' (Fin.cases f' (Fin.cases a' (Fin.cases ι' (Fin.cases F' (Fin.cases V'
       (Fin.cases U' (Fin.cases K' (Fin.cases J' (Fin.cases B' (Fin.cases L' (Fin.cases κ' (Fin.cases ω
-        (Fin.cases m (Fin.cases D' (fun _ => E')))))))))))))))), fun _ => E'⟩
-    (Fin.cases hZ (Fin.cases hT (Fin.cases hf (Fin.cases ha (Fin.cases hι (Fin.cases hF (Fin.cases hV
-      (Fin.cases hU (Fin.cases hK (Fin.cases hJ (Fin.cases hB (Fin.cases hL (Fin.cases hκ (Fin.cases ωσ
-        (Fin.cases mσ (Fin.cases hD (fun _ => hE)))))))))))))))))
+        (Fin.cases m (Fin.cases D' (fun _ => E')))))))))))))))), fun _ => E'⟩ (by rowₛ)
   simp only [φ, Formula.satisfies_conj_iff, rd_graph_sat_l (ZF.modelsKP hZF), fn0_sat_l hZF.1,
     Formula.satisfies_forallMem_iff, rd_entry0_sat_l hZF.1, Formula.satisfies_subset_iff,
     Formula.satisfies_iff_iff, Formula.satisfies_mem_iff, eb_edge_sat_l hZF.1] at tr

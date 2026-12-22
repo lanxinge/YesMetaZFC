@@ -78,11 +78,7 @@ theoremₛ nm_prefix_elementary_l
   obtain_dep ⟨J',L',B',p',F',V',e',⟨sys',limit',carriers',_,row',_,_⟩,elm'⟩ := right
   obtainₛ g, fg, cg := ⟪f ∘ e⟫ via (fn0_function_l kp limit.projection), inj.1
   have agree a b x y (ab : Rd_entry_d a b F) (ax : Rd_entry_d a x g) (by₀ : Rd_entry_d b y g) : x = y := by
-    obtain_dep ⟨ha,u,au,ux⟩ := (cg a x).mp ax
-    obtain_dep ⟨hb,v,bv,vy⟩ := (cg b y).mp by₀
-    obtain_dep ⟨r,_,ar⟩ := sys.index.2.1 a ha
-    obtain_dep ⟨s,_,bs⟩ := sys.index.2.1 b hb
-    exact inj.1.1.2 v x y (((move a b r s u v ar bs au bv).mp ab).2 ▸ ux) vy
+    chaseₛ [sys.index.2, inj.1.1]
   have cone H d X S (stage : Di_stage_d I B p V H d X S) : ∃ h, Smap_d I ω d c' X C' h ∧
       ∀ a x, Rd_entry_d a x h ↔ M.mem a X ∧ Rd_entry_d a x g := by
     obtain_dep ⟨a,ha⟩ := stage.1.2.1
@@ -115,9 +111,7 @@ theoremₛ nm_prefix_elementary_l
       · rintro ⟨u,hu,ux⟩
         obtain_dep ⟨b,bH,bu⟩ := (row H u).mpr ⟨hH,hu⟩
         exact ⟨b,(stage.2.1 b).mpr ⟨(sys.index.bound_l bH).1,bH⟩,(cg b x).mpr ⟨(sys.index.bound_l bH).1,u,bu,ux⟩⟩
-      · rintro ⟨a,ha,ax⟩
-        obtain_dep ⟨_,u,au,ux⟩ := (cg a x).mp ax
-        exact ⟨u,((row H u).mp ⟨a,((stage.2.1 a).mp ha).2,au⟩).2,ux⟩
+      · chaseₛ [cg, row, stage.2]
     obtain_dep ⟨x,_,ax⟩ := fg.2.2 a aB
     obtain_dep ⟨z,zK,_⟩ := (row' K x).mpr ⟨hK,(reach x).mp ⟨a,ha,ax⟩⟩
     obtain_dep ⟨d',Y,S',stage'⟩ := di_stage_exists_l Z sys' zK
@@ -133,8 +127,7 @@ theoremₛ nm_prefix_elementary_l
       obtain_dep ⟨x, _, ax⟩ := fg.2.2 a ((stage.2.1 a).mp ha).1
       obtain_dep ⟨b, bx⟩ := (ranges x).mp ⟨a, ha, ax⟩
       refine ⟨b, ek.1.1.input_mem_of_pairMember bx, ⟨x, ax, bx⟩, ?_⟩
-      rintro c ⟨y, ay, cy⟩
-      exact ek.1.2 b c x bx ((fg.1.2 a x y ax ay).symm ▸ cy)
+      chaseₛ
     have bk : M.IsSetBijectionFromTo I u X Y := ⟨⟨fu,fun a b z az bz => by
       obtain_dep ⟨x,ax,zx⟩ := ((cu a z).mp az).2
       obtain_dep ⟨y,by₀,zy⟩ := ((cu b z).mp bz).2
@@ -145,9 +138,7 @@ theoremₛ nm_prefix_elementary_l
       obtain_dep ⟨w,aw,bw⟩ := (limit.kernel a b a' a' aa (ab.symm ▸ bb)).mp rfl
       balance [sys.injective, ((stage.2.1 a).mp (fu.input_mem_of_pairMember az)).2,
         ((stage.2.1 b).mp (fu.input_mem_of_pairMember bz)).2]⟩,fun b hb => by
-      obtain_dep ⟨x,_,bx⟩ := ek.1.1.2.2 b hb
-      obtain_dep ⟨a,ha,ax⟩ := (ranges x).mpr ⟨b,bx⟩
-      exact ⟨a,ha,(cu a b).mpr ⟨ha,⟨x,ax,bx⟩⟩⟩⟩
+      chaseₛ⟩
     have element := smap_of_iso_l I Z hw stage.1 stage'.1 bk (fun a b x y ax by₀ => by
       obtain_dep ⟨u,au,xu⟩ := ((cu a x).mp ax).2
       obtain_dep ⟨v,bv,yv⟩ := ((cu b y).mp by₀).2
@@ -158,19 +149,12 @@ theoremₛ nm_prefix_elementary_l
       have point := sys.rel_at_l ((stage.2.1 a).mp (fu.input_mem_of_pairMember ax)).2
         ((stage.2.1 b).mp (fu.input_mem_of_pairMember by₀)).2 (sys.identity a ha) (sys.identity b hb)
       have raw := point.symm.trans (limit.relation a b r s ar bs).symm
-      have atom : Rd_entry_d r s T ↔ Rd_entry_d u v T' :=
-        ⟨fun rs => forward r s rs u v ru sv,backward r s u v ru sv⟩
+      have atom : Rd_entry_d r s T ↔ Rd_entry_d u v T' := by chaseₛ
       exact left.trans (raw.trans (atom.trans (ek.relation_l I Z hw stage'.1 m' xu yv).symm)))
     obtain_dep ⟨h,eh,ch⟩ := smap_comp_l I Z element ek
     refine ⟨h,eh,fun a x => ⟨?_,?_⟩⟩
-    · intro ax
-      obtain_dep ⟨ha,b,ab,bx⟩ := (ch a x).mp ax
-      obtain_dep ⟨u,au,bu⟩ := ((cu a b).mp ab).2
-      exact ⟨ha,ek.1.1.1.2 b u x bu bx ▸ au⟩
-    · rintro ⟨ha,ax⟩
-      obtain_dep ⟨b,_,ab⟩ := fu.2.2 a ha
-      obtain_dep ⟨y,ay,by₀⟩ := ((cu a b).mp ab).2
-      exact (ch a x).mpr ⟨ha,b,ab,fg.1.2 a y x ay ax ▸ by₀⟩
+    · chaseₛ
+    · chaseₛ
   obtain_dep ⟨g',eg,_,unique⟩ := di_factor_elementary_l Z hw sys limit elm m m' (fn0_of_function_l kp fg) agree cone
   have eq := unique f (fn0_of_function_l kp inj.1) (fun a x y ax ay => by
     obtain_dep ⟨_,z,az,zy⟩ := (cg a y).mp ay
@@ -222,13 +206,8 @@ theoremₛ nm_limit_ordinal_elementary_l (hZFC)
       exact elem.1.2 b c u bu ((ik.1.1.2 a u v au av).symm ▸ cv)
     have readU a b (ab : Rd_entry_d a b u) := ((cu a b).mp ab).2
     have bu : M.IsSetBijectionFromTo I u Y₀ C₀ := ⟨⟨fu,fun a b c ac bc => by
-      obtain_dep ⟨x,ax,cx⟩ := readU a c ac
-      obtain_dep ⟨y,by₀,cy⟩ := readU b c bc
-      exact ik.2 a b x ax ((elem.1.1.1.2 c x y cx cy).symm ▸ by₀)⟩,fun b hb => by
-      obtain_dep ⟨x,_,bx⟩ := elem.1.1.2.2 b hb
-      obtain_dep ⟨a,ax⟩ := (ranges x).mp ⟨b,bx⟩
-      have ha := ik.1.input_mem_of_pairMember ax
-      exact ⟨a,ha,(cu a b).mpr ⟨ha,⟨x,ax,bx⟩⟩⟩⟩
+      chaseₛ⟩,fun b hb => by
+      chaseₛ⟩
     have eu := smap_of_iso_l I Z hw stage.1 code₀ bu (fun a b x y ax by₀ => by
       obtain_dep ⟨r,ar,xr⟩ := readU a x ax
       obtain_dep ⟨s,bs,ys⟩ := readU b y by₀

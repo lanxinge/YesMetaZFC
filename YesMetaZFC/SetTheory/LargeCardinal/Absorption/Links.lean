@@ -68,8 +68,7 @@ theoremₛ Ab_step_d.history_l {Ω cY Y S t E e B k D m d E' B' k' D' m' d' j K 
   obtain_dep ⟨β,T',Q',G',P',hist',extension,qs,ps,edge⟩ :=
     hist.extend_l hZF hΩ stage code ret source.1 next.model ready next.count h.map next.returns h.square
   have eqβ := extension.1.eq hZF.1 h.stage
-  exact_pack ⟨T',Q',G',P',eqβ ▸ hist',eqβ ▸ extension,
-    (qs (v 7) (v' 0)).mpr (Or.inr ⟨rfl,rfl⟩),(ps (v 7) (v' 3)).mpr (Or.inr ⟨rfl,rfl⟩),edge⟩
+  chaseₛ
 
 /-! ## 带完整模型历史的二十六项吸收状态
 
@@ -122,8 +121,7 @@ theoremₛ Ab_frame_d.machine_zero_l {Ω cY Y S o} {v}
   let w : Fin 26 → M.Domain := Fin.addCases (m := 14) (n := 12) v (fun i => [o,E,e,B,o,D,m,d,T,Q,G,P].get i)
   have head : ab_head_v w = v := funext fun i => show w (i.castAdd 12) = v i from Fin.addCases_left i
   have machine : Ab_machine_d hZF Ω cY Y S w := ⟨head.symm ▸ queue,hist,code,ret⟩
-  obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) w
-  exact_pack ⟨r,w,tuple,machine,head,rfl⟩
+  balance via [rt_tuple_exists_l (ZF.modelsKP hZF) w]
 
 end
 section
@@ -311,8 +309,7 @@ theoremₛ ab_record_step_sat_l .. (ρ Ω r s x) :
       Ab_record_step_d hZF (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
   rw [ab_record_step_read_l hZF]
   constructor
-  · rintro ⟨u,first,second,step⟩
-    exact_pack ⟨(fun k => u (k.castAdd 28)),(fun k => u (Fin.natAdd 26 (k.castAdd 2))),u 52,u 53,first,second,step⟩
+  · balance via []
   · rintro ⟨v,w,j,K,first,second,step⟩
     let tail : Fin 28 → M.Domain := Fin.addCases (m := 26) (n := 2) (motive := fun _ => M.Domain) w (fun k : Fin 2 => [j,K].get k)
     let u : Fin 54 → M.Domain := Fin.addCases (m := 26) (n := 28) (motive := fun _ => M.Domain) v tail
@@ -386,8 +383,7 @@ theoremₛ ab_history_function_l (hZF : M.Models ZF) {ω P F}
   letₛ (via [total, unique, range]) H := ⟪i ∈ ω ↦ s ∈ D | ∃ r, Rd_entry_d(i, r, F) ∧ Ab_history_d(r, s)⟫ using I with hfn, spec
   refine ⟨D, H, fn0_of_function_l (ZF.modelsKP hZF) ⟨hfn.1, hfn.2.1, fun i hi => ?_⟩,
     fun i s => (spec i s).trans ?_⟩
-  · obtain_dep ⟨s, hs, his⟩ := hfn.2.2 i hi
-    exact ⟨s, hs, his⟩
+  · chaseₛ
   · exact ⟨fun h => h.2, fun h => ⟨fn.input_mem_of_pairMember h.choose_spec.1, h⟩⟩
 
 end
@@ -439,9 +435,7 @@ theoremₛ ab_relative_read_l (ω cY Y S i x r : (smdl_structure_l I (R := R) mo
   let ρ : Env N 7 := ⟨fun k => [ω,cY,Y,S,i,x,r].get k,fun _ => ω⟩
   let η : Env M 8 := ⟨fun k => [P,ω.val,cY.val,Y.val,S.val,i.val,x.val,r.val].get k,fun _ => P⟩
   have decode := lr_rel_decode_l I model.1 model.2 trans ab_record_native_m ab_record_native_closed_l ρ η
-    (.bound 0) (fun k => .bound k.succ) rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))))
+    (.bound 0) (fun k => .bound k.succ) rfl (by rowₛ)
   have slots : (fun k : Fin 7 => (Term.bound k.succ : Term 8).eval η) =
       Surface.sp_cons ω.val (Surface.sp_cons cY.val (Surface.sp_cons Y.val (Surface.sp_cons S.val (Surface.sp_cons i.val (Surface.sp_cons x.val (Surface.sp_cons r.val (Fin.elim0))))))) :=
     funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => i.elim0))))))))
@@ -456,9 +450,8 @@ theoremₛ ab_relative_step_read_l (ω r s x : (smdl_structure_l I (R := R) mode
         (ab_record_step_m (.bound 0) (.bound 1) (.bound 2) (.bound 3)) := by
   let N := smdl_structure_l I (R := R) model.1.2.1
   let φ := ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-  let ρ : Env N 4 := ⟨fun k => [ω,r,s,x].get k,fun _ => ω⟩
   let η : Env M 5 := ⟨fun k => [P,ω.val,r.val,s.val,x.val].get k,fun _ => P⟩
-  have decode := lr_rel_decode_l I model.1 model.2 trans φ ab_record_step_native_closed_l ρ η
+  have decode := lr_rel_decode_l I model.1 model.2 trans φ ab_record_step_native_closed_l envₛ[ω, r, s, x] η
     (.bound 0) (fun k => .bound k.succ) rfl
     (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))
   have slots : (fun k : Fin 4 => (Term.bound k.succ : Term 5).eval η) =
@@ -883,8 +876,7 @@ theoremₛ ab_test_l (hZFC : M.Models ZFC) {ω X G c R} (hw : M.IsOmega ω)
     intro a ha b hb
     rcases (union a).mp ha with ha | ha
     · exact xt b (trans a ha b hb)
-    · obtain ⟨i,rfl⟩ := (points a).mp ha
-      exact xt b (sub i b hb)
+    · chaseₛ
   obtain_dep ⟨α,V,d,S,P,b,U,π,hull⟩ := rf_hull_l hZFC hw tt small (ab_test_queries_l φ hc ++ extra) v
   exact_pack ⟨T,α,V,d,S,P,b,U,π,hull,hull.seed ω (xt ω hω),hull.seed X (wt 0),
     (fun a ha => hull.seed a (xt a ha)),hull.seed G (wt 1),hull.fixed ω (xt ω hω),
@@ -903,8 +895,7 @@ variable {M : Structure.{u}}
 theoremₛ ab_record_timing_l (hE : Extensional M) {n} (ρ : Env M n) (ω cY Y S i x r : Term n)
     (row : Formula.satisfies ρ (ab_record_m ω cY Y S i x r)) :
     ∃ v : Fin 26 → M.Domain, Rt_tuple_d v (r.eval ρ) ∧ Ab_timing_d (ω.eval ρ) (i.eval ρ) v := by
-  obtain_dep ⟨v, tuple, _, _, _, timing⟩ := ab_record_decode_l hE ρ ω cY Y S i x r row
-  exact ⟨v, tuple, timing⟩
+  balance via [ab_record_decode_l hE ρ ω cY Y S i x r row]
 
 theoremₛ ab_record_clock_step_l (hE) .. (ρ) (ω r s x : Term n)
     (step : Formula.satisfies ρ (ab_record_step_m ω r s x)) :
@@ -919,8 +910,7 @@ include hE trans
 theoremₛ Ab_run_d.timing_l {ω cY Y S : (smdl_structure_l J (R := R) model.1.2.1).Domain} {F i r : M.Domain}
     (run : Ab_run_d J P ω.val cY.val Y.val S.val F) (ir : Rd_entry_d i r F) :
     ∃ v : Fin 26 → M.Domain, Rt_tuple_d v r ∧ Ab_timing_d ω.val i v := by
-  obtain_dep ⟨v, vr, _, _, timing⟩ := ab_run_row_decode_l hE model trans run ir
-  exact ⟨v, vr, timing⟩
+  balance via [ab_run_row_decode_l hE model trans run ir]
 
 theoremₛ Ab_run_d.clock_step_l {ω cY Y S : (smdl_structure_l J (R := R) model.1.2.1).Domain}
     {F i j r s : M.Domain} {v w : Fin 26 → M.Domain}
@@ -947,9 +937,7 @@ theoremₛ ab_record_links_l (hE : Extensional M) {n} (ρ : Env M n) (ω r s x :
       (∀ a b, Rd_entry_d a b (v 10) ↔ M.mem a (v 7) ∧ Rd_entry_d a b (w 10)) ∧
       (∀ q, M.mem q (v 8) → Rd_entry_d q q f) ∧
       (∀ p Z, Rd_entry_d p Z (w 17) ↔ Td_depth_next_d (ω.eval ρ) (v 14) (v 17) (v 16) f p Z) := by
-  obtain_dep ⟨v, w, f, vr, ws, _, _, edge, product, order, alphabet, stage, keep, points, table⟩ :=
-    ab_record_step_decode_l hE ρ ω r s x step
-  exact ⟨v, w, f, vr, ws, edge, product, order, alphabet, stage, keep, points, table⟩
+  balance via [ab_record_step_decode_l hE ρ ω r s x step]
 
 theoremₛ Ab_run_d.step_links_l {J : kpair_convention_l.Interpretation M} (hE)
     {c P R : M.Domain} (model : Smem_d J c P R) (trans : M.TransitiveSet P)

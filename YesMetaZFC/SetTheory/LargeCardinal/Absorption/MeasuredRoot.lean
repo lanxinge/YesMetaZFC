@@ -48,8 +48,7 @@ theoremₛ nm_root_l {ω κ U Y} (hw : M.IsOmega ω) (wκ : M.mem ω κ)
   obtain_dep ⟨C,d₀,S₀,P,F,π,c,R,_,cover,_,_,pt,collapse,size,inverse,high,map⟩ :=
     selem_hull_collapse_l hZFC hw vt top (vt A hA) count
   have preimage a (ha : M.mem a A) : ∃ x, Rd_entry_d x a π := by
-    obtain_dep ⟨x,_,ax⟩ := collapse.function.2.1 a (cover a ha)
-    exact ⟨x,(inverse a x).mpr ax⟩
+    chaseₛ [collapse, collapse.function]
   obtain_dep ⟨digits,fix⟩ := mem_embedding_fixed_l Z pt map.1
     (fun _ _ _ _ xx yy => map.member_l I Z hw high top xx yy) (hw.transitive (ZF.modelsKP Z))
     (fun i hi => preimage i ((union i).mpr (.inl hi)))

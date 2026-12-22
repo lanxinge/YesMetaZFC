@@ -120,11 +120,10 @@ theoremₛ Td_finite_tables_d.trees_l {ω o A C ν}
   obtain_dep ⟨N₀,_,node₀⟩ := all S₀
   obtain_dep ⟨N₁,_,node₁⟩ := all S₁
   let p : Td_sync_tables_m M := ⟨ζ,F₀,τ,D,J,N₀,E⟩
-  obtainₛ H, aux := ⟪μ.Y × ω⟫ using I
-  obtainₛ Y, alphabet := ⟪ω × H⟫ using I
+  letₛ Y := ⟪ω × (μ.Y × ω as H)⟫ using I with alphabet
   obtain_dep ⟨F,space⟩ := ZF.fseq_space_exists_l I Z hw Y
-  obtain ⟨T₀,pos⟩ := td_sync_tree_l Z hw μ p aux alphabet space
-  obtain ⟨T₁,neg⟩ := td_sync_tree_l Z hw μ { p with N := N₁ } aux alphabet space
+  obtain ⟨T₀,pos⟩ := td_sync_tree_l Z hw μ p hH alphabet space
+  obtain ⟨T₁,neg⟩ := td_sync_tree_l Z hw μ { p with N := N₁ } hH alphabet space
   exact_pack ⟨p,N₁,H,Y,F,T₀,T₁,⟨states,words,digits,tuples,indices,node₀,edge⟩,
     ⟨states,words,digits,tuples,indices,node₁,edge⟩,pos,neg⟩
 
@@ -146,8 +145,7 @@ theoremₛ Td_sync_tree_d.branch_iff_l {ω H Y F T w}
     · intro n a u k ha
       obtain_dep ⟨_,_,np,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from ha
       obtain_dep ⟨_,_,su,cut,all,sub⟩ := window (fw.input_mem_of_pairMember np)
-      obtain_dep ⟨row,node⟩ := all.1 n a u k (td_sync_at_pull_l Z cut su.predecessor_mem ha)
-      exact ⟨row,td_sync_node_mono_l sub node⟩
+      balance [td_sync_node_mono_l] via [all.1 n a u k (td_sync_at_pull_l Z cut su.predecessor_mem ha)]
     · intro n m a b u v k l nm nu mv
       obtain_dep ⟨_,_,mp,_,_⟩ := show Td_sync_at_d _ _ _ _ _ from mv
       obtain_dep ⟨_,_,su,cut,all,_⟩ := window (fw.input_mem_of_pairMember mp)

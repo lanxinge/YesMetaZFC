@@ -52,8 +52,7 @@ theoremₛ ep_pull_image_l {ω κ κ' K K' X R Y S c d π m n q f f' g g'}
       Formula.satisfies_iff_iff, rd_entry0_sat_l hZF.1]; rfl
   let ρ : Env M 6 := ⟨Fin.cases g (Fin.cases f (Fin.cases q (Fin.cases κ (Fin.cases n (fun _ => m))))), fun _ => ω⟩
   let η : Env M 6 := ⟨Fin.cases g' (Fin.cases f' (Fin.cases q (Fin.cases κ' (Fin.cases n (fun _ => m))))), fun _ => ω⟩
-  have params : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) π :=
-    Fin.cases hgg (Fin.cases hff (Fin.cases hqq (Fin.cases hκ (Fin.cases (nat n hnω) (fun _ => nat m hmω)))))
+  have params : ∀ i, Rd_entry_d (ρ.bound i) (η.bound i) π := by rowₛ
   let ρ' : Env (rt_model_l X nz) 6 := ⟨fun i => ⟨ρ.bound i, hπ.1.1.input_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, source.omega_mem⟩⟩
   let η' : Env (rt_model_l Y ny) 6 := ⟨fun i => ⟨η.bound i, hπ.1.1.output_mem_of_pairMember (params i)⟩, fun _ => ⟨ω, target.omega_mem⟩⟩
   obtainₛ z, hz := ⟪∅[M]⟫
@@ -202,11 +201,8 @@ theoremₛ ep_copy_l
     obtain_dep ⟨k, hk, ks⟩ := smap_comp_l I hZF hs ht
     refine ⟨k, hk, fun u E => (ks u E).trans (and_congr_right fun hu => ?_)⟩
     constructor
-    · rintro ⟨B, huB, hBE⟩
-      exact (spec u E).mpr ⟨((stage.2.1 u).mp hu).1, ((ts u B E ((ss u B).mp huB).2).mp hBE).2⟩
-    · intro huE
-      obtain_dep ⟨B, hBA, huB⟩ := hs.1.1.2.2 u hu
-      exact ⟨B, huB, (ts u B E ((ss u B).mp huB).2).mpr ⟨hBA, ((spec u E).mp huE).2⟩⟩
+    · chaseₛ [spec, stage.2, ss]
+    · chaseₛ
   obtain_dep ⟨τ, hτ, law, unique⟩ := di_factor_elementary_l hZF source.omega h.diagram limit
     (h.toEp_graph_d.elementary_l hZF source family coherent) model model' (fn0_of_function_l (ZF.modelsKP hZF) hf) comm cone
   -- 在 a 与 σ(a) 分量上实际构造两条常值嵌入，核验整个复制方块。
@@ -256,8 +252,7 @@ theoremₛ ep_copy_l
     have hBC := hτ.1.1.input_mem_of_pairMember hBE
     obtain_dep ⟨u, hu⟩ := (limit.range B).mp hBC
     obtain_dep ⟨H, _, huH⟩ := hf.2.2 u (limit.projection.bound_l hu).1
-    have eq := hτ.1.1.1.2 B H E (law u B H hu huH) hBE
-    exact ⟨hBC, u, hu, eq ▸ ((spec u H).mp huH).2⟩
+    chaseₛ
   · rintro ⟨_, u, hu, he⟩
     exact law u B E hu ((spec u E).mpr ⟨(limit.projection.bound_l hu).1, he⟩)
 
@@ -278,9 +273,7 @@ theoremₛ ep_copy_identity_l (hZ : M.Models ZF)
     obtain_dep ⟨_, _, _, ⟨f, hf⟩, reps⟩ := ep_representatives_l _ hZ.1 family component model hHA
     exact (copy B B).mpr ⟨hBC, u, hu, a, H, a, H, u, hup, hσ a (hz.bound_l hao).1,
       ⟨f, f, hf, hf, hπ f (reps f hf).1⟩, hup, hu⟩
-  exact fun B E => ⟨fun h => ⟨(hτ.bound_l h).1,
-    (fn0_function_l (ZF.modelsKP hZ) hτ).1.2 B B E (fixed B (hτ.bound_l h).1) h⟩,
-    fun ⟨hB, e⟩ => e ▸ fixed B hB⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -327,8 +320,7 @@ theoremₛ ep_copy_apply_l
   obtain_dep ⟨J', O', Z', D', p', T', V', q', e', C', W', h', limit', model', _⟩ := ep_apply_l hZF target family' coherent' agree'
   exact_pack ⟨J, O, Z, D, p, T, V, q, e, C, W, J', O', Z', D', p', T', V', q', e', C', W', h, limit, model, h', limit', model',
     by
-      balance [ep_copy_l, family.transfer_l, family'.transfer_l, coherent.transfer_l,
-        coherent'.transfer_l]⟩
+      balance [ep_copy_l, family.transfer_l, family'.transfer_l, coherent.transfer_l, coherent'.transfer_l]⟩
 
 end
 

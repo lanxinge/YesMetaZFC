@@ -111,8 +111,7 @@ theoremₛ ab_original_zero_l {Ω c X R cY Y S π G : M.Domain} (hΩ : M.IsOmega
   have machine : Ab_machine_d hZF Ω cY Y S w := ⟨head.symm ▸ queue,hist,code,returns⟩
   obtain_dep ⟨r,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) w
   refine_pack ⟨o.val,F,r,w,empty₀,tuple,⟨machine,generic,seq,rows,x.property,cut,projection,gd,frozen⟩,rfl,rfl,?_⟩
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))
+  rowₛ
 end
 
 /-! ## 原 G 内的实际任务选择及游标推进
@@ -244,8 +243,7 @@ theoremₛ Ab_original_d.step_l {Ω cY Y S G F} {v}
     · intro edge
       obtain_dep ⟨hi,iK⟩ := (h.cut.2 i K).mp edge
       exact ⟨hi,(cut.2 i K).mpr ⟨(successor i).mpr (Or.inl hi),iK⟩⟩
-    · rintro ⟨hi,edge⟩
-      exact (h.cut.2 i K).mpr ⟨hi,((cut.2 i K).mp edge).2⟩
+    · chaseₛ [h.cut, cut]
   obtain_dep ⟨K,last⟩ := (sf.2.2 (v 7)).mp successor.predecessor_mem
   have fx := (smem_fn0_l I hZF.1 a.model a.transitive ω ω x).mpr a.real
   have g := ((a.model.generic_code_l I hZF.1 a.transitive (ZF.modelsKP native) C' U' C' H).mp gH).2
@@ -273,8 +271,7 @@ theoremₛ Ab_original_d.step_l {Ω cY Y S G F} {v}
     refine ⟨a.returns.1.1.1.1,fun z y => ⟨?_,?_⟩⟩
     · intro zy
       exact ⟨z,fixed z (a.returns.1.1.input_mem_of_pairMember zy),zy⟩
-    · rintro ⟨z',zz,zy⟩
-      exact ((identity z z').mp zz).2.symm ▸ zy
+    · chaseₛ
   obtain_dep ⟨t,E,e,B,depth,birth,family,table⟩ := q.birth.step_l hZF hΩ a.model a.model
     a.transitive a.transitive map (ZF.modelsKP native) (ZF.modelsKP native) a.count
     (P := P) (T := T) (P' := P) (T' := T) (fixed _ hP) (fixed _ hT)
@@ -306,8 +303,7 @@ theoremₛ Ab_original_d.step_l {Ω cY Y S G F} {v}
     (v 14) (v 15) (v 16) (v 17) (v 18) (v 19) (v 20) (v 21)
     (w 15) (w 17) (w 18) (w 19) (w 20) (w 21) j K (v 13)) head) step,
     rfl,extension.keep_l hZF h.machine.history,edge⟩,?_,fixed⟩
-  exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun i => Fin.elim0 i)))))))
+  rowₛ
 end
 
 /-! ## 原泛型启动记录及恒等转移的内部公式
@@ -346,8 +342,7 @@ theoremₛ ab_original_step_sat_l .. (ρ : Env M n) (Ω r s x) :
       Ab_original_step_d hZF (Ω.eval ρ) (r.eval ρ) (s.eval ρ) (x.eval ρ) := by
   rw [ab_original_step_read_l hZF]
   constructor
-  · rintro ⟨u,first,second,step,points⟩
-    exact_pack ⟨(fun k => u (k.castAdd 28)),(fun k => u (Fin.natAdd 26 (k.castAdd 2))),u 52,u 53,first,second,step,points⟩
+  · balance via []
   · rintro ⟨v,w,j,K,first,second,step,points⟩
     let tail : Fin 28 → M.Domain := Fin.addCases (m := 26) (n := 2) w (Fin.cases j (fun _ => K))
     let u : Fin 54 → M.Domain := Fin.addCases (m := 26) (n := 28) v tail
@@ -501,9 +496,7 @@ theoremₛ ab_relative_finite_l {ω T α V d Q P c R π : M.Domain} {a b}
     let r₀ : N.Domain := ⟨r,fK.output_mem_of_pairMember ir⟩
     let ρ : Env N 7 := ⟨fun k => [Ω,cY,Y,S,i₀,x,r₀].get k,fun _ => Ω⟩
     let η : Env M 7 := ⟨fun k => [ω,C,W,U,i,x.val,r'].get k,fun _ => ω⟩
-    have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π :=
-      Fin.cases fw (Fin.cases code (Fin.cases domain (Fin.cases relation
-        (Fin.cases (natural i hi) (Fin.cases fixed (Fin.cases rr (fun k => Fin.elim0 k)))))))
+    have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π := by rowₛ
     have old := (ab_record_sat_l hZF η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr (rows i r' ir')
     exact (ab_relative_read_l I test.model test.transitive Ω cY Y S i₀ x r₀).mpr
       ((test.formula_l hZF hw ab_record_native_m ab_record_native_closed_l
@@ -516,8 +509,7 @@ theoremₛ ab_relative_finite_l {ω T α V d Q P c R π : M.Domain} {a b}
     let ρ : Env N 4 := ⟨fun k => [Ω,r₀,s₀,x].get k,fun _ => Ω⟩
     let η : Env M 4 := ⟨fun k => [ω,r',s',x.val].get k,fun _ => ω⟩
     let ψ := ab_record_step_m (.bound 0 : Term 4) (.bound 1) (.bound 2) (.bound 3)
-    have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π :=
-      Fin.cases fw (Fin.cases rr (Fin.cases ss (Fin.cases fixed (fun k => Fin.elim0 k))))
+    have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π := by rowₛ
     have old := (ab_record_step_sat_l hZF η (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr (steps i j r' s' succ ir' js')
     exact (ab_relative_step_read_l I test.model test.transitive Ω r₀ s₀ x).mpr
       ((test.formula_l hZF hw ψ ab_record_step_native_closed_l
@@ -732,30 +724,24 @@ theoremₛ ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
   obtain_dep ⟨a',_,aa⟩ := h.map.1.1.2.2 a.val a.property
   let ρ : Env N 7 := ⟨fun k => [w,cY,Y,S,i,a,r].get k,fun _ => w⟩
   let η : Env M 7 := ⟨fun k => [ω,C,Z,U,i.val,a',r'].get k,fun _ => ω⟩
-  have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π :=
-    Fin.cases fixedω (Fin.cases code (Fin.cases domain (Fin.cases relation
-      (Fin.cases (natural i.val hi) (Fin.cases aa (Fin.cases rr (fun k => Fin.elim0 k)))))))
+  have images : ∀ k, Rd_entry_d (ρ.bound k).val (η.bound k) π := by rowₛ
   have old' := (ab_record_sat_l hZF η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp
     ((h.formula_l hZF hw ab_record_native_m ab_record_native_closed_l (ab_test_query_0_l φ hc) ρ η images).mp
       ((ab_relative_read_l I h.model h.transitive w cY Y S i a r).mp old))
   obtain_dep ⟨s',next,step⟩ := old'.step_l hZFC hw rank target succ fx
   let ρ' : Env N 7 := ⟨fun k => [w,cY,Y,S,j,r,x].get k,fun _ => w⟩
   let η' : Env M 7 := ⟨fun k => [ω,C,Z,U,j.val,r',x.val].get k,fun _ => ω⟩
-  have image' : ∀ k, Rd_entry_d (ρ'.bound k).val (η'.bound k) π :=
-    Fin.cases fixedω (Fin.cases code (Fin.cases domain (Fin.cases relation
-      (Fin.cases (natural j.val hj) (Fin.cases rr (Fin.cases (real x fx) (fun k => Fin.elim0 k)))))))
+  have image' : ∀ k, Rd_entry_d (ρ'.bound k).val (η'.bound k) π := by rowₛ
   have existsNext : Formula.satisfies η' ab_next_m := by
     apply (Formula.satisfies_exists_iff η' _).mpr
     refine ⟨s', ?_⟩
     rw [Formula.satisfies_conj_iff, Formula.satisfies_bind, Formula.satisfies_bind]
     refine ⟨(Formula.closed_env_l ab_record_native_m ab_record_native_closed_l
-        (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))).mpr
+        (funext (by rowₛ))).mpr
         ((ab_record_sat_l hZF ⟨fun k => [ω, C, Z, U, j.val, x.val, s'].get k, fun _ => ω⟩
           (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mpr next),
       (Formula.closed_env_l _ ab_record_step_native_closed_l
-        (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-          (fun k => Fin.elim0 k))))))).mpr
+        (funext (by rowₛ))).mpr
         ((ab_record_step_sat_l hZF ⟨fun k => [ω, r', s', x.val].get k, fun _ => ω⟩
           (.bound 0) (.bound 1) (.bound 2) (.bound 3)).mpr step)⟩
   have pulled := (h.formula_l hZF hw ab_next_m ab_next_m_freeClosed (ab_test_query_2_l φ hc) ρ' η' image').mpr existsNext
@@ -764,8 +750,7 @@ theoremₛ ab_relative_next_l {ω T α V d Q P c R π : M.Domain} {n m}
     (ab_relative_step_read_l I h.model h.transitive w r s x).mpr ?_⟩
   · have new := (Formula.satisfies_bind (env := ρ'.push s) _ _).mp new
     exact (Formula.closed_env_l ab_record_native_m ab_record_native_closed_l
-      (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k)))))))))).mp new
+      (funext (by rowₛ))).mp new
   · have move := (Formula.satisfies_bind (env := ρ'.push s) _ _).mp move
     exact (Formula.closed_env_l _ ab_record_step_native_closed_l
       (funext (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))).mp move
@@ -839,16 +824,12 @@ theoremₛ ab_relative_finish_l {ω T α V d Q P c R π : M.Domain} {n m}
     fun i r v ir vr => (data i r v ir vr).2,original.1,original.2,test.filter_project_l hZF hw,test.graph_l hZF hw,
     test.height_l hZF hw Y.property original.2,⟨B₁,Z₁,hBY,hZY,seedReals,seed⟩,?_⟩
   · intro i r ir
-    obtain_dep ⟨x,ix,old⟩ := row i r ir
-    exact ⟨x,inside x (enumeration.output_mem_of_pairMember ix),old⟩
+    chaseₛ
   · intro i j r s ij ir js
-    obtain_dep ⟨x,jx,_⟩ := row j s js
-    exact ⟨x,inside x (enumeration.output_mem_of_pairMember jx), next i j r s x ij ir js jx⟩
+    chaseₛ
   · intro x hx fx
     obtain_dep ⟨i,hi,ix⟩ := onto x ((space x).mpr ⟨hx,fx⟩)
-    obtain_dep ⟨r,_,ir⟩ := fn.2.2 i hi
-    obtain_dep ⟨a,ia,old⟩ := row i r ir
-    exact ⟨i,r,hi,ir,enumeration.1.2 i a x ia ix ▸ old⟩
+    chaseₛ
 
 theoremₛ ab_relative_run_l .. {n m}
     {ψ} {hc} {v}
@@ -916,10 +897,7 @@ theoremₛ ab_relative_run_l .. {n m}
   have keep : M.IsRestrictionOf I H F t := by
     refine ⟨initial_fn.1.1,fun i r => ⟨?_,?_⟩⟩
     · intro ir
-      have hi := initial_fn.input_mem_of_pairMember ir
-      obtain_dep ⟨s,_,is⟩ := run.2.2 i (hw.transitive (ZF.modelsKP hZF) t ht i hi)
-      have old := ((valid i s).mp (rows i s is)).2 hi
-      exact ⟨hi,initial_fn.1.2 i s r old ir ▸ is⟩
+      chaseₛ
     · rintro ⟨hi,ir⟩
       exact ((valid i r).mp (rows i r ir)).2 hi
   have next i j r s x (succ : M.SuccessorOf j i) (ir : Rd_entry_d i r F)
@@ -929,10 +907,7 @@ theoremₛ ab_relative_run_l .. {n m}
     subst j'
     exact enumeration.1.2 j x' x jx' jx ▸ step
   have cover x (hx : M.mem x B) : ∃ i r, M.mem i ω ∧ Rd_entry_d i r F ∧ Ab_relative_d P ω cY.val Y.val S.val i x r := by
-    obtain_dep ⟨i,hi,ix⟩ := onto x hx
-    obtain_dep ⟨r,_,ir⟩ := run.2.2 i hi
-    obtain_dep ⟨y,iy,old⟩ := row i r ir
-    exact ⟨i,r,hi,ir,enumeration.1.2 i y x iy ix ▸ old⟩
+    chaseₛ [run.2, enumeration.1]
   exact_pack ⟨F, run, start, keep, row, next, cover,
     ab_relative_finish_l hZFC test hw hω rank target code domain relation space enumeration onto run row next⟩
 end
@@ -1033,8 +1008,7 @@ theoremₛ ab_test_run_l {Ω c X R cY Y S θ j G i : M.Domain} (hΩ : M.IsOmega 
   have native := ZFC.models_zf_l (certificate.native_l I hZF hΩ)
   obtain_dep ⟨_,F,B₀,x₀,_,Z,J,_,header,hx,fn,_,rows,steps,finite⟩ :=
     ab_original_run_l hZFC hΩ certificate source xt count target embed hw sequence product generic
-  obtain_dep ⟨m,L,r,succ,hm,_,cut,ir,last⟩ := finite i hi
-  obtain_dep ⟨v,tuple,original,header',index,value⟩ := last
+  obtain_dep ⟨m, L, r, succ, hm, _, cut, ir, v, tuple, original, header', index, value⟩ := finite i hi
   have heads := rt_tuple_inj_l header' header
   have old := original.machine.queue.frame
   have hωX : M.mem Ω X := (show v 1 = X from congrFun heads 1) ▸ (show M.mem Ω (v 1) from old.inside.1)

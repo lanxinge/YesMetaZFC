@@ -98,7 +98,6 @@ theoremₛ wd_row_read_l (hZF) {A F X z t n b}
   obtain ⟨p,hp⟩ := I.total t q
   have ne : ¬ ∃ q, KPair_d M p z q := fun ⟨_,h⟩ => hne (kpair_injective_l M hp h).1
   have read := wd_budget_code_l hZF.1 hp hq
-  exact (read A).trans ((other p ne).trans
-    ((and_iff_right_of_imp (hF p)).trans (read F).symm))
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

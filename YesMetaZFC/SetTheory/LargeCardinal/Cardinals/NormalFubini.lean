@@ -75,9 +75,7 @@ theoremₛ nm_append_l {n m H s a} (hn hm hs) (hi : M.IsIncreasingOrdinalSequenc
       rcases (graph i x).mp ix with ix | ⟨ei,_⟩
       · balance [hi.2, (fn.input_mem_of_pairMember ix)]
       · exact (KP.mem_irrefl_d kp n (hn.transitive j jn n (ei ▸ ij))).elim
-    · rcases (graph i x).mp ix with ix | ⟨ei,_⟩
-      · exact ey.symm ▸ last i x ix
-      · exact (KP.mem_irrefl_d kp n (by simpa only [ei,ej] using ij)).elim
+    · chaseₛ
 
 theoremₛ nm_append_split_l {n m H t} (hm) (ht : Fn0_d m H t) :
     ∃ s a, Fn0_d n H s ∧ M.mem a H ∧ Nm_append_d Z n s a t := by
@@ -131,9 +129,7 @@ theoremₛ nm_above_l {ω κ U n H s} (hw : M.IsOmega ω) (hκ : M.IsOrdinal κ)
     · have xb := inc.2 i (fn.bound_l ix).1 m succ.predecessor_mem im x b ix mb
       exact (hκ.mem ((tail a).mp (ad a ha)).1).transitive b hba x xb
     · have e := Z.1.eq_of_same_members i m eq
-      subst i
-      have e := (fn0_function_l (ZF.modelsKP Z) fn).1.2 m x b ix mb
-      exact e.symm ▸ hba
+      chaseₛ
 
 /-- 任一测度一集都含每个内部有限元数的递增列。 -/
 theoremₛ nm_large_tuple_l {ω κ U n H} (hw hκ)

@@ -95,8 +95,7 @@ theoremₛ it_padding_core_l {ω c X R α}
       (∀ i p, Rd_entry_d i p E → ∀ x, ¬ M.mem x p) ∧
       (∀ i j, Rd_entry_d i j T ↔ M.mem i α ∧ M.mem j α ∧ (i = j ∨ M.mem i j)) := by
   obtain_dep ⟨T, order, ts, pred⟩ := it_linear_order_l (ZF.modelsKP hZF) ho
-  letₛ C := ⟪{c}⟫ with hc
-  letₛ Q := ⟪α ↦ c ∈ C⟫ using I via ((hc c).mpr rfl) with qf, qs
+  letₛ Q := ⟪α ↦ c ∈ ({c} as C)⟫ using I via ((hC c).mpr rfl) with qf, qs
   obtain_dep ⟨e, he, es⟩ := smap_identity_l I hZF (c := c) (X := X) hw
   letₛ D := ⟪{e}⟫ with hd
   letₛ G := ⟪T ↦ e ∈ D⟫ using I via ((hd e).mpr rfl) with gf, gs
@@ -109,8 +108,7 @@ theoremₛ it_padding_core_l {ω c X R α}
     · rintro ⟨⟨r, hr, hrT⟩, rfl⟩
       exact ⟨r, hr, (gs r _).mpr ⟨hrT, rfl⟩⟩
   have typed i b Y S (hb : Rd_entry_d i b Q) (my : Smdl_d I b Y S) : b = c ∧ Y = X := by
-    have eq := ((qs i b).mp hb).2
-    exact ⟨eq, (smdl_unique_l I (eq ▸ my) code).1⟩
+    chaseₛ
   have ident f (hf : f = e) x y (hxy : Rd_entry_d x y f) : x = y := ((es x y).mp (hf ▸ hxy)).2
   have elem i f b Y S (hf : f = e) (hb : Rd_entry_d i b Q) (my : Smdl_d I b Y S) : Smap_d I ω b c Y X f := by
     obtain ⟨rfl, rfl⟩ := typed i b Y S hb my
@@ -119,19 +117,14 @@ theoremₛ it_padding_core_l {ω c X R α}
     refine_pack ⟨order, qf.1, qf.2.1,
       fun i b hb => ((qs i b).mp hb).2.symm ▸ ⟨X, R, code⟩, gf.1, gf.2.1, ?_,
       fun i f hf => ident f ((maps i i f).mp hf).2, ?_⟩
-    · intro i j f b Y S d Z V hf hb hd my mz
-      obtain ⟨rfl, rfl⟩ := typed j d Z V hd mz
-      exact elem i f b Y S ((maps i j f).mp hf).2 hb my
-    · intro i j k f g v hf hg hv x y z hxy hyz
-      have eq := ((maps j k g).mp hg).2.trans ((maps i k v).mp hv).2.symm
-      exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
+    · chaseₛ
+    · chaseₛ
   letₛ z := ⟪∅[M]⟫ with hz
   letₛ J := ⟪i ∈ α | ∃ j ∈ α, Formula.satisfies_isSuccessor_iff(j, i)⟫ with js
   have indices i : M.mem i J ↔ ∃ j, M.mem j α ∧ M.SuccessorOf j i := by
     exact (js i).trans ⟨And.right,
       fun ⟨j, hj, hs⟩ => ⟨ho.transitive j hj i hs.predecessor_mem, j, hj, hs⟩⟩
-  letₛ Z := ⟪{z}⟫ with hZ
-  letₛ E := ⟪J ↦ z ∈ Z⟫ using I via ((hZ z).mpr rfl) with ef, es'
+  letₛ E := ⟪J ↦ z ∈ ({z} as Z)⟫ using I via ((hZ z).mpr rfl) with ef, es'
   have tree : It_tree_core_d hZF ω c α T Q G E := by
     refine {
       omega := hw
@@ -152,17 +145,12 @@ theoremₛ it_padding_core_l {ω c X R α}
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp code.1
       obtain_dep ⟨i, hi⟩ := hl.2.1
       have hiα := ho.transitive δ hδ i hi
-      have hiδ := (ts i δ).mpr ⟨hiα, hδ, Or.inr hi⟩
-      exact_pack ⟨i, hi, hiδ, e, (maps i δ e).mpr ⟨hiδ, rfl⟩, y, (es y y).mpr ⟨hy, rfl⟩⟩
+      chaseₛ
   have cone : It_cone_d (kp_pair_l (ZF.modelsKP hZF)) ω α Q G c X R P := by
     refine ⟨⟨code, pf.1, pf.2.1,
       fun i f b Y S hf => elem i f b Y S ((ps i f).mp hf).2, ?_⟩, ?_⟩
-    · intro i j f u v hf hu hv x y z hxy hyz
-      have eq := ((ps j v).mp hv).2.trans ((ps i u).mp hu).2.symm
-      exact eq ▸ (ident f ((maps i j f).mp hf).2 x y hxy).symm ▸ hyz
-    · intro x hx
-      obtain_dep ⟨i, hi⟩ := ne
-      exact ⟨i, e, x, (ps i e).mpr ⟨hi, rfl⟩, (es x x).mpr ⟨hx, rfl⟩⟩
+    · chaseₛ
+    · chaseₛ
   exact_pack ⟨T,Q,G,E,P,tree,cone,fun i p hp x hx => hz x (((es' i p).mp hp).2 ▸ hx),ts⟩
 
 /-! ## 从良基共尾树枝自动完成极限扩张 -/
@@ -198,8 +186,7 @@ theoremₛ it_pruned_extend_l {ω c₀ α T Q G E F a Y V P}
     ∃ B β U Q' G', It_wf_branch_d hZF ω α T Q G B ∧ M.mem a B ∧
       It_limit_extension_d hZF ω c₀ α T Q G E B β U Q' G' := by
   obtain_dep ⟨B, b, haB⟩ := it_pruned_wf_branch_l hZF tree.omega tree.diagram cf ha pruned realizer wf
-  obtain_dep ⟨β, U, Q', G', ext⟩ := it_wf_branch_extend_l hZF tree cf.isLimitOrdinal b
-  exact ⟨B, β, U, Q', G', b, haB, ext⟩
+  balance via [it_wf_branch_extend_l hZF tree cf.isLimitOrdinal b]
 
 /-! ## 任意非空内部序数长度的 padding 树 -/
 
@@ -239,8 +226,7 @@ theoremₛ it_padding_limit_l {ω c α} (ready) (well : It_wf_d I c) (hl : M.IsL
     fun i j hij _ => ((ts i j).mp hij).1, fun i hi => ⟨i, hi, Or.inl rfl⟩⟩
   have wf := well.read_l I code
   have built := it_realized_branch_l hZF tree.omega tree.diagram b hl.2.1 (cone.toIt_embedding_d.realizer_l hZF tree.omega) wf
-  obtain_dep ⟨β, U, Q', G', ext⟩ := it_wf_branch_extend_l hZF tree hl built
-  exact ⟨T, Q, G, E, β, U, Q', G', tree, built, ext⟩
+  balance via [it_wf_branch_extend_l hZF tree hl built]
 
 /-- 同一实例同时满足可数共尾枝选择的延伸条件，起点可指定为任意旧结点。 -/
 theoremₛ it_padding_pruned_l {ω c α F a} (ready well)

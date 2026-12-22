@@ -21,8 +21,7 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
     y,yi,ey,eyp,seed,finite,data,number,no,i,p₀,F,r,s,v,izero,ip,ps,vr,
     ev₀,ev₁,_,ev₃,ev₄,ev₅,ev₆,C,V',W',finish⟩ := nm_counterexample_run_l hZFC hw seq' bound' meas bad
   have eo : o' = o := Z.1.eq_of_empty_l empty' empty
-  have eK := bound'.1.2 o K' K (eo ▸ first') first
-  have imageK : Rd_entry_d ξ.val K j := eK ▸ image
+  have imageK : Rd_entry_d ξ.val K j := by chaseₛ
   obtain_dep ⟨H,R₁,R₂,c,N,R,J,σ,A₀,Q₀,G₀,H₀,η,_,_,lim,_,_,ret,rootLeg,
     _,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,_,n₂,N₂,D₂,f₂,mN₂,tN₂,high,tail,fix,cert₂,
     w₂,a₂,q₂,g₂,ew₂,ea₂,eq₂,eg₂,prod₂,_,gen₂,same⟩ := finish
@@ -76,8 +75,7 @@ theoremₛ nm_counterexample_close_l {Ω A κ} (hw : M.IsOmega Ω)
   let target := ZFC.models_zf_l (cv.native_l I Z hw)
   have seq₁ : Wd_sequence_d (kp_pair_l (ZF.modelsKP old)) (e₀ w) (e₀ A₁) :=
     ewL.symm ▸ eaL.symm ▸ lim.alphabet
-  have seqV := Wd_sequence_d.image_l (kp_pair_l (ZF.modelsKP old))
-    (kp_pair_l (ZF.modelsKP target)) old.1 target.1 e pe seq₁
+  haveₛ seqV := Wd_sequence_d.image_l .. (kp_pair_l (ZF.modelsKP target)) old.1 target.1 e pe seq₁
   have αsub (t : M.Domain) (ht : M.mem t α) : M.mem t K :=
     hK.1.1.transitive α αK t ht
   let ψ := nm_payoff_safe_m lr_payoff_m

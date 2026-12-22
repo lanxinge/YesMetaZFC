@@ -41,8 +41,7 @@ theoremₛ er_coord_mem_l {ω c X R κ L z m n q a b D E t}
     · exact fun s => (es s.val).trans (rt_fn_l fs.transitive nz hKP.1 ⟨n, hnX⟩ ⟨κ, hκ⟩ s).symm
     · exact fun s r => (rt_entry_l fs.transitive nz hKP.1 s r ⟨t, ht⟩).trans ((ts s.val r.val).trans
         (and_congr_right fun _ => (rt_cp_l fs.transitive nz hKP.1 ⟨m, hmX⟩ ⟨n, hnX⟩ ⟨κ, hκ⟩ ⟨q, hq⟩ s r).symm))
-  let ρ : Env N 7 := ⟨Fin.cases ⟨t, ht⟩ (Fin.cases ⟨E, he⟩ (Fin.cases ⟨D, hd⟩
-    (Fin.cases ⟨b, hb⟩ (Fin.cases ⟨a, ha⟩ (Fin.cases ⟨L, hL⟩ (fun _ => ⟨κ, hκ⟩)))))), fun _ => ⟨t, ht⟩⟩
+  let ρ := envₛ[N | t, E, D, b, a, L, κ]
   have ext := (rf_ext_mem_l I hKP.1 fs.transitive mx).native_l I ⟨t, ht⟩
   have tr := smem_formula_l I mx nz (er_native_m (.bound 6) (.bound 5) (.bound 4) (.bound 3)
     (.bound 2) (.bound 1) .newest) ρ
@@ -194,9 +193,7 @@ theoremₛ Er_graph_d.mem_system_l
     have hDY := agree.injection.1.output_mem_of_pairMember dy
     have tid x y : Rd_entry_d x y t ↔ M.mem x D ∧ x = y := by
       constructor
-      · intro xy
-        obtain_dep ⟨hx,hxy⟩ := (rt.2 x y).mp xy
-        exact ⟨hx,identity x y hxy⟩
+      · chaseₛ
       · rintro ⟨hx,rfl⟩
         have low := agree.downward D x (agree.injection.1.input_mem_of_pairMember dy)
           (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx,hd,hx⟩)
@@ -211,11 +208,8 @@ theoremₛ Er_graph_d.mem_system_l
       intro x
       have hBX := fs.transitive U hU B hB
       constructor
-      · intro hx
-        exact ⟨by balance [bound] ,x,(ids x x).mpr ⟨by balance [bound] ,rfl⟩,
-          (mx.2 x B).mpr ⟨fs.transitive B hBX x hx,hBX,hx⟩⟩
-      · rintro ⟨_,y,xy,yB⟩
-        exact ((ids x y).mp xy).2 ▸ ((mx.2 y B).mp yB).2.2
+      · chaseₛ
+      · chaseₛ
     have eq : V = U := hZF.1.eq_of_same_members V U (fun B => (measure B).trans
       ⟨fun ⟨B',_,hB',tr⟩ => by
         have hB' := ((mx.2 B' U).mp hB').2.2
@@ -257,9 +251,7 @@ theoremₛ Er_graph_d.mem_system_l
     arrows := by
       intro u v
       constructor
-      · rintro huv
-        obtain_dep ⟨hu,hv,a,b,B,C,pu,pv,ab,edge⟩ := (graph.arrows u v).mp huv
-        exact_pack ⟨hu,hv,a,b,B,C,pu,pv,(arrows a b ab B C).mp edge⟩
+      · chaseₛ [graph.arrows, arrows]
       · rintro ⟨hu,hv,a,b,B,C,pu,pv,edge⟩
         have ha := (graph.projection.bound_l ((graph.index u a B pu).mpr hu)).2
         have hb := (graph.projection.bound_l ((graph.index v b C pv).mpr hv)).2
@@ -334,8 +326,7 @@ theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
       obtain_dep ⟨m, n, q, _, _, hm, hn, fq, fb, factor, _⟩ := actual
       have hab := (h.order_spec a b).mpr ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩
       exact_pack ⟨hu, hv, a, b, B, C, pu, pv, hab, by balance [Iff.mpr, arrow]⟩
-    · rintro ⟨hu, hv, a, b, B, C, pu, pv, hab, edge⟩
-      exact (h.arrows u v).mpr ⟨hu, hv, a, b, B, C, pu, pv, by balance [Iff.mp, arrow]⟩
+    · chaseₛ [h.arrows]
   · intro a b hab
     obtain_dep ⟨ha, hb, q, m, n, hm, hn, fq, fb, factor⟩ := (h.order_spec a b).mp hab
     obtain_dep ⟨_, _, _, inj⟩ := (h.indices b).mp hb
@@ -348,7 +339,6 @@ theoremₛ Ep_graph_d.raw_l {ω c X R d Y S κ K L F w z Γ k J O Z A p T V}
     refine_pack ⟨j, o₀, C₀, W₀, o₁, C₁, W₁, ha₀, hb₁, mc₀, mc₁, hj,
       fun B C => (js B C).trans (and_congr_right fun _ => and_congr_right fun _ => (same B C).symm),
       D, E, t, coord, fun B C hBC f hf => ?_⟩
-    obtain_dep ⟨g, hg, fg⟩ := lift B C hBC f hf
-    exact ⟨g, hg, pull f g fg⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

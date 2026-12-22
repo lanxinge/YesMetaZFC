@@ -45,9 +45,7 @@ theoremₛ tg_program_packet_exists_l {ω H n} (hω : M.IsOmega ω) (hH : V_d I 
   refine_pack ⟨r, hr, b, z, p, q, σ 0, σ 1, σ 2, σ 3, σ 4, σ 5, σ 6, a, cr, cp, ⟨q', cq', cq⟩, ?_⟩
   have eq : (Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
       (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6))))))) = σ := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j
+    rowₛ
   exact Eq.mpr (congrArg (fun v => Ts_program_d hZF ω n b v a z) eq) prog
 
 noncomputable def Tg_program_catalog_d (ω H Γ : M.Domain) : Prop := Fn0_d ω H Γ ∧
@@ -108,8 +106,7 @@ noncomputable def tg_reply_language_m {d} (ω e l n κ B U D r b h : Term d) : F
     (hr : r.freeSupport = []) (hb : b.freeSupport = []) (hh : h.freeSupport = []) :
     (tg_reply_language_m ω e l n κ B U D r b h).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_reply_language0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, he, hl, hn, hk, hB, hU, hD, hr, hb, hh, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_reply_language_sat_l (hZF : M.Models ZF) .. (ρ : Env M d) (ω e l n κ B U D r b h) :
     Formula.satisfies ρ (tg_reply_language_m ω e l n κ B U D r b h) ↔ Tg_reply_language_d hZF
@@ -137,8 +134,7 @@ noncomputable def tg_query_request_m {d} (ω κ k s t : Term d) : Formula 1 d :=
     (hw hk) (hn : k.freeSupport = [])
     (hs : s.freeSupport = []) (ht : t.freeSupport = []) : (tg_query_request_m ω κ k s t).FreeClosed := by
   apply (Definitional.Formula.freeClosed_bind_iff_of_closed _ ?_ _).mpr tg_query_request0_closed_l
-  simp only [Fin.forall_fin_succ]
-  exact_pack ⟨hw, hk, hn, hs, ht, fun i => Fin.elim0 i⟩
+  rowₛ
 
 theoremₛ tg_query_request_sat_l (hZF) .. (ρ ω κ k s t) :
     Formula.satisfies ρ (tg_query_request_m ω κ k s t) ↔
@@ -356,9 +352,7 @@ theoremₛ Tg_program_data_d.unique_l {I : kpair_convention_l.Interpretation M} 
   obtain_dep ⟨rfl, rfl, rfl, rfl⟩ := row.unique_l row'
   obtain_dep ⟨a, b, c, d⟩ := first.unique_l first'
   obtain_dep ⟨e, f, g⟩ := last.unique_l last'
-  refine ⟨rfl, rfl, funext ?_⟩
-  exact Fin.cases a (Fin.cases b (Fin.cases c (Fin.cases d (Fin.cases e
-    (Fin.cases f (Fin.cases g (fun i => Fin.elim0 i)))))))
+  chaseₛ
 
 @[simp] theoremₛ tg_program_data_closed_l {d} (Γ n b z : Term d) (σ : Fin 7 → Term d)
     (hΓ : Γ.freeSupport = []) (hn : n.freeSupport = []) (hb : b.freeSupport = []) (hz : z.freeSupport = [])
@@ -419,9 +413,7 @@ theoremₛ Tg_program_catalog_d.read_l {ω H Γ n b z : M.Domain} {σ : Fin 7 �
   obtain ⟨rfl, rfl, rfl⟩ := last'.unique_l last
   have eq : (Fin.cases (σ 0) (Fin.cases (σ 1) (Fin.cases (σ 2) (Fin.cases (σ 3)
       (Fin.cases (σ 4) (Fin.cases (σ 5) (fun _ => σ 6))))))) = σ := by
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) j
+    rowₛ
   exact ⟨a, eq ▸ prog⟩
 
 theoremₛ Tg_program_catalog_d.get_l {ω H Γ n} (table hn) : ∃ b z, ∃ σ : Fin 7 → M.Domain, ∃ a,

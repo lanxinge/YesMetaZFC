@@ -388,8 +388,7 @@ theoremₛ Tg_past_d.links_push_l {ω n H n' H' N b' Q Q' i Y R μ K η C L V q 
     have ei : i₀ = i := congrFun tuple 0
     have eY : Y₀ = Y := congrFun tuple 1
     have eR : R₀ = R := congrFun tuple 2
-    subst i₀ Y₀ R₀
-    exact ⟨c, node, model⟩
+    chaseₛ
 
 /-- 按内部轮号选取旧源；其树结点、完整记录和当前共同层一次返回。 -/
 theoremₛ Tg_past_d.select_l {ω n H X b Q m} (h links) (hm : M.mem m n) :
@@ -398,8 +397,7 @@ theoremₛ Tg_past_d.select_l {ω n H X b Q m} (h links) (hm : M.mem m n) :
   obtain_dep ⟨r, hr⟩ := (h.sequence.2.2 m).mp hm
   obtain_dep ⟨i, Y, R, μ, K, η, C, L, V, q, cell, source, saved, member, rank, bound⟩ := h.rows m r hr
   have ha : Tg_past_at_d H m i Y R μ K η C L V q := ⟨r, hr, cell⟩
-  obtain_dep ⟨c, node, model⟩ := links m i Y R μ K η C L V q ha
-  balance via []
+  balance via [links]
 
 /-- 一个共同支撑层同时保存整段历史，无须逐轮重新构造旧回答。 -/
 theoremₛ Tg_past_d.transfer_l {ω n H X b N L W}
@@ -695,9 +693,7 @@ theoremₛ tg_round_parts_l (hKP : M.Models KP) {ω C}
   have reply : Formula.satisfies (ρ.reindex (fun j => [16,17,23,24,2,1,0].get j)) tg_reply_base0_m := by
     simp only [tg_reply_base_m,Formula.satisfies_bind] at base
     apply (Formula.closed_env_l tg_reply_base0_m tg_reply_base0_closed_l ?_).mp base
-    funext j
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun k => Fin.elim0 k))))))) j
+    rowₛ
   exact_pack ⟨language,elastic,heightMember,fun x hx => (Formula.satisfies_isEmpty_iff ..).mp empty
     ⟨x,fs.transitive (ρ.bound 17).val (ρ.bound 17).property x hx⟩ hx,
     emptyω,first,last,real.2.1,graph,labels,reply⟩

@@ -51,9 +51,7 @@ theoremₛ ee_column_l {ω n v d e κ U N} (hω : M.IsOmega ω) (hn : M.mem n ω
   have ne := (he n).mpr (Or.inl ((hd n).mpr (Or.inl hv.predecessor_mem)))
   have ve := (he v).mpr (Or.inl hd.predecessor_mem)
   refine_pack ⟨b, C, kw, kn, kk, hb, hbω, hC, hw, hnn, hk, ?_, ?_, ?_, ?_, end₄⟩
-  · intro i hi
-    exact (old₄ i i (eo.transitive n ne i hi)).mpr ((old₃ i i ((hd i).mpr (Or.inl ((hv i).mpr (Or.inl hi))))).mpr
-      ((old₂ i i ((hv i).mpr (Or.inl hi))).mpr ((old₁ i i hi).mpr ((graph i i).mpr ⟨hi, rfl⟩))))
+  · chaseₛ
   · exact (old₄ n kw ne).mpr ((old₃ n kw ((hd n).mpr (Or.inl hv.predecessor_mem))).mpr ((old₂ n kw hv.predecessor_mem).mpr end₁))
   · balance [Iff.mpr, old₄, old₃, hd.predecessor_mem]
   · balance [Iff.mpr, old₄, he.predecessor_mem]
@@ -270,13 +268,11 @@ theoremₛ et_stretch_closed_l {d K R V} (ρ : Env M d) (ω κ L X F t D v : Ter
     (hκ : M.mem (κ.eval ρ) V) (ht : M.mem (t.eval ρ) V) :
     Formula.satisfies ρ (et_stretch_m ω κ L X F t D v) ↔
       Et_stretch_d hZF (ω.eval ρ) (κ.eval ρ) (L.eval ρ) (F.eval ρ) (X.eval ρ) R (t.eval ρ) (D.eval ρ) (v.eval ρ) := by
-  obtain_dep ⟨P, hP, subsets⟩ := power K source.finite.mem_l
   obtain_dep ⟨c, hm⟩ := source.code
   obtain_dep ⟨c', j, ultra, next⟩ := it_ultra_exists_l hZF hm
-    (loc.closed_limit_l hZFC source source closed (fun _ _ _ _ _ _ => Iff.rfl) hP subsets)
+    (loc.closed_limit_l hZFC source source closed (fun _ _ _ _ _ _ => Iff.rfl))
   obtain_dep ⟨N, S, _, hn, _⟩ := next.mem_l hZF (ultra.target_mem_l hZF)
   have family := loc.measures_l hZF source.omega (source.read_source_l hZF) source.code source.theory
-    (sf_finite_power_l hZF source.omega source.transitive source.code source.theory (source.finite_l (ZF.modelsKP hZF)) hP subsets)
   obtain_dep ⟨_, _, hL, hF, _⟩ := loc
   balance [et_stretch_sat_l]
 
@@ -344,8 +340,7 @@ theoremₛ et_quality_sat_l {d δ K R n B U Q} (ρ : Env M d) (ω κ L X F t D v
     have hLδ := ZF.v_ordinal_height_l hZF hX regular.isCardinal.1 hLX
     obtain_dep ⟨V, hV⟩ := ZF.v_exists_l I hZF regular.isCardinal.1
     have hUV := tt_constants_rank_l hZF hV regular.isLimitOrdinal hκL hB constants
-    have hQV := pool.rank_mem_l (ZF.modelsKP hZF) source.omega hV regular.isLimitOrdinal
-      (ZF.v_ordinal_mem_l I hZF hV above) hn hUV
+    haveₛ hQV := pool.rank_mem_l via [source.omega, regular.isLimitOrdinal, ZF.v_ordinal_mem_l I hZF hV above]
     exact et_stretch_closed_l hZFC ρ ω κ L X F t D v source
       (sc_v_bounded_omega_closed_l (ZF.modelsKP hZF) source.omega hδ hX source.omega_mem model) (sc_v_power_l (ZF.modelsKP hZF) hδ hX) loc regular.isLimitOrdinal
       (ep_relative_rank_l hZFC source hX hδ hLδ above regular strong hV)
@@ -497,17 +492,14 @@ theoremₛ ee_step_source_l {d} (ρ : Env N₀ d) (w κ δ n h Z t τ : Term d) 
     (point : M.mem (δ.eval ρ).val A) (agree : Sx_graph_d I K₀ s (h.eval ρ).val) :
     Formula.satisfies ρ (ee_step_m w κ δ n h Z t τ) ↔
       Ee_step_d hZF ω (κ.eval ρ).val (δ.eval ρ).val (n.eval ρ).val s c (Z.eval ρ).val R (t.eval ρ).val (τ.eval ρ).val := by
-  have read := ee_step_values_l hZFC hω hA hY hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ)
-    (Z.eval ρ) (t.eval ρ) (τ.eval ρ) source hZ hδ hωδ hτδ hB constants pool sub hm hn tuple point agree
+  haveₛ read := ee_step_values_l via []
   let e : Fin 7 → Term d := Fin.cases t (Fin.cases Z (Fin.cases h
     (Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w))))))
   let σ : Env N₀ 7 := ⟨fun i => (e i).eval ρ, ρ.free⟩
   have env : (σ.push (τ.eval ρ)).bound =
       ((⟨Fin.cases (t.eval ρ) (Fin.cases (Z.eval ρ) (Fin.cases (h.eval ρ) (Fin.cases (n.eval ρ)
         (Fin.cases (δ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩)))))), fun _ => h.eval ρ⟩ : Env N₀ 7).push (τ.eval ρ)).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-      (Fin.cases rfl (Fin.cases rfl (fun _ => hw))))))) i
+    rowₛ
   apply (pred_sat_l N₀ ee_step_s ρ e τ).trans
   exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := N₀) ee_step_s.code) env)).trans read
 
@@ -615,15 +607,13 @@ theoremₛ ee_realized_source_l {d} (ρ : Env N₀ d) (w κ δ n h : Term d) (hw
     (point : M.mem (δ.eval ρ).val A) (agree : Sx_graph_d I K₀ s (h.eval ρ).val) :
     Formula.satisfies ρ (ee_realized_m w κ δ n h) ↔
       Ee_realized_d hZF ω (κ.eval ρ).val (δ.eval ρ).val (n.eval ρ).val s c X R := by
-  have read := ee_realized_values_l hZFC hω hA hY hs hωY (κ.eval ρ) (δ.eval ρ) (n.eval ρ) (h.eval ρ)
-    source hX hδ hωδ hκδ hm hn tuple point agree
+  haveₛ read := ee_realized_values_l via []
   let e : Fin 4 → Term d := Fin.cases n (Fin.cases δ (Fin.cases κ (fun _ => w)))
   let σ : Env N₀ 4 := ⟨fun i => (e i).eval ρ, ρ.free⟩
   have env : (σ.push (h.eval ρ)).bound =
       ((⟨Fin.cases (n.eval ρ) (Fin.cases (δ.eval ρ) (Fin.cases (κ.eval ρ) (fun _ => ⟨ω, hωY⟩))),
         fun _ => h.eval ρ⟩ : Env N₀ 4).push (h.eval ρ)).bound := by
-    funext i
-    exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun _ => hw)))) i
+    rowₛ
   apply (pred_sat_l N₀ ee_realized_s ρ e h).trans
   exact (Iff.of_eq (congrArg (Definitional.ClosedFormula.denote (M := N₀) ee_realized_s.code) env)).trans read
 

@@ -44,10 +44,8 @@ theoremₛ es_strength_map_l (hZF : M.Models ZF) {ω c d X R Y S j L L' B B'}
     (hL : Rd_entry_d L L' j) (hB : Rd_entry_d B B' j) : Es_strength_d X L B ↔ Es_strength_d Y L' B' := by
   let nx : Nonempty {x // M.mem x X} := ⟨⟨L, hj.1.1.input_mem_of_pairMember hL⟩⟩
   let ny : Nonempty {x // M.mem x Y} := ⟨⟨L', hj.1.1.output_mem_of_pairMember hL⟩⟩
-  let ρ : Env (rt_model_l X nx) 2 := ⟨Fin.cases ⟨B, hj.1.1.input_mem_of_pairMember hB⟩
-    (fun _ => ⟨L, hj.1.1.input_mem_of_pairMember hL⟩), fun _ => ⟨L, hj.1.1.input_mem_of_pairMember hL⟩⟩
-  let η : Env (rt_model_l Y ny) 2 := ⟨Fin.cases ⟨B', hj.1.1.output_mem_of_pairMember hB⟩
-    (fun _ => ⟨L', hj.1.1.output_mem_of_pairMember hL⟩), fun _ => ⟨L', hj.1.1.output_mem_of_pairMember hL⟩⟩
+  let ρ := envₛ[(rt_model_l X nx) | B, L]
+  let η := envₛ[(rt_model_l Y ny) | B', L']
   obtainₛ z, hz := ⟪∅[M]⟫
   have tr := spred_source_l _ hZF hω ⟨c, R, d, S, hm.empty_pred_l _ hz, hn.empty_pred_l _ hz, hj⟩ nx ny
     (es_strength_m (.bound 1) .newest) (by simp -implicitDefEqProofs) ρ η (Fin.cases hB (fun _ => hL))
@@ -202,8 +200,7 @@ theoremₛ er_subset_read_l {N R C W Γ t H l}
     refine ⟨x.property, ft.1.output_mem_of_pairMember hx, fun P => ?_⟩
     apply (pred x.val E hx P).trans
     constructor
-    · rintro ⟨a, ha, hp⟩
-      exact ⟨a, ((carrier a).mp (ft.1.input_mem_of_pairMember hp)).1, ha, hp⟩
+    · chaseₛ
     · balance via []
   have hLY : N₀.mem L Y := ((carrier L.val).mp (ft.1.input_mem_of_pairMember hL)).2
   intro x E sub
@@ -304,27 +301,10 @@ theoremₛ er_rep_comp_l {X R N S C W D t s v x E F}
   constructor
   · rintro ⟨hx, _, rep⟩
     refine ⟨hx, fs.1.output_mem_of_pairMember hEF, fun P => ?_⟩
-    constructor
-    · intro hPF
-      obtain_dep ⟨B, hBE, hBP⟩ := (pred E F hEF P).mp hPF
-      obtain_dep ⟨a, ha, hax, haB⟩ := (rep B).mp hBE
-      exact ⟨a, ha, hax, (comp.2 a P).mpr ⟨B, haB, hBP⟩⟩
-    · rintro ⟨a, ha, hax, haP⟩
-      obtain_dep ⟨B, haB, hBP⟩ := (comp.2 a P).mp haP
-      exact (pred E F hEF P).mpr ⟨B, (rep B).mpr ⟨a, ha, hax, haB⟩, hBP⟩
+    chaseₛ
   · rintro ⟨hx, _, rep⟩
     refine ⟨hx, domain E (fs.1.input_mem_of_pairMember hEF), fun B => ?_⟩
-    constructor
-    · intro hBE
-      obtain_dep ⟨P, _, hBP⟩ := fs.1.2.2 B (down E B (fs.1.input_mem_of_pairMember hEF) hBE)
-      obtain_dep ⟨a, ha, hax, haP⟩ := (rep P).mp ((pred E F hEF P).mpr ⟨B, hBE, hBP⟩)
-      obtain_dep ⟨B', haB, hB'P⟩ := (comp.2 a P).mp haP
-      exact ⟨a, ha, hax, fs.2 B' B P hB'P hBP ▸ haB⟩
-    · rintro ⟨a, ha, hax, haB⟩
-      obtain_dep ⟨P, _, hBP⟩ := fs.1.2.2 B (inside a B haB)
-      obtain_dep ⟨B', hB'E, hB'P⟩ := (pred E F hEF P).mp
-        ((rep P).mpr ⟨a, ha, hax, (comp.2 a P).mpr ⟨B, haB, hBP⟩⟩)
-      exact fs.2 B' B P hB'P hBP ▸ hB'E
+    chaseₛ
 
 /-- 量化整个目标的实现存在性在复合图下双向保持。 -/
 theoremₛ er_rep_exists_comp_l {X R N S C W D t s v U H L ρ x}
@@ -345,16 +325,12 @@ theoremₛ er_rep_exists_comp_l {X R N S C W D t s v U H L ρ x}
   constructor
   · rintro ⟨E, rep⟩
     have hEU := leftClosed ρ E (domain ρ hρ) rep.2.1 ((carrier ρ).mp hρ).2 (fun P _ hPE => by
-      obtain_dep ⟨a, ha, hax, haP⟩ := (rep.2.2 P).mp hPE
-      exact (endpt.2.2 P).mpr ⟨a, ha, sub a ha hax, haP⟩)
-    obtain_dep ⟨F, _, hEF⟩ := fs.1.2.2 E ((carrier E).mpr ⟨rep.2.1, hEU⟩)
-    exact ⟨F, (read hEF).mp rep⟩
+      chaseₛ [rep.2, endpt.2])
+    chaseₛ [fs.1.2, rep.2]
   · rintro ⟨F, rep⟩
     have hFH := rightClosed l F hl rep.2.1 ((image l).mpr ⟨ρ, hρ, hρl⟩) (fun P _ hPF => by
-      obtain_dep ⟨a, ha, hax, haP⟩ := (rep.2.2 P).mp hPF
-      exact (endpoint.2.2 P).mpr ⟨a, ha, sub a ha hax, haP⟩)
-    obtain_dep ⟨E, _, hEF⟩ := (image F).mp hFH
-    exact ⟨E, (read hEF).mpr rep⟩
+      chaseₛ [rep.2, endpoint.2])
+    chaseₛ
 
 theoremₛ Er_exact_d.comp_l ..
     (fs carrier down inside image pred leftClosed rightClosed comp hρ endpt)

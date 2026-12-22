@@ -45,12 +45,9 @@ theoremₛ tg_reply_reflect_l {ω c X R} (hω : M.IsOmega ω) (hX : M.Transitive
   · apply (td_dcp_source_l hZF.1 (KP.exists_pair (ZF.modelsKP hZF)) hX nx (theory.algebra_l _ (ZF.modelsKP hZF) hX model).pair ..).mpr
     simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest]
     exact drop
-  · apply ts_subtype_reflect_l (ZF.modelsKP hZF) hX nx _ _ _ _ _ _ _ _ _ _ _ _ hA
-      (by exact names)
+  · refine_balance [ts_subtype_reflect_l, ZF.modelsKP hZF, by exact names]
     have eq : (fun i => (s i).eval ε |>.val) = (fun i => (σ i).eval ρ |>.val) := by
-      funext i
-      exact Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl
-        (Fin.cases rfl (Fin.cases rfl (fun j => Fin.elim0 j))))))) i
+      rowₛ
     have subtype : Ts_subtype_d (o.eval ρ).val (l.eval ρ).val (κ.eval ρ).val (τ.eval ρ).val
         (n.eval ρ).val (U.eval ρ).val (w.eval ρ).val (b.eval ρ).val (fun i => (s i).eval ε |>.val)
         (z.eval ρ).val v := eq.symm ▸ subtype

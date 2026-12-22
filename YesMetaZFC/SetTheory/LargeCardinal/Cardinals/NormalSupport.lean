@@ -133,12 +133,11 @@ theoremₛ nm_support_edges_l {ω ℓ U G} (hw : M.IsOmega ω) :
       ∀ t u, Rd_entry_d t u R ↔ M.mem t A ∧ M.mem u A ∧ ∃ H, M.mem H U ∧ Nm_edge_d Z H t u := by
   let kp := ZF.modelsKP Z
   obtain_dep ⟨W,words⟩ := ZF.fseq_space_exists_l I Z hw ℓ
-  obtainₛ A₀, pool := ⟪G × W⟫ using I
-  obtainₛ A, set := ⟪t ∈ A₀ | Nm_term_d(ω, ℓ, G, t)⟫
+  letₛ A := ⟪t ∈ (G × W as A₀) | Nm_term_d(ω, ℓ, G, t)⟫ using I with set
   have terms t : M.mem t A ↔ Nm_term_d Z ω ℓ G t := by
     refine (set t).trans ⟨fun h => h.2,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨f,s,n,ts,hf,hn,fs,_⟩ := h
-    exact (pool t).mpr ⟨f,hf,s,(words s).mpr ⟨n,hn,fn0_function_l kp fs⟩,ts⟩
+    exact (hA₀ t).mpr ⟨f,hf,s,(words s).mpr ⟨n,hn,fn0_function_l kp fs⟩,ts⟩
   obtain_dep ⟨R,edge⟩ := nm_edge_relation_l Z (A := A) (U := U)
   exact ⟨A,R,terms,edge⟩
 
@@ -192,21 +191,16 @@ theoremₛ nm_support_relation_wf_l {ω κ ℓ U X A R}
         constructor
         · intro ha
           obtain_dep ⟨u,g,v,j,iu,uv,ja⟩ := (see i a).mp ((hD a).mp ha).2
-          have eu := (fn0_function_l kp hh).1.2 i u t iu it
-          subst u
-          exact ⟨j,(kpair_injective_l M uv ts).2 ▸ ja⟩
+          chaseₛ
         · rintro ⟨j,ja⟩
           have h : Nm_seen_d h i a := ⟨t,f,s,j,it,ts,ja⟩
           exact (hD a).mpr ⟨(label a).mpr ⟨fs.output_mem_of_pairMember ja,i,hi,h⟩,(see i a).mpr h⟩
       have fd : M.IsSetFunctionFromTo I s n D := ⟨fs.1,fs.2.1,fun j hj =>
         (fs.2.2 j hj).imp fun a ha => ⟨(range a).mpr ⟨j,ha.2⟩,ha.2⟩⟩
       obtain ⟨g,gg⟩ := ZFC.surjection_bound_l I hZFC fd (fun a ha => by
-        obtain_dep ⟨j,ja⟩ := (range a).mp ha
-        exact ⟨j,fs.input_mem_of_pairMember ja,ja⟩)
+        chaseₛ)
       exact ⟨g,⟨gg.1.mono_target_l I (hw.transitive kp n hn),gg.2⟩⟩
-    · intro a ha
-      obtain_dep ⟨_,i,hi,seen⟩ := (label a).mp ha
-      exact ⟨i,hi,(see i a).mpr seen⟩
+    · chaseₛ
   obtain_dep ⟨p,fp,place⟩ := bl_place_exists_l hZFC card.1 wκ card oℓ (fun a ha => ((label a).mp ha).1) cnt eH inc
   have cover {i t f s} (it : Rd_entry_d i t h) (ts : KPair_d M t f s) : Nm_cover_d p s := by
     obtain_dep ⟨g,v,n,tv,_,fs,_⟩ := terms t (hh.bound_l it).2
@@ -324,11 +318,7 @@ theoremₛ nm_support_height_l {ω κ ℓ U X}
         (ev : Nm_eval_d p t x) : x = z := by
       obtain_dep ⟨f',s',r,tr,rx,spec⟩ := ev
       obtain ⟨rfl,rfl⟩ := kpair_injective_l M ts tr
-      have rz := (spec o z).mpr ⟨a,sa,az⟩
-      obtain_dep ⟨_,_,fr⟩ := seq r (ff.input_mem_of_pairMember rx)
-      exact ((graph r x).mp rx).2.elim
-        (fun ra => fr.1.2 o x z ra rz)
-        (fun h => (h.1 ⟨z,rz⟩).elim)
+      chaseₛ
     exact value ts (as o succ.predecessor_mem) op ex |>.symm ▸
       (value uv (bv o succ.predecessor_mem) oq ey).symm ▸ place.2 a b p₀ p₁ ab op oq
   obtain_dep ⟨Y,k,kf,kr,_,tr⟩ := wc_collapse_l kp (ZF.separates_l Z) wf

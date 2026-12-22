@@ -191,8 +191,7 @@ theoremₛ Tg_game_d.run_start_l {p} {A F₀ L₀ G₀ J₀ B₀ W₀ O Z g σ}
   have high : (ι.bound 24).val = (ε.bound 5).val := rfl
   have memS : M.mem p.S X := hS ▸ source.source.transitive C context.member _ (ε.bound 3).property
   have rootMap := tree.tree.diagram.elementary p.e p.e π c X R c X R self hc hc code.1 code.1
-  obtain_dep ⟨S', _, image⟩ := rootMap.1.1.2.2 p.S memS
-  have image : Rd_entry_d p.S p.S π := tree.tree.diagram.identity p.e π self p.S S' image ▸ image
+  have image : Rd_entry_d p.S p.S π := by chaseₛ [tree.tree.diagram]
   have image : Rd_entry_d p.S (ι.bound 7).val π := (eqρ 7).symm ▸ image
   -- 原所属短扩展器已经断言 ω∈κ；零轮不预先实施一条树边。
   have hwκ : M.mem p.ω (ε.bound 5).val := hw ▸

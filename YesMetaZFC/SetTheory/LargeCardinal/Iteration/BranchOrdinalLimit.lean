@@ -47,8 +47,7 @@ theoremₛ it_ordinal_limit_l {ω T Q G B} (hw : M.IsOmega ω)
     exact ⟨u,hu,(s.tags.nodes u).mpr ⟨i,x,hi,hu,hx⟩⟩
   have val i x (hi : M.mem i B) (ord : M.IsOrdinal x) (hx : Ep_at_d Q i x) : ∃ a, It_ov_d B Q q i x a := by
     obtain_dep ⟨u,hu,uA⟩ := tag hi hx
-    obtain_dep ⟨a,_,ua⟩ := fn.2.2 u uA
-    exact ⟨a,hi,ord,hx,u,hu,ua⟩
+    balance via [fn.2.2 u uA]
   have stage {i c} (hc : Rd_entry_d i c Q) {x} (hx : Ep_at_d Q i x) :
       ∀ X R, KPair_d M c X R → M.mem x X := by
     intro X R cp

@@ -132,12 +132,10 @@ theoremₛ Td_measured_projection_d.branch_l (CM : M.Models ZFC)
     (.bound 4) (.bound 3) (.bound 2) (.bound 1) .newest)}
   have sat n E : φ.denote ρ n E ↔ Td_section_test_d ω P Q D x N n E := readₛ td_section_test_sat_l Z.1 ..
   obtain_dep ⟨C,E,fn,read⟩ := ZFC.collect_choice_l I CM φ ρ ω (fun n nw => by
-    obtain_dep ⟨R,hR⟩ := sections n nw
-    exact ⟨R,(sat n R).mpr hR⟩)
+    chaseₛ)
   have hit n R (nR : Rd_entry_d n R E) := (sat n R).mp (read n R nR)
   obtain_dep ⟨b,fb,thread⟩ := complete C E (fn0_of_function_l kp fn) (fun n R nR => by
-    obtain_dep ⟨U,_,_,nU,rU,_⟩ := hit n R nR
-    exact ⟨U,nU,rU⟩)
+    balance via [hit])
   obtain_dep ⟨q,fq,zip⟩ := td_zip_exists_l Z pair fx fb
   have qf := fn0_function_l kp fq
   refine ⟨q,qf,(tree_branch_l I Z hw words qf).mpr ?_,⟨fn0_function_l kp fx,fun i u => ?_⟩⟩
@@ -170,13 +168,11 @@ private theoremₛ td_tag_columns_l
     obtain_dep ⟨b,_,ib⟩ := ft.2.2 i (fy.input_mem_of_pairMember ia)
     obtain_dep ⟨c,ab⟩ := (I).total a b
     have ic := (zip i c).mpr ⟨a,b,ia,ib,ab⟩
-    obtain_dep ⟨a',_,b',hb,ab'⟩ := (sync.alphabet c).mp (fw.output_mem_of_pairMember ic)
-    have bA := (kpair_injective_l M ab' ab).2 ▸ hb
+    have bA : M.mem b A := by chaseₛ
     obtain_dep ⟨u,_,v,_,uv⟩ := (sync.aux b).mp bA
     exact ((cols.rows i a u v).mp ⟨c,b,ic,ab,uv⟩).1
   have same := fy.1.1.eq_of_pairMember_iff Z.1 cols.real.1.1 (fun i a => ⟨into,fun ia => by
-    obtain_dep ⟨b,_,ib⟩ := fy.2.2 i (cols.real.input_mem_of_pairMember ia)
-    exact cols.real.1.2 i b a (into ib) ia ▸ ib⟩)
+    chaseₛ [fy.2, cols.real, cols.real.1]⟩)
   exact ⟨t,ft,same ▸ zip⟩
 
 /-- 由通常投影恢复的同步枝，沿其标记和辅助列产生同一池中的真实集中完备塔。 -/
@@ -206,8 +202,7 @@ theoremₛ Td_fiber_product_d.represent_l (CM)
     (prod.projection_l Z sync hw bp space words bij assoc pull).mp hx
   obtain_dep ⟨t,ft,xt⟩ := td_tag_columns_l Z sync fw cols
   have hm := cols.mark_branch_l Z mark hw ((sync.branch_iff_l Z hw fw).mp wp)
-  obtain_dep ⟨N,fn,rows,coherent,threads⟩ := tags.tower_l Z CM old empty hw mark.words raw tp cols.mark hm
-    (fn0_of_function_l kp ft) complete
+  obtain_dep ⟨N,fn,rows,coherent,threads⟩ := fillₛ tags.tower_l via [mark.words, cols.mark, fn0_of_function_l kp ft]
   refine ⟨N,fn,?_,coherent,threads⟩
   intro n nw
   obtain_dep ⟨U,_,nU⟩ := fn.2.1 n nw

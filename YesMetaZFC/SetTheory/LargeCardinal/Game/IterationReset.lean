@@ -34,8 +34,7 @@ theoremₛ Tg_reset_native_d.iteration_l
     (eq 23).symm.trans ((request 18).symm.trans (tag_empty.trans (eq 1)))
   have below : M.PairMember I (v 14) (ρ.bound 21).val.val (v 1) :=
     Eq.mpr (congrArg (fun z => M.PairMember I (v 14) z (v 1)) (request 14)) low
-  have pad := mid.diagram.elementary (v 7) (v 6) j₁ (v 15) (v 0) (v 1)
-    (v 15) (v 0) (v 1) edge₁ (first.2.2.1 _ _ h.node) node₁ h.model h.model
+  haveₛ pad := mid.diagram.elementary via [first.2.2.1 _ _ h.node, h.model, h.model]
   obtain_dep ⟨y,_,point⟩ := pad.1.1.2.2 (ι.bound 7).val.val (ι.bound 7).val.property
   have fixed : M.PairMember I (ι.bound 7).val.val (ι.bound 7).val.val j₁ :=
     (identity _ _ point).symm ▸ point

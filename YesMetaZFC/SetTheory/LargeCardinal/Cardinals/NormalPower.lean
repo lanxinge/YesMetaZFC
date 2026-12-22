@@ -97,9 +97,7 @@ theoremₛ nm_power_project_l {ω κ U m n q D E P Q V W} (hw hκ wκ measure)
     have out i a (ia : Rd_entry_d i a r) : ∃ j, Rd_entry_d i j q ∧ Rd_entry_d j a s :=
       (comp.entry_l fq (hs.mono_target_l (measure.ultra.1.1 H hH))).mp ia
     have fr : M.IsSetFunctionFromTo I r m H := ⟨rf.1,rf.2.1,fun i hi => by
-      obtain_dep ⟨x,_,ix⟩ := rf.2.2 i hi
-      obtain_dep ⟨j,_,jx⟩ := out i x ix
-      exact ⟨x,hf.output_mem_of_pairMember jx,ix⟩⟩
+      chaseₛ⟩
     refine ⟨fn0_of_function_l kp fr,⟨⟨⟨iq.1.1.1,fr.1,fr.2.1⟩,fun i hi a ia =>
       hκ.mem (measure.ultra.1.1 H hH a (fr.output_mem_of_pairMember ia))⟩,?_⟩⟩
     intro i hi j hj ij a b ia jb
@@ -158,24 +156,14 @@ theoremₛ nm_power_one_l {κ U o n D P Q W} (hκ)
     intro s hs
     obtain_dep ⟨a, ha⟩ := ((fn0_function_l kp ((hd s).mp hs)).2.2 o one.predecessor_mem).imp fun a h => h.2
     refine ⟨a, (fn0_function_l kp ((hd s).mp hs)).output_mem_of_pairMember ha, ha, ?_⟩
-    intro b hb
-    exact (fn0_function_l kp ((hd s).mp hs)).1.2 o a b ha hb
+    chaseₛ
   refine ⟨t,⟨⟨ft,?_⟩,?_⟩,table,fn0_of_function_l kp ft,?_⟩
   · intro s r a sa ra
     obtain_dep ⟨hs,so⟩ := (table s a).mp sa
     obtain_dep ⟨hr,ro⟩ := (table r a).mp ra
     have fs := fn0_function_l kp ((hd s).mp hs)
     have fr := fn0_function_l kp ((hd r).mp hr)
-    apply fs.1.1.eq_of_pairMember_iff Z.1 fr.1.1
-    intro i x
-    exact ⟨fun ix => by
-      have h := single i (fs.input_mem_of_pairMember ix)
-      subst i
-      exact (fs.1.2 o x a ix so).symm ▸ ro,
-      fun ix => by
-        have h := single i (fr.input_mem_of_pairMember ix)
-        subst i
-        exact (fr.1.2 o x a ix ro).symm ▸ so⟩
+    chaseₛ
   · intro a ha
     obtain_dep ⟨s,hs,_,_,sa⟩ := tuple (fun _ h => h) ha
     exact ⟨s,hs,(table s a).mpr ⟨hs,sa⟩⟩

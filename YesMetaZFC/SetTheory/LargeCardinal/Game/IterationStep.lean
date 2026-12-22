@@ -236,8 +236,7 @@ theoremₛ Tg_iteration_d.finish_l
   obtain_dep ⟨model,w',η',C',z',q',context,root,basis,nc,ι,ε,points,issued,
     k',D',r',succ,request,images,_,alphabet,r,code,entries,
     a',y,t',i,t'',_,_,y₀,_,_,_,even,_,_,_,_,_,_,_,keep,proper,f,_,play,ends⟩ :=
-    ready.input_l hZF request₀.index request₀.sequence h.bound below
-      request₀.links request₀.names request₀.views letters alphabet₀ hx play₀
+    (fillₛ ready.input_l via [request₀.index, request₀.sequence, h.bound, request₀.links, request₀.names, request₀.views])
   obtain_dep ⟨m₀,hm₀,hmω⟩ := h.tree.omega.1.2 (v 7) h.finite
   have em : m₀ = v 6 := hm₀.eq hZF.1 h.successor
   obtain_dep ⟨n₀,hn₀,hnω⟩ := h.tree.omega.1.2 (v 6) (em ▸ hmω)

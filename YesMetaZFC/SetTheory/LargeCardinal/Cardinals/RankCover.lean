@@ -232,8 +232,7 @@ theoremₛ er_hit_unique_l (hKP : M.Models KP) {T G i r s x y n κ}
   subst p'
   obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp'
   obtain_dep ⟨V, ν, f, _, hp'', _, bij⟩ := enums α p hαp
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M hp hp''
-  balance [bij.1.1.1.2]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -273,8 +272,7 @@ theoremₛ er_lookup_l (hZF : M.Models ZF) {ω κ K X R T G n D i r}
     (source.space_mem_l hZF hn hD) hTX (fun s _ => by
       classical
       by_cases hit : ∃ x, M.mem x T ∧ Er_hit_d T G i r s x
-      · obtain_dep ⟨x, hx, hit⟩ := hit
-        exact ⟨x, hx, (sat s x).mpr (Or.inl hit)⟩
+      · chaseₛ
       · exact ⟨κ, hκT, (sat s κ).mpr (Or.inr ⟨rfl, hit⟩)⟩)
   refine ⟨f, hfX, hf, fun s x hs hit => ?_⟩
   obtain_dep ⟨y, _, hsy⟩ := hf.2.1 s hs

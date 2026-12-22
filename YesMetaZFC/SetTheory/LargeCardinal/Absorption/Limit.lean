@@ -50,9 +50,7 @@ theoremₛ ab_outer_trace_l {ω cY Y S : (smdl_structure_l I (R := R) model.1.2.
     balance [run.keep_l, hZF.1]
   refine ⟨D,H,⟨hf,?_,by balance [wi_chain_past_l]⟩,
     fun _ _ _ ir tuple => trace ir tuple⟩
-  intro i s hs
-  obtain_dep ⟨_,v,_,_,quad,stage,state⟩ := read hs
-  exact_pack ⟨v 7,v 22,v 23,v 24,v 25,stage,quad,state⟩
+  chaseₛ
 
 theoremₛ ab_outer_history_l ..
     (hΩ run) :

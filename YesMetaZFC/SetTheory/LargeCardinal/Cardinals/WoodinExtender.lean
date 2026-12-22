@@ -35,16 +35,7 @@ theoremₛ ew_down_value_l (hE : Extensional M) {ω D X G R a n m f g v x y}
   refine ⟨?_, fun hr => ⟨m, f, g, x, y, hm, hnf, hmg, hvx, hvy, hr⟩⟩
   rintro ⟨m', f', g', x', y', hm', hnf', hmg', hvx', hvy', hr⟩
   have e : m' = m := hE.eq_of_same_members m' m fun z => (hm' z).trans (hm z).symm
-  subst m'
-  have e := ha.2.2 n (ha.bound_l hnf).1 f' (ha.bound_l hnf').2 f (ha.bound_l hnf).2 hnf' hnf
-  subst f'
-  have e := ha.2.2 m (ha.bound_l hmg).1 g' (ha.bound_l hmg').2 g (ha.bound_l hmg).2 hmg' hmg
-  subst g'
-  have hf := hG f (ha.bound_l hnf).2
-  have hg := hG g (ha.bound_l hmg).2
-  have e := hf.2.2 v (hf.bound_l hvx).1 x' (hf.bound_l hvx').2 x (hf.bound_l hvx).2 hvx' hvx
-  have e' := hg.2.2 v (hg.bound_l hvy).1 y' (hg.bound_l hvy').2 y (hg.bound_l hvy).2 hvy' hvy
-  exact e ▸ e' ▸ hr
+  chaseₛ
 
 /-- 完整滤子的可数交性质传到任意源函数族上的关系商；所需选择仅为 DC。 -/
 theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
@@ -82,8 +73,7 @@ theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
       fun v => (hB v).trans (hE v).symm
   obtain_dep ⟨v, hvD, meet⟩ := hc H (fn0_of_function_l (ZF.modelsKP hZF) hH)
   have down n (hn : M.mem n ω) : Ew_down_d R a n v := by
-    obtain_dep ⟨B, _, hnB⟩ := hH.2.2 n hn
-    exact (((spec n B).mp hnB).2 v |>.mp (meet n B hn hnB)).2
+    chaseₛ [hH.2]
   obtainₛ (point) b, hb, hb' := ⟪n ∈ ω ↦ x ∈ X | ∃ f, Rd_entry_d(n, f, a) ∧ Rd_entry_d(v, x, f)⟫ using I
   case value =>
     intro n hn
@@ -91,9 +81,7 @@ theoremₛ rp_wf_l (hZF : M.Models ZF) {ω D X U V R c G q C S}
     obtain_dep ⟨x, _, hvx⟩ := (h.map.functions f hfG).2.1 v hvD
     refine ⟨x, (h.map.functions f (ha.bound_l hnf).2 |>.bound_l hvx).2, ⟨f, hnf, hvx⟩, ?_⟩
     intro y hy
-    obtain_dep ⟨g, hng, hvy⟩ := hy
-    have e := (fn0_function_l (ZF.modelsKP hZF) ha).1.2 n g f hng hnf
-    exact (fn0_function_l (ZF.modelsKP hZF) (h.map.functions f (ha.bound_l hnf).2)).1.2 v x y hvx (e ▸ hvy)
+    chaseₛ [h.map]
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m x y hnm hnx hmy
   obtain_dep ⟨f, hnf, hvx⟩ := ((hb' n x).mp hnx).2
@@ -135,9 +123,8 @@ theoremₛ woodin_components_l (hZF : M.Models ZF) {δ} (hd : Woodin_d I δ) :
   obtainₛ Q, hQ := ⟪𝒫(R)⟫
   have bound {n a} (hn : M.MemberSubset n L) (ha : Fn0_d n L a) : M.mem a R :=
     hR a fun p hp => (ha.1 p hp).elim fun i hi => hi.2.elim fun b hb => ⟨i, hn i hi.1, b, hb⟩
-  obtain_dep ⟨ν, N, B, j, W, k, hw, hLν, hLk, hQN⟩ := wd_cover_embedding_l I hZF hV hD.1 hk hL
-    (v_power_mem_l I hV hD.1 hRX hQ)
-  obtain_dep ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hw
+  obtain_dep ⟨ν, N, B, j, W, k, ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩, hLν, hLk,
+    hQN⟩ := wd_cover_embedding_l I hZF hV hD.1 hk hL (v_power_mem_l I hV hD.1 hRX hQ)
   obtain_dep ⟨S, hS⟩ := ZF.fseq_space_exists_l (kp_pair_l (ZF.modelsKP hZF)) hZF hω L
   have hSN : M.mem S N := hN Q hQN S ((hQ S).mpr fun a ha => by
     obtain_dep ⟨n, hn, hna⟩ := (hS a).mp ha

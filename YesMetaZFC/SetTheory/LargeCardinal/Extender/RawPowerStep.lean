@@ -62,8 +62,7 @@ theoremₛ Er_code_d.power_count_l {Ω c Y S Γ k N T z L a o B}
   obtain_dep ⟨q,identity,_⟩ := smap_identity_l I hZF (X := Y) (c := c) hΩ
   obtain_dep ⟨_,_,_,d,_,_,_,_,_,_,_,_,hd,_,
     D,_,t,y,_,V,G,p,C,W,dc,_,_,rt,ft,dy,_,_,ultra,_,family,quotient⟩ :=
-    code.read_l hZF hΩ model theory model identity nx hN U w ξ ℓ f numbers finite powers
-      carrier ownerClosed fk image pred closed hξ length loc
+    (fillₛ code.read_l via [])
   let d' : Yn.Domain := ⟨y,fk.1.output_mem_of_pairMember dy⟩
   have member : Yn.mem d' H := (image y).mpr ⟨d.val,(carrier d.val).mpr ⟨d.property,hd⟩,dy⟩
   have sub : Yn.MemberSubset d' H := v_transitive_l J rank d' member

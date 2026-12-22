@@ -89,17 +89,14 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
       (∀ u v, Rd_entry_d u v R ↔ M.mem u C ∧ M.mem v C ∧ It_vector_lt_d T B u v) ∧
       Wf_rel_d C R ∧ M.IsOrdinal θ ∧ M.IsSetFunctionFromTo I F C θ ∧
       M.IsSetSurjectiveOnto I F C θ ∧ Wr_d I C R F := by
-  letₛ D := ⟪B × γ⟫ using I with pair
-  letₛ K := ⟪𝒫(D)⟫ with pk
-  letₛ L := ⟪ω × K⟫ using I with letters
-  letₛ C := ⟪u ∈ L | It_vector_d(ω, γ, B, u)⟫ with cs
+  letₛ C := ⟪u ∈ (ω × (𝒫((B × γ as D)) as K) as L) | It_vector_d(ω, γ, B, u)⟫ using I with cs
   have carrier u : M.mem u C ↔ It_vector_d ω γ B u := by
     refine (cs u).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,f,D',p,hi,fn,vs⟩ := h
-    refine (letters u).mpr ⟨i,hi,f,(pk f).mpr ?_,p⟩
+    refine (hL u).mpr ⟨i,hi,f,(hK f).mpr ?_,p⟩
     intro z hz
     obtain_dep ⟨a,ha,b,hb,p⟩ := fn.1 z hz
-    exact (pair z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
+    exact (hD z).mpr ⟨a,((vs a).mp ha).1,b,hb,p⟩
   letₛ R := ⟪u, v ∈ C | It_vector_lt_d(T, B, u, v)⟫ using I with rC, rel
   have wf : Wf_rel_d C R := by
     apply wf_of_no_desc_l Z dc
@@ -109,12 +106,8 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
     letₛ g := ⟪i ∈ ω ↦ a ∈ ω | ∃ u g, Rd_entry_d(i, u, f) ∧ KPair_d(u, a, g)⟫ using I with gf, gs
     · intro i hi
       obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
-      obtain_dep ⟨a,g',_,ua,_⟩ := (carrier u).mp hu
-      exact ⟨a,u,g',iu,ua⟩
-    · intro i _ a b ha hb
-      obtain_dep ⟨u,h,iu,uh⟩ := ha
-      obtain_dep ⟨v,k,iv,vk⟩ := hb
-      exact (kpair_injective_l M (uniq i u v iu iv ▸ uh) vk).1
+      balance via [(carrier u).mp hu]
+    · chaseₛ
     · intro i a _ ha
       obtain_dep ⟨u,h,iu,uh⟩ := ha
       obtain_dep ⟨b,k,D,uk,hb,_,_⟩ := (carrier u).mp (ff.bound_l iu).2
@@ -141,32 +134,16 @@ theoremₛ it_branch_vector_rank_l {ω T γ B} (hw tree)
     · intro i hi
       obtain_dep ⟨u,hu,iu⟩ := ff.2.1 i hi
       obtain_dep ⟨a,h,D,uh,_,_,_⟩ := (carrier u).mp hu
-      obtain_dep ⟨D,fn,bd⟩ := row iu uh
-      obtain_dep ⟨x,_,hx⟩ := fn.2.1 b bd
-      exact ⟨x,⟨u,a,h,iu,uh,hx⟩⟩
-    · intro i _ x y hx hy
-      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
-      obtain_dep ⟨w,a',h',iw,wh,by'⟩ := hy
-      have eq := uniq i u w iu iw
-      subst w
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M wh uh
-      obtain_dep ⟨D,fn,_⟩ := row iu uh
-      exact (fn0_function_l (ZF.modelsKP Z) fn).1.2 b x y bx by'
-    · intro i x _ hx
-      obtain_dep ⟨u,a,h,iu,uh,bx⟩ := hx
-      obtain_dep ⟨D,fn,_⟩ := row iu uh
-      exact (fn.bound_l bx).2
+      chaseₛ
+    · chaseₛ
+    · chaseₛ
     obtain_dep ⟨S,ws,ss⟩ := wf_membership_l Z γ
     exact wf_no_desc_l Z hw ws (fn0_of_function_l (ZF.modelsKP Z) vf) (by
       intro i j x y su ix jy
       obtain_dep ⟨u,a,h,iu,uh,bx⟩ := ((vs i x).mp ix).2
       obtain_dep ⟨w,a',h',jw,wh,by'⟩ := ((vs j y).mp jy).2
       obtain_dep ⟨a₁,k,a₀,l,wk,ul,_,_,lt⟩ := ((rel w u).mp (desc i j u w su iu jw)).2.2
-      have ja := (gs j a').mpr ⟨(ff.bound_l jw).1,⟨w,h',jw,wh⟩⟩
-      obtain_dep ⟨ea,eh⟩ := kpair_injective_l M wk wh
-      have eq := (kpair_injective_l M ul uh).2
-      have yx := lt b bB (ea.symm ▸ on j a' ja) y x (eh.symm ▸ by') (eq.symm ▸ bx)
-      exact (ss y x).mpr ⟨vf.output_mem_of_pairMember jy,vf.output_mem_of_pairMember ix,yx⟩)
+      chaseₛ)
   obtain_dep ⟨θ,F,hθ,hF,onto,rank⟩ := wr_exists_l I Z wf
   exact ⟨C, R, θ, F, carrier, rC, fun u v => rel u v, wf, hθ, hF, onto, rank⟩
 

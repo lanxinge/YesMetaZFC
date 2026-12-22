@@ -134,8 +134,7 @@ theoremₛ ed_complete_fixed_l {δ κ D D' a U} (hV : V_d I δ X) (hδ : M.IsLim
   have hX := v_transitive_l I hV
   have hj : M.IsSetFunctionFromTo I j X Y := by
     balance via [h]
-  obtainₛ P, hP := ⟪𝒫(D)⟫
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
+  letₛ Q := ⟪𝒫((𝒫(D) as P))⟫
   have hPX := v_power_mem_l I hV hδ (hj.input_mem_of_pairMember hjD) hP
   have hQX := v_power_mem_l I hV hδ hPX hQ
   have hUP : M.MemberSubset U P := fun s hs => (hP s).mpr ((hU s).mp hs).1
@@ -245,9 +244,7 @@ theoremₛ ed_range_complement_l (hZF : M.Models ZF) {κ U μ f}
     hZF.1.eq_of_same_members r s (fun x => (hr x).trans (hs x).symm)
   obtainₛ g, hg, hgp := ⟪i ∈ μ ↦ r ∈ U | ∀ x, x ∈ r ↔ x ∈ κ ∧ ¬ ⟨i, x⟩[_] ∈ f⟫ using (kp_pair_l (ZF.modelsKP hZF))
   case bound =>
-    intro i r hi hr
-    obtain_dep ⟨s, hs, hsU⟩ := total i hi
-    exact (unique i s r hs hr) ▸ hsU
+    chaseₛ
   obtain_dep ⟨r, hrU, hr⟩ := hc μ hμ g (fn0_of_function_l (ZF.modelsKP hZF) hg)
   refine ⟨r, hrU, fun x => (hr x).trans ⟨?_, ?_⟩⟩
   · rintro ⟨hx, hall⟩
@@ -425,8 +422,7 @@ theoremₛ wd_cover_embedding_l (hZF) {ω δ X A κ L G}
     · exact ⟨η, hη, hLη, (hδ.1.mem hη).transitive γ he⟩
     · exact ⟨γ, hγ, (hδ.1.mem hγ).transitive η he L hLη, fun _ hx => hx⟩
   obtain_dep ⟨ν, hν, hLν, hγν⟩ := bound
-  obtain_dep ⟨N, B, j, W, k, hw⟩ := hk ν hν
-  obtain_dep ⟨hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hw
+  obtain_dep ⟨N, B, j, W, k, hN, hNX, hδN, hW, hWN, hj, hc, hνk, ht⟩ := hk ν hν
   have hGN := hWN G (ZF.v_mono_l I hZF hVγ hW hγν G hGV)
   have hLk := hc.ordinal_image.transitive ν hνk L hLν
   balance via []
@@ -452,9 +448,8 @@ set_predicate Ef_family_d / ef_family_m (j D S F) in M using I :=
   ⟪esp_function(F) ∧ esp_domain(S, F) ∧ ∀ a U, esp_pair(a, U, F) ↔ a ∈ S ∧ esp_filter(j, a, D, U)⟫
 
 theoremₛ ef_family_exists_l (hZF : M.Models ZF) (j D S : M.Domain) : ∃ F, Ef_family_d I j D S F := by
-  obtainₛ P, hP := ⟪𝒫(D)⟫
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ (via [ed_filter_unique_l I hZF.1]) F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Ed_filter_d(j, a, D, U)⟫ using I
+  letₛ (via [ed_filter_unique_l I hZF.1]) F := ⟪a ∈ S ↦ U ∈ (𝒫((𝒫(D) as P)) as Q) |
+    Ed_filter_d(j, a, D, U)⟫ using I with hf, hp
   case total => exact fun a _ => ed_filter_exists_l I hZF j a D
   case bound => exact fun a U _ hU => (hQ U).mpr fun s hs => (hP s).mpr ((hU s).mp hs).1
   exact ⟨F, hf.1, hf.2.1, hp⟩
@@ -497,8 +492,7 @@ theoremₛ ed_projection_l (hZF) {ω δ X C Y E j D D' H H' p p' a b A A' U V}
     tr.mp (fun x hx => (spec x).trans ⟨And.right, fun hy => ⟨hx, hy⟩⟩)
   refine ⟨Z, spec, (ed_filter_member_l I hj.1 hV sub hjZ).trans
     (((target b (hf'.bound_l hab).1).trans ?_).trans (ed_filter_member_l I hj.1 hU hA hjA).symm)⟩
-  exact ⟨fun ⟨y, hy, hby⟩ => (hf'.2.2 b (hf'.bound_l hab).1 y (hf'.bound_l hby).2
-    a (hf'.bound_l hab).2 hby hab) ▸ hy, fun ha => ⟨a, ha, hab⟩⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -534,8 +528,7 @@ theoremₛ ef_common_fiber_l (hZF : M.Models ZF) {ω δ X C Y E j κ k L G H f}
   have hj : M.IsSetFunctionFromTo I j X Y := by obtain_dep ⟨_, _, _, _, _, _, hj⟩ := h; exact hj.1.1
   obtain_dep ⟨P, hHP⟩ := hH.1
   have hFn := fn0_function_l (ZF.modelsKP hZF) hHP
-  obtainₛ R, hR := ⟪ranₛ(H)⟫
-  obtainₛ T, hT := ⟪⋃R⟫
+  letₛ T := ⟪⋃(ranₛ(H) as R)⟫
   have spec s : M.mem s T ↔ ∃ n A, Rd_entry_d n A H ∧ M.mem s A := by
     rw [hT s]
     exact ⟨fun ⟨A, hA, hs⟩ => ((hR A).mp hA).elim fun n hn => ⟨n, A, hn, hs⟩,
@@ -591,9 +584,8 @@ theoremₛ es_family_exists_l (hZF : M.Models ZF) {ω L S} (hω : M.IsOmega ω)
     ∃ F, Es_family_d I j κ L S F := by
   let K := kp_pair_l (ZF.modelsKP hZF)
   obtain_dep ⟨T, hT⟩ := ZF.fseq_space_exists_l K hZF hω κ
-  obtainₛ P, hP := ⟪𝒫(T)⟫
-  obtainₛ Q, hQ := ⟪𝒫(P)⟫
-  obtainₛ (via [es_value_unique_l I hZF.1]) F, hf, hp := ⟪a ∈ S ↦ U ∈ Q | Es_value_d[I] (j, κ, L, a, U)⟫ using I
+  letₛ (via [es_value_unique_l I hZF.1]) F := ⟪a ∈ S ↦ U ∈ (𝒫((𝒫(T) as P)) as Q) |
+    Es_value_d[I] (j, κ, L, a, U)⟫ using I with hf, hp
   case total =>
     intro a ha
     obtain_dep ⟨n, _, hn⟩ := (hS a).mp ha
@@ -845,10 +837,8 @@ theoremₛ es_source_push_l {ω c X R κ L F m n q a b U V D E}
     intro s
     rw [hZ s, hB s]
     constructor
-    · rintro ⟨hs, r, hr, hsρ⟩
-      exact ⟨(hE s).mpr hs, r, hr, (spec s r).mpr ⟨(hE s).mpr hs, hsρ⟩⟩
-    · rintro ⟨hs, r, hr, hsr⟩
-      exact ⟨(hE s).mp hs, r, hr, ((spec s r).mp hsr).2⟩
+    · chaseₛ
+    · chaseₛ
   have readU : M.mem A U' ↔ M.mem A U := (hu A).trans ⟨And.right, fun h => ⟨hA, h⟩⟩
   have readV : M.mem B V' ↔ M.mem B V := (hv B).trans ⟨And.right, fun h => ⟨hBQ, h⟩⟩
   exact ⟨B, hBQ, hB, readV.trans ((eq ▸ hz).trans readU.symm)⟩
@@ -869,14 +859,12 @@ theoremₛ es_source_projection_l ..
       M.IsSetFunctionFromTo I K G₀ G₁ ∧
       (∀ f g, M.PairMember I f g K ↔ M.mem f G₀ ∧ M.mem g G₁ ∧ Cp0_d E D X t f g) ∧ Rp_lift_d I K p₀ p₁ j ∧
       ∀ x B A, M.PairMember I x B i₀ → (M.PairMember I B A j ↔ M.PairMember I x A i₁) := by
-  obtain_dep ⟨P, Q, U', V', t, hP, hQ, hU', hV', hu, hv, htX, coord, ht⟩ := es_source_push_l hZF hω hX hm theory
-    hmX hnX hκX hqX hDX hEX hmω hnω hq ha hb haV hbU hc hD hE hU hV
+  obtain_dep ⟨P, Q, U', V', t, hP, hQ, hU', hV', hu, hv, htX, coord, ht⟩ := fillₛ es_source_push_l via []
   obtain_dep ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hDX hDX
   obtain_dep ⟨G₀, o₀, p₀, C₀, T₀, hG₀, hM₀⟩ := rp_family_model_l I hZF hU'.base hfX (hf.mono_target_l (hX A hAX)) R
   obtain_dep ⟨f, A, hfX, hAX, hf, _⟩ := sc_constant_l hZF hω hX hm theory hEX hDX
   obtain_dep ⟨G₁, o₁, p₁, C₁, T₁, hG₁, hM₁⟩ := rp_family_model_l I hZF hV'.base hfX (hf.mono_target_l (hX A hAX)) R
-  obtain_dep ⟨K, j, hK, hk, hj, hl⟩ := rs_projection_embedding_l hZF hω hX hm theory u₀ u₁
-    hDX hEX htX hP hQ hU' hV' ht hG₀ hG₁ hM₀ hM₁
+  obtain_dep ⟨K, j, hK, hk, hj, hl⟩ := fillₛ rs_projection_embedding_l via []
   obtain_dep ⟨i₀, hi₀, h₀⟩ := rs_constant_embedding_l hZF hω hX hm theory u₀ hDX hP hU' hG₀ hM₀
   obtain_dep ⟨i₁, hi₁, h₁⟩ := rs_constant_embedding_l hZF hω hX hm theory u₁ hEX hQ hV' hG₁ hM₁
   exact_pack ⟨P, Q, U', V', t, G₀, G₁, o₀, o₁, p₀, p₁, C₀, C₁, T₀, T₁, i₀, i₁, K, j,

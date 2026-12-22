@@ -170,15 +170,7 @@ theoremₛ nm_active_value_read_l {ω C F U ξ k i p A y κ ℓ f σ κ₁ L r K
   constructor
   · rintro ⟨κ',ℓ',f',σ',κ₁',L',r',K',η',pay,cs',kk',ll',kr',kK',iη',val⟩
     obtain_dep ⟨a,b,c⟩ := pay.unique_l payload
-    subst κ' ℓ' f'
-    have es := cf.2 ξ σ' σ cs' cs
-    have er := ff.2 k r' r kr' kr
-    have eh := ff.2 i η' η iη' iη
-    subst σ' r' η'
-    have ek := sf.2 κ κ₁' κ₁ kk' kk
-    have el := sf.2 ℓ L' L ll' ll
-    subst κ₁' L'
-    exact rf.2 κ₁ K' K kK' kK ▸ val
+    chaseₛ
   · intro val
     balance via []
 

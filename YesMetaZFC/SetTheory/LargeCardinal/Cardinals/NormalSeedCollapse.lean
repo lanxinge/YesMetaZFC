@@ -119,18 +119,12 @@ theoremₛ nm_seed_collapse_l ..
     exact (atoms fb gb fy gz).1.mp ((rp_kernel_l I Z.1 base model.map fb gb).mp rfl)
   have iso : Wc_iso_d C T Y k := by
     refine ⟨ty,fn0_of_function_l kp fk,?_,?_,?_⟩
-    · intro y hy
-      obtain_dep ⟨f,hf,ff,fy⟩ := generate y hy
-      obtain_dep ⟨b,hb,fb⟩ := model.map.projection.2.2 f ((fam f).mpr ⟨hf,ff⟩)
-      exact ⟨b,hb,(graph b y).mpr ⟨hb,f,fb,fy⟩⟩
+    · chaseₛ [model.map.projection.2]
     · intro b _ e _ y _ by₀ ey
       obtain_dep ⟨_,f,fb,fy⟩ := (graph b y).mp by₀
       obtain_dep ⟨_,g,ge,gy⟩ := (graph e y).mp ey
       exact (rp_kernel_l I Z.1 base model.map fb ge).mpr ((atoms fb ge fy gy).1.mpr rfl)
-    · intro b _ e _ y _ z _ by₀ ez
-      obtain_dep ⟨_,f,fb,fy⟩ := (graph b y).mp by₀
-      obtain_dep ⟨_,g,ge,gz⟩ := (graph e z).mp ez
-      exact (model.relation f g b e fb ge).trans (atoms fb ge fy gz).2
+    · chaseₛ [model]
   have elem := smap_of_iso_l I Z hw model.code dst.1 (iso.bijection_l kp) (fun b e y z by₀ ez =>
     (iso.member b (fk.input_mem_of_pairMember by₀) e (fk.input_mem_of_pairMember ez)
       y (fk.output_mem_of_pairMember by₀) z (fk.output_mem_of_pairMember ez) by₀ ez).trans

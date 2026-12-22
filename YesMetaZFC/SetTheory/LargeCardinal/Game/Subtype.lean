@@ -55,9 +55,7 @@ theoremₛ tg_reply_compare_l {ρ : Env M 54} {ψ : Env M 7}
     Formula.satisfies_conj_iff, Formula.satisfies_mem_iff] at compare
   apply compare (ψ.bound 4) (ψ.bound 5) (ψ.bound 6)
   refine (Formula.closed_env_l _ tg_reply_base0_closed_l ?_).mp base
-  funext i
-  exact Fin.cases h₀ (Fin.cases h₁ (Fin.cases h₂ (Fin.cases h₃
-    (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (fun a => Fin.elim0 a))))))) i
+  rowₛ
 
 noncomputable def tg_reply_compare_m : Formula 1 0 := Formula.forallClosure 54 (.imp tg_round0_m tg_reply_compare0_m)
 
@@ -576,20 +574,8 @@ theoremₛ Ic_common_d.language_native_l
     exact (Formula.closed_env_l φ closed (ρ := a) (η := image_env_l Subtype.val aU) rfl).trans
       (rr_native_delta_l I mx.2.1 my.2.1 Un ut nu common.carrier common.injection common.pred
         φ closed delta aU b ab)
-  let a : Env Xn 10 := image_env_l Subtype.val ρ
-  let b : Env Yn 10 := image_env_l Subtype.val θ
-  have limκ' : Yn.IsLimitOrdinal (θ.bound 1).val :=
-    (KP.limit0_sat_l hY b (.bound 1)).mp
-      ((move (KP.limit0_m (.bound 1)) (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) a b low points).mp
-        ((KP.limit0_sat_l hX a (.bound 1)).mpr limκ))
-  let an : Env Xn 3 := ⟨Fin.cases A (Fin.cases (ρ.bound 4).val (fun _ => (ρ.bound 2).val)),fun _ => wn⟩
-  let bn : Env Yn 3 := ⟨Fin.cases A'.val (Fin.cases (θ.bound 4).val (fun _ => (θ.bound 2).val)),fun _ => wn'⟩
-  have names' : Tn_names_d (θ.bound 2).val (θ.bound 4).val A'.val :=
-    (tn_names0_sat_l hY bn (.bound 2) (.bound 1) .newest).mp
-      ((move (tn_names0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs)
-        (tn_names0_delta_l ..) an bn (Fin.cases hA (Fin.cases (low 4) (fun _ => low 2)))
-          (Fin.cases AA (Fin.cases (points 4) (fun _ => points 2)))).mp
-            ((tn_names0_sat_l hX an (.bound 2) (.bound 1) .newest).mpr names))
+  have limκ' : Yn.IsLimitOrdinal (θ.bound 1).val := by transferₛ from limκ via move
+  have names' : Tn_names_d (θ.bound 2).val (θ.bound 4).val A'.val := by transferₛ from names via move
   let ap : Env Xn 3 := ⟨Fin.cases (ρ.bound 5).val (Fin.cases E (fun _ => wn)),fun _ => wn⟩
   let bp : Env Yn 3 := ⟨Fin.cases (θ.bound 5).val (Fin.cases E'.val (fun _ => wn')),fun _ => wn'⟩
   have product' : Yn.IsCartesianProduct (kp_pair_l hY) (θ.bound 5).val wn' E'.val :=

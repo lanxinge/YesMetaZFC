@@ -31,8 +31,7 @@ theoremₛ mh_representatives_l {κ H X α Y D f : M.Domain} (eval : Mh_eval_d �
     obtain_dep ⟨a, ha, fn, value⟩ := (eval y).mp hy
     exact ⟨a, ha, (read i a).mpr ⟨fn, y, hiy, value⟩⟩)
   refine ⟨g, by balance [fn0_of_function_l] , fun i a hia => ?_⟩
-  obtain_dep ⟨fa, y, hiy, hay⟩ := (read i a).mp (select i a hia)
-  exact ⟨fa, fun z hiz => (fn0_function_l (ZF.modelsKP hZF) params).1.2 i y z hiy hiz ▸ hay⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_MeasureHullElementaryRepresentatives

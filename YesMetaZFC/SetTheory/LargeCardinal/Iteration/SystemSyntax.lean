@@ -48,7 +48,7 @@ theoremₛ it_system_sat_l (hE) .. (η) (B L Q G A p H R : Term d) :
     Formula.satisfies η (it_system_m B L Q G A p H R) ↔
       It_system_d (B.eval η) (L.eval η) (Q.eval η) (G.eval η) (A.eval η) (p.eval η) (H.eval η) (R.eval η) := by
   rw [it_system_read_l hE, It_system_native_d]
-  exact ⟨fun ⟨a, b, c⟩ => ⟨a, b, c⟩, fun h => ⟨h.tags, h.system, h.arrows⟩⟩
+  exact ⟨fun ⟨a, b, c⟩ => ⟨⟨a,b.bound,c⟩,b⟩, fun h => ⟨h.tags, h.system, h.arrows⟩⟩
 
 theoremₛ It_system_d.same_l (k) {B L Q G A p H R A' p' H' R' : M.Domain}
     (h : It_system_d B L Q G A p H R) (h' : It_system_d B L Q G A' p' H' R') :
@@ -57,16 +57,13 @@ theoremₛ It_system_d.same_l (k) {B L Q G A p H R A' p' H' R' : M.Domain}
   have ha := k.1.eq_of_same_members _ _ fun x => (h.tags.nodes x).trans (h'.tags.nodes x).symm
   subst A'
   have hp := h.tags.projection.ext_l k.1 h'.tags.projection fun x hx => by
-    obtain_dep ⟨i, u, _, tag, _⟩ := (h.tags.nodes x).mp hx
-    exact ⟨i, (h.tags.index x i u tag).mpr hx, (h'.tags.index x i u tag).mpr hx⟩
+    chaseₛ [h.tags.nodes, h.tags.index, h'.tags.index]
   refine ⟨rfl, hp, ?_, fun x y => (h.tags.relations x y).trans (h'.tags.relations x y).symm⟩
   intro x y
   have same {p H R p' H' R'} (h : It_system_d B L Q G A p H R) (h' : It_system_d B L Q G A p' H' R')
       (xy : Rd_entry_d x y H) : Rd_entry_d x y H' := by
     have ⟨hx, hy⟩ := h.system.bound x y xy
-    obtain_dep ⟨i, u, _, tag, _⟩ := (h.tags.nodes x).mp hx
-    obtain_dep ⟨j, v, _, tag', _⟩ := (h.tags.nodes y).mp hy
-    exact (h'.arrows x y i j u v tag tag').mpr ⟨hx, hy, ((h.arrows x y i j u v tag tag').mp xy).2.2⟩
+    chaseₛ [h.tags.nodes, h'.arrows, h.arrows]
   exact ⟨same h h', same h' h⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

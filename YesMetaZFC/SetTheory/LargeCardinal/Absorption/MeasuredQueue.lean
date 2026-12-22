@@ -108,14 +108,10 @@ theoremₛ nm_measured_round_l
     ab_paired_limit_l Z hw diagram branch bo oq (it_source_mem_l Z mp up) mt mv mn nt cone ret
       back row mp pt k u rank measure or₀ xV kκ uμ
   have move x y (xy : Rd_entry_d x y j) : Rd_entry_d x y i := by
-    obtain_dep ⟨z,_,yz⟩ := ret.1.1.2.2 y (leg.1.1.output_mem_of_pairMember xy)
-    have xz := ((cut.2 x z).mp ((square.2 x z).mpr ⟨y,xy,yz⟩)).2
-    obtain_dep ⟨w,xw,wz⟩ := (tri.2 x z).mp xz
-    exact er.1.2 w y z wz ((tcut.2 y z).mp yz).2 ▸ xw
+    chaseₛ
   have rootCut : M.IsRestrictionOf I j i X := ⟨leg.1.1.1.1,fun x y =>
     ⟨fun xy => ⟨leg.1.1.input_mem_of_pairMember xy,move x y xy⟩,fun ⟨hx,xy⟩ => by
-      obtain_dep ⟨z,_,xz⟩ := leg.1.1.2.2 x hx
-      exact ei.1.1.1.2 x z y (move x z xz) xy ▸ xz⟩⟩
+      chaseₛ⟩⟩
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal

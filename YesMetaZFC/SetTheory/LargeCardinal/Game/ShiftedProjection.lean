@@ -446,8 +446,7 @@ theoremₛ Smap_d.tg_projection_map_l
     refine Fin.cases ht ?_ i
     intro i
     refine Fin.cases hu ?_ i
-    intro i
-    exact Fin.cases hq (fun i => Fin.elim0 i) i
+    rowₛ
   have join' := (map.tg_join_l hZF hw xt zt mx mz join_images).mp join
   exact_pack ⟨q', t', u', target_fn, branch, graph_t', graph_u', join'⟩
 
@@ -523,9 +522,8 @@ set_predicate Tp_projection_d / tp_projection_m (ω A Y F T x) in M using I :=
 
 theoremₛ tp_right_l (hZF) {D A Γ Y q} (pair : M.IsCartesianProduct I Y A Γ)
     (fq : M.IsSetFunctionFromTo I q D Y) : ∃ g, M.IsRightFunctionProjection I g q D Γ := by
-  let ρ : Env M 1 := ⟨fun _ => q, fun _ => q⟩
   let φ := BinarySchema.rightFunctionProjectionValue kpair_convention_l
-  have sat i z : φ.denote ρ i z ↔ ∃ v x, M.PairMember I i v q ∧ (I).Codes v x z :=
+  have sat i z : φ.denote envₛ[q] i z ↔ ∃ v x, M.PairMember I i v q ∧ (I).Codes v x z :=
     Formula.denote_rightFunctionProjectionValue_iff I ..
   obtainₛ g, fg, graph := ⟪i ∈ D ↦ z ∈ Γ | sat(i, z)⟫ using I
   case total =>
@@ -571,11 +569,7 @@ theoremₛ tv_projection_l {ω A Γ P Y Z F G T S d x} (hw : M.IsOmega ω)
       obtain ⟨rfl, rfl⟩ := (J).injective bu bz
       exact ⟨_, _, ia, az⟩
     refine ⟨r, fr, by balance [Iff.mp, pull.branch_l, drop.1] , fx, fun i a => ⟨?_, ?_⟩⟩
-    · intro ia
-      obtain_dep ⟨v, _, iv⟩ := fr.2.2 i (fx.input_mem_of_pairMember ia)
-      obtain_dep ⟨a', z, ia', az⟩ := first i v iv
-      have eq := fx.1.2 i a' a ia' ia; subst a'
-      exact ⟨v, z, iv, az⟩
+    · chaseₛ
     · rintro ⟨v, z, iv, az⟩
       obtain_dep ⟨a', z', ia', az'⟩ := first i v iv
       exact (J).injective az' az |>.1 ▸ ia'
@@ -717,8 +711,7 @@ theoremₛ Tg_gp_d.wf_projection_l
           Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧
           Tg_projection_d hZF ω Y' F' S' f := by
   rcases h with ⟨ρ, γ, hρ, hργ, hγ, shifted⟩
-  rcases shifted with ⟨T, Q, G, E, tree, bound, branches⟩
-  balance via []
+  balance via [shifted]
 
 /-! 当上游给出同一 `Tg_gp_d` 见证上的一条良基枝时，直接读取该枝的
 普通投影。这个接口把 5.23 的剩余义务精确隔离为枝存在性，不重复展开
@@ -738,10 +731,7 @@ theoremₛ Tg_gp_d.wf_projection_of_branch_l
       Rd_entry_d o j P ∧ Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
       Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧ Tg_projection_d hZF ω Y' F' S' f := by
   rcases h with ⟨ρ, γ, hρ, hργ, hγ, T, Q, G, E, tree, bound, branches⟩
-  obtain_dep ⟨b, hb⟩ := branch ρ γ T Q G E hρ hργ hγ tree bound
-  obtain_dep ⟨d, N, W, P, j, Y', F', S', hdata⟩ := branches b hb
-  exact_pack ⟨ρ, γ, T, Q, G, E, b, d, N, W, P, j, Y', F', S',
-    hρ, hργ, hγ, tree, bound, hb, hdata⟩
+  chaseₛ
 
 /-! 将已有良基分支选择器接入 shifted payoff。这里的选择函数只在
 具体给定的迭代图、修剪条件和相容良基实现下使用，逐点返回的枝再由
@@ -769,11 +759,8 @@ theoremₛ Tg_mem_shifted_d.choice_l
           Rd_entry_d Y Y' j ∧ Rd_entry_d F F' j ∧ Rd_entry_d S S' j ∧
           Fseq_space_d I ω Y' F' ∧ Tree_d F' S' ∧
           Tg_projection_d hZF ω Y' F' S' f := by
-  obtain_dep ⟨choose, choose_spec⟩ := it_pruned_wf_branch_choice_l hZF hω diagram cf
-    pruned realizer wf
+  obtain_dep ⟨choose, choose_spec⟩ := fillₛ it_pruned_wf_branch_choice_l via []
   refine ⟨choose, ?_⟩
-  intro a ha
-  obtain_dep ⟨branch, _⟩ := choose_spec a ha
-  exact ⟨branch, by balance [branches]⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

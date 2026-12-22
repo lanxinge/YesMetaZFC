@@ -20,9 +20,8 @@ theoremₛ It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K'
     active.system_l Z owner.source parent.source mx my payload
   obtain_dep ⟨eqN,eqT⟩ := smdl_unique_l I mdl mt.1
   subst N₀ T₀
-  have power := (owner.read_l Z).2.1
   have family := (loc.measures_l Z owner.source.omega (owner.source.read_source_l Z)
-    ⟨c,mx⟩ owner.source.theory (fun _ D _ hD _ => power D hD)).transfer_l agree
+    ⟨c,mx⟩ owner.source.theory).transfer_l agree
   intro y hy ord
   obtain_dep ⟨n,a,D,f,hn,_,ha,space,hf,ff,value⟩ := ep_repr_surjective_l Z family system limit hy
   obtain_dep ⟨α,hα,first⟩ := ranks f hf
@@ -33,8 +32,7 @@ theoremₛ It_active_d.ordinal_cofinal_l {ω c d b j p κ ℓ F X R Y S N T K K'
   obtain_dep ⟨β,_,αβ⟩ := map.1.1.2.2 α hα
   obtain_dep ⟨u,s,E,g,D₀,_,gf,constant,gE,pair,uB'⟩ := constants B B' BB'
   have rep : Ep_repr_d r s g B' := ⟨u,E,pair,gE,uB'⟩
-  have rel := ep_repr_bound_mem_l Z source family system limit (gf.function_l source.transitive)
-    constant rep hB hn ha space bounded value
+  haveₛ rel := ep_repr_bound_mem_l via [gf.function_l source.transitive]
   have yB' := ((mt.2 y B').mp rel).2.2
   have rank' := (map.hierarchy_l Z source.omega source.transitive tr my mt αβ BB').mp rank
   exact_pack ⟨α,β,hα,rank.ordinal_l hB,αβ,rank'.ordinal_height_l Z tr hB' ord yB'⟩
@@ -116,8 +114,7 @@ theoremₛ It_tree_d.ordinal_cofinal_l {ω z T Q G E} (tree : It_tree_d Z ω z �
         obtain_dep ⟨U,V,K,mo,owner,_⟩ := present n c hc
         obtain_dep ⟨_,mp,parent,ranks⟩ := data hu pa
         obtain_dep ⟨_,mt,target,_⟩ := data hv pb
-        obtain_dep ⟨a, a', ha, oa, aa, ya⟩ := active.ordinal_cofinal_l Z owner parent mo mp mt
-          target.source.transitive payload ranks y hy oy
+        obtain_dep ⟨a, a', ha, oa, aa, ya⟩ := fillₛ active.ordinal_cofinal_l via [target.source.transitive]
         exact ⟨a, ha, oa, a', aa, ya⟩
     have ik := ((pred.2 i).mp (d.map_bound_l Z hf)).resolve_left e
     obtain_dep ⟨l,il⟩ := d.map_l Z ik

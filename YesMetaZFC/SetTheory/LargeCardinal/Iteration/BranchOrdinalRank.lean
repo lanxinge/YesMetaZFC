@@ -37,16 +37,13 @@ theoremₛ It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f}
   have ff := fn0_function_l (ZF.modelsKP Z) ladder.1
   have node {u i x} (hu : M.mem u D) (p : KPair_d M u i x) : M.mem i ω := by
     obtain_dep ⟨j,_,y,_,c,_,X,_,R,_,q,ji,_,_⟩ := ladder.2.1 u hu
-    have e := (kpair_injective_l M q p).1
-    exact e ▸ (diagram.model_domain j).mpr ⟨c,ji⟩
+    chaseₛ [diagram]
   letₛ (point) g := ⟪n ∈ ω ↦ i ∈ ω | ∃ u x, Rd_entry_d(n, u, f) ∧ KPair_d(u, i, x)⟫ using I with gf, gs
   · intro n hn
     obtain_dep ⟨u,hu,nu⟩ := ff.2.2 n hn
     obtain_dep ⟨i,_,x,_,_,_,_,_,_,_,p,_,_,_⟩ := ladder.2.1 u hu
     refine ⟨i, node (ff.output_mem_of_pairMember nu) p, ⟨u,x,nu,p⟩, ?_⟩
-    intro j hj
-    obtain_dep ⟨v,y,nv,q⟩ := hj
-    exact (kpair_injective_l M (ff.1.2 n u v nu nv ▸ p) q).1
+    chaseₛ
   have labels n i (ni : Rd_entry_d n i g) := ((gs n i).mp ni).2
   have step n m i j (su : M.SuccessorOf m n) (ni : Rd_entry_d n i g) (mj : Rd_entry_d m j g) :
       M.mem i j ∧ Rd_entry_d i j T := by
@@ -63,8 +60,7 @@ theoremₛ It_climb_d.cofinal_l (Z : M.Models ZF) {ω T Q G B H D f}
     exact ⟨ei ▸ ej ▸ lt,diagram.map_bound_l Z (show It_map_d G i j l from ⟨k,ea ▸ eb ▸ pair,kl⟩)⟩
   intro k hk
   obtain_dep ⟨n,i,ni,ki⟩ := (it_cofinal_trace_l Z hw diagram.order gf step).1 k hk
-  obtain_dep ⟨u,x,nu,p⟩ := labels n i ni
-  exact ⟨n,u,i,x,nu,p,ki⟩
+  chaseₛ
 
 /-- 原树的全部坏枝与下降链由同一个实际函数配对。 -/
 noncomputable def It_bad_table_d (Z : M.Models ZF) (ω T Q G : M.Domain) : Prop :=
@@ -85,10 +81,9 @@ theoremₛ it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G}
   let Z := ZFC.models_zf_l CM
   let I := kp_pair_l (ZF.modelsKP Z)
   let hKP := ZF.modelsKP Z
-  letₛ P := ⟪𝒫(ω)⟫ with power
-  letₛ B := ⟪b ∈ P | It_bad_branch_d(ω, T, Q, G, b)⟫ with bs
+  letₛ B := ⟪b ∈ (𝒫(ω) as P) | It_bad_branch_d(ω, T, Q, G, b)⟫ with bs
   have bad b : M.mem b B ↔ It_branch_d ω T b ∧ ¬ It_wf_branch_d Z ω ω T Q G b := by
-    refine (bs b).trans ⟨fun h => h.2,fun h => ⟨(power b).mpr h.1.subset,h⟩⟩
+    refine (bs b).trans ⟨fun h => h.2,fun h => ⟨(hP b).mpr h.1.subset,h⟩⟩
   let η : Env M 3 := ⟨fun i => [G,Q,ω].get i,fun _ => ω⟩
   let ψ : BinarySchema 3 := { code := closedₛ it_descent_row_m (.bound 4) (.bound 1) (.bound 3) (.bound 2) .newest }
   have decode b u : ψ.denote η b u ↔ ∃ H D f v, KPair_d M u H v ∧ KPair_d M v D f ∧
@@ -107,8 +102,7 @@ theoremₛ it_bad_branch_table_l (CM : M.Models ZFC) {ω T Q G}
     obtain_dep ⟨u,pu⟩ := I.total H₀ v
     exact ⟨u,(decode b u).mpr ⟨H₀,D,f,v,pu,pv,witness,strict⟩⟩
   obtain_dep ⟨C,F,ff,read⟩ := ZFC.collect_choice_l I CM ψ η B total
-  letₛ P₀ := ⟪{B, C}⟫ with hP₀
-  letₛ U := ⟪{P₀, F}⟫ with hU
+  letₛ U := ⟪{({B, C} as P₀), F}⟫
   obtain_dep ⟨V,tV,uV,_⟩ := ZF.tc_exists_l I Z U
   have pV := tV U uV P₀ ((hU P₀).mpr (.inl rfl))
   have bV := tV P₀ pV B ((hP₀ B).mpr (.inl rfl))
@@ -282,9 +276,7 @@ theoremₛ it_rank_cover_image_l {ω c X R d Y S j η} (hw)
   let ny : Nonempty {t // M.mem t Y} := ⟨⟨w,hm 0⟩⟩
   let τ : Env (rt_model_l Y ny) 1 := ⟨fun i => ⟨w,hm i⟩,fun _ => ⟨w,hm 0⟩⟩
   have cover := (it_rank_cover_sat_l Z tr ny τ).mp ((smem_formula_l I n ny it_rank_cover_m τ).mpr sat)
-  intro x hx
-  obtain_dep ⟨a, hax, hit⟩ := cover x hx
-  exact it_rank_at_exists_l Z n tr hax hit
+  balance [it_rank_at_exists_l] via [cover]
 
 /-- 实际初等图把原相对秩映到像的相对秩。等式读自同一个首次出现公式。 -/
 theoremₛ it_rank_at_map_l {ω c X R d Y S j x y a} (hw m n) (tr : M.TransitiveSet X) (tr' : M.TransitiveSet Y)
@@ -394,10 +386,7 @@ theoremₛ It_ladder_d.ordinal_l {ω T Q G B H D f} (hw)
     exact_pack ⟨i,a,c,X,R,(kpair_injective_l M p up).1 ▸ hj,vp,rU.ordinal_l hU,hc,cp,ha⟩
   · intro k hk
     obtain_dep ⟨n,u,i,x,nu,p,ki⟩ := climb.cofinal_l Z hw diagram ladder k hk
-    obtain_dep ⟨v,_,nv⟩ := gf.2.2 n (ff.input_mem_of_pairMember nu)
-    obtain_dep ⟨u',j,_,a,_,_,_,nu',p',vp,_,_,_,_⟩ := read nv
-    have eq := (kpair_injective_l M (ff.1.2 n u u' nu nu' ▸ p) p').1
-    exact_pack ⟨n,v,j,a,nv,vp,eq ▸ ki⟩
+    chaseₛ
   · intro n m v w su nv mw
     obtain_dep ⟨u,i,x,a,c,X,R,nu,up,vp,hc,cp,ha,ra⟩ := read nv
     obtain_dep ⟨t,j,y,b,d,Y,S,mt,tp,wp,hd,dp,_,rb⟩ := read mw

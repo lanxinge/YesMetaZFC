@@ -30,8 +30,7 @@ private theoremₛ nm_ord_cut_l {ℓ L B p F V α}
   let fp := fn0_function_l kp sys.index
   have fp₀ : Fn0_d B₀ α p₀ := (fn0_of_function_l kp (hp.isSetFunctionFromTo fp (fun x hx => ((hs x).mp hx).1))).retarget_l
     (fun x i xi => by
-      obtain_dep ⟨j,hj,xj⟩ := (tags x).mp ((hp.2 x i).mp xi).1
-      exact fp.1.2 x j i xj ((hp.2 x i).mp xi).2 ▸ hj)
+      chaseₛ)
   obtain ⟨L₀,l⟩ := restrict α L
   obtain ⟨F₀,f⟩ := restrict B₀ F
   obtain ⟨V₀,v⟩ := restrict B₀ V
@@ -50,8 +49,7 @@ private theoremₛ nm_ord_cut_l {ℓ L B p F V α}
     exact (l i j).mpr ⟨(fp₀.bound_l xi).2,(fp₀.bound_l yj).2,
       sys.forward x y i j ((hp.2 x i).mp xi).2 ((hp.2 y j).mp yj).2 ((f x y).mp xy).2.2⟩
   · exact fun x hx => (f x x).mpr ⟨hx,hx,sys.identity x ((hs x).mp hx).1⟩
-  · exact fun x y z xy yz => (f x z).mpr ⟨((f x y).mp xy).1,((f y z).mp yz).2.1,
-      sys.comp x y z ((f x y).mp xy).2.2 ((f y z).mp yz).2.2⟩
+  · chaseₛ [sys]
   · intro x i j xi ij
     obtain_dep ⟨y,yj,xy⟩ := sys.total x i j ((hp.2 x i).mp xi).2 ((l i j).mp ij).2.2
     have hy := (tags y).mpr ⟨j,((l i j).mp ij).2.1,yj⟩
@@ -64,11 +62,7 @@ private theoremₛ nm_ord_cut_l {ℓ L B p F V α}
     obtain_dep ⟨hx,hy,r⟩ := (v x y).mp xy
     obtain_dep ⟨i,xi,yi⟩ := sys.locality x y r
     exact ⟨i,(hp.2 x i).mpr ⟨hx,xi⟩,(hp.2 y i).mpr ⟨hy,yi⟩⟩
-  · intro x y i a b j xi yi aj bj xa yb
-    exact (v x y).trans ((and_iff_right (fp₀.bound_l xi).1).trans ((and_iff_right (fp₀.bound_l yi).1).trans
-      ((sys.relation x y i a b j ((hp.2 x i).mp xi).2 ((hp.2 y i).mp yi).2 ((hp.2 a j).mp aj).2
-        ((hp.2 b j).mp bj).2 ((f x a).mp xa).2.2 ((f y b).mp yb).2.2).trans
-        (((and_iff_right (fp₀.bound_l aj).1).trans (and_iff_right (fp₀.bound_l bj).1)).symm.trans (v a b).symm))))
+  · chaseₛ [sys]
 
 noncomputable def Nm_ord_past_d (α p F V A R : M.Domain) : Prop :=
   ∃ L₀ B₀ p₀ F₀ V₀ e₀, Di_system_d α L₀ B₀ p₀ F₀ V₀ ∧ Di_limit_d B₀ p₀ F₀ V₀ e₀ A R ∧
@@ -119,8 +113,7 @@ theoremₛ nm_frame_limit_node_l {ω κ ℓ U X L B p F V g Y K α d A R}
       have uv := sys.injective u v z i ((ps u i).mp ui).2 ((ps v i).mp vi).2
         ((graph u z).mp uz).2.2 (zw.symm ▸ ((graph v w).mp vw).2.2)
       exact ⟨u,au,uv.symm ▸ bv⟩
-    · obtain_dep ⟨z,_,uz⟩ := fe.2.2 u (cut.bound a u au).2
-      exact (move au ax uz).trans (move bu by₀ uz).symm
+    · chaseₛ
   · intro a b x y ax by₀
     have same {i u v} (ui : Rd_entry_d u i p₀) (vi : Rd_entry_d v i p₀) (au : Rd_entry_d a u F₀)
         (bv : Rd_entry_d b v F₀) : Rd_entry_d x y R ↔ Rd_entry_d u v V₀ := by
@@ -129,13 +122,8 @@ theoremₛ nm_frame_limit_node_l {ω κ ℓ U X L B p F V g Y K α d A R}
       have xz := move au ax uz
       have yw := move bv by₀ vw
       refine ⟨fun xy => ?_,fun uv => ?_⟩
-      · have zw := ((stage.2.2 z w).mp (xz ▸ yw ▸ xy)).2.2
-        exact (vs u v).mpr ⟨(cut.bound a u au).2,(cut.bound b v bv).2,
-          (sys.relation u v i z w α ((ps u i).mp ui).2 ((ps v i).mp vi).2 (idx z hz) (idx w hw)
-            ((graph u z).mp uz).2.2 ((graph v w).mp vw).2.2).mpr zw⟩
-      · have zw := (sys.relation u v i z w α ((ps u i).mp ui).2 ((ps v i).mp vi).2 (idx z hz) (idx w hw)
-          ((graph u z).mp uz).2.2 ((graph v w).mp vw).2.2).mp ((vs u v).mp uv).2.2
-        exact xz.symm ▸ yw.symm ▸ (stage.2.2 z w).mpr ⟨hz,hw,zw⟩
+      · chaseₛ [sys, stage.2, vs, ps, graph]
+      · chaseₛ [sys, ps, graph, vs, stage.2]
     refine ⟨fun xy => ?_,fun ⟨i,u,v,ui,vi,au,bv,uv⟩ => (same ui vi au bv).mpr uv⟩
     obtain_dep ⟨i,u,v,ui,vi,au,bv⟩ := cut.common_l (fe.input_mem_of_pairMember ax) (fe.input_mem_of_pairMember by₀)
     exact_pack ⟨i,u,v,ui,vi,au,bv,(same ui vi au bv).mp xy⟩
@@ -193,22 +181,12 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
   obtain_dep ⟨j,fj,cj⟩ := ZF.exists_compositionFunction Z I fr bf.1.1
   have table a x : Rd_entry_d a x j ↔ ∃ b c, Rd_entry_d b a F ∧ Rd_entry_d b c k ∧ Rd_entry_d c x f := by
     refine ⟨?_,?_⟩
-    · intro ax
-      obtain_dep ⟨_,c,ac,cx⟩ := (cj a x).mp ax
-      obtain_dep ⟨_,b,ab,bc⟩ := (cr a c).mp ac
-      exact ⟨b,c,(inv a b).mp ab,bc,cx⟩
-    · rintro ⟨b,c,ba,bc,cx⟩
-      have ha := bij.1.1.output_mem_of_pairMember ba
-      exact (cj a x).mpr ⟨ha,c,(cr a c).mpr ⟨ha,b,(inv a b).mpr ba,bc⟩,cx⟩
+    · chaseₛ
+    · chaseₛ
   refine_pack ⟨L,B,v,H,V,g,Y,K,o,n,j,A₁,frame,elem,fa,iter,inc,
     (fun _ _ _ _ hα αℓ stage => nm_frame_limit_node_l Z hw hα lim.1 αℓ frame stage),
     empty,succ,ho,nℓ,⟨fj,?_⟩,?_,?_,?_⟩
-  · intro a b x ax bx
-    obtain_dep ⟨c,d,ca,cd,dx⟩ := (table a x).mp ax
-    obtain_dep ⟨u,v,ub,uv,vx⟩ := (table b x).mp bx
-    have dv := bf.1.2 d v x dx vx
-    have cu := ik.2 c u d cd (dv.symm ▸ uv)
-    exact bij.1.1.1.2 c a b ca (cu.symm ▸ ub)
+  · chaseₛ
   · intro a b x y ax by₀
     obtain_dep ⟨c,d,ca,cd,dx⟩ := (table a x).mp ax
     obtain_dep ⟨u,v,ub,uv,vy⟩ := (table b y).mp by₀
@@ -229,17 +207,12 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
       obtain_dep ⟨b,c,_,bc,cx⟩ := (table a x).mp ax
       obtain_dep ⟨u,un,uc⟩ := (stage n c).mpr ⟨nℓ,(pref c).mp ⟨b,bc⟩⟩
       exact ⟨u,un,(cone u x).mpr ⟨(raw.projection.bound_l uc).1,c,uc,cx⟩⟩
-    · rintro ⟨u,un,ux⟩
-      obtain_dep ⟨_,c,uc,cx⟩ := (cone u x).mp ux
-      obtain_dep ⟨b,bc⟩ := (pref c).mpr ((stage n c).mp ⟨u,un,uc⟩).2
-      obtain_dep ⟨a,_,ba⟩ := bij.1.1.2.2 b (ik.1.input_mem_of_pairMember bc)
-      exact ⟨a,(table a x).mpr ⟨b,c,ba,bc,cx⟩⟩
+    · chaseₛ
   · have seed {v a c b : M.Domain} (va : Rd_entry_d v a i) (ba : Rd_entry_d b a F) (bc : Rd_entry_d b c k) :
         ∃ t d s, Rd_entry_d t c q ∧ Nm_term_d Z ω o G₀ t ∧ KPair_d M t d s ∧ Rs_const_d S v d := by
       obtain_dep ⟨hv,b',vb,ba'⟩ := (step v a).mp va
       obtain_dep ⟨_,f,_,fv,fb⟩ := (constant v b').mp vb
-      have eq := bij.1.2 b' b a ba' ba
-      exact zero f b c v (eq ▸ fb) hv fv bc
+      chaseₛ
     intro x
     constructor
     · rintro ⟨v,a,va,ax⟩
@@ -262,8 +235,7 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
       have same : Nm_cmp_d Z U D t t' := ⟨κ,measure.ultra.1.2.1,d,s,d',s',ts,ts',fun P _ _ _ x y ex ey => by
         have xv := nm_eval_unique_l Z space funs ht ex (ev.change_l ts (fun i b ib _ => (none i b ib).elim))
         obtain_dep ⟨q,r,w,tr,wy,_⟩ := ey
-        have eq := (kpair_injective_l M tr ts').1
-        have wd := eq ▸ wy
+        have wd : Rd_entry_d w y d' := by chaseₛ
         have ⟨q₀,_,_,tq,hq,_,_,_⟩ := ht'
         have dG := (kpair_injective_l M tq ts').1 ▸ hq
         have fq := (funs d').mp dG
@@ -271,8 +243,7 @@ theoremₛ nm_support_first_limit_l (hZFC : M.Models ZFC)
         exact (diag x y).mpr ⟨xv.symm ▸ hv,xv.trans yv.symm⟩⟩
       have eq := (quot.projection.kernel_l Z.1 quot.equal tc tc').mpr ((eqv t t').mpr
         ⟨(quot.projection.function.bound_l tc).1,(quot.projection.function.bound_l tc').1,same⟩)
-      have yx := bf.1.1.1.2 c y x (eq.symm ▸ cy) cx
-      exact ⟨v,a,va,yx ▸ ay⟩
+      chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_1_NormalSupportFirst

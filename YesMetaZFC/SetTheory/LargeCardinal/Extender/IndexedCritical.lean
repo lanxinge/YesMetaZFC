@@ -130,11 +130,8 @@ theoremₛ It_ultra_d.continuum_closed_l (CM)
     (loc : It_local_d I ω Y R' κ L F) (strength : Ex_strength_d I ω κ L Y F)
     (hm : Smem_d I c X R) (hn : Smem_d I d N S) (ultra : It_ultra_d I ω κ L F c d j) :
     Ec_closed_d τ N ∧ ∀ x, M.IsOrdinal x → M.CardinalLessOrEqual I x τ → Rd_entry_d x x j := by
-  obtain_dep ⟨Q,hQ,subsets⟩ := op K' owner.finite.mem_l
   have reverse : Ea_agree_d ω κ Y X := fun n D A hn hd sub => (agree n D A hn hd sub).symm
-  have family := (loc.measures_l Z owner.omega (owner.read_source_l Z) owner.code owner.theory
-    (sf_finite_power_l Z owner.omega owner.transitive owner.code owner.theory
-      (owner.finite_l (ZF.modelsKP Z)) hQ subsets)).transfer_l reverse
+  have family := (loc.measures_l Z owner.omega (owner.read_source_l Z) owner.code owner.theory).transfer_l reverse
   have ⟨_,_,_,_,pre⟩ := (it_local_mem_l I owner.code).mp loc
   simp only [ex_short_m,ex_pre_m,Formula.satisfies_conj_iff,Formula.satisfies_mem_iff] at pre
   have hN := ultra.transitive_l Z hn.1

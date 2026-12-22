@@ -33,8 +33,7 @@ theoremₛ ep_value_agree_l (hZFC : M.Models ZFC)
     (values' : ∀ i, Ep_value_d q' e' a (f i) (η.bound i)) : Formula.satisfies ρ φ ↔ Formula.satisfies η φ := by
   let hZF := ZFC.models_zf_l hZFC
   have left := ep_delta_value_l hZFC source family coherent h limit model hN target he haJ ha hD haU φ hφ hd f ρ values
-  have right := ep_delta_value_l hZFC source' (family.transfer_l agree) (coherent.transfer_l hZF agree)
-    h' limit' model' hN' target' he' haJ' ha hD haU φ hφ hd f η values'
+  haveₛ right := ep_delta_value_l via [family.transfer_l agree, coherent.transfer_l hZF agree]
   apply left.trans (Iff.trans ?_ right.symm)
   constructor <;> rintro ⟨B, hb, hu, sub, hs⟩
   · exact ⟨B, by balance [Iff.mp, agree] , hu, sub, hs⟩

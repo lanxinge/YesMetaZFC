@@ -39,8 +39,7 @@ theoremₛ nm_seed_term_l {ω κ ℓ S G X a} (hw : M.IsOmega ω)
     obtain_dep ⟨g,v,b,tv,by₀,read⟩ := ev
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M tv ts
     have ox := (read o x).mpr ⟨a,(rows o a).mpr ⟨succ.predecessor_mem,rfl⟩,ax⟩
-    obtain_dep ⟨_,_,fb⟩ := (space b).mp (ff.input_mem_of_pairMember by₀)
-    exact ((first b y).mp by₀).2.elim (fun oy => fb.1.2 o y x oy ox) (fun h => (h.1 ⟨x,ox⟩).elim)
+    chaseₛ
 
 theoremₛ Nm_point_term_d.support_l {a t f s} (h : Nm_point_term_d a t)
     (ts : KPair_d M t f s) {i b} (ib : Rd_entry_d i b s) : b = a := by balance [h.2.1]
@@ -103,8 +102,7 @@ theoremₛ nm_component_ground_l {κ S G X A e D t x f}
     (ff : M.IsSetFunctionFromTo I f D X)
     (rep : ∀ z y, Rd_entry_d z y f ↔ M.mem z D ∧ Nm_component_d κ A e t z y) : Rs_const_d D x f := by
   obtain_dep ⟨g,s,tg,gx,_⟩ := h
-  obtain_dep ⟨g',s',tg',hf⟩ := term
-  have hG := (kpair_injective_l M tg' tg).1 ▸ hf
+  have hG : M.mem g G := by chaseₛ
   intro z hz
   obtain_dep ⟨y,_,zy⟩ := ff.2.2 z hz
   obtain_dep ⟨_,p,_,_,k,v,b,tk,by₀,_⟩ := (rep z y).mp zy

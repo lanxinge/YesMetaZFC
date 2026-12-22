@@ -78,19 +78,14 @@ theoremₛ nm_support_collapse_height_l {ω κ ℓ U X} (hw hκ wκ hℓ measure
   obtainₛ g, fg, graph := ⟪f ∘ q⟫ via (fn0_function_l kp quot.projection.function), bj.1.1
   have onto : M.IsSetSurjectiveOnto I g A Y := by
     intro y hy
-    obtain_dep ⟨c,hc,cy⟩ := bj.2 y hy
-    obtain_dep ⟨t,tc⟩ := (quot.projection.range c).mp hc
-    have ht := (quot.projection.function.bound_l tc).1
-    exact ⟨t,ht,(graph t y).mpr ⟨ht,c,tc,cy⟩⟩
+    chaseₛ [quot.projection]
   have mem t u x y (tx : Rd_entry_d t x g) (uy : Rd_entry_d u y g) : Rd_entry_d t u R ↔ M.mem x y := by
     obtain_dep ⟨_,a,ta,ax⟩ := (graph t x).mp tx
     obtain_dep ⟨_,b,ub,by₀⟩ := (graph u y).mp uy
     exact (quot.membership t u a b ta ub).symm.trans (atom a b x y ax by₀)
   obtain_dep ⟨d,df,rows⟩ := ZF.exists_compositionFunction Z I ef fg
   have bound := nm_no_drop_l I Z hℓ df (fun i j x y ij ix jy => by
-    obtain_dep ⟨_,t,it,tx⟩ := (rows i x).mp ix
-    obtain_dep ⟨_,u,ju,uy⟩ := (rows j y).mp jy
-    exact (mem t u x y tx uy).mp (inc i j t u ij it ju))
+    chaseₛ)
   refine_pack ⟨S,G,A,R,D,E,q,C,T,Y,f,space,funs,terms,edge,diag,eqv,quot,yt,bj,atom,fun a ha => ?_⟩
   obtain_dep ⟨x,hx,ax⟩ := df.2.2 a ha
   obtain_dep ⟨_,t,at₀,tx⟩ := (rows a x).mp ax
@@ -171,9 +166,7 @@ theoremₛ nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T'}
   have graph x y : Rd_entry_d x y f ↔ ∃ t, Rd_entry_d t x q ∧ Rd_entry_d t y q' := by
     refine ⟨?_,fun ⟨t,tx,ty⟩ => move t x y tx ty⟩
     intro xy
-    obtain_dep ⟨t,tx⟩ := (h.projection.range x).mp (fn.bound_l xy).1
-    obtain_dep ⟨z,_,tz⟩ := h'.projection.function.2.1 t (sub t (h.projection.function.bound_l tx).1)
-    exact ⟨t,tx,(fn0_function_l kp fn).1.2 x z y (move t x z tx tz) xy ▸ tz⟩
+    chaseₛ [h'.projection, h.projection]
   have atoms {x y a b} (xa : Rd_entry_d x a f) (yb : Rd_entry_d y b f) : Rd_entry_d x y T ↔ Rd_entry_d a b T' := by
     obtain_dep ⟨s,sx,sa⟩ := (graph x a).mp xa
     obtain_dep ⟨t,ty,tb⟩ := (graph y b).mp yb
@@ -192,8 +185,7 @@ theoremₛ nm_prefix_transport_l {ω i j G U D A R E q C T A' R' E' q' C' T'}
       obtain_dep ⟨t,tx,ty⟩ := (graph x y).mp xy
       exact ⟨t,(terms t).mp (h.projection.function.bound_l tx).1,ty⟩
     · rintro ⟨t,ht,ty⟩
-      obtain_dep ⟨x,_,tx⟩ := h.projection.function.2.1 t ((terms t).mpr ht)
-      exact ⟨x,move t x y tx ty⟩
+      chaseₛ [h.projection]
 
 /-- 极限商本身就是此前缀图的直接极限。各阶段用同一个原商投影的像
 表示，序数标签和所有过渡箭头都保留在集合图中。 -/
@@ -214,26 +206,23 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
       exact ⟨j,hj,eq.symm ▸ ord.refl j hj,ord.refl j hj⟩
     · exact ⟨j,hj,(order i j).mpr ⟨hi,hj,Or.inr lt⟩,ord.refl j hj⟩
     · exact ⟨i,hi,ord.refl i hi,(order j i).mpr ⟨hj,hi,Or.inr gt⟩⟩⟩
-  obtainₛ U, prod := ⟪ℓ × C⟫ using I
-  obtainₛ D, sep := ⟪a ∈ U | Nm_tag_d(ω, G, q, ℓ, C, a)⟫
+  letₛ D := ⟪a ∈ (ℓ × C as U) | Nm_tag_d(ω, G, q, ℓ, C, a)⟫ using I with sep
   have codes a : M.mem a D ↔ Nm_tag_d Z ω G q ℓ C a := by
     refine (sep a).trans ⟨And.right,fun h => ⟨?_,h⟩⟩
     obtain_dep ⟨i,hi,x,hx,ax,_⟩ := h
-    exact (prod a).mpr ⟨i,hi,x,hx,ax⟩
+    exact (hU a).mpr ⟨i,hi,x,hx,ax⟩
   obtainₛ (point via [codes, kpair_injective_l M]) p, fp, graph :=
     ⟪a ∈ D ↦ i ∈ ℓ | ∃ x, KPair_d(a, i, x)⟫ using I
   obtainₛ (point via [codes, kpair_injective_l M]) e, fe, graph' :=
     ⟪a ∈ D ↦ x ∈ C | ∃ i, KPair_d(a, i, x)⟫ using I
   have read {a i x : M.Domain} (ai : Rd_entry_d a i p) (ax : Rd_entry_d a x e) : KPair_d M a i x := by
     obtain_dep ⟨y,ay⟩ := ((graph a i).mp ai).2
-    obtain_dep ⟨j,ax⟩ := ((graph' a x).mp ax).2
-    exact (kpair_injective_l M ay ax).2 ▸ ay
+    chaseₛ
   have stage i x : (∃ a, Rd_entry_d a i p ∧ Rd_entry_d a x e) ↔ M.mem i ℓ ∧ Nm_prefix_d Z ω G q i x := by
     constructor
     · rintro ⟨a,ai,ax⟩
       obtain_dep ⟨j,hj,y,hy,ay,w⟩ := (codes a).mp (fp.input_mem_of_pairMember ai)
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M ay (read ai ax)
-      exact ⟨hj,w⟩
+      chaseₛ
     · rintro ⟨hi,t,ht,tx⟩
       obtain_dep ⟨a,ax⟩ := (I).total i x
       have ha := (codes a).mpr ⟨i,hi,x,(quot.projection.function.bound_l tx).2,ax,t,ht,tx⟩
@@ -250,8 +239,7 @@ theoremₛ nm_support_limit_l {ω ℓ G A R E q C T} (hw lim)
     intro hx
     obtain_dep ⟨t,tx⟩ := (quot.projection.range x).mp hx
     obtain_dep ⟨i,hi,ht⟩ := nm_term_bound_l Z hw lim ((terms t).mp (quot.projection.function.bound_l tx).1)
-    obtain_dep ⟨a,_,ax⟩ := (stage i x).mpr ⟨hi,t,ht,tx⟩
-    exact ⟨a,ax⟩
+    balance via [(stage i x).mpr ⟨hi,t,ht,tx⟩]
   exact_pack ⟨L,D,p,F,V,e,sys,di_cone_limit_l sys (fn0_of_function_l kp fe) range move rel
     quot.relation.2 quot.relation.1,order,stage,move⟩
 
@@ -297,8 +285,7 @@ theoremₛ nm_support_trans_limit_l (hZFC : M.Models ZFC) {ω κ ℓ U X c R₀}
   obtain_dep ⟨J₀,L₀,A₀,p₀,F₀,V₀,e₀,finite⟩ := nm_support_finite_limit_l Z₀ hw terms quot
   have ⟨system,terminal,carriers,order,row,move,_⟩ := finite
   obtain_dep ⟨b,hb⟩ := source.1.2.1
-  have elementary := nm_support_finite_elementary_l Z₀ hZFC hw hκ wκ lim.1 measure space funs source hb
-    terms edge diag eqv quot system terminal carriers order row move
+  haveₛ elementary := nm_support_finite_elementary_l via [lim.1]
   exact_pack ⟨L,B,p,F,V,g,Y,K,S,G,A,R,D,E,q,C,T,f,e,space,funs,terms,edge,diag,eqv,quot,yt,bij,high,atom,
     sys,limit,lim',mem',ord,stage,step,graph,⟨J₀,L₀,A₀,p₀,F₀,V₀,e₀,finite,elementary⟩⟩
 

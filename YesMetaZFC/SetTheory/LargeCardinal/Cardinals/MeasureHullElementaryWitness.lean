@@ -52,9 +52,7 @@ theoremₛ mh_uniform_code_l (hZF : M.Models ZF) {ω n F r i j s t u σ}
     have hx := trans D (((space f).mp hf).output_mem_of_pairMember hD) x (fn.bound_l edge).1
     have hy := trans C hC y (fn.bound_l edge).2
     obtain_dep ⟨z, hz, truth⟩ := total x (fn.bound_l edge).1
-    obtain_dep ⟨xz, truth⟩ := (point x z hx hz).mp truth
-    have eq := fn.2.2 x (fn.bound_l edge).1 z (fn.bound_l xz).2 y (fn.bound_l edge).2 xz edge
-    exact eq ▸ truth
+    chaseₛ
   · rintro ⟨C, hC, fn, select⟩
     refine ⟨fun x hx => ?_, ((space f).mp hf).output_mem_of_pairMember hB, C, hC, fn⟩
     obtain_dep ⟨y, hy, edge⟩ := fn.2.1 x hx
@@ -180,8 +178,7 @@ theoremₛ mh_totalize_code_l (hZF : M.Models ZF) {ω n F r j}
     · rintro ⟨z, h, hz, update, truth⟩
       exact_pack ⟨z, hz, f₁, h, u₁, mh_update_overwrite_l I u₂ update, truth⟩
     · rintro ⟨z, hz, truth⟩
-      obtain_dep ⟨h, update, truth⟩ := (sbin_update_l I hZF.1 u₁).mp truth
-      exact ⟨z, h, hz, mh_update_replace_l I u₂ update, truth⟩
+      balance [mh_update_replace_l] via [(sbin_update_l I hZF.1 u₁).mp truth]
   apply (sbin_value_l I hZF.1 u₁ u₂).trans
   rw [read₃ H R E f₂ hf₂, ← b₂.sat_l I hZF b₁.program (b₁.span r root) H R E f₂,
     ← b₁.sat_l I hZF program root H R E f₂, read₂ H R E f₂ hf₂, read₁ H R E f₂ hf₂]
@@ -212,12 +209,9 @@ theoremₛ mh_partial_uniform_mem_l {ω χ c d H R X S E F n r i j f D}
     intro x hx
     have hxH := trans D (sub.subset D hD) x hx
     by_cases exists' : ∃ z, M.mem z H ∧ Sbin_d I H R E F n r i j f x z
-    · obtain_dep ⟨z, hz, truth⟩ := exists'
-      exact ⟨z, hz, by balance [Iff.mpr, read, (Or.inl truth)]⟩
-    · obtain_dep ⟨z, hz⟩ := model.1.2.1
-      exact ⟨z, hz, by balance [Iff.mpr, read, (Or.inr exists')]⟩
-  obtain_dep ⟨B, hBX, fn, select⟩ := mh_uniform_mem_l hZFC hω hχ hωχ hH model sub elem space build.program build.root
-    hi hj hij params hD total
+    · chaseₛ
+    · chaseₛ
+  obtain_dep ⟨B, hBX, fn, select⟩ := fillₛ mh_uniform_mem_l via [build.program, build.root]
   refine ⟨B, hBX, fn, fun x y edge exists' => ?_⟩
   exact ((read H R E f i x y space hf hi (trans D (sub.subset D hD) x (fn.bound_l edge).1)
     (fn.bound_l edge).2).mp (select x y edge)).elim id (fun h => (h exists').elim)

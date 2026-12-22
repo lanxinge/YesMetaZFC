@@ -83,19 +83,13 @@ theoremₛ Td_sync_tables_d.edge_iff_l {ω o A S C V ν c X T Q G E B f h n m u 
   obtain_dep ⟨_,_,r,sr,jr,cut⟩ := trace.records m v q j s mv vq qs
   obtain_dep ⟨σ,σω,sσ⟩ := tables.states.1.2.2 s sC
   obtain_dep ⟨t,tuple⟩ := rt_tuple_exists_l (ZF.modelsKP Z) (fun j' : Fin 5 => [σ,i,j,k,l].get j')
-  have tD := (tables.tuples t).mpr ⟨_,tuple,Fin.cases σω (Fin.cases iw (Fin.cases jw
-    (Fin.cases (objects.1.output_mem_of_pairMember yk)
-      (Fin.cases (objects.1.output_mem_of_pairMember zl) (fun z => Fin.elim0 z)))))⟩
+  have tD := (tables.tuples t).mpr ⟨_,tuple,(by rowₛ)⟩
   obtain_dep ⟨d,_,td⟩ := tables.indices.1.2.2 t tD
   have bit := (td_sync_bit_iff_l Z tables.indices tuple td).trans ((tables.edge t d td).trans
     (td_link_query_iff_l Z tables.states objects tuple sr sσ yk zl ay bz jr cut))
   constructor
   · rintro ⟨p',i',q',j',s',σ',up',vq',qs',sσ',b'⟩
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M up up'
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M vq vq'
-    obtain rfl := pool.table.function.1.2 q s s' qs qs'
-    obtain rfl := tables.states.1.1.2 s σ σ' sσ sσ'
-    exact bit.mp b'
+    chaseₛ [pool.table.function.1, tables.states.1.1]
   · intro h
     exact_pack ⟨p,i,q,j,s,σ,up,vq,qs,sσ,bit.mpr h⟩
 
@@ -172,8 +166,7 @@ private theoremₛ td_sync_branch_iff_l {ω o A S C V ν c X T Q G E B f H Y F U
     refine (tables.node_iff_l Z hw pool objects trace col row ui).trans ⟨?_,?_⟩
     · balance via []
     · rintro ⟨r,⟨i',l',y,vi',iy,yl⟩,ok⟩
-      obtain ⟨rfl,rfl⟩ := kpair_injective_l M vi vi'
-      exact ⟨y,r,yl,iy,ok⟩
+      chaseₛ
   have edge {n m a b u v k' l q q' i j s t r r'}
       (row : Td_sync_at_d w n a u k') (row' : Td_sync_at_d w m b v l)
       (ui : KPair_d M u q i) (vj : KPair_d M v q' j)

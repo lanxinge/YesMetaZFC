@@ -168,8 +168,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have fz := current.finite_l mt.2.1 hZ.1
   obtain ⟨z₂,numbers₂⟩ := transport.numbers
   have currentPoints i : Rd_entry_d (v i) (ι₂.bound i).val.val j₂ := eq i ▸ points i
-  have rootComp : It_comp_d q j₂ q₂ := ⟨rootMapZ.1.1.1.1,fun x y => (rootGraph x y).trans
-    ⟨And.right,fun ⟨a,xa,ay⟩ => ⟨right.1.1.input_mem_of_pairMember xa,a,xa,ay⟩⟩⟩
+  have rootComp : It_comp_d q j₂ q₂ := by chaseₛ
   have rootContext := (rootComp.2 C₀ C₂).mpr ⟨C,slice.context,iC⟩
   have targetName := (rootComp.2 S₀ _).mpr ⟨v 7,request.name,currentPoints 7⟩
   have targetAlphabet := (rootComp.2 A₀ _).mpr ⟨v 6,request.alphabet,currentPoints 6⟩
@@ -250,8 +249,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have shortLow : Pn.mem (ρ₂.bound 40).val Vgp :=
     (first.pred Vγ Vγp iVγ (ρ₂.bound 40).val.val).mpr ⟨s₀.val,lowShort,shortPoint⟩
   have lowK := (KP.v_compare_l hP rankGp rankKκ (fun x hx => lower₂ x.val hx)).1
-  have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback :=
-    (inverse _ _).mpr shortPoint
+  have shortBack : Rd_entry_d (ρ₂.bound 40).val.val s₀.val kback := by chaseₛ
   obtain_dep ⟨sZ,_,shortEdge⟩ := embed₂.1.1.2.2 s₀.val s₀.property
   have shortImage : Rd_entry_d (ρ₂.bound 40).val.val sZ gc :=
     (lowSquare₂ (ρ₂.bound 40).val s₀.val sZ (lowK _ shortLow) shortBack).mpr shortEdge
@@ -267,10 +265,7 @@ theoremₛ Tg_raw_reply_transport_d.continue_finish_l
   have indexEq := numbers₂.injection.2 k' k (ι₂.bound 19).val.val index.point indexPoint
   subst k'
   have letters x (hx : M.mem x A) : ∃ y, M.mem y N ∧ Rd_entry_d x y q := by
-    have ha := (cut.carrier A₀).mpr ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩
-    have hd := cut.down_l hZF h₀ A₀ x ha ((cut.letters x).mp hx).2
-    obtain_dep ⟨y,hy,xy⟩ := slice.injection.1.2.2 x hd
-    exact ⟨y,hy,slice.root x y xy⟩
+    chaseₛ
   have play := prior.map_l hZF tree.omega mn mt embed₂ sourceZc.ext certificateZ.ext request.numbers numbers₂
     letters (tree.omega.transitive (ZF.modelsKP hZF) k request.finite) rootMapZ.1.1.1
     (fun x y z xy yz => (rootComp.2 x z).mpr ⟨y,xy,yz⟩) iC (currentPoints 4) (currentPoints 3) (currentPoints 20)

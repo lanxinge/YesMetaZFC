@@ -62,8 +62,7 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
             by_cases eq : l = j
             · exact refl aj cl (eq ▸ hf) x ox small
             · have lk := ((pred.2 l).mp (diag.map_bound_l Z hf)).resolve_left eq
-              obtain_dep ⟨h, lh⟩ := diag.map_l Z lk
-              exact diag.comp l k j h g f lh hg hf x x x (parentData.2 l h lh x ox small) (fix x ox small)
+              chaseₛ [diag.map_l, diag.comp]
           rcases step with ⟨pad,ki,_,_⟩ | ⟨κ,r,F,_,_,_,_,payload,_⟩
           · obtain_dep ⟨same,fixed⟩ := hist.pads i j p succ hj hp pad
             obtain_dep ⟨e,ie,row⟩ := ai
@@ -71,19 +70,15 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
             have eq := (an.unique_l hKP hist.function aj).2.2.2.2.1
             have cl : Ec_closed_d τ V := eq ▸ ownerClosed.1
             refine finish cl (fun x ox small => ?_)
-            obtain_dep ⟨_,_,jv,row⟩ := hist.row_l Z aj
-            obtain_dep ⟨_,_,R₁,_,_,_,_,_,m₁,_,_,_,_,_,_⟩ := row
+            obtain_dep ⟨_, _, jv, _, _, R₁, _, _, _, _, _, m₁, _, _, _, _, _, _⟩ := hist.row_l Z aj
             obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
             have map := diag.elementary k j g z W R v V R₁ hg hz jv mW.1 m₁.1
             obtain_dep ⟨y,_,xy⟩ := map.1.1.2.2 x (parentData.1.small_ordinal_mem_l Z sW.source mW ox small)
-            have hg' : It_map_d G' i j g := ki ▸ hg
-            exact (fixed g x y hg' xy).symm ▸ xy
-          · obtain_dep ⟨κ',r',F',_,_,_,ultra,ag,qual⟩ := hist.steps i j k
-              Y D σ u U β X A π z W α C B ψ v V γ p κ r F g succ pred ai ak aj hp payload hg
+            chaseₛ
+          · obtain_dep ⟨κ',r',F',_,_,_,ultra,ag,qual⟩ := fillₛ hist.steps via []
             obtain_dep ⟨_,_,R,_,_,_,_,_,mW,_,sW,_,_,_,_⟩ := parent
             obtain_dep ⟨_,_,S,_,_,_,_,_,mU,_,sU,_,_,_,_⟩ := owner
-            obtain_dep ⟨_,_,_,next⟩ := hist.row_l Z aj
-            obtain_dep ⟨_,_,T₀,_,_,_,_,_,mV,_,_,_,_,_,_⟩ := next
+            obtain_dep ⟨_, _, _, _, _, T₀, _, _, _, _, _, mV, _, _, _, _, _, _⟩ := hist.row_l Z aj
             obtain_dep ⟨S',_,_,mU',loc,strength,inacc⟩ := qual
             have eq := (smdl_unique_l I mU'.1 mU.1).2
             subst S'
@@ -100,8 +95,7 @@ theoremₛ Ic_history_d.continuum_l (CM : M.Models ZFC)
             obtain_dep ⟨regular,sizes⟩ := closure r' inacc
             have limit := inacc.limit_l hKP sU.source.transitive (sU.source.algebra_l hKP).pair
             have branches := (sU.closed.bounded_l I).branch_l hKP tree.omega sU.source.transitive mU hwU
-            obtain_dep ⟨cl,fix⟩ := ultra.continuum_closed_l Z CM aW aU ag pow card parentData.1 ownerClosed.1
-              branches hierarchy xp op oc regular sizes limit loc strength mW mV
+            obtain_dep ⟨cl,fix⟩ := fillₛ ultra.continuum_closed_l via [parentData.1, ownerClosed.1]
             exact finish cl fix
         · have jo := Z.1.eq_of_same_members j o (fun x =>
             ⟨fun h => (nonempty ⟨x,h⟩).elim,fun h => (empty x h).elim⟩)

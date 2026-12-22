@@ -98,8 +98,7 @@ theoremₛ ea_subset_cover_l {ω κ K X R K' Y S}
       obtain_dep ⟨b, hb, hby⟩ := (read y).mp ((cs y).mp hy).2
       exact gi.2 b a y hby hay ▸ hb
     · intro ha
-      obtain_dep ⟨y, hy, hay⟩ := gi.1.2.2 a (sub a ha)
-      exact ⟨sub a ha, y, (cs y).mpr ⟨hy, (read y).mpr ⟨a, ha, hay⟩⟩, hay⟩)
+      chaseₛ)
   exact eq ▸ hB
 
 theoremₛ Es_strength_d.agree_l {ω L K X R K' Y S}

@@ -34,15 +34,8 @@ theoremₛ Td_seed_section_d.bad_eval_l
   obtain_dep ⟨fn,fiber,drop⟩ := (sec.members a).mp aR
   have f := fn0_function_l kp fn
   refine ⟨fn,?_,?_⟩
-  · intro i ni x xY ix
-    obtain_dep ⟨B,bC,iB⟩ := sec.domains.2.2 i ni
-    exact (fiber i ni B bC x xY iB ix).2.1 r (r_in i B iB)
-  · intro i ni j nj ij x xY y yY b bγ c cγ ix jy rb rc
-    obtain_dep ⟨B,bC,jB⟩ := sec.domains.2.2 j nj
-    obtain_dep ⟨b',_,rb',lt⟩ := drop i ni j nj ij B bC x xY y yY jB ix jy r (r_in j B jB) c cγ rc
-    obtain_dep ⟨A,aC,iA⟩ := sec.domains.2.2 i ni
-    have f := fn0_function_l kp (fiber i ni A aC x xY iA ix)
-    exact f.1.2 r b' b rb' rb ▸ lt
+  · chaseₛ [sec.domains.2]
+  · chaseₛ [sec.domains.2, f.1]
 
 /-- 若任意有限前缀都在同一实码处通过下降检验，实际整枝会产生序数下降列。 -/
 theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
@@ -60,20 +53,11 @@ theoremₛ Td_seed_alphabet_d.bad_eval_false_l {ω J γ W Y H f r}
     obtain_dep ⟨m,s,mw⟩ := hw.1.2 n nw
     obtain_dep ⟨a,⟨fn,all,_⟩,af⟩ := with_prefix m mw
     obtain_dep ⟨x,xY,nx⟩ := fn.2.1 n s.predecessor_mem
-    obtain_dep ⟨b,_,rb⟩ := all n s.predecessor_mem x xY nx
-    exact ⟨b,⟨x,xY,push af nx,rb⟩⟩
+    chaseₛ
   case unique =>
-    intro n _ b c hb hc
-    obtain_dep ⟨x,xY,nx,rb⟩ := hb
-    obtain_dep ⟨y,_,ny,rc⟩ := hc
-    have e := ff.1.2 n x y nx ny
-    obtain_dep ⟨D,fn⟩ := eval xY
-    exact (fn0_function_l kp fn).1.2 r b c rb (e.symm ▸ rc)
+    chaseₛ
   case bound =>
-    intro n b _ hb
-    obtain_dep ⟨x,xY,_,rb⟩ := hb
-    obtain_dep ⟨D,fn⟩ := eval xY
-    exact (fn.bound_l rb).2
+    chaseₛ
   obtain_dep ⟨E,wf,edges⟩ := wf_membership_l Z γ
   refine_balance [wf_no_desc_l, fn0_of_function_l]
   intro n m b c nm nb mc

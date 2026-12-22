@@ -51,8 +51,7 @@ theoremₛ rq_complement_tree_l {ω P Q T U_t e θ J Λ Y H}
     subst j
     have cut := (ds_restrict_iff_l I af bf.1).mpr ab
     have lk : M.MemberSubset l k := fun i il => by
-      obtain_dep ⟨p,_,ip⟩ := af.2.2 i il
-      exact bf.input_mem_of_pairMember ((cut.2 i p).mp ip).2
+      chaseₛ
     obtainₛ s, sc := ⟪x ↾ l⟫ using I
     obtainₛ g, gc := ⟪f ↾ l⟫ using I
     have xf := fn0_function_l kp fx

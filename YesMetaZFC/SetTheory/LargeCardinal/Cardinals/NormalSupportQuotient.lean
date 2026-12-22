@@ -80,8 +80,7 @@ theoremₛ nm_quotient_l {ω κ ℓ U S G X A R} (hw hκ wκ hℓ measure space 
     · intro s t st
       obtain_dep ⟨hs,ht,H,hH,f,v,g,w,sv,tw,read⟩ := (eqv s t).mp st
       refine (eqv t s).mpr ⟨ht,hs,H,hH,g,w,f,v,tw,sv,fun p pl ct cs x y ex ey => ?_⟩
-      exact (ids x y).mpr ⟨nm_eval_mem_l Z funs ((terms t).mp ht) ex,
-        ((ids y x).mp (read p pl cs ct y x ey ex)).2.symm⟩
+      chaseₛ
     · intro s t u st tu
       obtain_dep ⟨hs,ht,st⟩ := (eqv s t).mp st
       obtain_dep ⟨_,hu,tu⟩ := (eqv t u).mp tu

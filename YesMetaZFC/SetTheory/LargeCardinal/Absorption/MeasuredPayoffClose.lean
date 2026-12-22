@@ -202,8 +202,7 @@ theoremₛ nm_payoff_close_l {Ω P γ ℓ c X R H₀} {y}
       transferₛ from ou via [delta0_image_l (M := D) (N := E) Subtype.val
         (fun _ _ e => Subtype.ext e) (la_full_l S (ZF.models_kpi_l hE) tc.1)]
     exact ⟨t,ot,fu⟩
-  obtain_dep ⟨square,cert₀,_,_,row,_,_⟩ := data.check
-  obtain_dep ⟨p,hp,α,hα,q,hq,V,hV,pair,pc,αV,hB,hparam,hindex,define⟩ := row
+  obtain_dep ⟨square, cert₀, _, _, ⟨p,hp,α,hα,q,hq,V,hV,pair,pc,αV,hB,hparam,hindex,define⟩, _, _⟩ := data.check
   have code := ((square.codes_l Z α q (y 5)).mpr ⟨p,hp,pair,pc⟩).1
   have layer : Ja_d (y 1) α V := ⟨square.1.mem hα,(rc_value_sat_l Z.1 ..).mpr (cert₀.value_l αV)⟩
   obtain_dep ⟨α',oα,eα⟩ := lift (tp (y 11) (owned 11) α hα) (square.1.mem hα)

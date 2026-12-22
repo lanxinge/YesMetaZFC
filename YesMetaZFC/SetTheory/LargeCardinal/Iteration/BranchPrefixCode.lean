@@ -55,8 +55,7 @@ theoremₛ It_prefix_codes_d.tests_l (CM : M.Models ZFC) {ω o Q G B A₀ S₀ x
     exact it_prefix_decode_unique_l Z inj pv pu ▸ ok
   · intro n m u v nm nu mv
     obtain_dep ⟨p,np,pu⟩ := (sat n u).mp (read n u nu)
-    obtain_dep ⟨q,mq,qv⟩ := (sat m v).mp (read m v mv)
-    exact test.link n m p q u v nm np mq pu qv
+    balance [test.link] via [(sat m v).mp (read m v mv)]
 
 /-- 统一对象编号在选择实数、树和枝以前固定。有限检验与编号列双向等价。 -/
 theoremₛ it_prefix_codes_iff_l (CM) {ω T o Q G B A₀ S₀ x E V}

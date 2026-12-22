@@ -99,20 +99,14 @@ theoremₛ smap_small_restriction_l {ω κ K X R ξ K' Y S c d j p B f}
       simp only [schema_read, ψ]
       exact .existsMem _ (.existsMem _ (.conj (rd_entry0_delta_l ..) (.conj (rd_entry0_delta_l ..) (rd_entry0_delta_l ..)))))
     η (Fin.cases κY (Fin.cases hDY (Fin.cases hfY (Fin.cases hp (fun _ => hf'Y))))) hBY hB'Y (fun x hx => by
-      obtain_dep ⟨a, ha, hax⟩ := bij.2 x hx
-      obtain_dep ⟨u, hu, hau⟩ := pd.2.1 a ha
-      obtain_dep ⟨y, _, hxy⟩ := hj.1.1.2.2 x (source.transitive B hBX x hx)
-      have huy := (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (pj a u hau) hxy hff).mp hax
-      exact ⟨y, (image.bound_l huy).2, (read x y).mpr ⟨a, ha, u, hu, hax, hau, huy⟩⟩)
+      chaseₛ)
   have entry x y (hxy : Rd_entry_d x y k) : Rd_entry_d x y j := by
     obtain_dep ⟨a, _, u, _, hax, hau, huy⟩ := (read x y).mp (select x y hxy)
     obtain_dep ⟨z, _, hxz⟩ := hj.1.1.2.2 x (source.transitive B hBX x (hk.bound_l hxy).1)
     have huz := (hj.entry_l hZF source.omega source.transitive target.transitive hm hn (pj a u hau) hxz hff).mp hax
     exact (fn0_function_l (ZF.modelsKP hZF) image).1.2 u z y huz huy ▸ hxz
   refine ⟨hBY, k, hkY, (fn0_function_l (ZF.modelsKP hZF) hk).1.1, fun x y => ⟨fun h => ⟨(hk.bound_l h).1, entry x y h⟩, ?_⟩⟩
-  rintro ⟨hx, hxy⟩
-  obtain_dep ⟨z, _, hxz⟩ := hk.2.1 x hx
-  exact hj.1.1.1.2 x z y (entry x z hxz) hxy ▸ hxz
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -164,8 +158,7 @@ theoremₛ ep_h_rank_enumeration_l (hZFC : M.Models ZFC) {ω χ X κ B}
   obtainₛ r, hr' := ⟪invₛ(f)⟫ via hf
   have hBX := (hX B).mpr (ZF.hmem_of_subset_l I hZF hχ.isLimitOrdinal
     (v_transitive_l I hB) (fun _ h => h) hμ (ZF.exists_compositionInjection hZF I hr'.1 hg))
-  exact ⟨f, ZFC.h_function_l hZFC hω hχ hωχ hX hκX
-    (hf.1.1.mono_target_l I (ZF.h_transitive_l I hZF hX B hBX)), hf⟩
+  exact ⟨f, (fillₛ ZFC.h_function_l via [hf.1.1.mono_target_l I (ZF.h_transitive_l I hZF hX B hBX)]), hf⟩
 
 theoremₛ smap_h_rank_restriction_l (hZFC)
     {ω κ K X R ξ K' Y S c d j p χ B}

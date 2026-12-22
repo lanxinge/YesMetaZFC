@@ -50,8 +50,7 @@ theoremₛ tg_image_absolute_l {ω η C}
     (fs.pool_sat_l (ZF.modelsKP hZF) nc ε (a o) (a l) (t 2) (t 1)
       (by simpa only [ε, a, Definitional.Term.eval_weaken] using hw)).mp pool
   simp only [ε, a, Definitional.Term.eval_weaken] at names seq product
-  have reply := tg_reply_source_l (ZF.modelsKP hZF) fs.transitive nc fs.pair
-    _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ reply
+  haveₛ reply := tg_reply_source_l via [ZF.modelsKP hZF, fs.transitive, fs.pair, reply]
   simp only [Definitional.Term.eval_weaken, Definitional.Term.eval_newest, hw] at reply
   exact_pack ⟨L.val, W.val, L.property, W.property,
     X.val, K₀, R₀.val, F.val, c.val, d.val, Y.val, T.val, j.val, κ'.val, U'.val, D'.val, u'.val,

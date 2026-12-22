@@ -86,8 +86,7 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
       refine ⟨rep t ht,tx,(nu_class_eq_l I hU.1 _ _).mpr ?_⟩
       obtain_dep ⟨A,hA,read⟩ := (rp_kernel_l I Z.1 hU.1.base_l model.map tB hf).mp rfl
       exact ⟨A,hA,fun v hv => by
-        obtain_dep ⟨a,_,va,vb⟩ := read v hv
-        exact ⟨a,a,va,vb,rfl⟩⟩
+        balance via [read]⟩
   have low x (hx : M.mem x X) (hxV : M.mem x V) {E} (xE : Rd_entry_d x E i) (B : M.Domain)
       (hB : M.mem B C) : Rd_entry_d B E T ↔ ∃ y, M.mem y x ∧ Rd_entry_d y B i := by
     obtain_dep ⟨f,fB⟩ := (model.map.range B).mp hB
@@ -116,14 +115,11 @@ theoremₛ nm_rank_step_l {ω κ U V c X R} (hw : M.IsOmega ω) (wκ : M.mem ω 
         obtain_dep ⟨a,ha,aB⟩ := (low t ht htV tE B hB).mp BE
         have hx := trans t ht a ha
         have aa := (sat a).mp (ih a ha) hx (v_transitive_l I rank t htV a ha)
-        have va := ej.1.1.1.2 _ _ _ ((cj a v).mpr ⟨hx,B,aB,Bv⟩) aa
-        exact va.symm ▸ ha
+        chaseₛ
       · intro vt
         have hv := trans t ht v vt
         have vv := (sat v).mp (ih v vt) hv (v_transitive_l I rank t htV v vt)
-        obtain_dep ⟨_,B,vB,Bv⟩ := (cj v v).mp vv
-        have hB := fi.output_mem_of_pairMember vB
-        exact ⟨B,hB,(low t ht htV tE B hB).mpr ⟨v,vt,vB⟩,Bv⟩)
+        chaseₛ)
     exact (cj t t).mpr ⟨ht,E,tE,eq ▸ Eu⟩
   obtain_dep ⟨s,hs⟩ := nu_identity_exists_l Z κ
   have sf : M.IsSetFunctionFromTo I s.graph κ X := ⟨s.function,s.domain,fun v hv =>

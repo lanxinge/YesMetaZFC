@@ -150,8 +150,7 @@ theoremₛ Ep_source_d.countable_enum_l {ω κ K Z W A ι}
       (.conj (.neg (.existsMem _ (rd_entry0_delta_l ..))) (.atom _ _ _))))
     ρ (Fin.cases hA (Fin.cases hιZ (fun _ => source.transitive A hA a ha))) source.omega_mem hA (fun i _ => by
       by_cases h : ∃ x, M.mem x A ∧ Rd_entry_d x i ι
-      · obtain_dep ⟨x, hx, hxi⟩ := h
-        exact ⟨x, hx, (sat i x).mpr ⟨hx, Or.inl hxi⟩⟩
+      · chaseₛ
       · exact ⟨a, ha, (sat i a).mpr ⟨ha, Or.inr ⟨h, rfl⟩⟩⟩)
   refine ⟨e, heZ, he, fun x i hxi => ?_⟩
   obtain_dep ⟨y, _, hiy⟩ := he.2.1 i (hι.1.output_mem_of_pairMember hxi)
@@ -173,8 +172,7 @@ theoremₛ Ep_source_d.countable_embedding_l {ω κ K Z W c d A R B S τ ι j}
   obtain_dep ⟨k, hkZ, comp⟩ := sc_compose_l hZF source.omega source.transitive hc source.theory
     hA source.omega_mem hιZ hgZ (fn0_of_function_l (ZF.modelsKP hZF) hι.1) (hg.mono_target_l (source.transitive B hB))
   have comp := comp.retarget_l hg
-  obtain_dep ⟨hk, prescribed, _⟩ := at_decode_l hZF source.omega hm hn he
-    (fn0_of_function_l (ZF.modelsKP hZF) hι.1) hsect hg comp branch
+  obtain_dep ⟨hk, prescribed, _⟩ := fillₛ at_decode_l via [source.omega, fn0_of_function_l (ZF.modelsKP hZF) hι.1]
   obtain_dep ⟨η, hηZ, hη⟩ := sc_graph_numbering_l hZF source.omega source.transitive hc source.theory
     source.omega_mem hA hB hιZ hkZ.1 hι comp.1
   exact_pack ⟨k, η, hkZ.1, hηZ, hk, hη, fun x y h => prescribed x y

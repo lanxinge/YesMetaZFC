@@ -45,8 +45,7 @@ theoremₛ tg_reply_language_l {ω e l n τ} (hω : M.IsOmega ω)
     (he : ∀ x, ¬ M.mem x e) (hn : M.mem n ω) (hen : M.mem e n) (hl : M.mem l n) (hτ : M.IsLimitOrdinal τ) :
     ∃ B V W, ∃ q : Tg_reply_queries_d M, Tg_reply_language_d hZF ω e l n τ B V W q := by
   obtain_dep ⟨B, hB⟩ := ZF.v_exists_l I hZF hτ.1
-  obtainₛ a, ha := ⟪{τ, τ}⟫
-  obtainₛ V, hv := ⟪B ∪ a⟫
+  letₛ V := ⟪B ∪ ({τ, τ} as a)⟫ with hv
   have constants x : M.mem x V ↔ M.mem x B ∨ x = τ := (hv x).trans
     (or_congr Iff.rfl ((ha x).trans ⟨fun h => h.elim id id, Or.inl⟩))
   obtain_dep ⟨W, pool⟩ := tt_pool_exists_l I hZF hω n V
@@ -199,8 +198,7 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
     rcases (drop.1 i).mp (bij.1.1.output_mem_of_pairMember ji) with hi | eq
     · exact hi
     · have eqi := hZF.1.eq_of_same_members i l eq
-      have eqj := bij.1.2 j l l (eqi ▸ ji) fixed
-      exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (eqj ▸ hj)).elim
+      chaseₛ
   have fixedRoot : Rd_entry_d e e π ∧ T = S := by
     obtain_dep ⟨i, _, ei⟩ := bij.1.1.2.2 e (on.transitive l drop.1.predecessor_mem e hel)
     have hi := inside e i hel ei
@@ -224,8 +222,7 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
         rcases (drop.1 j).mp hj with hj | eq
         · exact hj
         · have jl := hZF.1.eq_of_same_members j l eq
-          have il := bij.1.1.1.2 l i l (jl ▸ ji) fixed
-          exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (il ▸ hi)).elim
+          chaseₛ
       have jne : j ≠ e := fun eq => ne (bij.1.1.1.2 e i e (eq ▸ ji) fixedRoot.1)
       exact ⟨j, hjl, jne, (moved i j x ji hi).mp ((cut.2 i x).mpr ⟨hi, ix⟩)⟩
     · rintro ⟨j, hj, ne, jx⟩
@@ -240,7 +237,6 @@ theoremₛ Tg_reply_d.descend_l {ω κ τ e l n B C U V D P W u w b a z δ η Y 
     rcases (height ν).mp hν with hνα | eq
     · exact ((v_ordinal_l I hY).mem height.predecessor_mem).transitive ν hνα β hβν
     · exact (eq β).mp hβν
-  exact_pack ⟨ν, A, d, H, r', β, hA, lower, full, fixedRoot.2 ▸ first, last, same,
-    fixedRoot.2 ▸ bound, gap, lt⟩
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

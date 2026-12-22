@@ -28,8 +28,7 @@ theoremₛ Eb_pool_d.realize_l
     ∃ e, Wc_map_d D Q Γ e ∧
       (∀ u x, Rd_entry_d u x e ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x) ∧
       ∀ u v x y, Rd_entry_d u x e → Rd_entry_d v y e → (Rd_entry_d u v Q ↔ M.mem x y) := by
-  obtain_dep ⟨v, vf, values, reads, covers⟩ := pool.raw_l hZF source owner common hB family system limit
-    ff constant fv range membership edges
+  obtain_dep ⟨v, vf, values, reads, covers⟩ := fillₛ pool.raw_l via []
   obtainₛ t, tf, ts := ⟪g ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   have evaluation u x : Rd_entry_d u x t ↔ M.mem u D ∧ ∃ a f, KPair_d M u a f ∧ Ep_value_d q g a f x := by
     refine (ts u x).trans ⟨?_, ?_⟩
@@ -99,8 +98,7 @@ theoremₛ eb_owned_value_l
     ⟨fun hf => agree.subset_l.function_l hZF source owner hn space hf gf,
       fun hf => (show Ea_subset_d ω κ N X from fun n D A hn hd hA => (agree n D A hn hd hA).mpr).function_l
         hZF owner source hn space hf gf⟩
-  obtain_dep ⟨e, map, evaluation, member⟩ := pool.realize_l hZF source owner common source.cardinal_mem
-    family system limit wc bij ff constant fv hHΓ hΓ range membership edges
+  obtain_dep ⟨e, map, evaluation, member⟩ := fillₛ pool.realize_l via [source.cardinal_mem]
   obtain ⟨hΓN, he⟩ := sc_presentation_l hZF owner.omega owner.transitive code owner.theory owner.collapse
     pool.carrier hQ (pool.rank_small_l hZF owner hL hl level hκ hκ) graph hΓ map.function map.onto member
   exact_pack ⟨hΓN, D, Q, e, ⟨J, P, G, U, V₀, pool, system.indices, hU, hV₀, hQ, he, range, membership,

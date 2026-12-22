@@ -54,14 +54,11 @@ theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
   have left i k (hk : Rd_entry_d i k J) :
       ∃ m v, tr m k v ∧ M.mem (v 0) ω ∧ (∀ a, M.mem (v a) N) ∧ Tg_node_d I (v 0) (v 1) (v 2) (v 3) (v 4) := by
     obtain_dep ⟨j, succ, hj⟩ := hw.1.2 i (jf.bound_l hk).1
-    obtain_dep ⟨y, _, hy⟩ := jf.2.1 j hj
-    obtain_dep ⟨m, _, v, _, trace, _, finite, members, node, _⟩ := pair i j k y succ hk hy
-    exact ⟨m, v, trace, finite, members, node⟩
+    chaseₛ
   have total i (hi : M.mem i ω) : ∃ r, Tg_image_entry_d (M := M) tr J i r := by
     obtain_dep ⟨k, _, hk⟩ := jf.2.1 i hi
     obtain_dep ⟨m, v, trace, _⟩ := left i k hk
-    obtain_dep ⟨r, code⟩ := rt_tuple_exists_l (ZF.modelsKP hZF) v
-    exact ⟨r, k, hk, m, v, trace, code⟩
+    balance via [rt_tuple_exists_l (ZF.modelsKP hZF) v]
   obtain_dep ⟨L, F, ff, fs⟩ := graph J total (fun i _ r s hr hs => by
     obtain_dep ⟨k, hk, m, v, trace, code⟩ := hr
     obtain_dep ⟨l, hl, n, w, trace', code'⟩ := hs
@@ -80,9 +77,7 @@ theorem It_branch_d.archive_chain_l {ω T b z N : M.Domain}
     obtain_dep ⟨_, _, _, _, hv', hw', _, _, _, grow⟩ := pair i j x y succ hx hy
     exact unique hv' hv ▸ unique hw' hw ▸ grow
   refine ⟨L, J, F, ⟨hw, nt, ff, ?_, ?_, ?_⟩, jf, read, ?_⟩
-  · intro i r hr
-    obtain_dep ⟨_, _, _, v, _, code⟩ := fs i r hr
-    exact ⟨v, code⟩
+  · balance via [fs]
   · intro i r v hr code
     obtain_dep ⟨k, _, hk, trace⟩ := read i r v hr code
     obtain_dep ⟨_, _, trace', data⟩ := left i k hk

@@ -51,9 +51,7 @@ theoremₛ Tg_anchor_d.extend_l {γ B Y S C W q q' j h a V r s t}
   obtain_dep ⟨a₀, V₀, s₀, t₀, _, old, _, fixed⟩ := prior
   have eq := (left.unique_l hKP old ext).2
   refine_pack ⟨a, V, s, t, height, right, rank, ?_⟩
-  intro x E hxE
-  obtain_dep ⟨b, _, hxb⟩ := left.injection.1.2.2 x (right.injection.1.input_mem_of_pairMember hxE)
-  exact (comp.2 x E).mpr ⟨b, fixed x b (eq ▸ hxb), (step x b hxb E).mp hxE⟩
+  chaseₛ [left.injection.1.2, right.injection, comp]
 
 end Transport
 
@@ -67,10 +65,7 @@ theoremₛ Tg_anchor_d.of_mem_l {γ B c X R π} (model : Smem_d I c X R)
   obtain_dep ⟨s, height, _⟩ := rr_layer_mem_l I hZF model trans hγ (rank.ordinal_l hB).transitive
   obtain_dep ⟨t, layer, graph⟩ := rr_layer_mem_l I hZF model trans hB (rank.transitive_l trans hB)
   refine_pack ⟨γ, B, s, t, height, layer, by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] , ?_⟩
-  intro x y hxy
-  obtain_dep ⟨hx, eq⟩ := (graph x y).mp hxy
-  rw [← eq]
-  balance [fixed]
+  chaseₛ
 
 /-- 实际树的恒等根图同时解释原序数层及原字母表所在秩层。 -/
 theoremₛ It_diagram_d.anchor_root_l {ω α T J G i c X R β B}
@@ -80,8 +75,7 @@ theoremₛ It_diagram_d.anchor_root_l {ω α T J G i c X R β B}
   obtain ⟨π, edge⟩ := tree.map_l hZF (tree.order.refl i ((tree.model_domain i).mpr ⟨c, hc⟩))
   have j := tree.elementary i i π c X R c X R edge hc hc model.1 model.1
   have fixed x (hx : M.mem x X) : Rd_entry_d x x π := by
-    obtain_dep ⟨y, _, image⟩ := j.1.1.2.2 x hx
-    exact (tree.identity i π edge x y image).symm ▸ image
+    chaseₛ [tree]
   exact ⟨π, edge, fixed, Tg_anchor_d.of_mem_l hZF model ht hβ hB rank (fun x hx => fixed x (ht B hB x hx))⟩
 
 /-- 完整初等图的真实临界点严格高于 ω。 -/
@@ -147,9 +141,7 @@ theoremₛ Tg_anchor_d.alphabet_l {γ Bγ X R p A a}
     ∃ L t, (∀ y, M.mem y L ↔ M.mem y X ∧ Rd_entry_d y a R) ∧
       M.IsSetBijectionFromTo I t A L ∧ M.IsRestrictionOf I t p A := by
   obtain_dep ⟨_,_,_,s,_,layer,_,fixed⟩ := anchor
-  obtain_dep ⟨a',_,hAa⟩ := layer.injection.1.2.2 A hA
-  have eq := function.2 A a' a (fixed A a' hAa) image
-  have hAa : Rd_entry_d A a s := eq ▸ hAa
+  have hAa : Rd_entry_d A a s := by chaseₛ [layer.injection.1.2, function]
   have graph x y (hx : M.mem x A) : Rd_entry_d x y p ↔ Rd_entry_d x y s := by
     constructor
     · intro hxy
@@ -163,17 +155,13 @@ theoremₛ Tg_anchor_d.alphabet_l {γ Bγ X R p A a}
   have ft : M.IsSetFunctionFromTo I t A X :=
     cut.isSetFunctionFromTo layer.injection.1 (layer.transitive A hA)
   have bound x y (hxy : Rd_entry_d x y t) : M.mem y L := by
-    obtain_dep ⟨hx,hs⟩ := (cut.2 x y).mp hxy
-    exact (carrier y).mpr ⟨ft.output_mem_of_pairMember hxy,
-      (layer.predecessors A a hAa y).mpr ⟨x,hx,hs⟩⟩
+    chaseₛ [cut, carrier, layer.predecessors]
   have fl : M.IsSetFunctionFromTo I t A L := ⟨ft.1,ft.2.1,fun x hx =>
     (ft.2.2 x hx).imp fun y hy => ⟨bound x y hy.2,hy.2⟩⟩
   refine ⟨L,t,carrier,⟨⟨fl,?_⟩,?_⟩,rest⟩
-  · intro x y z hx hy
-    exact layer.injection.2 x y z ((cut.2 x z).mp hx).2 ((cut.2 y z).mp hy).2
+  · chaseₛ [layer.injection, cut]
   · intro y hy
-    obtain_dep ⟨x,hx,hxy⟩ := (layer.predecessors A a hAa y).mp ((carrier y).mp hy).2
-    exact ⟨x,hx,(rest.2 x y).mpr ⟨hx,fixed x y hxy⟩⟩
+    chaseₛ [layer.predecessors, carrier, rest]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -261,15 +249,12 @@ theoremₛ Tg_basis_d.of_mem_l {γ B C₀ w c X R C p}
   obtain_dep ⟨t,layer,graph⟩ := rr_layer_mem_l J hZF model trans hB (rank.transitive_l trans hB)
   have truth : Rr_truth_d J X R (Formula.isLimitOrdinal .newest) (fun _ : Fin 1 => γ) := by
     let nx : Nonempty {x // M.mem x X} := ⟨⟨γ,hγ⟩⟩
-    let ρ : Env (rt_model_l X nx) 1 := ⟨fun _ => ⟨γ,hγ⟩,fun _ => ⟨γ,hγ⟩⟩
-    exact ⟨fun _ => hγ,(smem_formula_l J model nx _ ρ).mp
+    exact ⟨fun _ => hγ,(smem_formula_l J model nx _ envₛ[(rt_model_l X nx) | γ]).mp
       ((Formula.satisfies_isLimitOrdinal_iff ..).mpr
         ((rt_limit_l trans nx (ZF.modelsKP hZF) ⟨γ,hγ⟩).mpr limit))⟩
   refine_pack ⟨image,γ,B,s,t,height,layer,
     by balance [Iff.mpr, rr_rank_mem_l, ZF.modelsKP] ,truth,
     (model.2 w B).mpr ⟨trans B hB w omega,hB,omega⟩,?_⟩
-  intro x y hxy
-  obtain ⟨hx,rfl⟩ := (graph x y).mp hxy
-  balance [fixed]
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -83,34 +83,31 @@ theoremₛ Td_measure_row_d.eq_l
   obtain_dep ⟨g',D',a',A₁,hg',words',seed',hy⟩ := pull y
   obtain rfl := d.map_unique_l Z hg hg'
   obtain rfl := Z.1.eq_of_same_members D D' fun x => (words x).trans (words' x).symm
-  have ae : a = a' :=
-    (fn0_function_l kp seed.function).1.1.eq_of_pairMember_iff Z.1
-      (fn0_function_l kp seed'.function).1.1 fun m x => (seed.coordinate m x).trans (seed'.coordinate m x).symm
+  have ae : a = a' := by chaseₛ [seed, seed']
   exact ed_filter_unique_l I Z.1 hx (ae.symm ▸ hy)
 
 /-- 零维词域恰是空图的单点集，主超滤对任意实际索引长度封闭。 -/
 private theoremₛ td_zero_measure_l {o A} (empty : ∀ x, ¬ M.mem x o) :
     ∃ D U, M.IsFunctionSpace I D o A ∧ FilterZF.Maximal_d (ℳ := M) D U ∧ ∀ κ, Ed_complete_d κ D U := by
   let kp := ZF.modelsKP Z
-  obtainₛ D, point := ⟪{o}⟫
-  obtainₛ U, one := ⟪{D}⟫
+  letₛ U := ⟪{({o} as D)}⟫ with one
   have same {B : M.Domain} (sub : M.MemberSubset B D) (ne : ∃ x, M.mem x B) : B = D := by
     obtain_dep ⟨x,hx⟩ := ne
-    have xo := (point x).mp (sub x hx)
-    exact Z.1.eq_of_same_members B D fun y => ⟨sub y,fun hy => xo.trans ((point y).mp hy).symm ▸ hx⟩
+    have xo := (hD x).mp (sub x hx)
+    exact Z.1.eq_of_same_members B D fun y => ⟨sub y,fun hy => xo.trans ((hD y).mp hy).symm ▸ hx⟩
   have space : M.IsFunctionSpace I D o A := by
     intro f
     constructor
     · intro hf
-      have e := (point f).mp hf
+      have e := (hD f).mp hf
       exact e.symm ▸ ds_empty_fun_l I empty
     · intro fn
-      apply (point f).mpr
+      apply (hD f).mpr
       exact Z.1.eq_of_same_members f o fun x => iff_of_false (fun hx => by
         obtain_dep ⟨i,y,iy⟩ := fn.1.1 x hx
         exact empty i (fn.input_mem_of_pairMember ⟨x,iy,hx⟩)) (empty x)
   have du := (one D).mpr rfl
-  have od := (point o).mpr rfl
+  have od := (hD o).mpr rfl
   refine ⟨D,U,space,⟨⟨fun B hB => ((one B).mp hB).symm ▸ fun _ h => h,du,?_,?_⟩,?_,?_⟩,?_⟩
   · intro B C bU bc cd
     have bo := ((one B).mp bU).symm ▸ od
@@ -176,10 +173,8 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     obtain_dep ⟨k',kw,fn⟩ := (mark.words s).mp (mark.tree.1 s sT)
     have kw' := (fn.2.1.eq Z.1 (fn0_function_l kp ft).2.1) ▸ kw
     have row := measure.row_l Z hw kw' cut sf.1 (fun _ h => h) nk ft nv vq hg seq
-    obtain_dep ⟨_,_,oz,src⟩ := hist.row_l Z root
-    obtain_dep ⟨_,_,R₀,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := src
-    obtain_dep ⟨_,_,_,dst⟩ := hist.row_l Z last
-    obtain_dep ⟨_,_,R₁,_,_,_,_,_,m₁,_,s₁,_,_,_,_⟩ := dst
+    obtain_dep ⟨_, _, oz, _, _, R₀, _, _, _, _, _, mW, _, _, _, _, _, _⟩ := hist.row_l Z root
+    obtain_dep ⟨_, _, _, _, _, R₁, _, _, _, _, _, m₁, _, s₁, _, _, _, _⟩ := hist.row_l Z last
     have f := hist.diagram.elementary o j g z W R₀ z₁ W₁ R₁ hg oz jz mW.1 m₁.1
     have jw := (hist.diagram.model_domain j).mpr ⟨z₁,jz⟩
     have fixed := (hist.fixed_budget_l Z tree raw empty root aD aγ aκ j _ _ _ _ _ _ jw last).2 o g hg
@@ -210,10 +205,7 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
   have countP := ZF.countable_insert_l I Z hw (ZF.exists_compositionInjection Z I ef bf) ins
   have base : Td_measure_pool_d Z ω χ o L' μ.Y J Y γ S G Uₑ Pₑ := by
     refine_pack ⟨fP,fun U => (ins U).trans (or_congr (range U) Iff.rfl),⟨Dₑ,spaceₑ,ultraₑ,completeₑ⟩,countP,read,?_,?_⟩
-    · intro s U su
-      obtain_dep ⟨U₀,l,D₀,P₁,K,R,_,eq,fs,sp,ultra,complete,_,sec,rU⟩ := build s (fg.input_mem_of_pairMember su)
-      obtain rfl := eq U (read s U su)
-      balance via []
+    · chaseₛ
     intro s t U V su tv st l k D₀ D₁ fs ft sp₀ sp₁ B bD
     have sS := fg.input_mem_of_pairMember su
     have tS := fg.input_mem_of_pairMember tv
@@ -252,22 +244,16 @@ theoremₛ Td_seed_table_d.measure_pool_l (CM : M.Models ZFC)
     subst U₁
     obtain_dep ⟨_,_,oz,row⟩ := hist.row_l Z root
     obtain_dep ⟨_,_,r,_,_,_,_,_,mW,_,_,_,_,_,_⟩ := row
-    obtain_dep ⟨_,_,_,row₀⟩ := hist.row_l Z first
-    obtain_dep ⟨_,_,r₀,_,_,_,_,_,m₀,_,b₀,_,_,_,_⟩ := row₀
-    obtain_dep ⟨_,_,_,row₁⟩ := hist.row_l Z last
-    obtain_dep ⟨_,_,r₁,_,_,_,_,_,m₁,_,b₁,_,_,_,_⟩ := row₁
+    obtain_dep ⟨_, _, _, _, _, r₀, _, _, _, _, _, m₀, _, b₀, _, _, _, _⟩ := hist.row_l Z first
+    obtain_dep ⟨_, _, _, _, _, r₁, _, _, _, _, _, m₁, _, b₁, _, _, _, _⟩ := hist.row_l Z last
     have f₀ := d.elementary o i g₀ z W r z₀ W₀ r₀ hg₀ oz iz mW.1 m₀.1
     have f₁ := d.elementary o j g₁ z W r z₁ W₁ r₁ hg₁ oz jz mW.1 m₁.1
     have tr₀ := b₀.source.transitive
     have tr₁ := b₁.source.transitive
-    obtain_dep ⟨g,a,hg,aa,rest⟩ := seq₀.prefix_l Z hw tab.function.1 seeds.function d cut cut tf.1 tf.1
-      fs ft st tt st nl mk' nv₀ mv₁ pi pj iz jz m₀ m₁ tr₀ tr₁ b₀.source.omega_mem lw
-      (f₀.1.1.output_mem_of_pairMember YY₀) aW₀ seq₁
+    obtain_dep ⟨g,a,hg,aa,rest⟩ := fillₛ seq₀.prefix_l via
+      [tab.function.1, seeds.function, tf.1, tf.1, b₀.source.omega_mem, f₀.1.1.output_mem_of_pairMember YY₀]
     balance [meas₀.project_l, d.comp, b₀.source.omega_mem, d.elementary, m₀.1, m₁.1]
   refine ⟨G,Uₑ,Pₑ,base,⟨base.function,base.members,base.zero,base.countable,base.row,?_,base.project⟩⟩
-  intro s U su
-  obtain_dep ⟨U₀,l,D₀,P₁,K,R,_,eq,fs,sp,ultra,_,complete,sec,rU⟩ := build s (fg.input_mem_of_pairMember su)
-  obtain rfl := eq U (read s U su)
-  balance via []
+  chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -60,8 +60,7 @@ theoremₛ ep_copy_seed_l
   obtain_dep ⟨U, haU⟩ := family.total n a hnω ha
   obtain_dep ⟨a', _, haa⟩ := hσ.1.1.2.2 a (rd_entry_transitive_l owner (hσ.1.1.input_mem_of_pairMember hF) haU).1
   have hna := hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN n hnω
-  have hai := hσ.natural_l hZF source.omega owner owner' h₀ h₁ hωN i
-    (source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1)
+  haveₛ hai := hσ.natural_l via [source.omega, source.omega.transitive (ZF.modelsKP hZF) n hnω i (ha.bound_l hi).1]
   have ha' := (hσ.function_l hZF source.omega owner owner' h₀ h₁ hna hL haa).mp ha
   have hi' := (hσ.entry_l hZF source.omega owner owner' h₀ h₁ hai hα haa).mp hi
   have haJ' := (h'.indices a').mpr (ec_support_image_l hZF source.omega owner owner' h₀ h₁ hσ hωN hL haa

@@ -27,6 +27,9 @@ set_predicate It_comp_d / it_comp_m (f g h) in M :=
   ⟪(∀ p ∈ h, ∃ x y, jf_pair(p, x, y)) ∧ ∀ x z, jf_entry(x, z, h) ↔
     ∃ y, jf_entry(x, y, f) ∧ jf_entry(y, z, g)⟫
 
+attribute [chase_span] It_map_d
+attribute [chase_open] It_comp_d
+
 theoremₛ It_comp_d.unique_l (hE : Extensional M) {f g h k : M.Domain} (hh : It_comp_d f g h) (hk : It_comp_d f g k) : h = k := by
   have sub a b (ha : It_comp_d f g a) (hb : It_comp_d f g b) p (hp : M.mem p a) : M.mem p b := by
     obtain_dep ⟨x, y, hxy⟩ := ha.1 p hp
@@ -47,15 +50,14 @@ structure It_diagram_d (I : kpair_convention_l.Interpretation M) (ω α T Q G : 
   comp : ∀ i j k f g h, It_map_d G i j f → It_map_d G j k g → It_map_d G i k h →
     ∀ x y z, Rd_entry_d x y f → Rd_entry_d y z g → Rd_entry_d x z h
 
+attribute [chase_diagram] It_diagram_d
+
 section
 variable (hZF : M.Models ZF) {ω α T Q G : M.Domain}
 local_alias "I" => kp_pair_l (ZF.modelsKP hZF)
 
 theoremₛ It_diagram_d.model_l (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω α T Q G) {i} (hi : M.mem i α) :
-    ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R := by
-  obtain_dep ⟨c, hc⟩ := (h.model_domain i).mp hi
-  obtain_dep ⟨X, R, m⟩ := h.models i c hc
-  exact ⟨c, X, R, hc, m⟩
+    ∃ c X R, Rd_entry_d i c Q ∧ Smdl_d I c X R := by chaseₛ [h]
 
 theoremₛ It_diagram_d.map_bound_l (h) {i j f}
     (hf : It_map_d G i j f) : Rd_entry_d i j T := by
@@ -65,14 +67,15 @@ theoremₛ It_diagram_d.map_bound_l (h) {i j f}
 theoremₛ It_diagram_d.map_l (h) {i j} (hij : Rd_entry_d i j T) :
     ∃ f, It_map_d G i j f := by
   obtain_dep ⟨r, hr, hrt⟩ := hij
-  obtain_dep ⟨f, hrf⟩ := (h.map_domain r).mp hrt
-  exact ⟨f, r, hr, hrf⟩
+  balance via [h.map_domain]
 
 theoremₛ It_diagram_d.map_unique_l (h) {i j f g}
     (hf) (hg : It_map_d G i j g) : f = g := by
   obtain_dep ⟨r, hr, hrf⟩ := hf
   obtain_dep ⟨s, hs, hsg⟩ := hg
   exact h.map_function.2 r f g hrf ((kpair_unique_l M hZF.1 hs hr) ▸ hsg)
+
+attribute [chase_key] It_diagram_d.map_unique_l
 
 /-- 有完整公式码时，KP 即可构造常值模型列及真实恒等嵌入列。 -/
 theoremₛ it_constant_diagram_kp_l (K : M.Models KP) {ω α T c X R B}
@@ -95,22 +98,9 @@ theoremₛ it_constant_diagram_kp_l (K : M.Models KP) {ω α T c X R B}
       fun ⟨⟨r,hr,rt⟩,eq⟩ => ⟨r,hr,(gs r f).mpr ⟨rt,eq⟩⟩⟩
   have diag : It_diagram_d J ω α T Q G := by
     refine_pack ⟨order,hQ.1,hQ.2.1,fun i b hb => ((qs i b).mp hb).2.symm ▸ ⟨X,R,src⟩,hG.1,hG.2.1,?_,?_,?_⟩
-    · intro i j f b Y S d Z V hf hb hd mb md
-      have eb := ((qs i b).mp hb).2
-      have ed := ((qs j d).mp hd).2
-      have ef := ((maps i j f).mp hf).2
-      subst b d f
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l J mb src
-      obtain ⟨rfl,rfl⟩ := smdl_unique_l J md src
-      exact he
-    · intro i f hf x y xy
-      exact ((es x y).mp (((maps i i f).mp hf).2 ▸ xy)).2
-    · intro i j k f g h hf hg hh x y z xy yz
-      have ef := ((maps i j f).mp hf).2
-      have eg := ((maps j k g).mp hg).2
-      have eh := ((maps i k h).mp hh).2
-      subst f g h
-      exact ((es x y).mp xy).2.symm ▸ yz
+    · chaseₛ
+    · chaseₛ
+    · chaseₛ
   exact_pack ⟨Q,G,e,diag,qs,maps,es⟩
 
 theoremₛ it_constant_diagram_l {ω α T c X R}
@@ -391,11 +381,9 @@ theoremₛ ja_node_of_l {ω α T Q G E Y W z π k c X R d j}
     obtain_dep ⟨v, hv, vs⟩ := it_comp_elementary_l hZF (h.elementary i k f b A V c X R hf hb hc ma mx) hj
     refine ⟨v, hv, vs, fun a y => ⟨?_, ?_⟩⟩
     · rintro ⟨e', f', x, t, he', hf', hax, hxt, hty⟩
-      exact ⟨x, en.function.2 i e' e he' he ▸ hax,
-        (vs.2 x y).mpr ⟨t, h.map_unique_l hZF hf' hf ▸ hxt, hty⟩⟩
+      chaseₛ [en, h]
     · rintro ⟨x, hax, hxy⟩
-      obtain_dep ⟨t, hxt, hty⟩ := (vs.2 x y).mp hxy
-      exact ⟨e, f, x, t, he, hf, hax, hxt, hty⟩
+      balance via [(vs.2 x y).mp hxy]
   letₛ (via [space, fn0_function_l (ZF.modelsKP hZF)]) P :=
     ⟪i ∈ B ↦ p ∈ S | Ja_lift_d(G, E, k, j, Y, i, p)⟫ using I with pf, ps
   case total =>
@@ -413,15 +401,12 @@ theoremₛ ja_node_of_l {ω α T Q G E Y W z π k c X R d j}
     refine (hp.2 a y).trans (and_congr_right fun ha => ?_)
     obtain_dep ⟨x, _, hax⟩ := ef.2.1 a (hω.transitive (ZF.modelsKP hZF) k hk a ha)
     refine (hq.value_l ef (fn0_of_function_l (ZF.modelsKP hZF) hv.1.1) hax).trans ⟨fun hxy => (vs a y).mpr ⟨x, hax, hxy⟩, ?_⟩
-    intro hy
-    obtain_dep ⟨x', hax', hxy⟩ := (vs a y).mp hy
-    exact (fn0_function_l (ZF.modelsKP hZF) ef).1.2 a x' x hax' hax ▸ hxy
+    chaseₛ
   case unique =>
     intro i _ p q hp hq
     obtain_dep ⟨pf, ps⟩ := hp
     obtain_dep ⟨qf, qs⟩ := hq
-    exact pf.ext_l hZF.1 qf (fun a ha => (pf.2.1 a ha).elim fun y hy =>
-      ⟨y, hy.2, (qs a y).mpr ((ps a y).mp hy.2)⟩)
+    chaseₛ
   have entry i p (hi : Rd_entry_d i p P) := ((ps i p).mp hi).2
   have dom i : (∃ p, Rd_entry_d i p P) ↔ Rd_entry_d i k T := (pf.2.1 i).symm.trans (pred i)
   have part i p b A V e f v (hi : Rd_entry_d i p P) (hb : Rd_entry_d i b Q)
@@ -456,9 +441,7 @@ theoremₛ ja_node_of_l {ω α T Q G E Y W z π k c X R d j}
       (en.function.2 i e' e he' he ▸ hax') hax
     have ye := (fn0_function_l (ZF.modelsKP hZF) (en.rows l f cl C V hf hcl mb.1).1).1.2 b y' y
       (en.function.2 l f' f hf' hf ▸ hby') hby
-    have hxt := h.comp i l k g fl fi hg hfl hfi x y t hxy (ye ▸ hyt)
-    have eq := (h.elementary i k fi ci A U c X R hfi hci hc ma mx).1.1.1.2 x s t (xe ▸ hxs) hxt
-    exact hj.1.1.1.2 t u v (eq ▸ hsu) htv
+    chaseₛ [h]
 
 end
 
@@ -510,36 +493,29 @@ theoremₛ Ja_space_d.node_l {ω T Q G E Y W z π A R s k P}
     (h : Ja_space_d I₀ ω T Q G E Y W z π A R) (hs : M.mem s A) (hp : KPair_d M s k P) :
     Ja_node_d I₀ ω T Q G E Y W z π k P := by
   obtain_dep ⟨l, Q', hq, node⟩ := (h.nodes s).mp hs
-  obtain_dep ⟨el, eq⟩ := kpair_injective_l M hq hp
-  subst l Q'
-  exact node
+  chaseₛ
 
 theoremₛ Ja_extend_d.read_l {T s t k P l Q} (e : Ja_extend_d T s t)
     (hs : KPair_d M s k P) (ht : KPair_d M t l Q) : M.mem k l ∧ Rd_entry_d k l T ∧
       ∀ i p q, Rd_entry_d i p P → Rd_entry_d i q Q → M.MemberSubset p q := by
   obtain_dep ⟨k', P', l', Q', hs', ht', hk, hr, sub⟩ := e
-  obtain_dep ⟨ek, ep⟩ := kpair_injective_l M hs' hs
-  obtain_dep ⟨el, eq⟩ := kpair_injective_l M ht' ht
-  subst k' P' l' Q'
-  exact ⟨hk, hr, sub⟩
+  chaseₛ
 
 theoremₛ ja_space_l {ω T Q G E Y W z π}
     (hω : M.IsOmega ω) (h : It_diagram_d (kp_pair_l (ZF.modelsKP hZF)) ω ω T Q G) (en : Ja_enum_d I₀ ω ω Q E) :
     ∃ A R, Ja_space_d I₀ ω T Q G E Y W z π A R := by
   obtain_dep ⟨S, hs⟩ := ZF.fseq_space_exists_l I₀ hZF hω Y
-  letₛ D := ⟪ω × S⟫ using I₀ with hd
-  letₛ V := ⟪𝒫(D)⟫ with hv
-  letₛ U := ⟪ω × V⟫ using I₀ with hu
+  letₛ U := ⟪ω × (𝒫((ω × S as D)) as V)⟫ using I₀ with hu
   have bound s (snode : Ja_cell_d I₀ ω T Q G E Y W z π s) : M.mem s U := by
     obtain_dep ⟨k, P, hp, node⟩ := snode
-    refine (hu s).mpr ⟨k, node.length, P, (hv P).mpr ?_, hp⟩
+    refine (hu s).mpr ⟨k, node.length, P, (hV P).mpr ?_, hp⟩
     intro r hr
     obtain_dep ⟨i, p, hi⟩ := node.function.1 r hr
     have hip : Rd_entry_d i p P := ⟨r, hi, hr⟩
     have hiω := (h.order.bound i k ((node.domain i).mp ⟨p, hip⟩)).1
     obtain_dep ⟨c, X, R, hc, mx⟩ := h.model_l hZF hiω
     obtain_dep ⟨e, he⟩ := (en.domain i).mp hiω
-    exact (hd r).mpr ⟨i, hiω, p, (hs p).mpr ⟨k, node.length,
+    exact (hD r).mpr ⟨i, hiω, p, (hs p).mpr ⟨k, node.length,
       fn0_function_l (ZF.modelsKP hZF) (node.rows i p c X R e hip hc mx.1 he).1⟩, hi⟩
   letₛ A := ⟪s ∈ U | Ja_cell_native_d(ω, T, Q, G, E, Y, W, z, π, s)⟫ with ha
   have nodes s : M.mem s A ↔ Ja_cell_d I₀ ω T Q G E Y W z π s :=
@@ -823,11 +799,10 @@ theoremₛ Ja_node_d.member_l {ω κ K Z S T Q G E Y W z π k P}
     (node : Ja_node_d I ω T Q G E Y W z π k P) : M.mem P Z := by
   have hk := source.transitive ω source.omega_mem k node.length
   obtain_dep ⟨m, hs, hm⟩ := source.omega.1.2 k node.length
-  let ρ : Env M 2 := ⟨Fin.cases k (fun _ => T), fun _ => k⟩
   let φ : UnarySchema 2 := { code := closedₛ[rd_entry0_m_freeClosed _ _ _ rfl rfl rfl] rd_entry0_m .newest (.bound 1) (.bound 2) }
   obtain_dep ⟨c, code⟩ := source.code
   obtain_dep ⟨D, hD, ds⟩ := sc_separate_source_l I hZF source.omega source.transitive code source.theory
-    φ (deltaₛ rd_entry0_delta_l ..) ρ (Fin.cases hk (fun _ => hT)) (source.transitive ω source.omega_mem m hm)
+    φ (deltaₛ rd_entry0_delta_l ..) envₛ[k, T] (Fin.cases hk (fun _ => hT)) (source.transitive ω source.omega_mem m hm)
   have dom i : M.mem i D ↔ Rd_entry_d i k T := by
     have spec : M.mem i D ↔ M.mem i m ∧ Rd_entry_d i k T :=
       (ds i).trans (and_congr_right fun _ => readₛ rd_entry0_sat_l hZF.1 ..)
@@ -881,8 +856,7 @@ theoremₛ Ja_space_d.full_image_l {ω κ K X R μ K' Y S c d j}
     have edge := (space.edges s t).mp ⟨p, pair, hp⟩
     exact ⟨s, edge.1, t, edge.2.1, pair⟩)))
   refine ⟨nodes, fun p hp => ?_, fun s t => ⟨?_, ?_⟩⟩
-  · obtain_dep ⟨s, _, t, _, pair⟩ := pairs p hp
-    exact ⟨t, s, pair⟩
+  · balance via [pairs p hp]
   · intro h
     have ts := rd_entry_transitive_l target.transitive (owned 10) h
     exact (edges s t ts.2 ts.1).mp h

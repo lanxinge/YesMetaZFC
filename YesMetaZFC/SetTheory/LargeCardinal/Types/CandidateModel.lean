@@ -284,26 +284,10 @@ theoremₛ Ic_common_d.language_model_l
     exact (Formula.closed_env_l φ closed (ρ := a) (η := image_env_l Subtype.val aU) rfl).trans
       (rr_native_delta_l I mx.2.1 my.2.1 Un ut nu common.carrier common.injection common.pred
         φ closed delta aU b ab)
-  have limκ' : Yn.IsLimitOrdinal (θ.bound 1) :=
-    (KP.limit0_sat_l hY θ (.bound 1)).mp
-      ((move (KP.limit0_m (.bound 1)) (by simp -implicitDefEqProofs) (KP.limit0_delta_l _) ρ θ low points).mp
-        ((KP.limit0_sat_l hX ρ (.bound 1)).mpr lim))
-  let an : Env Xn 3 := ⟨Fin.cases A (Fin.cases (ρ.bound 4) (fun _ => ρ.bound 2)),ρ.free⟩
-  let bn : Env Yn 3 := ⟨Fin.cases A' (Fin.cases (θ.bound 4) (fun _ => θ.bound 2)),θ.free⟩
-  have names' : Tn_names_d (θ.bound 2) (θ.bound 4) A' :=
-    (tn_names0_sat_l hY bn (.bound 2) (.bound 1) .newest).mp
-      ((move (tn_names0_m (.bound 2) (.bound 1) .newest) (by simp -implicitDefEqProofs)
-        (tn_names0_delta_l ..) an bn (Fin.cases hA (Fin.cases (low 4) (fun _ => low 2)))
-          (Fin.cases AA (Fin.cases (points 4) (fun _ => points 2)))).mp
-            ((tn_names0_sat_l hX an (.bound 2) (.bound 1) .newest).mpr names))
-  let ap : Env Xn 3 := ⟨Fin.cases (ρ.bound 5) (Fin.cases E (fun _ => ρ.bound 0)),ρ.free⟩
-  let bp : Env Yn 3 := ⟨Fin.cases (θ.bound 5) (Fin.cases E' (fun _ => θ.bound 0)),θ.free⟩
-  have product' : Yn.IsCartesianProduct (kp_pair_l hY) (θ.bound 5) (θ.bound 0) E' :=
-    (sh_product_sat_l hY bp .newest (.bound 2) (.bound 1)).mp
-      ((move (sh_product_m .newest (.bound 2) (.bound 1)) (by simp -implicitDefEqProofs)
-        (sh_product_delta_l ..) ap bp (Fin.cases (low 5) (Fin.cases hE (fun _ => low 0)))
-          (Fin.cases (points 5) (Fin.cases EE (fun _ => points 0)))).mp
-            ((sh_product_sat_l hX ap .newest (.bound 2) (.bound 1)).mpr product))
+  have limκ' : Yn.IsLimitOrdinal (θ.bound 1) := by transferₛ from lim via move
+  have names' : Tn_names_d (θ.bound 2) (θ.bound 4) A' := by transferₛ from names via move
+  have product' : Yn.IsCartesianProduct (kp_pair_l hY) (θ.bound 5) (θ.bound 0) E' := by
+    transferₛ from product via move reading sh_product_sat_l
   have seq' : Fseq_space_d (kp_pair_l hY) (θ.bound 0) A' E' := by
     intro f'
     constructor

@@ -59,13 +59,12 @@ private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R
     (steps : ∀ n m u v, M.SuccessorOf m n → Rd_entry_d n u f → Rd_entry_d m v f → Di_step_d p A R u v) :
     ∃ H, It_ladder_d ω B Q G H D f := by
   let I := kp_pair_l (ZF.modelsKP hZF)
-  letₛ U := ⟪{Q, G}⟫ with us
-  letₛ W := ⟪{U, D}⟫ with ws
+  letₛ W := ⟪{({Q, G} as U), D}⟫ with ws
   obtain_dep ⟨H, trans, hWH, _⟩ := ZF.tc_exists_l I hZF W
   have hUH := trans W hWH U ((ws U).mpr (Or.inl rfl))
   have hD := trans W hWH D ((ws D).mpr (Or.inr rfl))
-  have hQ := trans U hUH Q ((us Q).mpr (Or.inl rfl))
-  have hG := trans U hUH G ((us G).mpr (Or.inr rfl))
+  have hQ := trans U hUH Q ((hU Q).mpr (Or.inl rfl))
+  have hG := trans U hUH G ((hU G).mpr (Or.inr rfl))
   refine ⟨H, ff, ?_, ?_⟩
   · intro u hu
     obtain_dep ⟨i, x, hi, pair, c, X, R, hc, code, hx⟩ := (system.tags.nodes u).mp hu
@@ -87,8 +86,7 @@ private theoremₛ it_ladder_from_tags_l (hZF : M.Models ZF) {ω B L Q G D p A R
     have ij := pair.mem_l M trans ag.1
     have xz := rd_entry_transitive_l trans ag.2 hxz
     have yH := (vy.mem_l M trans (trans D hD v hv)).2
-    exact_pack ⟨i, ij.1, j, ij.2, x, xz.1, y, yH, a, ag.1, g, ag.2, z, xz.2,
-      ux, vy, pair, ha, hxz, ((mx.2 y z).mp hyz).2.2⟩
+    chaseₛ
 
 theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     (dc : Dc_d (kp_pair_l (ZF.modelsKP hZF)) ω)
@@ -101,8 +99,7 @@ theoremₛ It_ill_branch_d.ladder_l (hZF) {ω α T Q G B}
     intro no
     exact ill (di_wf_of_no_step_l hZF dc system.system limit (fun f hf hs => no ⟨f,hf,hs⟩))
   obtain_dep ⟨f,ff,steps⟩ := descent
-  obtain_dep ⟨H,ladder⟩ := it_ladder_from_tags_l hZF members system ff steps
-  exact ⟨H, D, f, ladder⟩
+  balance via [it_ladder_from_tags_l hZF members system ff steps]
 
 /-- 同一下降图的标签在每个后继步严格提高。 -/
 set_predicate It_climb_d / it_climb_m (ω f) in M :=
@@ -133,9 +130,7 @@ theoremₛ It_ill_branch_d.climb_l (hZF) {ω T Q G B}
   refine ⟨H,D,f,ladder,?_⟩
   intro n _ m _ su u v iu jv
   obtain_dep ⟨i,j,ui,vj,lt⟩ := (up n m u v su iu jv).2
-  obtain_dep ⟨x,ux,_⟩ := system.tags.label_l ui
-  obtain_dep ⟨y,vy,_⟩ := system.tags.label_l vj
-  exact ⟨i,j,x,y,ux,vy,lt⟩
+  balance via [system.tags.label_l]
 
 /-! ## 下降见证排除任何传递返回锥
 
@@ -239,8 +234,7 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
   have actual i d (hd : Rd_entry_d i d Q) := (nice.tree.sources i d hd).mem_l hZF
     (models i d hd)
   have members i d (hd : Rd_entry_d i d Q) : ∃ Y S, Smem_d I d Y S := by
-    obtain_dep ⟨Y, S, _, my, _⟩ := actual i d hd
-    exact ⟨Y, S, my⟩
+    balance via [actual i d hd]
   obtain_dep ⟨H, D, f, ladder⟩ := bad.ladder_l hZF (ZFC.dc_l I hZFC hw) members
   let w : Fin (n+7) → M.Domain := Fin.cases c (Fin.cases E (Fin.cases L (Fin.cases H
     (Fin.cases D (Fin.cases f (Fin.cases B v))))))
@@ -266,26 +260,8 @@ theoremₛ it_hull_return_l (hZFC : M.Models ZFC) {ω o c X R θ T Q G E L B}
   obtain_dep ⟨X', R', K', mx', source⟩ := actual o c (nice.tree.root o ho)
   obtain_dep ⟨eqX, eqR⟩ := smdl_unique_l I mx'.1 mx.1
   subst X' R'
-  -- 根源的配对闭性排除后继高度，无需在接口中另加高度假设。
-  have limit : M.IsLimitOrdinal θ := by
-    refine ⟨v_ordinal_l I rank, ⟨ω, ZF.v_ordinal_height_l hZF rank (hw.isOrdinal (ZF.modelsKP hZF)) source.omega_mem⟩, ?_⟩
-    intro β hβ
-    have hβX := ZF.v_ordinal_mem_l I hZF rank hβ
-    obtain_dep ⟨p, hp, pair⟩ := (source.algebra_l (ZF.modelsKP hZF)).pair β β hβX hβX
-    obtain_dep ⟨γ, W, hγ, vw, sub⟩ := (ZF.v_unfold_l I hZF rank p).mp hp
-    exact ⟨γ, hγ, ZF.v_ordinal_height_l hZF vw ((v_ordinal_l I rank).mem hβ)
-      (sub β ((pair β).mpr (Or.inl rfl)))⟩
-  have powers i d Y S (hd : Rd_entry_d i d Q) (my : Smem_d I d Y S) : Sc_power_d Y := by
-    obtain_dep ⟨Y', S', _, my', sy⟩ := actual i d hd
-    obtain_dep ⟨eqY, eqS⟩ := smdl_unique_l I my'.1 my.1
-    subst Y' S'
-    obtain_dep ⟨j, hj⟩ := nice.tree.diagram.map_l hZF (nice.tree.diagram.order.root_l hZF ho i
-      ((nice.tree.diagram.model_domain i).mpr ⟨d, hd⟩))
-    exact (sc_power_iff_l hZF hw source.transitive sy.transitive mx my
-      (nice.tree.diagram.elementary o i j c X R d Y S hj (nice.tree.root o ho) hd mx.1 my.1)).mp
-        (sc_v_power_l (ZF.modelsKP hZF) limit rank)
   have small := it_pnice_pull_l hZFC sa su ma mu hj hC fs vt hCV hQ hG he hl
-    hcc hTT hQQ hGG hEE hLL diagram nice models powers reflect
+    hcc hTT hQQ hGG hEE hLL diagram nice models reflect
   have smallModels i d (hd : Rd_entry_d i d Q₀) : It_mem_d I d := by
     have hi := (small.tree.diagram.model_domain i).mpr ⟨d,hd⟩
     have hdA := (rd_entry_transitive_l sa.transitive (hj.1.1.input_mem_of_pairMember hQQ) hd).2

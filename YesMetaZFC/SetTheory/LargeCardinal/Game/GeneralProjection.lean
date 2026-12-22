@@ -93,14 +93,8 @@ theoremₛ Zc_model_d.normalize_l {ω c X R} (hw : M.IsOmega ω)
       ⟨map.1,fun y hy => ⟨y,hy,(identity y y).mpr ⟨hy,rfl⟩⟩⟩
     have inverse x y : Rd_entry_d y x τ ↔ Rd_entry_d x y τ := by
       constructor
-      · intro h
-        obtain_dep ⟨hy,eq⟩ := (identity y x).mp h
-        subst x
-        exact (identity y y).mpr ⟨hy,rfl⟩
-      · intro h
-        obtain_dep ⟨hx,eq⟩ := (identity x y).mp h
-        subst y
-        exact (identity x x).mpr ⟨hx,rfl⟩
+      · chaseₛ
+      · chaseₛ
     exact_pack ⟨c,X,R,τ,τ,source,fun h => (well h).elim,bij,map,bij,inverse,map,
       Or.inr ⟨well,rfl,rfl,rfl,identity⟩⟩
 
@@ -219,14 +213,7 @@ theoremₛ Tg_root_slice_d.mem_layer_l
   refine ⟨s,⟨baseTrans,slice.rank.1,
     ⟨rest.isSetFunctionFromTo slice.injection.1 inside,fun x y z hx hy =>
       slice.injection.2 x y z ((rest.2 x z).mp hx).2 ((rest.2 y z).mp hy).2⟩,?_,?_⟩,rest⟩
-  · intro y
-    constructor
-    · intro hy
-      obtain_dep ⟨a,_,ha,ay⟩ := (slice.endpoint.2.2 y).mp hy
-      have haγ := ((source.2 a γ₀).mp ha).2.2
-      exact ⟨a,haγ,(rest.2 a y).mpr ⟨haγ,ay⟩⟩
-    · rintro ⟨a,ha,ay⟩
-      exact (slice.endpoint.2.2 y).mpr ⟨a,member a ha,point a ha,((rest.2 a y).mp ay).2⟩
+  · chaseₛ [slice.endpoint.2, source, rest]
   · intro x z hx y
     obtain ⟨hxγ,xz⟩ := (rest.2 x z).mp hx
     constructor
@@ -234,10 +221,7 @@ theoremₛ Tg_root_slice_d.mem_layer_l
       obtain_dep ⟨a,ax,ay⟩ := (slice.predecessors x z xz y).mp hy
       have ha := ((source.2 a x).mp ax).2.2
       exact ⟨a,ha,(rest.2 a y).mpr ⟨baseTrans x hxγ a ha,ay⟩⟩
-    · rintro ⟨a,ha,ay⟩
-      have haγ := baseTrans x hxγ a ha
-      exact (slice.predecessors x z xz y).mpr
-        ⟨a,(source.2 a x).mpr ⟨member a haγ,member x hxγ,ha⟩,((rest.2 a y).mp ay).2⟩
+    · chaseₛ [slice.predecessors, source, rest]
 
 /-- 同一原操作列在真实隶属根实例中给出通常的背景临界点界。 -/
 theoremₛ Tg_raw_critical_d.mem_l
@@ -384,10 +368,8 @@ theoremₛ Tg_raw_iteration_run_d.wf_mem_projection_l
       ⟨(cut.model.2.2.2 A₀ B₀ cut.alphabet).1,cut.alphabet⟩) ((cut.letters x).mp hx).2
   have self : It_comp_d f j f := by
     refine ⟨(fn0_function_l (ZF.modelsKP hZF) input).1.1,fun i y => ⟨?_,?_⟩⟩
-    · intro iy
-      exact ⟨y,iy,fixed y (low y (input.bound_l iy).2)⟩
-    · rintro ⟨x,ix,xy⟩
-      exact map.1.1.1.2 x x y (fixed x (low x (input.bound_l ix).2)) xy ▸ ix
+    · chaseₛ
+    · chaseₛ
   have eq := comp.unique_l hZF.1 self
   exact_pack ⟨d,N,W,P,j,Y',F',S',target,nt,ready,cone,leg,map,iY,iF,iS,finite,tree,eq ▸ proj⟩
 
@@ -503,8 +485,7 @@ theoremₛ tg_control_mem_strategy_l
     (sc_fseq_native_l I certificate.model.2.1 native.1 p.ω Y T).mpr
       (fun s => (space s).trans ⟨fun ⟨n,hn,fn⟩ => ⟨n,hn,fn0_of_function_l (ZF.modelsKP native) fn⟩,
         fun ⟨n,hn,fn⟩ => ⟨n,hn,fn0_function_l (ZF.modelsKP native) fn⟩⟩)
-  let η : Env (smdl_structure_l I (R := R) certificate.model.2.1) 2 :=
-    ⟨Fin.cases p.S (fun _ => T),fun _ => p.S⟩
+  let η := envₛ[p.S, T]
   have truth : Rr_truth_d I X R (tree_m (.bound 1) .newest)
       (Fin.cases p.S.val (fun _ : Fin 1 => T.val)) := by
     have moved := (rr_truth_native_l I certificate.model.2.1 (tree_m (.bound 1) .newest)
@@ -553,8 +534,7 @@ theoremₛ tg_control_normal_strategy_l
     obtain_dep ⟨_,z,numbers⟩ := tg_numbers_mem_l hZF hΩ certificate source trans p.ω rules.omega
     obtain_dep ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
       tg_control_mem_strategy_l hZFC hΩ certificate source trans numbers control space closed
-    refine_pack ⟨Aext,o,J,σ₀,letters,?_⟩
-    exact eq.symm ▸ ⟨empty,finite,strategy,runs⟩
+    exact_pack ⟨Aext, o, J, σ₀, letters, eq.symm ▸ ⟨empty,finite,strategy,runs⟩⟩
   · obtain_dep ⟨o,J,σ₀,empty,finite,strategy,runs⟩ :=
       tg_ill_strategy_l hZF hΩ certificate.model well Aext Y.val T.val p.S.val
     exact_pack ⟨Aext,o,J,σ₀,letters,empty,finite,strategy,runs⟩
@@ -687,8 +667,7 @@ theoremₛ Tg_game_d.normalize_strategy_l
   let Kp := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ground))
   let Kp' := kp_pair_l (ZF.modelsKP (ZFC.models_zf_l ground'))
   obtain_dep ⟨H,_,_,control,_⟩ := game.control_l ground woodin (game.win_root_l ground win) win
-  let ρ : Env source 19 := ⟨fun i =>
-    [p.ω,p.e,p.a,p.b,p.c,p.δ,p.A,p.S,p.ν,p.E,p.P,p.Q,A,F,L,G,D,σ,H].get i,fun _ => p.ω⟩
+  let ρ := envₛ[p.ω, p.e, p.a, p.b, p.c, p.δ, p.A, p.S, p.ν, p.E, p.P, p.Q, A, F, L, G, D, σ, H]
   let q := p.map_l e
   have moved := (elementary tg_control0_m tg_control0_closed_l ρ).mp control
   have bounds : (fun i => e (ρ.bound i)) = fun i =>

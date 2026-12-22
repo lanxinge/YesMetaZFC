@@ -19,8 +19,7 @@ noncomputable def Nu_seed_d {κ : M.Domain} (A e : M.Domain) (f : Nu_rep_m I κ)
 
 /-- 每个截段唯一，故整张截段图由替换构造，无需选择。 -/
 theoremₛ nu_seed_rep_l {κ A e} : ∃ f : Nu_rep_m I κ, Nu_seed_d hZF A e f := by
-  obtainₛ P, hP := ⟪𝒫(A)⟫
-  obtainₛ f, hf, spec := ⟪ξ ∈ κ ↦ y ∈ P | ∀ x, x ∈ y ↔ x ∈ A ∧ ∃ β, Rd_entry_d(x, β, e) ∧ β ∈ ξ⟫ using I
+  letₛ f := ⟪ξ ∈ κ ↦ y ∈ (𝒫(A) as P) | ∀ x, x ∈ y ↔ x ∈ A ∧ ∃ β, Rd_entry_d(x, β, e) ∧ β ∈ ξ⟫ using I with hf, spec
   case total =>
     intro ξ _
     let ψ : UnarySchema 2 := { code := closedₛ .existsE (.conj
@@ -88,9 +87,7 @@ theoremₛ nu_seed_member_l {κ U X A e}
       (((graph ξ β).mp h).2).elim And.right (fun a => (a.1 hξ).elim)
     obtain_dep ⟨β, C, hβ, hC, fiber⟩ := normal B g hB (fn0_of_function_l (ZF.modelsKP hZF) hg)
       (fun ξ γ hξ hγ => by
-        obtain_dep ⟨x, hx, ex⟩ := back ξ γ hξ hγ
-        obtain_dep ⟨y, η, hy, _, ey, hηξ⟩ := total ξ hξ
-        exact (he.1.1.2 x η γ ((f.function.2 ξ y x hy hx) ▸ ey) ex) ▸ hηξ)
+        chaseₛ)
     obtain ⟨ξ, hξ⟩ := hU.2.1 C hC
     obtain ⟨hξB, hξβ⟩ := (fiber ξ).mp hξ
     obtain_dep ⟨x, hx, ex⟩ := back ξ β hξB hξβ

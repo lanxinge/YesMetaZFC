@@ -159,8 +159,7 @@ theoremₛ Er_rank_cut_at_d.first_reset_prefix_l
     ⟨(carrier _).mpr ⟨(ι.bound 6).val.property,hA⟩,rfl⟩
   obtain_dep ⟨A,B,t,source,range,bijection,rest,_⟩ :=
     data.alphabet_l hZF ξ (ε.bound 14).val (ι.bound 6).val rank letter (fun _ h => h) iA (images 6)
-  obtain_dep ⟨f,play⟩ := current.prefix_l hZF target.2.1 (ext.native_l I target.2.1) nd ι' issued'
-    numbers point range bijection rest
+  obtain_dep ⟨f,play⟩ := fillₛ current.prefix_l via [ext.native_l I target.2.1, point]
   balance via []
 
 end YesMetaZFC.SetTheory.LargeCardinal
@@ -250,8 +249,7 @@ theoremₛ Tg_context_d.reset_native_l
   obtain ⟨q₁,root₁⟩ := next.diagram.map_l hZF
     ((extension.2.1 o m).mpr (Or.inr ⟨rfl,Or.inr (tree.diagram.map_bound_l hZF origin)⟩))
   have keep x y (point : Rd_entry_d x y q) : Rd_entry_d x y q₁ := by
-    obtain_dep ⟨v,_,hv⟩ := pad.1.1.2.2 y (right.1.1.output_mem_of_pairMember point)
-    have fixed : Rd_entry_d y y j := (identity y v hv).symm ▸ hv
+    have fixed : Rd_entry_d y y j := by chaseₛ
     balance [next.diagram.comp]
   have anchor₁ : Tg_anchor_d I γ Bγ N R q₁ := by
     obtain_dep ⟨a,V,s,t,ha,hV,rank,fixed⟩ := anchor
@@ -393,10 +391,7 @@ theoremₛ Tg_context_d.reset_native_l
   have carry (x : Nn.Domain) i a (hx : Nn.mem x V) (hi : Rd_entry_d x (vals i) j₁)
       (ha : x.val = a) : Rd_entry_d a (ε.bound i).val j₂ := by
     have hxΓ := (carrier x.val).mpr ⟨x.property,(v_transitive_l (kp_pair_l hN) rankX) V hVX x hx⟩
-    have hi : Rd_entry_d x (ψ.bound i).val j₁ :=
-      Eq.mp (congrArg (fun y => Rd_entry_d x y j₁) (values i).symm) hi
-    exact ha ▸ (commute x (ψ.bound i).val x.val (ε.bound i).val hx hi
-      ((graph x.val x.val).mpr ⟨hxΓ,rfl⟩)).mp (replyPoints i)
+    chaseₛ
   have internalMap := ultra.elementary_l native mx.1 my.1
   have internalTrans := ultra.transitive_l native my.1
   have iw₀ := internalMap.omega_l (kp_pair_l hN) native source.omega source.transitive internalTrans mx my source.omega_mem
@@ -502,8 +497,7 @@ theoremₛ Tg_context_d.reset_native_l
     ⟨fun i => [ι₂.bound 0,ι₂.bound 1,ι₂.bound 27,ι₂.bound 28,ε₂.bound 4,Aq,Uq,Dq,rq,bq,hq].get i,ι₂.free⟩
   obtain_dep ⟨finiteNp,_,rankAp,constantsAp,poolAp⟩ :=
     tg_reply_domain_read_l targetZF rankCp fp nd targetEnv (Subtype.ext eqω) language₂
-  have pointω : Rd_entry_d w w₂ t₀ :=
-    Eq.mp (congrArg (fun x : Pn.Domain => Rd_entry_d w x.val t₀) hwReply) (points 0)
+  have pointω : Rd_entry_d w w₂ t₀ := by chaseₛ
   have pointn : Rd_entry_d (ρ.bound 24).val.val (ι₂.bound 28).val.val t₀ :=
     (congrArg Subtype.val (equal 2)).symm ▸ points 2
   have replyPoint (i : Fin 22) : Rd_entry_d (vals i).val (ε₂.bound i).val.val t₀ :=

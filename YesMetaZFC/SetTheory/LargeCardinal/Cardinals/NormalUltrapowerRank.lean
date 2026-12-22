@@ -237,8 +237,7 @@ theoremₛ nu_level_member_l .. (levels) (f : Nu_rep_m I κ) :
       obtain ⟨hξA, hξα⟩ := (fiber ξ).mp hξ
       obtain_dep ⟨x, hx, rx⟩ := back ξ α hξA hξα
       exact ⟨x, W, hx, constant ξ (hU.1.1 C hC ξ hξ), (ZF.rk_mem_l I Z rx hw).mpr hαβ⟩
-    obtain_dep ⟨μ, hμ, e, small⟩ := ZFC.inaccessible_level_small_l I hZFC hω hωκ regular
-      (measurable.strong_limit_l I hZFC) hβ hw
+    obtain_dep ⟨μ, hμ, e, small⟩ := fillₛ ZFC.inaccessible_level_small_l via [measurable.strong_limit_l I hZFC]
     obtain_dep ⟨x, hx, d, hd, eq⟩ := (nu_small_member_l Z hU complete hμ small constant f).mp bounded
     exact ⟨x, v_transitive_l I rank W (ZF.v_mem_l I Z hw rank hβ) x hx, d, hd, eq⟩
   · rintro ⟨x, hx, c, constant, eq⟩

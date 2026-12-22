@@ -118,8 +118,7 @@ theoremₛ Er_graph_d.copy_arrow_l
     ⟨nB, mB', fB', dB', uB', EB', iB', tB₀', yB₀', VB', GB', pB₀', CB', WB', frameB₀'⟩
   obtain_dep ⟨DB, DB', tB, tB', yB, yB', UB, UB', HB, HB', pB, pB', MB, MB', SB, SB', K, jB, _, _,
     ftB, ftB', _, dataB, dataB', _, _, embB, _, _, classB, anyB, _⟩ :=
-    codeB.copy_l hZF hω mx my map hN hN' w ξ ℓ f w' ξ' ℓ' f' hξ hℓ hf numbers numbers' length length'
-      loc powers parent parent' copy px theory collection agree agree' maps small fb fb' bb codeB'
+    (fillₛ codeB.copy_l via [])
   have hCC := (classB C C').mpr last₀
   obtain_dep ⟨D₂, E₂, s, h₀, coord, hh, pull⟩ := source.lift_l hZF.1 hu hv edge hg
   obtain_dep ⟨h₁, hh', ch⟩ := anyB C C' hCC h₀ hh
@@ -238,9 +237,7 @@ theoremₛ Er_graph_d.copy_limit_l
     · rintro ⟨a₀, B₀, a₁, B', v, hu₀, copied, hv, hvE⟩
       obtain ⟨rfl, rfl⟩ := kpair_injective_l M hu hu₀
       have eq := copied.support_eq_l hZF inside map.1.1 fa fa' assign
-      subst a₁
-      have hBB := (classes B B').mpr copied
-      exact ⟨B', hBB, (ss B' E).mpr ⟨embed.1.1.output_mem_of_pairMember hBB, v, hv, hvE⟩⟩
+      chaseₛ
   have atMap u (hu : M.mem u A) : ∃ a B b D t, KPair_d M u a B ∧ M.mem B D ∧ Smap_d I ω b o' D C' t ∧
       ∀ E, Rd_entry_d B E t ↔ Er_node_d I ω L N T ξ.val f.val z X R k L' N' T' ξ'.val f'.val z' Y S k' π σ q' u E := by
     obtain_dep ⟨a, B, pair, b, D₀, S₀, hab, code, hB⟩ := (source.nodes u).mp hu
@@ -276,8 +273,7 @@ theoremₛ Er_graph_d.copy_limit_l
     · rintro ⟨B, huB, hBE⟩
       exact (spec u E).mpr ⟨((stage.2.1 u).mp hu).1, ((ss u B E ((ts u B).mp huB).2).mp hBE).2⟩
     · intro huE
-      obtain_dep ⟨B, hB, huB⟩ := ht.1.1.2.2 u hu
-      exact ⟨B, huB, (ss u B E ((ts u B).mp huB).2).mpr ⟨hB, ((spec u E).mp huE).2⟩⟩
+      chaseₛ
   obtain_dep ⟨τ, hτ, law, unique⟩ := di_factor_elementary_l hZF hω diagram limit (source.elementary_l hZF hω)
     model model' (fn0_of_function_l (ZF.modelsKP hZF) fQ) comm cone
   -- 选取一个实际分量，将其两条常值嵌入接入同一对原极限。
@@ -372,16 +368,13 @@ theoremₛ Er_graph_d.copy_limit_l
     subst o₁
     have assign : Smap_assign_d I n σ a a' := by
       intro i _ x y ix xy
-      obtain_dep ⟨z,iz,zx⟩ := (chart i x).mp ix
-      exact (map.1.1.1.2 x z y ((rev z x).mp zx) xy) ▸ iz
+      chaseₛ
     obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,D,D',S₀,S₀',_,_,_,_,_,_,_,data,data',
       _,_,_,_,_,classes,_,_,_,_,_,_,_,onto'⟩ := component a a' n o o' fa fa' assign code code'
-    obtain_dep ⟨_,_,_,_,_,_,frame'⟩ := data'
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,m'⟩ := frame'
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, m'⟩ := data'
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M m'.code.1 model₁
     obtain_dep ⟨B,hB,edge⟩ := onto' bp B' hB'
-    obtain_dep ⟨_,_,_,_,_,_,frame⟩ := data
-    obtain_dep ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,m⟩ := frame
+    obtain_dep ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, m⟩ := data
     obtain_dep ⟨u,pu⟩ := (I).total a B
     have hu := (source.nodes u).mpr ⟨a,B,pu,o,D,S₀,hao,m.code.1,hB⟩
     obtain_dep ⟨A₀,hA₀,huA⟩ := limit.projection.2.1 u hu
@@ -395,8 +388,7 @@ theoremₛ Er_graph_d.copy_limit_l
     have hB := hτ.1.1.input_mem_of_pairMember hBE
     obtain_dep ⟨u, huB⟩ := (limit.range B).mp hB
     obtain_dep ⟨E₀, _, huE₀⟩ := fQ.2.2 u (limit.projection.bound_l huB).1
-    have eq := hτ.1.1.1.2 B E₀ E (law u B E₀ huB huE₀) hBE
-    exact ⟨hB, u, huB, eq ▸ ((spec u E₀).mp huE₀).2⟩
+    chaseₛ
   · rintro ⟨_, u, huB, copied⟩
     exact law u B E huB ((spec u E).mpr ⟨(limit.projection.bound_l huB).1, copied⟩)
 
@@ -446,10 +438,8 @@ theoremₛ Er_seed_d.read_mem_l {ω L N T κ F z Y S k q a E c}
     constructor
     · intro hs
       have hsD := base.bounds A hA s hs
-      exact ⟨hsD, s, (id s s).mpr ⟨hsD, rfl⟩,
-        (mx.2 s A).mpr ⟨fs.transitive d hd s hsD, ha, hs⟩⟩
-    · rintro ⟨_, x, hsx, hxA⟩
-      exact ((id s x).mp hsx).2 ▸ ((mx.2 x A).mp hxA).2.2
+      chaseₛ
+    · chaseₛ
   have eq : V = u := hZF.1.eq_of_same_members V u (fun A => by
     constructor
     · intro hA
@@ -487,8 +477,7 @@ theoremₛ Er_seed_d.collapse_l
   have fn := ft.retarget_l (fun s x hsx => id s x hsx ▸ (ft.bound_l hsx).1)
   obtain_dep ⟨r, fr, rs⟩ := fn0_identity_l (ZF.modelsKP hZ) n
   have comp B s (f : Fn0_d n B s) : Cp0_d n n B r s s := ⟨f, fun i hi => by
-    obtain_dep ⟨x, hx, hix⟩ := f.2.1 i hi
-    exact ⟨i, hi, x, hx, (rs i i).mpr ⟨hi, rfl⟩, hix, hix⟩⟩
+    chaseₛ⟩
   have value := ep_tuple_value_l hZFC source family coherent system limit model trans target he fixed
     (rep.index_l hZ system limit) hn hn fa fr (comp L a fa) ds ds ht fn
     (fun s x hsx => id s x hsx ▸ comp κ s ((ds s).mp (ft.bound_l hsx).1))
@@ -550,23 +539,20 @@ theoremₛ er_common_start_l {ω c N T c' N' T' σ}
       · intro hy
         have hx := (carrier y).mpr ⟨(model.2.2.2 y U.val hy).1, hy⟩
         exact ⟨y, hx, (id y y).mpr ⟨hx, rfl⟩⟩
-      · rintro ⟨x, hx, hxy⟩
-        exact ((id x y).mp hxy).2 ▸ ((carrier x).mp hx).2
+      · chaseₛ
     · obtain ⟨hx, rfl⟩ := (id x y).mp hxy
       constructor
       · intro hv
         have hvN := (model.2.2.2 v x hv).1
         have hvΓ := (carrier v).mpr ⟨hvN, trans ⟨x, ((carrier x).mp hx).1⟩ ((carrier x).mp hx).2 ⟨v, hvN⟩ hv⟩
         exact ⟨v, hv, (id v v).mpr ⟨hvΓ, rfl⟩⟩
-      · rintro ⟨a, ha, hav⟩
-        exact ((id a v).mp hav).2 ▸ ha
+      · chaseₛ
   have trans' : (smdl_structure_l I (R := T') my.2.1).TransitiveSet U' :=
     by transferₛ from trans via map
   obtain_dep ⟨Γ, k, carrier, fk, id, image, pred⟩ := cut mx U trans
   obtain_dep ⟨Γ', k', carrier', fk', id', image', pred'⟩ := cut my U' trans'
   obtainₛ θ, fθ, graph := ⟪σ ∘ k⟫ via fk.1, map.1.1
-  have first : It_comp_d k σ θ := ⟨fθ.1.1, fun x y => (graph x y).trans
-    ⟨And.right, fun ⟨a, hxa, hay⟩ => ⟨fk.1.input_mem_of_pairMember hxa, a, hxa, hay⟩⟩⟩
+  have first : It_comp_d k σ θ := by chaseₛ
   refine_pack ⟨Γ, Γ', k, k', θ, carrier, carrier', fk, fk', id, id', image, image', pred, pred',
     by balance [fn0_of_function_l] , first, fθ.1.1, fun x y => ?_⟩
   constructor
@@ -705,9 +691,7 @@ theoremₛ er_present_copy_l
   let φ : Formula 1 7 := er_present_base_m (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)
   have initial : Formula.satisfies ρ φ := (er_present_base_sat_l hN ρ ..).mpr
     ⟨finite, products, sequences, hK, rank, height, hβX, transβ, hξU⟩
-  have moved := (smap_source_l I hZF hω mx my map φ (by simp -implicitDefEqProofs [φ]) ρ η
-    (Fin.cases hU (Fin.cases hw (Fin.cases hξ (Fin.cases hβ (Fin.cases hX
-      (Fin.cases hKK (Fin.cases hδ (fun i => Fin.elim0 i))))))))).mp initial
+  have moved : Formula.satisfies η φ := by transferₛ from initial via map
   obtain_dep ⟨finite', products', sequences', hK', rank', height', hβX', transβ', hξU'⟩ :=
     (er_present_base_sat_l hN' η (.bound 0) (.bound 1) (.bound 2) (.bound 3) (.bound 4) (.bound 5) (.bound 6)).mp moved
   have ownerClosed' := (map.rr_closed_l I hZF hω mx my hU).mp ownerClosed
@@ -719,9 +703,7 @@ theoremₛ er_present_copy_l
   -- 先读前驱的真实复合图，得到具体函数码的像；不把有限幂子集条件扩张使用。
   have commute x x' y (hxx : Rd_entry_d x x' σ) (hxy : Rd_entry_d x y k) :
       ∃ y', Rd_entry_d x' y' k' ∧ Rd_entry_d y y' π := by
-    obtain_dep ⟨y', _, hyy⟩ := copy.2.2 y (fk.1.output_mem_of_pairMember hxy)
-    obtain_dep ⟨u, hxu, huy⟩ := (owned.2 x y').mp ((old.2 x y').mpr ⟨y, hxy, hyy⟩)
-    exact ⟨y', map.1.1.1.2 x u x' hxu hxx ▸ huy, hyy⟩
+    chaseₛ
   obtain_dep ⟨b', hβb', _⟩ := commute β.val β'.val b hβ hβb
   obtain_dep ⟨H₂, _, hbH⟩ := embed.1.1.2.2 b' (fk'.1.output_mem_of_pairMember hβb')
   obtain_dep ⟨a₂, D₂, f₂, ff₂, constant₂, value₂⟩ := constants b' H₂ hbH
@@ -780,9 +762,7 @@ theoremₛ er_present_copy_l
     exact ⟨E', (copied E E').mpr node, hxE'⟩
   have square x x' E E' (hxx : Rd_entry_d x x' σ) (hxE : Rd_entry_d x E t) :
       Rd_entry_d E E' τ ↔ Rd_entry_d x' E' t' := by
-    obtain_dep ⟨F, hEF, hxF⟩ := total x x' E hxx hxE
-    exact ⟨fun h => (fn0_function_l (ZF.modelsKP hZF) fτ).1.2 E F E' hEF h ▸ hxF,
-      fun h => (fn0_function_l (ZF.modelsKP hZF) ft').1.2 x' F E' hxF h ▸ hEF⟩
+    chaseₛ
   -- 在同一新共同层上实际构造复合图，下一次复制可以直接消费这张图。
   obtainₛ ψ, fψ, graph := ⟪τ ∘ t⟫ via (fn0_function_l (ZF.modelsKP hZF) ft), (fn0_function_l (ZF.modelsKP hZF) fτ)
   refine_pack ⟨X₁, K₁, δ', Q₁, H₁, hX, hKK, hδ, hQQ, hHH, sequences', support', rank', height', hK', hβX',
@@ -791,15 +771,11 @@ theoremₛ er_present_copy_l
     ⟨fψ.1.1, fun x y => (graph x y).trans ⟨And.right,
       fun ⟨E, hxE, hEy⟩ => ⟨(ft.bound_l hxE).1, E, hxE, hEy⟩⟩⟩, fψ.1.1, fun x y => ?_⟩
   constructor
-  · intro hxy
-    obtain_dep ⟨hx, E, hxE, hEy⟩ := (graph x y).mp hxy
-    obtain_dep ⟨x', _, hxx⟩ := map.1.1.2.2 x ((bc x).mp hx).1
-    exact ⟨x', hxx, (square x x' E y hxx hxE).mp hEy⟩
+  · chaseₛ
   · rintro ⟨x', hxx, hxy⟩
     have hx : M.mem x B := (bc x).mpr ⟨map.1.1.input_mem_of_pairMember hxx,
       (map.relation_l I hZF hω mx my hxx hB).mpr ((bc' x').mp (ft'.bound_l hxy).1).2⟩
-    obtain_dep ⟨E, _, hxE⟩ := ft.2.1 x hx
-    exact (graph x y).mpr ⟨hx, E, hxE, (square x x' E y hxx hxE).mpr hxy⟩
+    chaseₛ
 
 end YesMetaZFC.SetTheory.LargeCardinal
 

@@ -58,9 +58,7 @@ theoremₛ Tg_context_d.continue_native_l {N R w η C}
   obtain_dep ⟨ε, seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩ :=
     tg_continue_assemble_l ground fs nc ι issued wi ne θ language same u t z χ
       elastic (by
-        change Fn0_d (M := N₀) k w₀ t.val
-        rw [← wt]
-        exact labels) first last ((tg_round_event_sat_l J ext ..).mp event) pair below
+        chaseₛ) first last ((tg_round_event_sat_l J ext ..).mp event) pair below
   exact_pack ⟨ε, seed, (context.kernel_l nx nc).continue_l ε seed, oldEq, typeEq, arity, newEq, sub, boundEq⟩
 
 end YesMetaZFC.SetTheory.LargeCardinal

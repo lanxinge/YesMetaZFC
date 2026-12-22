@@ -103,9 +103,7 @@ theoremₛ Tg_prefix_d.map_l {Ω c X R d Y S j w w' z z' q q' C C' a a' b b' h h
   · rintro ⟨n',y',hin',hxy',val⟩
     obtain_dep ⟨n,_,hin⟩ := source.injection.1.2.2 i (hk i hi)
     obtain_dep ⟨y,hy,hxy⟩ := letters x hx
-    obtain_dep ⟨v,_,iyv⟩ := map.1.1.2.2 y hy
-    have same := function.2 x v y' (comp x y v hxy iyv) hxy'
-    have iyy : M.PairMember I y y' j := same ▸ iyv
+    have iyy : M.PairMember I y y' j := by chaseₛ
     exact (graph i x hi hx).mpr ⟨n,y,hin,hxy,
       by balance [val.pull_l, numbers]⟩
 
@@ -198,20 +196,14 @@ theoremₛ Tg_root_cut_d.identity_l {c X R w γ B a D A C q}
       fun x hx => ⟨x,((cut.carrier x).mp hx).1,(graph x x).mpr ⟨hx,rfl⟩⟩⟩
   have down := cut.down_l hZF hN
   refine_pack ⟨t,fixed C member,cut.rank,cut.limit,⟨fn,?_⟩,?_,?_,?_,fun x y hxy => ((rest.2 x y).mp hxy).2⟩
-  · intro x y z hx hy
-    exact ((graph x z).mp hx).2.symm.trans ((graph y z).mp hy).2
+  · chaseₛ
   · intro y
     constructor
     · intro hy
       have hd := (cut.carrier y).mpr ⟨(cut.model.2.2.2 y B hy).1,hy⟩
       exact ⟨y,hd,(graph y y).mpr ⟨hd,rfl⟩⟩
-    · rintro ⟨x,hx,hxy⟩
-      exact ((graph x y).mp hxy).2.symm ▸ ((cut.carrier x).mp hx).2
-  · intro x y hxy z
-    obtain_dep ⟨hx,eq⟩ := (graph x y).mp hxy
-    subst y
-    exact ⟨fun hz => ⟨z,hz,(graph z z).mpr ⟨down x z hx hz,rfl⟩⟩,
-      fun ⟨a,ha,haz⟩ => ((graph a z).mp haz).2.symm ▸ ha⟩
+    · chaseₛ [graph, cut.carrier]
+  · chaseₛ
   · let N := smdl_structure_l I (R := R) cut.model.2.1
     let γ₀ : N.Domain := ⟨γ,cut.rank.1⟩
     let B₀ : N.Domain := ⟨B,cut.rank.2.1⟩
@@ -221,8 +213,7 @@ theoremₛ Tg_root_cut_d.identity_l {c X R w γ B a D A C q}
       have yy := (cut.model.2.2.2 y γ hy).1
       have hD := (cut.carrier y).mpr ⟨yy,KP.v_ordinal_subset_l hN rank ⟨y,yy⟩ hy⟩
       exact ⟨y,yy,hy,(graph y y).mpr ⟨hD,rfl⟩⟩
-    · rintro ⟨x,_,hx,hxy⟩
-      exact ((graph x y).mp hxy).2.symm ▸ hx
+    · chaseₛ
 
 /-- 完整关系切片把同一根图限制为原字母载体到当前原生字母的实际双射。 -/
 theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R C q γ V t b}
@@ -249,13 +240,10 @@ theoremₛ Tg_root_cut_d.alphabet_l {c X₀ R₀ w₀ γ₀ B₀ a D A C₀ X R 
     ⟨rest.1,fun x y => (rest.2 x y).trans (and_congr_right fun hx => graph x y hx)⟩
   have fn := restrict.isSetFunctionFromTo slice.injection.1 low
   have target x y (hxy : Rd_entry_d x y f) : M.mem y E := by
-    obtain_dep ⟨hx,hxy⟩ := (restrict.2 x y).mp hxy
-    exact (carrier y).mpr ⟨fn.output_mem_of_pairMember ((restrict.2 x y).mpr ⟨hx,hxy⟩),
-      (slice.predecessors a b hab y).mpr ⟨x,((cut.letters x).mp hx).2,hxy⟩⟩
+    chaseₛ [restrict, carrier, slice.predecessors, cut.letters]
   have ff := fn0_function_l (ZF.modelsKP hZF) ((fn0_of_function_l (ZF.modelsKP hZF) fn).retarget_l target)
   refine ⟨E,f,carrier,⟨⟨ff,?_⟩,?_⟩,rest⟩
-  · intro x y z hx hy
-    exact slice.injection.2 x y z ((restrict.2 x z).mp hx).2 ((restrict.2 y z).mp hy).2
+  · chaseₛ [slice.injection, restrict]
   · intro y hy
     obtain_dep ⟨x,hxa,hxy⟩ := (slice.predecessors a b hab y).mp ((carrier y).mp hy).2
     have hx := (cut.letters x).mpr ⟨((cut.carrier x).mp (slice.injection.1.input_mem_of_pairMember hxy)).1,hxa⟩

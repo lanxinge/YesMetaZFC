@@ -48,8 +48,7 @@ theoremₛ nm_seed_table_l {ω κ ℓ U S G X D A Q E q C T f Y}
     obtain_dep ⟨v,iv⟩ := sc k i ki
     obtain_dep ⟨w,jw⟩ := uc l j lj
     exact (ht.2.2 p v m iv tm).symm ▸ (hu.2.2 p w n jw un).symm ▸ pp.2 i j v w ij iv jw⟩
-  exact (rel a b x y ax by₀).mp ((quot.membership t u a b ta ub).mpr
-    ((edge t u).mpr ⟨(terms t).mpr tt,(terms u).mpr ut,κ,top,tu⟩))
+  chaseₛ [rel, quot.membership, edge, terms]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 end _merged_0_NormalSupportSeedTable
@@ -98,12 +97,8 @@ theoremₛ nm_ord_chart_l (hZFC : M.Models ZFC)
   obtainₛ h, fh, ch := ⟪k ∘ inv⟫ via bi.1.1, bk.1.1
   have bh : M.IsSetBijectionFromTo I h Y X₀ :=
     ⟨⟨fh,fun a b x ax bx => by
-      obtain_dep ⟨_,u,au,ux⟩ := (ch a x).mp ax
-      obtain_dep ⟨_,v,bv,vx⟩ := (ch b x).mp bx
-      exact bi.1.2 a b u au ((bk.1.2 u v x ux vx).symm ▸ bv)⟩,fun b hb => by
-      obtain_dep ⟨x,hx,xb⟩ := bk.2 b hb
-      obtain_dep ⟨a,ha,ax⟩ := bi.2 x hx
-      exact ⟨a,ha,(ch a b).mpr ⟨ha,x,ax,xb⟩⟩⟩
+      chaseₛ⟩,fun b hb => by
+      chaseₛ⟩
   have eh := smap_of_iso_l I Z hw my.1 stage.1 bh (fun a b x y ax by₀ => by
     obtain_dep ⟨_,u,au,ux⟩ := (ch a x).mp ax
     obtain_dep ⟨_,v,bv,vy⟩ := (ch b y).mp by₀
@@ -145,19 +140,14 @@ theoremₛ nm_ord_arrow_l
   obtain_dep ⟨n,tn,cn⟩ := new.term t z c ⟨v,tv,vz⟩ zc
   have ai := ((s₀.2.1 a).mp (b₀.1.1.output_mem_of_pairMember xa)).2
   have bj := ((s₁.2.1 b).mp (b₁.1.1.output_mem_of_pairMember yb)).2
-  have cj := ((s₁.2.1 c).mp (b₁.1.1.output_mem_of_pairMember zc)).2
-  have ac := (step a c i j m n ai cj am cn).mpr ⟨ij,qfun.2 t m n tm tn⟩
+  have ac : Rd_entry_d a c F := by chaseₛ [s₁.2, step]
   refine ⟨fun xy => ?_,fun ab => ?_⟩
-  · have eq := kfun.1.2 x z y xz xy
-    exact (b₁.1.1.1.2 y c b (eq ▸ zc) yb) ▸ ac
+  · chaseₛ
   · obtain_dep ⟨w,_,bw⟩ := limit.projection.2.1 b ((s₁.2.1 b).mp (b₁.1.1.output_mem_of_pairMember yb)).1
     have mn := qfun.2 t m n tm tn
     have mw := ((step a b i j m w ai bj am bw).mp ab).2
     obtain_dep ⟨g,ig,spec,_⟩ := di_projection_l Z sys limit s₁
-    have bc := ig.2 b c n ((spec b n).mpr ⟨b₁.1.1.output_mem_of_pairMember yb,(mw.symm.trans mn) ▸ bw⟩)
-      ((spec c n).mpr ⟨b₁.1.1.output_mem_of_pairMember zc,cn⟩)
-    have yz := b₁.1.2 y z c (bc ▸ yb) zc
-    exact yz.symm ▸ xz
+    chaseₛ
 
 /-- 原带标签图的每条后继边均有一个内部正规超幂实现。 -/
 noncomputable def Nm_ord_iter_d (ω κ U X c ℓ B p F V g H₀ : M.Domain) : Prop :=

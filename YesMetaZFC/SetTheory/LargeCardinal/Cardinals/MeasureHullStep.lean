@@ -66,8 +66,7 @@ theoremₛ mh_rank_growth_l {ω χ c d H R X S κ U ρ V μ j}
   have measurable : Measurable_d I κ :=
     ⟨ed_cardinal_l I hZF hκ hU nonprincipal complete, ω, U, hω, hωκ, hU, nonprincipal, complete⟩
   obtain_dep ⟨β, hβ, bound⟩ := mh_trace_bound_l hZF (measurable.regular_l I hZF) hμ smallX
-  obtain_dep ⟨E, hEU, evaluations⟩ := mh_rank_evaluation_l hZFC hω hχ hωχ hH model sub elem
-    hκX hUX hVX hωκ hκ hU nonprincipal complete hρ rank hμ smallX
+  obtain_dep ⟨E, hEU, evaluations⟩ := fillₛ mh_rank_evaluation_l via []
   obtain_dep ⟨α, hαE, hβα⟩ := nm_large_unbounded_l hZF hκ hU nonprincipal complete hEU β hβ
   have hα := hU.1.1 E hEU α hαE
   obtain_dep ⟨Y, eval, subXY, subYH, low⟩ := evaluations α hαE
@@ -85,8 +84,7 @@ theoremₛ mh_rank_extension_l ..
       (∀ ξ, M.mem ξ X → M.mem ξ κ → M.mem ξ α) ∧
       ∀ y, M.mem y Y ∧ M.mem y V ↔ M.mem y X ∧ M.mem y V := by
   obtain_dep ⟨α, Y, hακ, hαY, eval, subXY, _, smallY, growth, low⟩ :=
-    mh_rank_growth_l hZFC hω hχ hωχ hH model sub elem hκX hUX hVX
-      hωκ hκ hU nonprincipal complete hρ rank hμ smallX
+    (fillₛ mh_rank_growth_l via [])
   obtain_dep ⟨d', S', modelY, elemY⟩ :=
     mh_eval_elementary_l hZFC hω hχ hωχ hH model sub elem hκX hακ eval
   balance via []

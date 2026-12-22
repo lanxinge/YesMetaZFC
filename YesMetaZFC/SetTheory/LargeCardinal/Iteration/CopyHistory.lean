@@ -27,8 +27,7 @@ theoremₛ Ic_cell_d.unique_l {r X A π z Z α Y B σ u U β : M.Domain}
   obtain_dep ⟨s', t', g₀, g₁, g₂⟩ := g
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l h₀ g₀
   obtain ⟨rfl, rfl, rfl⟩ := pc_triple_inj_l h₁ g₁
-  obtain ⟨rfl, rfl⟩ := kpair_injective_l M h₂ g₂
-  exact_pack ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  chaseₛ
 
 theoremₛ ic_cell_exists_l (hKP : M.Models KP) (X A π z Z α : M.Domain) : ∃ r, Ic_cell_d r X A π z Z α := by
   let I := kp_pair_l hKP
@@ -146,8 +145,7 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
   subst o₀
   have one i (hi : M.mem i m) : i = o := ((hm i).mp hi).elim (fun h => (ho i h).elim) (hZF.1.eq_of_same_members i o)
   obtain_dep ⟨r, cell⟩ := ic_cell_exists_l (ZF.modelsKP hZF) X A π z Z α
-  letₛ C := ⟪{r}⟫ with cs
-  letₛ H := ⟪m ↦ r ∈ C⟫ using I via ((cs r).mpr rfl) with hf, hs
+  letₛ H := ⟪m ↦ r ∈ ({r} as C)⟫ using I via ((hC r).mpr rfl) with hf, hs
   have top : Ic_at_d H o X A π z Z α := ⟨r, (hs o r).mpr ⟨hm.predecessor_mem, rfl⟩, cell⟩
   have index {i Y B σ u U β} (hi : Ic_at_d H i Y B σ u U β) : i = o :=
     let ⟨_, hr, _⟩ := hi
@@ -180,8 +178,7 @@ theoremₛ Ic_row_d.start_l {ω c X A π z Z α o θ T Q G E L}
     subst i j
     rw [(ai.unique_l (ZF.modelsKP hZF) hf.1 top).2.1, (aj.unique_l (ZF.modelsKP hZF) hf.1 top).2.1]
     have e := root.diagram.elementary o o g z Z V z Z V hg (root.root o ho) (root.root o ho) hz.1 hz.1
-    obtain_dep ⟨B, _, hab⟩ := e.1.1.2.2 A hA
-    exact (root.diagram.identity o g hg A B hab).symm ▸ hab
+    chaseₛ [root.diagram]
   · intro i j X₁ A₁ π₁ z₁ Z₁ α₁ X₂ A₂ π₂ z₂ Z₂ α₂ f g ai aj hfi hgi x x' y y' hxx hxy hyy
     have ei := index ai
     have ej := index aj

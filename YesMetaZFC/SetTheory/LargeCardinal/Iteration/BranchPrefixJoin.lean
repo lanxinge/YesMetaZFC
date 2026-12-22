@@ -81,9 +81,7 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
       M.SuccessorOf m n ∧ M.IsSetFunctionFromTo I s m A ∧
       ∀ l a, M.mem l m → Rd_entry_d l a x → It_prefix_digit_d s l a := by
     obtain_dep ⟨u,_,nu⟩ := tests.function.2.2 n nw
-    obtain_dep ⟨i,v,g,s,m,uv,ig,vs,hs,hm,fn,digits⟩ :=
-      (tests.row n u nu).image_l Z tree empty branch cone dst tr root ea es nw fx
-    exact ⟨s,m,⟨u,i,v,g,nu,uv,ig,vs⟩,hs,hm,fn,digits⟩
+    balance via [(tests.row n u nu).image_l Z tree empty branch cone dst tr root ea es nw fx]
   letₛ J := ⟪n ∈ ω ↦ s ∈ S | It_prefix_value_d(P, L, n, s)⟫ using I with fn, entries
   · exact fun n hn => by obtain_dep ⟨s,_,hs,_⟩ := read n hn; exact ⟨s,hs⟩
   · intro n s nw hs
@@ -110,15 +108,14 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
       (Fin.cases (eq ▸ zs) (Fin.cases bt (fun i => Fin.elim0 i)))
     exact (Formula.satisfies_subset_iff ..).mp ((rr_truth_mem_l I tr dst
       (Formula.subset (.bound 0 : Term 2) (.bound 1)) (.atom _ _ _) (fun k => [s,t].get k)).mp im).2
-  letₛ D := ⟪ranₛ(J)⟫ with ran
-  letₛ q := ⟪⋃D⟫ with un
+  letₛ q := ⟪⋃(ranₛ(J) as D)⟫ with un
   have value i a : Rd_entry_d i a q ↔ ∃ n s, Rd_entry_d n s J ∧ Rd_entry_d i a s := by
     constructor
     · rintro ⟨p,ip,hp⟩
       obtain_dep ⟨s,hs,sp⟩ := (un p).mp hp
-      exact ((ran s).mp hs).elim fun n ns => ⟨n,s,ns,p,ip,sp⟩
+      exact ((hD s).mp hs).elim fun n ns => ⟨n,s,ns,p,ip,sp⟩
     · rintro ⟨n,s,ns,p,ip,sp⟩
-      exact ⟨p,ip,(un p).mpr ⟨s,(ran s).mpr ⟨n,ns⟩,sp⟩⟩
+      exact ⟨p,ip,(un p).mpr ⟨s,(hD s).mpr ⟨n,ns⟩,sp⟩⟩
   have lift {i a n s} (ns : Rd_entry_d n s J) (ia : Rd_entry_d i a s) : Rd_entry_d i a q :=
     (value i a).mpr ⟨n,s,ns,ia⟩
   have bound {i a} (ia : Rd_entry_d i a q) : M.mem i ω ∧ M.mem a A := by
@@ -130,9 +127,8 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
     refine ⟨⟨?_,?_⟩,?_ ,?_⟩
     · intro p hp
       obtain_dep ⟨s,hs,sp⟩ := (un p).mp hp
-      obtain_dep ⟨n,ns⟩ := (ran s).mp hs
-      obtain_dep ⟨_,_,fs,_⟩ := shape ns
-      exact fs.1.1 p sp
+      obtain_dep ⟨n,ns⟩ := (hD s).mp hs
+      chaseₛ
     · intro i a b ia ib
       obtain_dep ⟨n,s,ns,sa⟩ := (value i a).mp ia
       obtain_dep ⟨m,t,mt,tb⟩ := (value i b).mp ib
@@ -143,8 +139,7 @@ theoremₛ It_prefix_tests_d.projection_l {ω o c T Q G E B d N W P e A₀ S₀ 
       rcases tree.diagram.order.ordinal.wellOrder.linear.compare n (fn.input_mem_of_pairMember ns)
         m (fn.input_mem_of_pairMember mt) with eq | nm | mn
       · have eq₀ := Z.1.eq_of_same_members n m eq
-        subst m
-        exact fs.1.2 i a b sa ((fn.1.2 n s t ns mt).symm ▸ tb)
+        chaseₛ [fs.1, fn.1]
       · exact ft.1.2 i a b (push (align nm ns mt) sa) tb
       · exact fs.1.2 i a b sa (push (align mn mt ns) tb)
     · intro i

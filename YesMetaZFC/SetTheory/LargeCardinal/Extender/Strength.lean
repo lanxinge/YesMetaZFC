@@ -160,8 +160,7 @@ theoremₛ ep_predicate_limit_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ 
       hm hn hs hnb inj hsa (models a a₀ haa) (models b b₀ hbb)
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I code₀ old₀.code
     obtain ⟨rfl, rfl⟩ := smdl_unique_l I code₁ old₁.code
-    have he := ep_predicate_map_l hZFC source hF coherent hm hn hs hnb hsa hQ₀ hQ₁ haU hbU
-      hG₀ hG₁ new₀ new₁ full₀ full₁ hx.1 hv vs
+    haveₛ he := ep_predicate_map_l via [hx.1]
     obtain_dep ⟨s₀, _, he₀, _, ss₀, _⟩ := ep_tag_change_l hZF source.omega system changed newLimit st₀ haa old₀.code new₀.code vr₀ vs₀
     obtain_dep ⟨_, s₁, _, he₁, _, ss₁⟩ := ep_tag_change_l hZF source.omega system changed newLimit st₁ hbb old₁.code new₁.code vr₁ vs₁
     obtain_dep ⟨w, hw, ws⟩ := smap_comp_l I hZF he₀ he
@@ -178,8 +177,7 @@ theoremₛ ep_predicate_limit_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ 
       obtain_dep ⟨E, hpy, hbt⟩ := system.toEp_graph_d.label_l (((st₁.2.1 y).mp hy).2)
       have hBE := (vs B E).mpr ⟨(ep_at_read_l hz haa old₀.code.1).mp hat,
         (ep_at_read_l hz hbb old₁.code.1).mp hbt, ((system.toEp_graph_d.arrow_l hpx hpy).mp hxy).2.2⟩
-      exact (us x y).mpr ⟨hx, E, (ws x E).mpr ⟨hx, B, (ss₀ x B).mpr ⟨hx, hpx⟩, hBE⟩,
-        (ss₁ E y).mpr ⟨hy, hpy⟩⟩
+      chaseₛ
   obtain_dep ⟨E, hE⟩ := model.2.1
   obtain_dep ⟨u, hu⟩ := (limit.range E).mp hE
   obtain_dep ⟨a, ha, hua⟩ := system.diagram.index.2.1 u (limit.projection.bound_l hu).1
@@ -198,9 +196,7 @@ theoremₛ ep_predicate_limit_l {ω δ κ k K L X R A Y B j c₀ R₀ c₁ R₁ 
     intro hE
     refine ⟨fun ⟨u, hEu, huE⟩ => ⟨u, ((ss E u).mp hEu).2, ((ws u E').mp huE).2⟩, ?_⟩
     rintro ⟨u, hp, huE⟩
-    have huD := (system.nodes u).mpr ⟨a, E, hp, b, H, V₀, hab, old.code.1, hE⟩
-    have huN := (stage.2.1 u).mpr ⟨huD, (system.index u a E hp).mpr huD⟩
-    exact ⟨u, (ss E u).mpr ⟨huN, hp⟩, (ws u E').mpr ⟨huN, huE⟩⟩
+    chaseₛ
   subst v'
   obtain ⟨b₀, hm₀⟩ := source.code
   have ultra := hF.at_l hZF.1 haU ha hQ
@@ -293,11 +289,7 @@ theoremₛ ep_inaccessible_bound_l {ω κ K L X R F J O Z A p T S q C W b d N V 
     (fun u hu => ((spec u).mp hu).2.1)
   obtainₛ g, gf, gs := ⟪e ∘ v⟫ via (fn0_function_l (ZF.modelsKP hZF) vf), bij.1.1
   have into u x (hux : Rd_entry_d u x g) : M.mem x PL := by
-    obtain_dep ⟨hu, E, huE, hEx⟩ := (gs u x).mp hux
-    obtain_dep ⟨_, _, y, hy, H', value, hHy⟩ := (spec u).mp hu
-    have h := (vs u H').mpr ⟨hu, value⟩
-    have eq := (fn0_function_l (ZF.modelsKP hZF) vf).1.2 u H' E h huE
-    exact bij.1.1.1.2 E y x (eq ▸ hHy) hEx ▸ hy
+    chaseₛ
   have onto x (hx : M.mem x PL) : ∃ u, M.mem u D₀ ∧ Rd_entry_d u x g := by
     have hxN := all x ((hPL x).mp hx)
     obtain_dep ⟨E, _, hEx⟩ := bij.2 x hxN
@@ -368,8 +360,7 @@ theoremₛ ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q 
   have embed : Spred_emb_d I ω X A Y B j := ⟨c₀, R₀, c₁, R₁, hx, hy, hj⟩
   obtain_dep ⟨g, hg, gs, _, any⟩ := factor
   obtain_dep ⟨_, _, t, _, _, _, _, _, _, _, ht, constants, _⟩ := collapse
-  obtain_dep ⟨d₀, W₀, expanded, full, fr⟩ := ep_predicate_limit_l hZFC source hδ hωδ hVX hHX hx hy hj hY hc hL
-    hSY family hF coherent system limit model hg any ht.1 constants
+  obtain_dep ⟨d₀, W₀, expanded, full, fr⟩ := fillₛ ep_predicate_limit_l via [ht.1]
   obtain_dep ⟨b, d, N, S, i, k, κ', hm, hn, ht, hi, hk, rel, range, triangle, _, _, crit, bound, realizer⟩ := length
   obtain_dep ⟨t', e', ht', ct, wc, bij, he', comp⟩ := realizer
   obtainₛ P, hP := ⟪𝒫(κ)⟫
@@ -395,8 +386,7 @@ theoremₛ ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q 
   have same y : (∃ E, Rd_entry_d E y g) ↔ ∃ x, Rd_entry_d x y k := by
     refine ⟨fun ⟨E, hEy⟩ => ?_, fun hy => ?_⟩
     · balance via [(gs E y).mp hEy, range]
-    · obtain_dep ⟨E, u, hE, hu, hv⟩ := (range y).mp hy
-      exact ⟨E, (gs E y).mpr ⟨hE, u, hu, hv⟩⟩
+    · chaseₛ
   have full' := smap_same_range_l hZF source.omega full hi.1.1 hg hk expanded pred.1 same
     (fun E H z w y y' hEy hHy hzy hwy => (fr E H y y' hEy hHy).trans (pr z w y y' hzy hwy).symm)
     (fun x E z y hxE hxz hEy => by
@@ -411,8 +401,7 @@ theoremₛ ep_strength_l {ω δ κ κ₀ K L X R A Y B j S F J O Z D p T V₀ q 
   · intro x y hxy
     obtain_dep ⟨z, _, hyz⟩ := hk.1.2.2 y (hi.1.1.output_mem_of_pairMember hxy)
     exact (spred_predicate_l I hZF source.omega embed ((triangle x y z hxy).mp hyz)).trans (predicate y z hyz).symm
-  · intro x hx
-    exact (agree x hx).trans (predicate x x (fixed x hx)).symm
+  · chaseₛ
 
 end Construction
 end YesMetaZFC.SetTheory.LargeCardinal

@@ -48,8 +48,7 @@ theoremₛ Td_choice_d.copy_pool_l (CM : M.Models ZFC) {g}
     obtain_dep ⟨s,t,us,sX,ss,v,H,S,Q,G,code,quad,frame⟩ := (valid u).mp hu
     obtain_dep ⟨p,sx⟩ := (I).total s x
     obtain_dep ⟨s',s'X,ps⟩ := choice.function.2.1 p ((choice.product p).mpr ⟨s,sX,x,hx,sx⟩)
-    obtain_dep ⟨s'valid,edge⟩ := choice.step s x s' p ss sx ps
-    obtain_dep ⟨v',w,code',wc,rule⟩ := edge
+    obtain_dep ⟨s'valid, v', w, code', wc, rule⟩ := choice.step s x s' p ss sx ps
     obtain rfl := rt_tuple_inj_l code code'
     obtain_dep ⟨H',S',Q',G',next,subH,subQ,subG⟩ := rule.1 H S Q G frame
     obtain_dep ⟨t',qt'⟩ := rd_quad_exists_l (ZF.modelsKP Z) H' S' Q' G'
@@ -113,20 +112,15 @@ private theoremₛ td_work_cut_l {ω T Q G E L n H₀ S Q₀ G₀ H Q' G'}
   have push {X Y i a : M.Domain} (sub : M.MemberSubset X Y) : Rd_entry_d i a X → Rd_entry_d i a Y :=
     fun ⟨p,pair,h⟩ => ⟨p,pair,sub p h⟩
   refine ⟨?_,?_,?_⟩
-  · intro i r hi
-    refine ⟨fun ir => ?_,push subH⟩
-    obtain_dep ⟨s,is⟩ := (finite.domain i).mp hi
-    exact whole.function.2 i s r (push subH is) ir ▸ is
+  · chaseₛ [whole, finite.domain]
   · intro i a hi
     refine ⟨fun ia => ?_,push subQ⟩
-    obtain_dep ⟨b,ib⟩ := (finite.diagram.model_domain i).mp hi
-    exact whole.diagram.model_function.2 i b a (push subQ ib) ia ▸ ib
+    chaseₛ [finite.diagram, whole.diagram]
   · intro i j f hj
     have lift {g} : It_map_d G₀ i j g → It_map_d G' i j g := fun ⟨q,pair,iq⟩ => ⟨q,pair,push subG iq⟩
     refine ⟨fun hf => ?_,lift⟩
     have edge := whole.diagram.map_bound_l Z hf
-    obtain_dep ⟨g,hg⟩ := finite.diagram.map_l Z ((finite.order i j).mpr ⟨((whole.order i j).mp edge).1,hj⟩)
-    exact whole.diagram.map_unique_l Z (lift hg) hf ▸ hg
+    chaseₛ [finite.diagram.map_l, whole.diagram, finite.order, whole.order]
 
 /-- 所有完整输入在共用复制表上运行。取并保留每个有限输入的确定复制，
     包括阶段模型码、原模型到工作秩段的图以及背景树上的过渡图。 -/
@@ -191,8 +185,7 @@ theoremₛ Td_copy_pool_d.history_l (CM) {g}
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M wb wa
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vc vb
     exact ext
-  obtain_dep ⟨H',Q',G',full,kept⟩ := ic_sequence_union_l Z hw u.tree.diagram
-    (fn0_of_function_l (ZF.modelsKP Z) fp) valid chain
+  obtain_dep ⟨H',Q',G',full,kept⟩ := fillₛ ic_sequence_union_l via [u.tree.diagram, fn0_of_function_l (ZF.modelsKP Z) fp]
   refine_pack ⟨H',Q',G',full,?_,?_⟩
   · intro H₀ S₀ Q₀ G₀ quad
     obtain_dep ⟨o,empty,_⟩ := hw.1.1
@@ -264,8 +257,7 @@ theoremₛ Td_mark_pool_d.work_run_l (CM)
         Td_mark_work_d L h H Q' G' (U 0) (U 1) (U 2) (U 3) := by
   have kf := (fn0_function_l (ZF.modelsKP Z) p.choice.function).1
   obtain_dep ⟨H,Q',G',hist,start,records⟩ := work.pool.history_l Z CM run u kf p.letter ff
-  obtain_dep ⟨H₀,S₀,Q₀,G₀,pack,r,pair,cell⟩ := work.root
-  obtain_dep ⟨a,ar,aH⟩ := pair
+  obtain_dep ⟨H₀, S₀, Q₀, G₀, pack, r, ⟨a,ar,aH⟩, cell⟩ := work.root
   have first : Ic_at_d H o X A π z W α := ⟨r,⟨a,ar,(start H₀ S₀ Q₀ G₀ pack).1 a aH⟩,cell⟩
   refine_pack ⟨H,Q',G',p.time ▸ hist,first,?_⟩
   intro h valid cuts
@@ -349,17 +341,14 @@ theoremₛ Td_mark_pool_d.word_run_l (CM)
   rcases (nl m).mp ml with mn | eq
   · obtain_dep ⟨r',j',q',i',s,T,vj',ui',rq,_,_,_,_⟩ := valid.2 m n v u mn mv nu
     have e := kpair_injective_l M vj' vj
-    have e' := kpair_injective_l M ui' ui
-    have rq' : M.MemberSubset r q := e'.1 ▸ e.1 ▸ rq
+    have rq' : M.MemberSubset r q := by chaseₛ
     obtain_dep ⟨r',j',s,d,vj',_,dom,_,_,_⟩ := valid.1 m v mv
     obtain ⟨rfl,rfl⟩ := kpair_injective_l M vj vj'
     have rf : M.MemberSubset r f := fun x hx =>
       (ds_restrict_iff_l I (fn q qF id) ff.1).mp qf x (rq' x hx)
     exact ⟨r,j,vj,jw,(ds_restrict_iff_l I (fn r rF dom) ff.1).mpr rf⟩
   · have e := Z.1.eq_of_same_members m n eq
-    have vu := fh.1.2 n v u (e ▸ mv) nu
-    obtain ⟨rfl,rfl⟩ := kpair_injective_l M (vu ▸ vj) ui
-    exact ⟨_,_,vj,jw,qf⟩
+    chaseₛ
 
 /-- 共享一个标记字母时，工作行、背景模型与过渡图在共同有限状态的长度内逐字相同。
     活动支撑和扩展器由原操作和已确定的工作行读取，空操作也精确保持。 -/

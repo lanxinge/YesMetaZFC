@@ -42,9 +42,7 @@ theoremₛ Tg_context_d.query_request_l {ω κ K X R η C}
     (constants e.val).mpr (Or.inl heB), (constants e.val).mpr (Or.inl heB)⟩
   · exact (vr_sat_l (ZF.modelsKP hZF) fs.transitive nc ((ρ.push ⟨B, hBC⟩).push ⟨U, hU⟩)
       (.bound 3) (.bound 1)).mpr vr
-  · apply (rt_model_delta_l fs.transitive nc (tt_constants0_delta_l (.bound 3) (.bound 1) (.bound 0))
-      ((ρ.push ⟨B, hBC⟩).push ⟨U, hU⟩)).mpr
-    exact (tt_constants0_sat_l hZF.1 ..).mpr constants
+  · transferₛ from constants via fs.transitive
 
 theoremₛ Tg_context_d.answer_query_l ..
     (context source hierarchy nc) (ρ : Env (rt_model_l C nc) 19)
@@ -95,9 +93,8 @@ theoremₛ Tg_context_d.answer_members_l {ω X R μ K η C Y S μ' K' η' D B T 
     rw [same i]
     exact Fin.cases (hw.symm ▸ hwZ) (Fin.cases (zt ω hwZ _ he)
       (Fin.cases (zt ω hwZ _ hl) (Fin.cases (zt ω hwZ _ hn) (fun a => Fin.elim0 a)))) i
-  obtain_dep ⟨_, ψ, eqψ, valid⟩ := target.reply_peer_l hZF nd θ anchor nc source current.member
-    (current.read_l hZF source).1 owner.transitive (context.read_l hZF owner).1.transitive
-    mb my mx k j iD iC limit ((same 0).trans hw) low base
+  obtain_dep ⟨_, ψ, eqψ, valid⟩ := fillₛ target.reply_peer_l via [nc, current.member, (current.read_l hZF source).1,
+    owner.transitive, (context.read_l hZF owner).1.transitive, (same 0).trans hw]
   have links (i : Fin 4) := (eqψ (i.castAdd 3)).trans (same i)
   have kernel := context.kernel_mem_l owner.transitive owner.code (context.read_l hZF owner).1.transitive nc
   have facts := tg_reply_compare_l (kernel.reply_queries_l ρ round) valid
@@ -269,18 +266,16 @@ theoremₛ Tg_context_d.answer_history_l {Y S μ' K' η' D B T r c d π σ C₀ 
   have state := (tg_issued_sat_l J ext θ).mp issued
   let χ : Env (rt_model_l D nd) 19 := ⟨fun i => θ.bound (i.castAdd 27), fun _ => θ.bound 0⟩
   have ωθ : (θ.bound 0).val = ω := (same 0).trans hw
-  obtain_dep ⟨u, _, sub, _⟩ := reply.2
-  obtain_dep ⟨hτκ, _, z, query, _⟩ := sub
+  obtain_dep ⟨u, _, ⟨hτκ, _, z, query, _⟩, _⟩ := reply.2
   let τ : (rt_model_l D nd).Domain := ⟨p 15, fs.transitive _ (θ.bound 24).property _ hτκ⟩
   let w : (rt_model_l D nd).Domain := ⟨p 11, fs.transitive _ (θ.bound 30).property _ query.constants.1⟩
   obtain_dep ⟨B', U', D', r', m', b', f', q', _, _, row, _, _, _, _, _, valid⟩ :=
     context.answer_table_l hZF nc ρ current owner source hierarchy mb mx my j k iC iD anchor target
       hγ hwZ hW rank hW' rank' hL hτW nd χ state.control hw ωθ (same 1) τ (θ.bound 26)
       rfl (same 2) below round reply
-  let ε : Env (rt_model_l D nd) 22 := ⟨fun i => [θ.bound 0, θ.bound 27, θ.bound 28, θ.bound 24, τ,
+  let ε := envₛ[θ.bound 0, θ.bound 27, θ.bound 28, θ.bound 24, τ,
     θ.bound 30, θ.bound 31, D', θ.bound 25, w, θ.bound 36, θ.bound 37, r', b', f',
-    θ.bound 38, θ.bound 39, θ.bound 40, θ.bound 41, θ.bound 42, θ.bound 43, θ.bound 44].get i,
-    fun _ => θ.bound 0⟩
+    θ.bound 38, θ.bound 39, θ.bound 40, θ.bound 41, θ.bound 42, θ.bound 43, θ.bound 44]
   let s (i : Fin 7) : Term 22 := .bound (Fin.natAdd 15 i)
   have slotEq : (fun i => ((s i).eval ε).val) = slots := by
     funext i
@@ -583,9 +578,7 @@ theoremₛ Tg_run_d.advance_l {ω c₀ o Cᵣ γ Z A x} {v} {u}
   have oldRoot := keepRoot (v 7) (v 16) h.root
   have fixedZ z (hz : M.mem z Z) : Rd_entry_d z z j := by
     obtain_dep ⟨z', _, iz⟩ := hj.1.1.2.2 z (owner.transitive Z hZ z hz)
-    have eq := jn.1.1.1.2 z z' z (nice₂.tree.diagram.comp o (v 7) β (v 16) j π₂ oldRoot edge root₂
-      z z z' (fixedRoot z hz) iz) (fixedZ₂ z hz)
-    exact eq ▸ iz
+    chaseₛ [nice₂.tree.diagram]
   have plays := h.play.map_l I hZF owner.omega h.model.1 mn.1 hj iC (images 4) (images 3) (images 20) fixedZ
   have played := played.map_l I hZF owner.omega h.model.1 mn.1 hj iC (images 4) (images 3) (images 20) (fixedZ _ lowS)
   have eA := fn A (θ.bound 6).val A (h.alphabet ▸ images 6) (fixedZ _ hAZ)
@@ -763,8 +756,7 @@ theoremₛ Tg_run_code_d.real_unique_l {ω c o C γ Z A n r s t}
 theoremₛ Tg_run_move_d.last_l {ω A n m r t x} (h : Tg_run_move_d hZF ω A n m r t x) :
     ∃ s q y, Tg_run_real_d I A n r s ∧ Tg_run_real_d I A m t q ∧ Fseq_end_d I ω q s y ∧
       Rd_entry_d n y q ∧ (Gm_even_d I ω n → y = x) := by
-  obtain_dep ⟨s,q,y,hs,hq,endt,even⟩ := h
-  obtain_dep ⟨l,k,d⟩ := endt
+  obtain_dep ⟨s, q, y, hs, hq, ⟨l,k,d⟩, even⟩ := h
   have kn := d.prefix_sequence.2.2.2.eq hZF.1 (fn0_function_l (ZF.modelsKP hZF) (hs.function_l I)).2.1
   exact_pack ⟨s,q,y,hs,hq,⟨l,k,d⟩,kn ▸ d.last_value,even⟩
 

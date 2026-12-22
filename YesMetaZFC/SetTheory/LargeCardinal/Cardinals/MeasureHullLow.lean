@@ -95,11 +95,9 @@ theoremₛ mh_eval_low_l {ω χ c d H R X S κ U A α Y J C}
       transferₛ via model
     obtain_dep ⟨a, ha⟩ := selem_witness_l I hZF hω sub elem φ ρ η (fun _ => rfl)
       ⟨⟨y, (hf.bound_l hfy).2⟩, (read ⟨y, (hf.bound_l hfy).2⟩).mpr hyA⟩
-    obtain_dep ⟨g, hgX, hg⟩ := mh_cut_mem_l hZFC hω hχ hωχ hH model sub elem hκ hA hfx a.property hf
-      ((read ⟨a.val, sub.subset a.val a.property⟩).mp ha)
+    obtain_dep ⟨g, hgX, hg⟩ := fillₛ mh_cut_mem_l via [a.property, (read ⟨a.val, sub.subset a.val a.property⟩).mp ha]
     obtain_dep ⟨b, hbA, hgb⟩ := table.2.1 g ((family g).mpr ⟨hgX, hg.1⟩)
-    have hyb := (fn0_function_l (ZF.modelsKP hZF) hg.1).1.2 α y b
-      (hg.2.1 α hα y hyA hfy) (common g b hgb)
+    have hyb : y = b := by chaseₛ [hg, hg.2]
     have hbX := mh_value_mem_l I hZF hω ht model sub elem hκ hU hgX filter proper hg.1 (values g b hgb)
     exact ⟨hyb.symm ▸ hbX, hyA⟩
   · exact fun h => ⟨incl y h.1, h.2⟩

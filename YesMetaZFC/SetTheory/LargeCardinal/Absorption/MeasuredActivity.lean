@@ -88,8 +88,7 @@ theoremₛ It_active_d.measured_collapse_l
   obtain ⟨_,mt₁⟩ := full.source.code
   obtain_dep ⟨_,er⟩ := smem_unique_l I Z.1 mt₁ mt
   subst R₁
-  obtain_dep ⟨_,high⟩ := full.source.pull_l Z pt wP mp mt map
-    (pt Y' owned κ' source.cardinal_mem) ord.1 source.below
+  obtain_dep ⟨_,high⟩ := fillₛ full.source.pull_l via [Z, pt Y' owned κ' source.cardinal_mem, ord.1, source.below]
   obtain_dep ⟨l',P',S₁,I₁,τ₁,m₁,tr,up,rt,cm,own,ic,hc,image,k₁,u₁,ki,ui,krt,urt,vr,_,nm⟩ :=
     fillₛ ultra.measured_return_l via [hZFC, source, high, measure, owned, rank, ord.1, ord.2, kk, uu, reg, eh, square, cut]
   have ei₁ := up.elementary_l Z mp.1 m₁.1

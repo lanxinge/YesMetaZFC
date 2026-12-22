@@ -34,8 +34,7 @@ theoremₛ nm_indexed_intersection_l (hZF : M.Models ZF) {κ σ U μ J e F}
     intro ξ _ A B ha hb
     rcases ha with ⟨a, hae, haF⟩ | ha
     · rcases hb with ⟨b, hbe, hbF⟩ | hb
-      · have eq := index.2 a b ξ hae hbe
-        exact single a A B haF (eq.symm ▸ hbF)
+      · chaseₛ
       · exact (hb.1 ⟨a, hae⟩).elim
     · rcases hb with ⟨b, hbe, _⟩ | hb
       · exact (ha.1 ⟨b, hbe⟩).elim

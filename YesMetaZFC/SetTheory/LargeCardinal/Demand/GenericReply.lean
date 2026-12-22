@@ -119,14 +119,12 @@ theoremₛ woodin_demand_continue_l
   have agree i y (hi : M.mem i l) : Rd_entry_d i y s₀ ↔ Rd_entry_d i y r' := by
     have hin := on.transitive l record.height_end.predecessor_mem i hi
     constructor
-    · intro iy
-      exact (keep i y hin).mpr ((added₂ i y).mpr (Or.inl ((cut.2 i y).mpr ⟨hi,iy⟩)))
+    · chaseₛ
     · intro iy
       rcases (added₂ i y).mp ((keep i y hin).mp iy) with iy | ⟨eq,_⟩
       · exact ((cut.2 i y).mp iy).2
       · exact (KP.mem_irrefl_d (ZF.modelsKP hZF) l (eq ▸ hi)).elim
-  have inserted : Rd_entry_d l p' r' := (keep l p' record.height_end.predecessor_mem).mpr
-    ((added₂ l p').mpr (Or.inr ⟨rfl,rfl⟩))
+  have inserted : Rd_entry_d l p' r' := by chaseₛ
   have groups' : Td_groups_d I ω e n r' a' b' := by
     constructor
     · intro y

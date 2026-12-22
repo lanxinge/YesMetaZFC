@@ -76,8 +76,7 @@ theoremₛ Tg_root_slice_d.common_step_l
   have ft := fn0_function_l (ZF.modelsKP hZF)
     ((fn0_of_function_l (ZF.modelsKP hZF) slice.injection.1).retarget_l inside)
   obtainₛ tg', fn, graph := ⟪t ∘ tg⟫ via ft, common.injection.1
-  have comp : It_comp_d tg t tg' := ⟨fn.1.1,fun x y => (graph x y).trans
-    ⟨And.right,fun ⟨z,xz,zy⟩ => ⟨slice.injection.1.input_mem_of_pairMember xz,z,xz,zy⟩⟩⟩
+  have comp : It_comp_d tg t tg' := by chaseₛ
   have inj : M.IsSetInjectionFromTo I tg' D₀ P := by
     refine ⟨fn,fun x y p hx hy => ?_⟩
     obtain_dep ⟨u,xu,up⟩ := (comp.2 x p).mp hx
@@ -85,24 +84,14 @@ theoremₛ Tg_root_slice_d.common_step_l
     exact slice.injection.2 x y v (common.injection.2 u v p up vp ▸ xu) yv
   have image y : Rd_entry_d y Vg' S ↔ ∃ x, M.mem x D₀ ∧ Rd_entry_d x y tg' := by
     constructor
-    · intro hy
-      obtain_dep ⟨v,hv,vy⟩ := (common.pred Vg Vg' iV y).mp hy
-      obtain_dep ⟨x,hx,xv⟩ := (slice.image v).mp hv
-      exact ⟨x,hx,(comp.2 x y).mpr ⟨v,xv,vy⟩⟩
-    · rintro ⟨x,hx,xy⟩
-      obtain_dep ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
-      exact (common.pred Vg Vg' iV y).mpr ⟨v,(slice.image v).mpr ⟨x,hx,xv⟩,vy⟩
+    · chaseₛ [common.pred, slice.image, comp]
+    · chaseₛ [comp, common.pred, slice.image]
   have pred x y (xy : Rd_entry_d x y tg') z :
       Rd_entry_d z y S ↔ ∃ a, Rd_entry_d a x R₀ ∧ Rd_entry_d a z tg' := by
     obtain_dep ⟨v,xv,vy⟩ := (comp.2 x y).mp xy
     constructor
-    · intro zy
-      obtain_dep ⟨u,uv,uz⟩ := (common.pred v y vy z).mp zy
-      obtain_dep ⟨a,ax,au⟩ := (slice.predecessors x v xv u).mp uv
-      exact ⟨a,ax,(comp.2 a z).mpr ⟨u,au,uz⟩⟩
-    · rintro ⟨a,ax,az⟩
-      obtain_dep ⟨u,au,uz⟩ := (comp.2 a z).mp az
-      exact (common.pred v y vy z).mpr ⟨u,(slice.predecessors x v xv u).mpr ⟨a,ax,au⟩,uz⟩
+    · chaseₛ [common.pred, slice.predecessors, comp]
+    · chaseₛ [comp, common.pred, slice.predecessors]
   have endpoint := (er_rep_comp_l (ZF.modelsKP hZF) common.injection domain down inside common.pred comp iγ).mp
     slice.endpoint
   have roots x y (xy : Rd_entry_d x y tg') : Rd_entry_d x y q' := by
@@ -195,8 +184,7 @@ theoremₛ Tg_root_slice_d.reset_l
         (∀ y, M.mem y B ↔ M.mem y P ∧ Rd_entry_d y a' S) ∧
         M.IsSetBijectionFromTo I f A B ∧ M.IsRestrictionOf I f q' A := by
   let Pn := smdl_structure_l I (R := S) mp.2.1
-  have root : It_comp_d q j q' := ⟨target.1,fun x y => (rootGraph x y).trans
-    ⟨And.right,fun ⟨v,xv,vy⟩ => ⟨source.input_mem_of_pairMember xv,v,xv,vy⟩⟩⟩
+  have root : It_comp_d q j q' := by chaseₛ
   obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,high,roots⟩ :=
     slice.step_l hZF common mn mp hN hP κ K rankK hκL below square source.1 root context
   let κn : Pn.Domain := ⟨κ',ordinal.1 0⟩
@@ -210,10 +198,8 @@ theoremₛ Tg_root_slice_d.reset_l
   obtain_dep ⟨a',_,letter⟩ := next.injection.1.2.2 a₀ ha
   have rootLetter := next.root a₀ a' letter
   have iA : Rd_entry_d a a' j := by
-    obtain_dep ⟨v,av,va⟩ := (root.2 a₀ a').mp rootLetter
-    exact source.1.2 a₀ v a av alphabet ▸ va
-  obtain_dep ⟨B,f,range,bij,rest⟩ := cut.alphabet_l hZF h₀ next target rootLetter
-  balance via []
+    chaseₛ
+  balance via [cut.alphabet_l hZF h₀ next target rootLetter]
 
 end YesMetaZFC.SetTheory.LargeCardinal
 
@@ -272,10 +258,7 @@ theoremₛ Tg_root_slice_d.continue_step_l
     have back : Rd_entry_d x y k := (inverse x y).mpr ((old a ha y ay x).mpr ax)
     exact (square _ (sub _ member) y E back).trans
       ⟨fun yE => (root.2 a E).mpr ⟨y,ay,yE⟩,fun aE => by
-        obtain_dep ⟨z,az,zE⟩ := (root.2 a E).mp aE
-        exact parent.1.2 a z y az ay ▸ zE⟩
-  obtain_dep ⟨γ',Vg',tg',iγ,iV,comp,next,bound⟩ :=
-    slice.common_step_l hZF common mn mp hN hP highγ roots context
-  balance via []
+        chaseₛ⟩
+  balance via [slice.common_step_l hZF common mn mp hN hP highγ roots context]
 
 end YesMetaZFC.SetTheory.LargeCardinal

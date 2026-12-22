@@ -75,10 +75,7 @@ theoremₛ Ea_agree_d.raw_l {ω c X R d Y S κ}
       have hvx := ((my.2 v x).mp hv).2.2
       exact ⟨v, (mx.2 v x).mpr ⟨fs.transitive x hxx v hvx, hxx, hvx⟩,
         (ks v v).mpr ⟨(gs v).mpr ⟨fs.transitive x hxx v hvx, hy x hxy v hvx⟩, rfl⟩⟩
-    · rintro ⟨s, hs, hsv⟩
-      obtain ⟨_, rfl⟩ := (ks s v).mp hsv
-      have hsx := ((mx.2 s x).mp hs).2.2
-      exact (my.2 s x).mpr ⟨hy x hxy s hsx, hxy, hsx⟩
+    · chaseₛ
   · intro n m D hn hnm space
     obtain ⟨_, rfl⟩ := (zs n m).mp hnm
     obtain_dep ⟨hD, ds⟩ := (er_space_mem_l I hZF.1 fs mx hκ hn).mp space
@@ -123,8 +120,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
   have points x (hx : M.mem x D) : Rd_entry_d x x k := by
     have hxΓ := agree.downward D x (agree.injection.1.input_mem_of_pairMember hDD)
       (fs.transitive D hd x hx) ((mx.2 x D).mpr ⟨fs.transitive D hd x hx, hd, hx⟩)
-    obtain_dep ⟨y, _, hxy⟩ := agree.injection.1.2.2 x hxΓ
-    exact (identity x y hxy).symm ▸ hxy
+    chaseₛ [agree.injection.1.2]
   obtain_dep ⟨i, fi, is⟩ := fn0_identity_l hKP D
   have fiX := fi.mono_target_l (fs.transitive D hd)
   have fiY := fi.mono_target_l (hy D hdY)
@@ -153,10 +149,8 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
     constructor
     · intro hs
       have hsD := base.bounds B hB s hs
-      exact ⟨hsD, s, (is s s).mpr ⟨hsD, rfl⟩,
-        (mx.2 s B).mpr ⟨fs.transitive B hb s hs, hb, hs⟩⟩
-    · rintro ⟨_, x, hsx, hxb⟩
-      exact ((is s x).mp hsx).2 ▸ ((mx.2 x B).mp hxb).2.2
+      chaseₛ
+    · chaseₛ
   refine_pack ⟨n, n, a, D, U, D, i, i, D, U, G, p, C, W, hn, fa,
     (zs n n).mpr ⟨hn, rfl⟩, (rf_fun_mem_l I hKP.1 fs.transitive mx hnx).mpr ⟨ha, L, hL, fa⟩,
     ?_, (er_space_mem_l I hKP.1 fs mx hκ hn).mpr ⟨hd, space⟩,
@@ -165,9 +159,7 @@ theoremₛ Ep_component_d.raw_l {ω c X R d Y S κ L F a o z Γ k}
   · intro s x y hsx
     obtain ⟨_, rfl⟩ := (zs s x).mp hsx
     exact (rf_val_mem_l I hKP.1 fs.transitive mx ha).symm
-  · intro x
-    exact ⟨fun hx => ⟨fs.transitive D hd x hx, (mx.2 x D).mpr ⟨fs.transitive D hd x hx, hd, hx⟩⟩,
-      fun h => ((mx.2 x D).mp h.2).2.2⟩
+  · chaseₛ
   · intro A
     constructor
     · intro hA
@@ -215,14 +207,11 @@ theoremₛ Er_agree_d.identity_l {ω c X R d Y S κ z Γ k}
       have rel := (mx.2 v x).mpr ⟨xt x hxx v vx,hxx,vx⟩
       have hv := a.downward x v hx (xt x hxx v vx) rel
       obtain_dep ⟨u,_,hvu⟩ := a.injection.1.2.2 v hv
-      have eq := (sat v).mp (ih v vx) hv u hvu
-      subst u
-      exact ((my.2 v y).mp ((a.predecessors x y hxy v).mpr ⟨v,rel,hvu⟩)).2.2
+      chaseₛ [sat, my, a.predecessors]
     · intro vy
       obtain_dep ⟨u,ux,uv⟩ := (a.predecessors x y hxy v).mp
         ((my.2 v y).mpr ⟨yt y hyy v vy,hyy,vy⟩)
-      have ux := ((mx.2 u x).mp ux).2.2
-      exact (sat u).mp (ih u ux) (a.injection.1.input_mem_of_pairMember uv) v uv ▸ ux) x
+      chaseₛ [mx, a.injection]) x
   exact fun x y hxy => (sat x).mp (all x) (a.injection.1.input_mem_of_pairMember hxy) y hxy
 
 theoremₛ Er_agree_d.mem_l ..
@@ -244,8 +233,7 @@ theoremₛ Er_agree_d.mem_l ..
   · intro hA
     have ha := left A hA (fun x hx hxa =>
       (mx.2 x D).mpr ⟨hx,hD,sub x ((mx.2 x A).mp hxa).2.2⟩)
-    obtain_dep ⟨B,hB,hAB⟩ := a.injection.1.2.2 A ha
-    exact (identity A B hAB).symm ▸ hB
+    chaseₛ [a.injection.1.2]
   · intro hA
     obtain_dep ⟨B,hBA⟩ := right A hA (fun x hx hxa =>
       (my.2 x D).mpr ⟨hx,hDY,sub x ((my.2 x A).mp hxa).2.2⟩)
