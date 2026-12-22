@@ -23,7 +23,6 @@ def sigmaN := `YesMetaZFC.SetTheory.Definitional.Project.Formula.IsSigma1
 def closedN := `YesMetaZFC.SetTheory.Definitional.Formula.FreeClosed
 def envMapN := `YesMetaZFC.SetTheory.image_env_l
 def smapN := `YesMetaZFC.SetTheory.Internal.Smap_d
-def spredN := `YesMetaZFC.SetTheory.Internal.Spred_emb_d
 def smemN := `YesMetaZFC.SetTheory.Internal.Smem_d
 def peN := `YesMetaZFC.SetTheory.Pe_d
 def entryN := `YesMetaZFC.SetTheory.InnerModel.Rd_entry_d

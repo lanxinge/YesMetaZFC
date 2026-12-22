@@ -1,4 +1,5 @@
 import YesMetaZFC.Tactic.Transfer.Reading
+import YesMetaZFC.Tactic.Chase.Book
 
 /-! # 基于已证明的语义传输定理连接两侧读法 -/
 namespace YesMetaZFC.Tactic.Transfer
@@ -13,14 +14,13 @@ structure Scheme where
 def schemes (c : Ctx) (f : Fact) : MetaM (Array Scheme) := do
   let env ← getEnv
   let h := nameOf f.t
+  let book := Chase.catalog.getState env
   let mut names := #[]
-  if h == `YesMetaZFC.Logic.FirstOrder.Formula.LevyEmbedding then
+  if book.slot.contains h then
+    names := (book.link.getD h #[]).map (·.decl)
+  else if h == `YesMetaZFC.Logic.FirstOrder.Formula.LevyEmbedding then
     names := #[h.getPrefix ++ `delta0_absolute,h.getPrefix ++ `sigma1_upward_absolute,
       h.getPrefix ++ `pi1_downward_absolute]
-  else if h == smapN then
-    names := #[internal ++ `smap_delta_l,internal ++ `smap_source_l]
-  else if h == spredN then
-    names := #[internal ++ `spred_delta_l,internal ++ `spred_source_l]
   else if h == smemN then names := #[internal ++ `smem_delta_image_l]
   else if h == (internal ++ `Selem_d) then names := #[internal ++ `selem_source_l]
   else if h == (zfc ++ `Structure.TransitiveSet) then names := #[inner ++ `rt_model_delta_l]

@@ -11,6 +11,10 @@
 | 由给定引理配齐实参 | [Tactic.Balance](Balance.lean) | `balance`、`refine_balance`、`balance?` |
 | 从局部读法消去存在、组合证据 | [Tactic.Balance](Balance.lean) | `balance via [h]`、`balance [f] via [h]` |
 | 跨模型传输语法与语义 | [Tactic.Transfer](Transfer.lean) | `transferₛ via e`、`transferₛ from h via [p, q]` |
+| 映射复合、交换方块与函数外延 | [Tactic.Chase](Chase.lean) | `chaseₛ`、`chaseₛ [diag, spec]`、`chaseₛ? [spec]` |
+| 配平上层定理，逐点核对剩余条件 | [Tactic.Chase](Chase.lean) | `balance [smap_factor_l I Z] via chaseₛ [law]` |
+| 按图对象传输 | [Tactic.Transfer](Transfer.lean) · [Along](Transfer/Along.lean) | `transferₛ from h along j`、`transferₛ along [g, f] using [diag]` |
+| 组装赋值、证明逐列对应 | [Tactic.Chase](Chase.lean) · [Row](Chase/Row.lean) | `envₛ[a, b]`、`envₛ[N \| a, b]`、`rowₛ` |
 | 声明、局部推理、别名、配平与解构 | [Tactic.Core](Core.lean) | 可从数学基础层导入 |
 | 一阶公式与推导记号 | [DSL.FirstOrder](DSL/FirstOrder.lean) · [DSL.Metatheory](DSL/Metatheory.lean) | `fo[σ] ⟪…⟫`、`𝒂ₘ(…)` |
 | 基本集合论的对象语言 | [DSL.BasicSetTheory](DSL/BasicSetTheory.lean) · [DSL.Numeral](DSL/Numeral.lean) · [DSL.FiniteHierarchy](DSL/FiniteHierarchy.lean) | `∅ₘ`、`𝒫ₘ(x)`、`numₘ(n)`、`Vₘ(i)` |
@@ -272,6 +276,49 @@ haveₛ
 
 只需重组局部证据时，可以写 `balance via []`。如果见证还要参与计算或改写，先显式取出它，再交给配平器收尾。例如 [`s1_image_l`](../SetTheory/KP/Sigma1.lean) 先取出有界见证，用单值性辨认像点，最后重组所需的存在式与合取式。
 
+### 交换图与逐点追踪
+
+`chaseₛ` 用当前分支中的图边、函数和等式证明目标。把交换条件、构造器返回的规格或图表放在方括号中，例如 `chaseₛ [diag]`。要查看 Lean 核对过的 `exact` 建议，可改用 `chaseₛ? [diag]`。
+
+下例中 `c` 说明 `h` 是先作用 `f` 再作用 `g` 的复合。第一条证明沿两条边取得复合边，第二条从复合边恢复中间点。
+
+```lean
+import YesMetaZFC.SetTheory.LargeCardinal.Iteration.AttemptMember
+
+namespace YesMetaZFC.SetTheory
+open InnerModel LargeCardinal
+universe u
+variable {M : Structure.{u}} {f g h x y z : M.Domain}
+
+example (c : It_comp_d f g h) (xy : Rd_entry_d x y f) (yz : Rd_entry_d y z g) :
+    Rd_entry_d x z h := by
+  chaseₛ [c]
+
+example (c : It_comp_d f g h) (xz : Rd_entry_d x z h) :
+    ∃ y, Rd_entry_d y z g ∧ Rd_entry_d x y f := by
+  chaseₛ [c]
+
+end YesMetaZFC.SetTheory
+```
+
+- 用 `letₛ` 或 `obtainₛ` 构造复合映射后，可将 `with fn, spec` 或 `obtainₛ H, fn, spec` 命名的规格交给 `chaseₛ [spec]`。有点的域成员证据才能调用全定义性取像。单射性可从同一输出识别两个输入，取得任意目标点的原像还需要相应满射或像集证据。
+- [`It_embedding_d.comp_l`](../SetTheory/LargeCardinal/Iteration/BranchTail.lean) 用 `chaseₛ [diagram, maps, inside]` 从模型列和交换律得到复合关系。[`co_strength_edge_factor_l`](../SetTheory/Pmax/Condition/OrderRows.lean) 用 `chaseₛ [diag]` 追踪共同末像。[`smap_same_range_l`](../Model/SetTheory/Embedding/Range.lean) 用 `chaseₛ [cs, spec, comm]` 将函数图相等归约到逐点比较。
+- 目标是映射的初等性时，`balance [smap_factor_l I Z] via chaseₛ [law]` 先从结论配齐定理的实参，再逐一证明剩余命题。已标为 `chase_factor` 的定理可直接写成 `chaseₛ [smap_factor_l, law]`。普通提示只参与逐点推理。
+
+### 赋值与有限行
+
+`envₛ[x, y, z]` 由已有域元素构造 `Env M 3`。`envₛ[N | x, y, z]` 显式指定模型，若 `N.Domain` 是子类型，构造器会从局部成员证据或已知图边中补全每个坐标。构造数据时不会从存在命题中任意选点。`rowₛ` 用于 `∀ i : Fin n, …` 或有限行相等，先找整行证据，必要时再分列，共享一次追图结果。符号宽度需要已有的整行证据。
+
+[`Spred_s1map_d.native_truth_l`](../SetTheory/InnerModel/Jensen/PredicateSigmaRange.lean) 的两行各有五个坐标。给定两侧的结构码和图 `j`，可以这样向语义定理传递整行对应。
+
+```lean
+let ρ := envₛ[smdl_structure_l I (R := R) sx.1.2.1 | x, p, a, i, s]
+let η := envₛ[smdl_structure_l I (R := S) sy.1.2.1 | y, q, a, i, t]
+have same : ∀ u, Rd_entry_d (ρ.bound u).val (η.bound u).val j := by rowₛ
+```
+
+这里的战术 `rowₛ` 与 `set_predicate` 内表示一行对象语言项的记号 `rowₛ[…]` 各有自己的语法位置。
+
 ### 跨模型传输
 
 已有满足性定理时，`transferₛ` 从两端的类型反求对象公式和赋值，并按顺序尝试给出的传输路径。以下写法分别取自[秩固定](../Model/SetTheory/Embedding/RankFixed.lean)、[极限档案](../SetTheory/Pmax/Closure/LimitArchive.lean)和[遗传片段](../Model/SetTheory/Internal/HereditaryKP.lean)的相应上下文。
@@ -287,6 +334,29 @@ transferₛ from hu via i using [φ.code.closed]
 - 目标为等价或蕴含时给出 `via` 路径即可。已有源命题的证明时用 `from`。多段路径的方向由模型、公式和赋值决定。
 - `using [work]` 可提供额外的模型字段、传输证书或已经证明的语义等价。读法不唯一时，用 `reading rd_entry0_sat_l` 指定读法，也可以把带参数的翻译正确性定理直接放入路径。
 - 同一有界公式在相应嵌入下可以双向传输。只有 Σ₁ 向上或 Π₁ 向下的证据时，只允许已有的方向。经过否定和蕴含前件要反转方向。改变语法需要明确的翻译定理，调整自由赋值需要闭合性和绑定行一致的证据。缺失的条件不会生成新的数学假设。
+
+当手里的是图对象时，用 `along` 按图检索初等性证据。`along [g, f]` 按 `g ∘ f` 的顺序书写，先作用 `f`，再作用 `g`。`via [p, q]` 则按照实际传输顺序列出证据，先用 `p`，再用 `q`。`using` 可以补充图表或复合规格，供追图器恢复中间赋值。路径上的模型、公式、方向和各列对应仍由传输定理逐项核对。
+
+```lean
+transferₛ along j
+transferₛ from low along j
+transferₛ along [g, f] using [diag]
+```
+
+[`Spred_s0map_d.entry_l`](../SetTheory/InnerModel/Jensen/PredicateSigmaRange.lean) 给出双向读法。[`dj_below_l`](../SetTheory/InnerModel/DoddJensen/CoverHull.lean) 从已有证明沿同一张图先下传再上推。两处传输使用的公式必须各自属于允许反射的列表。
+
+### 登记映射与规则
+
+登记应紧跟相应的数学声明。[映射登记表](Chase/Book.lean) 根据参数名定位图对象，`via` 和 `along` 共用传输定理的登记。以 [`Smap_d`](../Model/SetTheory/Embedding/PredicateTrace.lean) 为例，在各声明可用后依次登记。
+
+```lean
+attribute [chase_arrow j] Smap_d
+attribute [chase_project] Smap_d
+attribute [transfer_link] smap_delta_l smap_source_l
+attribute [chase_point] Smap_d.omega_l
+```
+
+`chase_project` 只读取箭头字段或同样登记的子结构。`chase_open` 允许按定义展开指定图关系或读取结构的命题字段。`chase_point` 和 `transfer_link` 的引理各需一个已登记的映射前提。`chase_key` 用唯一性引理中同头前提的公共列筛选候选，合并仍需证明原定理的全部前提。仅当图表的推理遵循同一指标与图边的连通关系时，才使用 [`chase_diagram` 和 `chase_span`](Chase/Slice.lean) 进行裁剪，例见 [`It_diagram_d`](../SetTheory/LargeCardinal/Iteration/AttemptMember.lean)。
 
 ### 元理论中的固定点和一致性
 
@@ -342,15 +412,21 @@ constructor
 | `set_option trace.forward true in` | 查看后缀位置、匹配次数和得到的局部结论 |
 | `set_option trace.balance true in` | 查看配平过程 |
 | `set_option trace.balance.flow true in` | 查看局部证据访问、连接与消去次数 |
+| `set_option trace.chase true in` | 查看候选数、命中数、等式合并、取点次数与生成深度 |
+| `set_option trace.chase.detail true in` | 查看具体图边、使用的逐点引理和见证 |
 | `set_option trace.transfer true in` | 查看选用的读法、传输方向和候选数 |
 | `set_option trace.transfer.detail true in` | 查看证书、赋值与不匹配的条件 |
 | `set_option trace.deriveMeta true in` | 查看可用推导数、可证明性子式数和搜索步数。`deriveMeta.maxSteps` 默认给反向搜索和可证明性候选共 512 步 |
 
 `forward.maxSteps` 默认允许 256 次分支尝试。已确定的匹配不占用这个预算。预算用尽仍不能确认唯一性时，增加 `via` 中的证据或改用有序后缀。`slots.maxTries` 与 `slots.headerTries` 默认各为 16。`slots.naming` 控制命名提示，`slots.learn` 控制自动登记。`proofNodes.maxTries` 默认 12，设为 0 可单独关闭节点复用。
 
+`chase.maxSteps`、`chase.maxPoints` 和 `chase.maxDepth` 默认分别为 2048、64 和 3，限制单次追图的候选匹配、打开的见证数和新点的生成深度。失败时先看缺少的候选前提、成员条件和对应列。预算耗尽只说明本次检索没有闭合目标。
+
 ## 导入层次
 
 `Core` 只依赖 Lean。`Tactic.Forward` 和 `Tactic.Balance` 共用 `Tactic.Flow.Index` 的局部事实索引。`Tactic.Balance` 导入 `Tactic.ObtainDep` 与 `Tactic.Flow`，使配平器可以直接复用分块构造。`Tactic.Transfer` 也只依赖元程序，模型层的 `ProjectBounded` 与一阶 `LevyAbsoluteness` 自动提供此语法。公式、读法和集合运算先在各自数学模块中建立，前端按需依赖这些定理。`Witness` 依赖分离、收集、函数构造和编码定理，因此这些基础证明继续直接使用原始接口。只用声明器的基础模块无需导入整套集合论。
+
+[`Tactic.Chase`](Chase.lean) 汇合 `Tactic.Transfer` 和 `Tactic.Balance`，由集合函数层的 [FunctionSemantics](../Model/SetTheory/FunctionSemantics.lean) 引入。已有该依赖的数学模块直接使用 `chaseₛ`、`rowₛ`、`envₛ` 和 `transferₛ along`。只导入 `Tactic.Core` 时仍可单独使用配平与声明语法。追图引擎和传输器随 `ProofSearch` 原生编译，数学定理在各自模块中登记。
 
 `Witness` 已导入 `Witness.Let`。原来能用 `obtainₛ` 的文件均可直接使用 `letₛ`。`Witness.Maps` 补充 `obtainₛ` 的映射与复合语法。`Witness.Standard` 在自然数存在定理建立后提供完整标准构造，使用 `ωₛ[M]` 时可导入此层。`Tactic.DSL`、`Tactic` 和根入口依次汇合这些功能。
 

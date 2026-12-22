@@ -17,8 +17,14 @@ maxSynthPendingDepth = 3
 [[lean_lib]]
 name = "YesMetaZFC"
 
-# 仅为不依赖数学库的局部检索与传输引擎生成原生代码。
+# 局部检索、追图和传输只依赖 Lean。使用配平语法的 Chase 入口留在普通库。
 [[lean_lib]]
 name = "ProofSearch"
-roots = ["YesMetaZFC.Tactic.Flow", "YesMetaZFC.Tactic.Transfer"]
+roots = [
+  "YesMetaZFC.Tactic.Flow", "YesMetaZFC.Tactic.Transfer",
+  "YesMetaZFC.Tactic.Chase.Join", "YesMetaZFC.Tactic.Chase.Book",
+  "YesMetaZFC.Tactic.Chase.Slice", "YesMetaZFC.Tactic.Chase.Store",
+  "YesMetaZFC.Tactic.Chase.Arrow", "YesMetaZFC.Tactic.Chase.Engine",
+  "YesMetaZFC.Tactic.Chase.Row",
+]
 precompileModules = true

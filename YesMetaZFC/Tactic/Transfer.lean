@@ -1,4 +1,4 @@
-import YesMetaZFC.Tactic.Transfer.Syntax
+import YesMetaZFC.Tactic.Transfer.Along
 
 /-! # 从两端语义到显式传输路径 -/
 namespace YesMetaZFC.Tactic.Transfer
@@ -197,6 +197,11 @@ private def termValue (t : Term) (partialApp := false) : TacticM Expr := do
     return (← abstractMVars e (levels := false)).expr
   return e
 
+/-- 追图参数与传输提示共享精化方式，未指定的局部参数抽象回量词。 -/
+def readFact (t : Term) : TacticM Flow.Fact := do
+  let e ← termValue t true
+  return ⟨← instantiateMVars (← inferType e), e, none⟩
+
 /-- 保留显式标注中的模型信息。Subtype.val 等投影本身的类型只记住载体。 -/
 private def guideValue (t : Term) : TacticM Fact := do
   match t with
@@ -208,7 +213,8 @@ private def guideValue (t : Term) : TacticM Fact := do
     return ⟨e,← inst u⟩
   | _ => Fact.of (← termValue t true)
 
-def run (from? : Option Term) (via : Term) (hs : Array Term) (rd : Option Ident) : TacticM Unit :=
+def run (from? : Option Term) (via : Term) (hs : Array Term) (rd : Option Ident)
+    (along := false) : TacticM Unit :=
     withMainContext do
   let g ← getMainGoal
   let mut target ← inst (← g.getType)
@@ -221,12 +227,18 @@ def run (from? : Option Term) (via : Term) (hs : Array Term) (rd : Option Ident)
       else if let some (p,q) := target.iff? then pure ⟨p,q,none,true⟩
       else if let some (p,q) := target.arrow? then pure ⟨p,q,none,false⟩
       else throwError "目标应为等价或蕴含，也可用 from 提供源命题"
-    let gs ← match via with
-      | `([$ts,*]) => ts.getElems.mapM guideValue
-      | _ => do pure #[← guideValue via]
+    let path := match via with
+      | `([$ts,*]) => ts.getElems
+      | _ => #[via]
+    let reads ← rd.mapM fun r => realizeGlobalConstNoOverloadWithInfo r
+    if along then
+      let facts ← hs.mapM readFact
+      let c ← Ctx.build (facts.map (·.proof))
+      let maps ← path.reverse.mapM fun t => do pure (c.key (← termValue t))
+      return ← Chase.Along.transfer {c with reads := reads.toArray} goal target maps facts
+    let gs ← path.mapM guideValue
     let mut c ← Ctx.build ((← hs.mapM fun t => termValue t true) ++ gs.map (·.e))
-    if let some r := rd then
-      c := {c with reads := #[← realizeGlobalConstNoOverloadWithInfo r]}
+    if let some r := reads then c := {c with reads := #[r]}
     transfer c goal gs
   unless ← g.checkedAssign e do throwError "传输生成的证明超出当前分支"
   replaceMainGoal []
@@ -235,8 +247,14 @@ def run (from? : Option Term) (via : Term) (hs : Array Term) (rd : Option Ident)
 syntax "transferₛ " (&"from " term:max)? &"via " term:max
   (" using " "[" term,* "]")? (&" reading " ident)? : tactic
 
+/-- 按复合次序给出图对象。例如 [g, f] 先沿 f，再沿 g。 -/
+syntax "transferₛ " (&"from " term:max)? &"along " term:max
+  (" using " "[" term,* "]")? (&" reading " ident)? : tactic
+
 elab_rules : tactic
 | `(tactic| transferₛ $[from $h:term]? via $v:term $[using [$ts:term,*]]? $[reading $r:ident]?) =>
   run h v (ts.map (·.getElems) |>.getD #[]) r
+| `(tactic| transferₛ $[from $h:term]? along $v:term $[using [$ts:term,*]]? $[reading $r:ident]?) =>
+  run h v (ts.map (·.getElems) |>.getD #[]) r true
 
 end YesMetaZFC.Tactic.Transfer
